@@ -17,7 +17,7 @@
             size="70px"
             color="#00c090"
           ></svg-icon>
-          <p>
+          <p class="number-row" :class="getNumberSizeClass(webData.trafficnumber)">
             <count-to
               ref="numberRef3"
               class="number"
@@ -37,7 +37,7 @@
             size="70px"
             color="#00c090"
           ></svg-icon>
-          <p>
+          <p class="number-row" :class="getNumberSizeClass(webData.usernumber)">
             <count-to
               ref="numberRef1"
               class="number"
@@ -57,7 +57,7 @@
             size="70px"
             color="#00c090"
           ></svg-icon>
-          <p>
+          <p class="number-row" :class="getNumberSizeClass(webData.resumenumber)">
             <count-to
               ref="numberRef2"
               class="number"
@@ -106,6 +106,18 @@
     resumenumber: 0,
     trafficnumber: 0
   });
+  // 根据格式化后的数字长度调整字号，避免大数字在卡片内换行或溢出
+  const getNumberSizeClass = (value: any) => {
+    const num = Number(value);
+    const length = Number.isFinite(num)
+      ? Math.max(1, Math.round(num)).toLocaleString('en-US').length
+      : 1;
+    return {
+      'number-size-md': length >= 8 && length <= 9,
+      'number-size-sm': length >= 10 && length <= 11,
+      'number-size-xs': length >= 12
+    };
+  };
   const getWebAnalycData = async () => {
     const data = await getWebAnalycDataAsync();
     if (data.status === 200) {
@@ -238,12 +250,29 @@
             color: transparent;
             letter-spacing: 2px;
             font-weight: 600;
+            white-space: nowrap;
+            line-height: 1.1;
+            max-width: 100%;
+            text-align: center;
             span {
               font-size: 20px;
               margin-left: 3px;
             }
             .number {
               font-size: 40px;
+              white-space: nowrap;
+            }
+            &.number-size-md .number {
+              font-size: 30px;
+              letter-spacing: 1px;
+            }
+            &.number-size-sm .number {
+              font-size: 24px;
+              letter-spacing: 0.5px;
+            }
+            &.number-size-xs .number {
+              font-size: 20px;
+              letter-spacing: 0;
             }
           }
 

@@ -39,13 +39,13 @@ const http: any = new Request({
     responseInterceptors: (response: AxiosResponse) => {
       return response;
     },
-    responseInterceptorsCatch: (error: any) => {
+    responseInterceptorsCatch: async (error: any) => {
       // 错误处理
-      // 跳过取消请求的错误提示
-      if (error.message === 'canceled') {
+      // 跳过取消请求的错误提示（axios 取消可能是 'canceled' 也可能是 'aborted'）
+      if (error.message === 'canceled' || error.code === 'ERR_CANCELED' || error.name === 'CanceledError') {
         return Promise.reject(error);
       }
-      
+
       const status = error.response?.status;
       const errorMessages: Record<number, string> = {
         400: '请求错误(400)',
@@ -61,10 +61,39 @@ const http: any = new Request({
         505: 'HTTP版本不受支持(505)'
       };
 
+      // 当 responseType 为 blob 时，错误响应体是 Blob，需要先读取文本再解析 JSON 中的 message
+      const parseServerMessage = async (data: any): Promise<string> => {
+        if (!data) return '';
+        if (typeof data === 'string') {
+          try {
+            const parsed = JSON.parse(data);
+            return typeof parsed?.message === 'string' ? parsed.message : data;
+          } catch {
+            return data;
+          }
+        }
+        if (typeof Blob !== 'undefined' && data instanceof Blob) {
+          try {
+            const text = await data.text();
+            if (!text) return '';
+            try {
+              const parsed = JSON.parse(text);
+              return typeof parsed?.message === 'string' ? parsed.message : text;
+            } catch {
+              return text;
+            }
+          } catch {
+            return '';
+          }
+        }
+        if (typeof data?.message === 'string') return data.message;
+        return '';
+      };
+
       let errorMessage = '';
       if (status) {
+        const serverMessage = await parseServerMessage(error.response?.data);
         // 检查是否是"您有正在进行的诊断任务"错误，如果是则不显示错误提示
-        const serverMessage = error.response?.data?.message;
         if (serverMessage && serverMessage.includes('您有正在进行的诊断任务')) {
           // 这个错误由组件自己处理，不显示全局错误提示
           console.error('请求错误:', error);
@@ -76,6 +105,12 @@ const http: any = new Request({
         // 添加具体错误信息
         if (serverMessage) {
           errorMessage += `: ${serverMessage}`;
+          // 把解析出的服务端错误信息写入 error.message，便于调用方直接提示
+          try {
+            error.message = serverMessage;
+          } catch {
+            // ignore
+          }
         }
 
         // 网络错误特殊处理

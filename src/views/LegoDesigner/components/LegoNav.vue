@@ -194,10 +194,10 @@ import { nextTick } from 'vue';
     }, 500);
     try {
       if (type === 'pdf') {
-        currentExportUrl = '/huajian/pdf/getPdf';
+        currentExportUrl = '/huajian/legoPdf/getPdf';
         await exportLegoPdf(_id.value);
       } else {
-        currentExportUrl = '/huajian/pdf/getPNG';
+        currentExportUrl = '/huajian/legoPdf/getPNG';
         await exportLegoPNG(_id.value);
       }
       clearInterval(timer);

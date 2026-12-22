@@ -9,97 +9,82 @@ const triggerDownload = (blob: any, fileName: any) => {
   saveAs(blob, fileName);
 };
 
-// 生成pdf方法
+// 生成幂等请求号（用于服务端防重复扣费）
+export const createRequestId = () => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+};
+
+// 生成pdf方法（旧版设计器 /pdfPreview）
 export const exportPdf = async (id?: string, height?: string) => {
   const { resumeJsonNewStore } = appStore.useResumeJsonNewStore;
-  const { pageCount } = appStore.useCreateTemplateStore;
   const fileName = resumeJsonNewStore.TITLE;
   const params = {
-    url: `${location.origin}/pdfPreview?id=${id}&&height=${height}`,
-    printBackground: true,
+    scene: 'legacy',
+    resumeId: id,
+    height: height,
+    requestId: createRequestId(),
     timezone: '',
-    margin: '',
-    filename: '',
-    format: 'A4',
-    integralPayGoodsId: id,
-    pageCount: pageCount
+    filename: ''
   };
 
   ElMessage.info('正在生成PDF，请稍等...'); // 提示用户生成中
 
   const pdfData = await getResumePdfAsync(params);
-  if (pdfData.status) {
-    ElMessage.error('网络过慢，请求超时，请重新尝试导出');
-    return;
-  } else {
-    const blob = new Blob([pdfData], { type: 'application/pdf' });
-    triggerDownload(blob, `${fileName}.pdf`);
-    ElMessage.success('下载完成！');
-  }
+  const blob = new Blob([pdfData], { type: 'application/pdf' });
+  triggerDownload(blob, `${fileName}.pdf`);
+  ElMessage.success('下载完成！');
 };
 
-// 生成PNG方法
+// 生成PNG方法（旧版设计器 /pdfPreview）
 export const exportPNG = async (id?: string, height?: string) => {
   const { resumeJsonNewStore } = appStore.useResumeJsonNewStore;
   const fileName = resumeJsonNewStore.TITLE;
   const params = {
-    url: `${location.origin}/pdfPreview?id=${id}&&height=${height}`,
-    format: 'A4',
-    integralPayGoodsId: id
+    scene: 'legacy',
+    resumeId: id,
+    height: height,
+    requestId: createRequestId(),
+    filename: ''
   };
 
   const pngData = await getPNGAsync(params);
-  if (pngData.status) {
-    ElMessage.error('网络过慢，请求超时，请重新尝试导出');
-    return;
-  } else {
-    const blob = new Blob([pngData], { type: 'image/png' });
-    triggerDownload(blob, `${fileName}.png`);
-  }
+  const blob = new Blob([pngData], { type: 'image/png' });
+  triggerDownload(blob, `${fileName}.png`);
 };
 
-// 改版后生成pdf方法
+// 改版后生成pdf方法（新版打印页 /resumePreview）
 export const exportPdfNew = async (id?: string) => {
-  const { HJNewJsonStore, pageCount } = appStore.useCreateTemplateStore;
+  const { HJNewJsonStore } = appStore.useCreateTemplateStore;
   const fileName = HJNewJsonStore.config.title;
   const params = {
-    url: `${location.origin}/resumePreview?type=page&id=${id}`,
-    printBackground: true,
+    scene: 'new',
+    resumeId: id,
+    requestId: createRequestId(),
     timezone: '',
-    margin: '',
-    filename: '',
-    format: 'A4',
-    integralPayGoodsId: id,
-    pageCount: pageCount
+    filename: ''
   };
 
   const pdfData = await getResumePdfAsync(params);
-  if (pdfData.status) {
-    ElMessage.error('网络过慢，请求超时，请重新尝试导出');
-    return;
-  } else {
-    const blob = new Blob([pdfData], { type: 'application/pdf' });
-    triggerDownload(blob, `${fileName}.pdf`);
-  }
+  const blob = new Blob([pdfData], { type: 'application/pdf' });
+  triggerDownload(blob, `${fileName}.pdf`);
 };
 
-// 改版后生成PNG方法
+// 改版后生成PNG方法（新版打印页 /resumePreview）
 export const exportPNGNew = async (id?: string) => {
   const { HJNewJsonStore } = appStore.useCreateTemplateStore;
   const fileName = HJNewJsonStore.config.title;
   const params = {
-    url: `${location.origin}/resumePreview?type=page&id=${id}`,
-    format: 'A4',
-    integralPayGoodsId: id
+    scene: 'new',
+    resumeId: id,
+    requestId: createRequestId(),
+    filename: ''
   };
   const pngData = await getPNGAsync(params);
-  if (pngData.status) {
-    ElMessage.error('网络过慢，请求超时，请重新尝试导出');
-    return;
-  } else {
-    const blob = new Blob([pngData], { type: 'image/png' });
-    triggerDownload(blob, `${fileName}.png`);
-  }
+  const blob = new Blob([pngData], { type: 'image/png' });
+  triggerDownload(blob, `${fileName}.png`);
 };
 
 // 返回预览PDF
