@@ -288,7 +288,6 @@
 
   const fetchAttendanceData = async () => {
     isLoading.value = true;
-    console.log('获取签到数据', moment(currentDate.value).format('YYYY-MM'));
     const { token } = appStore.useTokenStore;
     if (token) {
       const params = {

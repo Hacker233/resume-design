@@ -64,7 +64,6 @@
   };
   // 结束日期改变
   const handleEndDateChange = (value: string) => {
-    console.log('结束日期改变', value);
     emit('handleEndDateChange', value);
     if (value) {
       radioValue.value = '';
@@ -72,7 +71,6 @@
   };
   // 开始日期改变
   const handleStartDateChange = (value: string) => {
-    console.log('开始 日期改变', value);
     emit('handleStartDateChange', value);
   };
 

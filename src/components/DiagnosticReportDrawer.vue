@@ -111,8 +111,6 @@ const parsedDiagnosticData = computed(() => {
     // 如果是字符串，尝试解析为JSON
     if (typeof props.diagnosticData === 'string') {
       const cleaned = cleanJsonString(props.diagnosticData);
-      console.log('[诊断报告] 清理后内容长度:', cleaned.length);
-      console.log('[诊断报告] 内容前200字符:', cleaned.substring(0, 200));
       return JSON.parse(cleaned);
     }
     return props.diagnosticData;

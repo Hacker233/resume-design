@@ -1492,7 +1492,6 @@ const router = createRouter({
 router.beforeEach(async (to, from, next) => {
   const isTemplatePage = location.pathname.endsWith('.html'); // 是否直接访问的html
   // 设置标题、描述、关键词
-  console.log('路由跳转 to:', to);
   if (!isTemplatePage) {
     useHead({
       title: '猫步简历 - ' + ((to.meta.title as string) || title),
@@ -1521,8 +1520,6 @@ router.beforeEach(async (to, from, next) => {
       // 判断该页面是否是管理员才能进入
       const requireAdmin = to.meta.requireAdmin ?? false;
       const requireOrgAdmin = to.meta.requireOrgAdmin ?? false;
-      console.log('requireAdmin', requireAdmin);
-      console.log('requireOrgAdmin', requireOrgAdmin);
       // 是否需要组织管理员权限
       if (requireOrgAdmin || requireAdmin) {
         if (requireOrgAdmin && requireAdmin) {

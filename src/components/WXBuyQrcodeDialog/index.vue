@@ -180,14 +180,12 @@
     const data = await wxtradeQueryAsync(params);
     if (data.data.status === 200) {
       const orderInfo = data.data.data;
-      console.log('订单信息', orderInfo);
       if (orderInfo.code == '0') {
         ElMessage.error('创建订单失败');
         closeDialog();
       } else {
         if (orderInfo.status == '0') {
           // 交易创建，等待买家付款
-          console.log('等待付款');
           return;
         } else if (orderInfo.status == '1') {
           // 支付成功

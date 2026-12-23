@@ -43,7 +43,6 @@
   // 确认修改
   const sureLoading = ref<boolean>(false);
   const submit = () => {
-    console.log('tips', tips.value);
     if (tips.value) {
       localStorage.setItem('readNotice', '1');
     }

@@ -53,7 +53,7 @@ const loadIconfont = () => {
   if (!('__PRERENDER_INJECTED' in window) || !window.__PRERENDER_INJECTED) {
     const script = document.createElement('script');
     script.src = '/static/iconfont/iconfont.js';
-    script.onload = () => console.log('Iconfont loaded successfully');
+    script.onload = () => {};
     script.onerror = () => console.error('Iconfont failed to load');
     document.body.appendChild(script);
   }
@@ -98,7 +98,6 @@ if (!isTemplatePage) {
   app.mount('#app');
   document.getElementById('app').classList.add('vue-mounted'); // 挂载完成后添加类名
 } else {
-  console.log('Template static page detected, skipping Vue mount');
 }
 
 // 确保DOM加载完成后执行

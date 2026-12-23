@@ -34,7 +34,6 @@
   // 改变页时出发
   const handleCurrentChange = (currentPage: number) => {
     if (props.loading) return;
-    console.log('页码改变');
     emit('handleCurrentChange', currentPage);
   };
 

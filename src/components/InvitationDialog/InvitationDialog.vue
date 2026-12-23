@@ -76,7 +76,6 @@
 
   // 弹窗打开回调
   const handleOpen = () => {
-    console.log('弹窗打开回调');
   };
 
   // 获取专属邀请码

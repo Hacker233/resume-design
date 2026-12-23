@@ -106,7 +106,6 @@
         }
       } else {
         sureLoading.value = false;
-        console.log('error submit!', fields);
       }
     });
   };

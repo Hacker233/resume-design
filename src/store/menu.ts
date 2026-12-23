@@ -29,7 +29,6 @@ export const useIndexMenuStore = defineStore('indexMenuStore', () => {
     const data = await getIndexMenuListAsync();
     if (data.status === 200) {
       const treeData = buildTree(data.data);
-      console.log('首页导航菜单', treeData);
       saveIndexMenu(treeData);
     } else {
       ElMessage({
@@ -44,7 +43,6 @@ export const useIndexMenuStore = defineStore('indexMenuStore', () => {
     const data = await getAdminMenuListAsync();
     if (data.data.status === 200) {
       const treeData = buildTree(data.data.data);
-      console.log('首页导航菜单', treeData);
       saveAdminMenu(treeData);
     } else {
       ElMessage({
@@ -59,7 +57,6 @@ export const useIndexMenuStore = defineStore('indexMenuStore', () => {
     const data = await getOrgAdminMenuListAsync();
     if (data.data.status === 200) {
       const treeData = buildTree(data.data.data);
-      console.log('组织管理员管理页菜单', treeData);
       saveOrgAdminMenu(treeData);
     } else {
       ElMessage({

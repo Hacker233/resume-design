@@ -50,7 +50,6 @@
     observer = new ResizeObserver(async (entries: ResizeObserverEntry[]) => {
       for (let entry of entries) {
         height = (entry.target as HTMLElement).offsetHeight;
-        console.log('内容高度发生变化', height);
         emit('contentHeightChange', height);
       }
     });
@@ -76,7 +75,6 @@
         item.layout = 'left';
       });
       resumeJsonNewStore.COMPONENTS = leftList.value.concat(rightList.value);
-      console.log('最新designJsonStore', resumeJsonNewStore.COMPONENTS, leftList.value);
     },
     {
       deep: true
@@ -89,7 +87,6 @@
         item.layout = 'right';
       });
       resumeJsonNewStore.COMPONENTS = leftList.value.concat(rightList.value);
-      console.log('最新designJsonStore', resumeJsonNewStore.COMPONENTS, rightList.value);
     },
     {
       deep: true

@@ -104,7 +104,6 @@
     if (data.status === 200) {
       initCommentList.value = data.data;
       config.comments = formatComment(data.data);
-      console.log('config.comments', config.comments);
     } else {
       ElMessage.error(data.message);
     }
@@ -135,7 +134,6 @@
     finish: (comment: CommentApi) => void,
     closeLoading: () => void
   ) => {
-    console.log('评论提交parentId', parentId);
     const searchRegExp = /&nbsp;/gi;
     const replaceWith = '';
     let contentFilter = content.replace(searchRegExp, replaceWith);
@@ -218,7 +216,6 @@
 
   //举报用户
   const report = (id: number, finish: () => void) => {
-    console.log(id);
     setTimeout(() => {
       finish();
       alert(`举报成功: ${id}`);
@@ -301,8 +298,6 @@
       }
     });
 
-    console.log('一级评论', parentCommentList);
-    console.log('子评论', childCommentList);
     for (let i = 0; i < childCommentList.length; i++) {
       const parentId = childCommentList[i].parentId;
       for (let j = 0; j < parentCommentList.length; j++) {
@@ -314,8 +309,6 @@
         }
       }
     }
-
-    console.log('最终结果', parentCommentList);
 
     return parentCommentList;
   };
