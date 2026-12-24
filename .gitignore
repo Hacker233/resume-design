@@ -8,9 +8,15 @@ pnpm-debug.log*
 lerna-debug.log*
 
 dist.zip
+dist*.zip
 node_modules
 dist
 dist-ssr
+.temp
+certs
+deploy/web.env
+deploy/web.env.local
+deploy/server-assets/
 certs/fullchain.crt
 certs/private.pem
 certs/maobucv.crt

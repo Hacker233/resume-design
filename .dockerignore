@@ -1,0 +1,21 @@
+# 依赖和构建产物不进入 Docker 构建上下文
+node_modules
+dist
+dist-ssr
+dist.zip
+*.zip
+.git
+.gitignore
+.github
+.husky
+.vscode
+.idea
+.temp
+certs
+*.log
+deploy/web.env
+deploy/server-assets
+deploy/README.md
+deploy/docs
+tools
+nav

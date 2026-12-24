@@ -9,7 +9,6 @@ import path from 'path';
 import chrome from 'puppeteer';
 import express from 'express';
 // import serveStatic from 'serve-static';
-import prerender from 'vite-plugin-prerender';
 import templates from './public/static/templates.json';
 
 const fs = require('fs');
@@ -195,10 +194,11 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
                 timeout: 60000
               });
 
-              // 获取处理后的HTML
-              const sitemapHtml = await sitemapPage.evaluate(
-                () => document.documentElement.outerHTML
-              );
+              // 获取处理后的HTML（移除预渲染期间产生的临时消息提示）
+              const sitemapHtml = await sitemapPage.evaluate(() => {
+                document.querySelectorAll('.el-message').forEach((el) => el.remove());
+                return document.documentElement.outerHTML;
+              });
 
               // 插入 native-events.js 脚本
               const sitemapInjectedScriptTag = '<script src="/static/native-events.js"></script>';
@@ -262,8 +262,11 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
                   timeout: 60000
                 });
 
-                // 获取处理后的HTML
-                const html = await page.evaluate(() => document.documentElement.outerHTML);
+                // 获取处理后的HTML（移除预渲染期间产生的临时消息提示）
+                const html = await page.evaluate(() => {
+                  document.querySelectorAll('.el-message').forEach((el) => el.remove());
+                  return document.documentElement.outerHTML;
+                });
 
                 // 插入 native-events.js 脚本
                 const injectedScriptTag = '<script src="/static/native-events.js"></script>';
@@ -351,61 +354,125 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
                 await page.close();
               }
             }
-          } catch (err) {
-            console.error('Prerender failed:', err);
-          } finally {
-            await browser.close();
-            server.close(() => {
-              console.log('Prerender server closed');
-            });
-          }
-        }
-      },
-      // ✅ prerender 插件
-      prerender({
-        staticDir: path.resolve(__dirname, VITE_OUTPUT_DIR),
-        routes: ['/'],
-        postProcess: (context) => {
-          const dataPath = path.resolve(__dirname, '.temp/prerender-data.json');
 
-          if (!context || !context.html) {
-            console.warn('⚠️ context.html 不存在，可能未正确渲染');
-            return context;
-          }
-
-          // 只对根路由 / 进行替换
-          if (context.route === '/') {
+            // 首页预渲染：统一使用项目依赖的现代 Puppeteer（与模板页同一浏览器），
+            // 不再使用 vite-plugin-prerender 自带的老 puppeteer@1.20，避免 Docker 中
+            // 旧协议驱动 Alpine 新版 Chromium 导致接口请求失败、页面残留 Network Error。
+            // 必须在模板页渲染并保存完成后再写回 index.html，避免模板页 SPA fallback
+            // 读取到首页预渲染产生的临时 DOM 节点。
+            console.log('Prerendering homepage...');
+            const indexPath = path.join(outputPath, 'index.html');
+            const baseIndexHtml = fs.readFileSync(indexPath, 'utf-8');
+            const dataPath = path.resolve(__dirname, '.temp/prerender-data.json');
+            let footerHtml = '';
             if (fs.existsSync(dataPath)) {
               try {
                 const data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
-                // 尝试替换占位符
-                if (context.html.includes('<div id="footer"></div>')) {
-                  context.html = context.html.replace(
-                    '<div id="footer"></div>',
-                    `${data.FOOTER_HTML}`
-                  );
-                } else if (context.html.includes('<div class="global-footer-box"')) {
-                  // 如果占位符已被替换，尝试替换整个footer部分
-                  context.html = context.html.replace(
-                    /<div class="global-footer-box"[^>]*>[\s\S]*?<\/div>/,
-                    `${data.FOOTER_HTML}`
-                  );
-                }
-                return context;
+                footerHtml = data.FOOTER_HTML || '';
               } catch (err) {
-                console.error('❌ 解析 prerender-data.json 失败:', err);
-                return context;
+                console.warn('Failed to parse prerender-data.json:', err);
               }
-            } else {
-              console.warn('⚠️ prerender-data.json 不存在于 .temp/，请检查是否成功生成');
-              return context;
             }
-          }
 
-          // 非根路由，原样返回不做处理
-          return context;
+            let homeHtml = '';
+            const homePage = await browser.newPage();
+            try {
+              await homePage.setRequestInterception(true);
+              homePage.on('request', (request) => {
+                if (request.url().includes('iconfont.js')) {
+                  request.abort();
+                } else {
+                  request.continue();
+                }
+              });
+              await homePage.setViewport({
+                width: 1920,
+                height: 1080,
+                deviceScaleFactor: 1,
+                isMobile: false,
+                hasTouch: false,
+                isLandscape: false
+              });
+              await homePage.goto('http://localhost:5137/', {
+                waitUntil: 'networkidle0',
+                timeout: 60000
+              });
+              await homePage
+                .waitForFunction(
+                  () =>
+                    document.querySelectorAll('.friend-links-list .friend-link').length > 0,
+                  { timeout: 10000 }
+                )
+                .catch(() => console.warn('Homepage friend links not detected before timeout'));
+              homeHtml = await homePage.evaluate(() => {
+                document.querySelectorAll('.el-message').forEach((el) => el.remove());
+                return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+              });
+            } catch (err) {
+              console.error('Error prerendering homepage:', err);
+            } finally {
+              await homePage.close();
+            }
+
+            const hasHomeFriendLinks =
+              /class="[^"]*friend-link/.test(homeHtml) || homeHtml.includes('links-box');
+            if (!homeHtml || !hasHomeFriendLinks || homeHtml.includes('Network Error')) {
+              if (footerHtml && baseIndexHtml.includes('<div id="footer"></div>')) {
+                homeHtml = baseIndexHtml.replace('<div id="footer"></div>', footerHtml);
+                console.warn(
+                  'Homepage prerender fallback: injected static FOOTER_HTML into index.html'
+                );
+              } else if (baseIndexHtml && !hasHomeFriendLinks) {
+                homeHtml = baseIndexHtml;
+                console.warn('Homepage prerender fallback: using base index.html');
+              }
+            }
+            fs.writeFileSync(indexPath, homeHtml, 'utf-8');
+            console.log('Homepage prerendered successfully');
+
+            // 构建产物校验：任何一项不通过都直接让构建失败，避免发布残缺或带错误提示的页面
+            const problems: string[] = [];
+            if (!homeHtml.includes('friend-link') && !homeHtml.includes('links-box')) {
+              problems.push('index.html 缺少友链');
+            }
+            if (homeHtml.includes('Network Error') || homeHtml.includes('el-message--error')) {
+              problems.push('index.html 含预渲染错误提示');
+            }
+            const generatedTemplates = fs
+              .readdirSync(templateDir)
+              .filter((name) => /^template-\d+\.html$/.test(name));
+            for (const name of generatedTemplates) {
+              const templateHtml = fs.readFileSync(path.join(templateDir, name), 'utf-8');
+              if (!templateHtml.includes('friend-link')) problems.push(`${name} 缺少友链`);
+              if (!templateHtml.includes('data-template-id')) problems.push(`${name} 缺少简历内容`);
+              if (
+                templateHtml.includes('Network Error') ||
+                templateHtml.includes('el-message--error')
+              ) {
+                problems.push(`${name} 含预渲染错误提示`);
+              }
+              if (problems.length >= 10) break;
+            }
+            if (problems.length) {
+              throw new Error(`Prerender validation failed: ${problems.join('; ')}`);
+            }
+            console.log(
+              `Prerender validation passed (${generatedTemplates.length} templates, homepage with friend links)`
+            );
+          } catch (err) {
+            console.error('Prerender failed:', err);
+            throw err;
+          } finally {
+            await browser.close();
+            await new Promise<void>((resolve) => {
+              server.close(() => {
+                console.log('Prerender server closed');
+                resolve();
+              });
+            });
+          }
         }
-      })
+      }
     ],
     esbuild: {
       logOverride: { 'this-is-undefined-in-esm': 'silent' }

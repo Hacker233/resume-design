@@ -1,0 +1,30 @@
+# 猫步简历前端（Nginx 静态站点）部署编排
+# 启动：docker compose -f docker-compose.yml --env-file web.env up -d
+# 镜像来自阿里云 ACR，Nginx 配置和证书继续使用服务器上已有文件（不覆盖、不删除）
+
+services:
+  web:
+    image: ${ACR_REGISTRY:?请在 web.env 中设置 ACR_REGISTRY}/${ACR_NAMESPACE:?请在 web.env 中设置 ACR_NAMESPACE}/${ACR_REPOSITORY:?请在 web.env 中设置 ACR_REPOSITORY}:${IMAGE_TAG:-latest}
+    container_name: resume-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_HTTP_PORT:-80}:80"
+      - "${WEB_HTTPS_PORT:-443}:443"
+    volumes:
+      - ${WEB_NGINX_CONF:-/www/wwwroot/resume-design/nginx-nav.conf}:/etc/nginx/nginx.conf:ro
+      - ${WEB_SSL_DIR:-/www/wwwroot/resume-design/certs}:/etc/nginx/ssl:ro
+      - ${WEB_NAV_SSL_DIR:-/www/wwwroot/resume-design/nav/certs}:/etc/nginx/nav/ssl:ro
+      - ${WEB_TOOLS_CERT_DIR:-/www/wwwroot/resume-design/tools/certs}:/etc/nginx/tools/ssl:ro
+      - ${WEB_TOOLS_DIST_DIR:-/www/wwwroot/resume-design/tools/dist}:/usr/share/nginx/html/tools:ro
+      - ${WEB_ONENAV_SSL_DIR:-/www/wwwroot/resume-design/onenav/certs}:/etc/nginx/onenav/ssl:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# 说明：
+# - 容器名固定为 resume-web，和旧部署保持一致；只替换容器，不动 nginx 配置、证书和 tools/nav 数据
+# - 如果服务器实际使用 nginx.conf（非 nginx-nav.conf），在 web.env 中把 WEB_NGINX_CONF 改成
+#   /www/wwwroot/resume-design/nginx.conf，并按实际证书目录调整 WEB_SSL_DIR 等路径
+# - 不会启动/删除旧的 twonav 容器；只管理 resume-web 前端容器

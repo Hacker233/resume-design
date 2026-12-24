@@ -203,10 +203,18 @@ pnpm dev
 
 进入项目目录，执行命令：
 
-```
+```bash
+pnpm install
 pnpm build
 ```
-将生成的dist上传至服务器，采用nginx部署即可。
+
+`pnpm build` 等同于 `build:ssr`：会生成模板列表数据、请求线上接口生成预渲染数据，并用 Puppeteer 预渲染模板页和 sitemap（需要本机有 Chromium/Chrome，并能够访问 `https://maobucv.com`）。只想要纯 SPA 产物时可以用 `pnpm build:spa`。
+
+生产环境推荐使用 Docker 部署（前端镜像推送到阿里云 ACR，`resume-web` 容器运行 Nginx），部署步骤、一键脚本和回滚说明见 [deploy/README.md](./deploy/README.md)：
+
+```bash
+npm run deploy
+```
 
 # 🧱 项目结构说明
 

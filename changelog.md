@@ -1,5 +1,27 @@
 # 更新日志
 
+## [2.6.5] - 2026.12.24
+### 新增
+* 新增 `deploy/` 前端 Docker 部署目录：多阶段 `Dockerfile`（`node:22-alpine` + pnpm + Chromium 执行 `build:ssr`，运行阶段 `nginx:alpine`）、`docker-compose.yml`（容器 `resume-web`，只读挂载服务器已有 Nginx 配置/证书/nav/tools）、`web.env.example`、`deploy.sh`、`deploy-remote-build.sh`
+* 新增 `npm run deploy` 交互式前端部署菜单和 `deploy:build`、`deploy:remote`、`deploy:remote-build`、`deploy:status`、`deploy:rollback`、`deploy:clean`、`deploy:init` 命令
+* 新增菜单 12「本地构建一键部署」和 `npm run deploy:local` 命令：本机执行 `pnpm run build:ssr`，校验 `dist/index.html`/`dist/template` 后用 `deploy/Dockerfile.dist` 打包 `dist` 镜像并推送 ACR、远程部署；检测到预渲染残留错误提示或模板缺失时自动中止，避免发布异常页面
+* 支持一键构建 `build:ssr` 镜像并推送到 ACR 新仓库 `<命名空间>/maobu-front`、上传部署文件、远程启动 `resume-web`、健康检查、旧容器冲突自动重命名、镜像版本回滚、Docker 垃圾清理、服务器源码构建和 SSH 免密登录配置
+* 自动复用旧 `resume-web` 容器的 Nginx 配置/证书/tools/nav/onenav 挂载路径（`docker inspect` 读取 Mounts 并写回 `web.env`），服务器无需提前配置这些路径，简化部署准备
+* 新增全新服务器/清空重装初始化文件上传：本地 `deploy/server-assets/` 保存 `nginx-nav.conf`、`certs`、`nav/certs`、`tools/certs`、`tools/dist`、`onenav/certs`；部署预检查发现服务器缺少这些文件时会询问并自动打包上传到 `/www/wwwroot/resume-design`；`docker-compose.yml` 增加 `onenav/certs`（joblife.cn 证书）挂载
+* 新增 `deploy/README.md` 前端部署文档
+
+### 优化
+* 修复 `package.json` 缺少 `build` 脚本的问题：新增 `"build": "npm run build:ssr"`，同时把 `deploy` 脚本改为调用前端部署 CLI
+* 清理前端项目中不再需要的文件：移除旧 `Dockerfile`、`Dockerfile.php`、`php-fpm.conf`、`docker-compose.yml`、`docker-compose-nav.yml`、`nginx.conf`、`nginx-nav.conf`（已由 `deploy/` 与服务器 `server-assets` 取代）、44MB 的 `dist.zip` 和 `dist1222备份.zip`、旧 `.temp/prerender-data.json`、空的 `certs` 占位证书、旧的 GitHub Actions 部署 workflow（main.yml / develop.yml）
+* `.gitignore` 增加 `.temp`、`certs`、`dist*.zip`、`deploy/web.env`、`deploy/server-assets/` 排除；README 构建说明更新为 build:ssr 并链接 `deploy/README.md`
+* 重写 `deploy/README.md` 为小白版前端部署文档：按“谁在哪里、服务器准备、首次部署、清空重装、更新、回滚、清理、SSH 免密、常见问题、命令速查”分步说明，并补充 `onenav/certs` 挂载与 `server-assets` 自动上传流程
+* 开源适配：部署文档/示例中的个人服务器 IP、ACR 实例地址、账号等改为占位符；新增 `deploy/server-assets.example/`（简化 Nginx 配置示例与说明）；部署前若 `web.env` 缺失或仍有占位符，CLI 会明确列出缺少项并提示用菜单 7 配置向导
+* 修复前端 Dockerfile 在 Alpine 新版本中 `apk add chromium` 触发 `gtk+3.0` 报错 `Error loading shared library libXau.so.6 / libmd.so.0` 的问题：显式增加安装 `libxau`、`libxdmcp`、`libmd`
+* 修复 Linux 大小写敏感导致的 `build:ssr` 失败：`ResumeFunctionIntroduce.vue` 引用 `aiedit.svg` 但仓库文件名为 `AIedit.svg`，已将图片重命名为 `aiedit.svg`
+* 修复服务器 `deploy/server-assets/` 文件缺失或被误创建为目录时的恢复逻辑：上传初始化文件前自动清理同名目录再解压；服务器预检不再把宿主机源文件已丢失的旧 `resume-web` 挂载当作可用，并明确提示需恢复的路径
+* 修复前端容器在部分服务器上启动报 `nginx: [crit] pwrite() "/run/nginx.pid" failed (1: Operation not permitted)` 的问题：运行阶段基础镜像由浮动 `nginx:alpine` 改为固定 Debian 版 `nginx:1.31.11`（与旧版可用镜像一致，规避 nginx Alpine 1.31.x 的已知 pid 写入缺陷）
+* 前端 `version` 更新为 `2.6.5`，描述更新为猫步简历前端项目说明
+
 ## [2.6.4] - 2026.4.20
 ### 优化
 * 签到弹窗优化

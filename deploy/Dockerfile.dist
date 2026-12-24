@@ -1,0 +1,11 @@
+# 使用本地 `pnpm build:ssr` 产物构建运行镜像（不在 Docker 内重新构建/预渲染）
+# 固定 Debian 版 nginx 1.31.11，规避 Alpine 版 nginx 1.31.x 的 pid 写入启动缺陷
+FROM nginx:1.31.11
+
+COPY dist /usr/share/nginx/html
+
+RUN if [ -d /usr/share/nginx/html/template ]; then chmod -R 755 /usr/share/nginx/html/template; fi
+
+EXPOSE 80 443
+
+CMD ["nginx", "-g", "daemon off;"]
