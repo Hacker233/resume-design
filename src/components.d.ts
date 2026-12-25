@@ -137,7 +137,6 @@ declare module 'vue' {
     SkeletonCard: typeof import('./components/SkeletonCard/SkeletonCard.vue')['default']
     SkillSpecialtiesCom: typeof import('./components/ModelComs/SkillSpecialtiesCom.vue')['default']
     SvgIcon: typeof import('./components/SvgIcon/SvgIcon.vue')['default']
-    TemplateCard: typeof import('./components/TemplateCard/TemplateCard.vue')['default']
     TemplateCardNew: typeof import('./components/TemplateCardNew/TemplateCardNew.vue')['default']
     TipJsonDialog: typeof import('./components/TipJsonDialog/TipJsonDialog.vue')['default']
     UserInfo: typeof import('./components/packages/components/comment/src/user-info.vue')['default']

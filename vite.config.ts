@@ -167,19 +167,102 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
               fs.mkdirSync(templateDir, { recursive: true });
             }
 
+            // 预渲染期间所有页面共享这些接口的响应结果，避免 110 个模板页重复请求触发后端
+            // 每 IP 每分钟 500 次的限流；访问量统计接口在预渲染时直接返回成功，避免虚增浏览量。
+            const PRERENDER_SKIPPED_API_PATHS = new Set(['/huajian/common/addWebsiteViews']);
+            const PRERENDER_CACHEABLE_API_PATHS = new Set([
+              '/huajian/common/getWebsiteConfig',
+              '/huajian/common/templateList',
+              '/huajian/common/getVXQunListUnauth',
+              '/huajian/common/getLinksList',
+              '/huajian/common/getIndexMenuList',
+              '/huajian/common/getTodayAttendancePersonTotal',
+              '/huajian/common/getMembershipConfigsByUser'
+            ]);
+            const prerenderApiCache = new Map<string, { body: string; contentType: string }>();
+            const getUrlPathname = (url: string) => {
+              try {
+                return new URL(url).pathname;
+              } catch {
+                return '';
+              }
+            };
+            const isPrerenderSkippedApi = (url: string) =>
+              PRERENDER_SKIPPED_API_PATHS.has(getUrlPathname(url));
+            const isPrerenderCacheableApi = (url: string) =>
+              PRERENDER_CACHEABLE_API_PATHS.has(getUrlPathname(url));
+
+            const buildCorsHeaders = (request: import('puppeteer').HTTPRequest, contentType: string) => {
+              const origin = request.headers()['origin'] || baseUrl;
+              return {
+                'Access-Control-Allow-Origin': origin,
+                'Access-Control-Allow-Credentials': 'true',
+                'Content-Type': contentType,
+                'Cache-Control': 'no-store'
+              };
+            };
+
+            const attachPrerenderRequestInterception = async (page: import('puppeteer').Page) => {
+              await page.setRequestInterception(true);
+              page.on('request', (request) => {
+                const url = request.url();
+                if (url.includes('iconfont.js')) {
+                  request.abort().catch(() => {});
+                  return;
+                }
+                if (isPrerenderSkippedApi(url)) {
+                  request
+                    .respond({
+                      status: 200,
+                      headers: buildCorsHeaders(request, 'application/json; charset=utf-8'),
+                      body: JSON.stringify({ status: 200, message: '查询成功', data: null })
+                    })
+                    .catch(() => {});
+                  return;
+                }
+                if (request.method() === 'GET' && isPrerenderCacheableApi(url)) {
+                  const cached = prerenderApiCache.get(url);
+                  if (cached) {
+                    request
+                      .respond({
+                        status: 200,
+                        headers: buildCorsHeaders(request, cached.contentType),
+                        body: cached.body
+                      })
+                      .catch(() => {});
+                    return;
+                  }
+                }
+                request.continue().catch(() => {});
+              });
+              page.on('response', (response) => {
+                const url = response.url();
+                if (
+                  response.status() !== 200 ||
+                  !isPrerenderCacheableApi(url) ||
+                  prerenderApiCache.has(url)
+                ) {
+                  return;
+                }
+                response
+                  .text()
+                  .then((body) => {
+                    if (!prerenderApiCache.has(url)) {
+                      const contentType =
+                        response.headers()['content-type'] || 'application/json; charset=utf-8';
+                      prerenderApiCache.set(url, { body, contentType });
+                    }
+                  })
+                  .catch(() => {});
+              });
+            };
+
             // ============= 新增的sitemap预渲染部分 =============
             console.log('Prerendering sitemap page...');
             const sitemapPage = await browser!.newPage();
 
-            // 设置拦截规则（与现有逻辑一致）
-            await sitemapPage.setRequestInterception(true);
-            sitemapPage.on('request', (request) => {
-              if (request.url().includes('iconfont.js')) {
-                request.abort();
-              } else {
-                request.continue();
-              }
-            });
+            // 设置请求拦截、缓存与预渲染跳过规则
+            await attachPrerenderRequestInterception(sitemapPage);
 
             // 设置视口（与现有逻辑一致）
             await sitemapPage.setViewport({
@@ -257,15 +340,8 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
               for (let attempt = 1; attempt <= maxAttempts; attempt++) {
                 const page = await browser!.newPage();
                 try {
-                  // 设置拦截规则
-                  await page.setRequestInterception(true);
-                  page.on('request', (request) => {
-                    if (request.url().includes('iconfont.js')) {
-                      request.abort();
-                    } else {
-                      request.continue();
-                    }
-                  });
+                  // 设置请求拦截、缓存与预渲染跳过规则
+                  await attachPrerenderRequestInterception(page);
 
                   // 设置视口为常见的桌面端尺寸（推荐）
                   await page.setViewport({
@@ -447,14 +523,7 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
             let homeHtml = '';
             const homePage = await browser!.newPage();
             try {
-              await homePage.setRequestInterception(true);
-              homePage.on('request', (request) => {
-                if (request.url().includes('iconfont.js')) {
-                  request.abort();
-                } else {
-                  request.continue();
-                }
-              });
+              await attachPrerenderRequestInterception(homePage);
               await homePage.setViewport({
                 width: 1920,
                 height: 1080,

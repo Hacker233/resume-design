@@ -6,10 +6,8 @@ import { getOrgAdminPermissionAsync, getUserPermissionAsync } from '@/http/api/u
 import { title, description, keywords } from '@/config/seo';
 import { useHead } from '@vueuse/head';
 
-const Designer = () => import('@/views/designer/index.vue');
 const DesignResume = () => import('@/views/designerResume/index.vue');
 const Index = () => import('@/views/index/index.vue');
-const Custom = () => import('@/views/custom/index.vue');
 const CreateTemplate = () => import('@/views/createTemplate/designer/index.vue'); // 创建模板
 const EmailVerify = () => import('@/views/emailVerify/index.vue');
 const ForgetPassword = () => import('@/views/forgetPassword/index.vue');
@@ -24,23 +22,17 @@ const AiGenerateLogs = () => import('@/views/person/aiGenerateLogs/index.vue');
 const PdfPreview = () => import('@/views/PdfPreview/index.vue'); // 老版本简历预览界面
 const ResumePreview = () => import('@/views/createTemplate/previewer/index.vue');
 const OutResumePreview = () => import('@/views/createTemplate/outPreviewer/index.vue');
-const Template = () => import('@/views/template/index.vue');
 const Resume = () => import('@/views/resumeList/index.vue');
 const ResumeContent = () => import('@/views/resumeContent/index.vue');
 const Word = () => import('@/views/word/index.vue');
 const WordPreview = () => import('@/views/wordPreview/index.vue');
 const PPT = () => import('@/views/ppt/index.vue');
 const PPTPreview = () => import('@/views/pptPreview/index.vue');
-const MyContribute = () => import('@/views/person/myContribute/index.vue');
 const PersonIntegral = () => import('@/views/person/integralDetail/index.vue');
 const OnlinePreview = () => import('@/views/onlinePreview/index.vue');
 const MyOnlineResume = () => import('@/views/person/onlineResume/index.vue');
-const LegoCreate = () => import('@/views/person/legoCreate/index.vue');
 const WebCode = () => import('@/views/webCode/index.vue');
 const OrgSettled = () => import('@/views/orgSettled/index.vue');
-const LegoDesigner = () => import('@/views/LegoDesigner/index.vue');
-const PostWorkSuccess = () => import('@/views/LegoDesigner/postWordSuccess/index.vue');
-const LegoTemplateList = () => import('@/views/legoTemplateList/index.vue');
 const LegoPrintPdfPreview = () =>
   import('@/views/LegoDesigner/render/LegoPrintPdfPreview/index.vue');
 // 软件分享
@@ -154,15 +146,7 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: '/designer',
-    name: 'Designer',
-    meta: {
-      title: '设计',
-      keepAlive: true,
-      isShowComNav: false,
-      requireLogin: true,
-      requireAdmin: false
-    },
-    component: Designer
+    redirect: '/resume'
   },
   {
     path: '/designResume/:id',
@@ -178,15 +162,7 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: '/legoDesigner',
-    name: 'LegoDesigner',
-    meta: {
-      title: '积木搭建',
-      keepAlive: true,
-      isShowComNav: false,
-      requireLogin: true,
-      requireAdmin: false
-    },
-    component: LegoDesigner
+    redirect: '/resume'
   },
   {
     path: '/legoPrintPdfPreview',
@@ -202,39 +178,15 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: '/legoTemplateList',
-    name: 'LegoTemplateList',
-    meta: {
-      title: '积木模板',
-      keepAlive: true,
-      isShowComNav: true,
-      requireLogin: false,
-      requireAdmin: false
-    },
-    component: LegoTemplateList
+    redirect: '/resume'
   },
   {
     path: '/postWorkSuccess',
-    name: 'PostWorkSuccess',
-    meta: {
-      title: '作品发布成功',
-      keepAlive: true,
-      isShowComNav: true,
-      requireLogin: true,
-      requireAdmin: false
-    },
-    component: PostWorkSuccess
+    redirect: '/resume'
   },
   {
     path: '/custom',
-    name: 'Custom',
-    meta: {
-      title: '创建模版',
-      keepAlive: true,
-      isShowComNav: false,
-      requireLogin: true,
-      requireAdmin: false
-    },
-    component: Custom
+    redirect: '/resume'
   },
   {
     path: '/createTemplate',
@@ -323,15 +275,7 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: '/template',
-    name: 'Template',
-    meta: {
-      title: '模板列表',
-      keepAlive: true,
-      isShowComNav: true,
-      requireLogin: false,
-      requireAdmin: false
-    },
-    component: Template
+    redirect: '/resume'
   },
   {
     path: '/resume',
@@ -689,16 +633,7 @@ const routes: Array<RouteRecordRaw> = [
       },
       {
         path: 'legoCreate',
-        name: 'LegoCreate',
-        meta: {
-          title: '积木创作',
-          keepAlive: true,
-          isShowComNav: true,
-          requireLogin: true,
-          showTitle: false,
-          requireAdmin: false
-        },
-        component: LegoCreate
+        redirect: '/person/myResume'
       },
       {
         path: 'myResume',
@@ -751,19 +686,6 @@ const routes: Array<RouteRecordRaw> = [
           requireAdmin: false
         },
         component: MyOnlineResume
-      },
-      {
-        path: 'myContribute',
-        name: 'MyContribute',
-        meta: {
-          title: '我的贡献',
-          keepAlive: true,
-          isShowComNav: true,
-          requireLogin: true,
-          showTitle: false,
-          requireAdmin: false
-        },
-        component: MyContribute
       },
       {
         path: 'exportRecords',

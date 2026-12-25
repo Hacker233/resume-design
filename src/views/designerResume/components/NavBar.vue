@@ -180,7 +180,7 @@
   import { Delete } from '@element-plus/icons-vue';
   import 'element-plus/es/components/message-box/style/index';
   import { storeToRefs } from 'pinia';
-  import DownloadDialog from '../../designer/components/DownloadDialog.vue';
+  import DownloadDialog from './DownloadDialog.vue';
   import { getIntegralPayNumber } from '@/views/LegoDesigner/utils/common';
   import { debounce } from 'lodash';
   import { saveDraftAsync, getVersionHistoryAsync, rollbackVersionAsync, clearVersionHistoryAsync } from '@/http/api/createTemplate';
@@ -300,11 +300,6 @@
   const returnPage = () => {
     router.go(-1);
   };
-
-  // 跳转至旧版本
-  // const toOld = () => {
-  //   router.push('/template');
-  // };
 
   // 更改标题
   const titleIpf = ref<any>(null);

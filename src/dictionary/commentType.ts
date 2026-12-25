@@ -1,7 +1,7 @@
 export const commentType: any = {
   resumeOnline: {
     label: '在线制作',
-    path: '/designer'
+    path: '/pdfPreview'
   },
   resumeTemplate: {
     label: '简历模板',
@@ -21,7 +21,7 @@ export const commentType: any = {
   },
   legoTemplate: {
     label: '积木制作',
-    path: '/legoDesigner'
+    path: '/resume'
   },
   website: {
     label: '网站分享',

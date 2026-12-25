@@ -1,503 +1,737 @@
-<p align=center><img width="200" src="https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/1c77fe2bae044429836b37aa9326f523~tplv-k3u1fbpfcp-watermark.image?" alt="logo.png"  /></p>
-<p align="center">
-    <a href="https://v3.vuejs.org/" target="_blank">
-        <img src="https://p3-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/dd8e303d325340d6b23253e945508489~tplv-k3u1fbpfcp-zoom-1.image" alt="vue">
-    </a>
-    <a href="https://element-plus.gitee.io/#/zh-CN/component/changelog" target="_blank">
-        <img src="https://p3-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/9bf22ec28f13427ea1a4609ebbf12a4e~tplv-k3u1fbpfcp-zoom-1.image" alt="element plus">
-    </a>
-    <a href="https://www.tslang.cn/" target="_blank">
-        <img src="https://p3-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/f95af82839104c3289be30584bfdce6b~tplv-k3u1fbpfcp-zoom-1.image" alt="typescript">
-    </a>
-    <a href="https://vitejs.dev/" target="_blank">
-        <img src="https://p3-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/229345a011dd47c3a183217ddf008c97~tplv-k3u1fbpfcp-zoom-1.image" alt="vite">
-    </a>
-    <a href="https://pinia.vuejs.org/" target="_blank">
-        <img src="https://p3-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/ca7fe134db464470aacb3248d571573e~tplv-k3u1fbpfcp-zoom-1.image" alt="vite">
-    </a>
-    <a href="https://pinia.vuejs.org/" target="_blank">
-        <img src="https://p3-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/bb8ab71737fb4b8daaf26a910462f689~tplv-k3u1fbpfcp-zoom-1.image" alt="vite">
-    </a>
-    <a href="https://opensource.org/licenses/MIT">
-        <img src="https://p3-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/78fa8d73d585476fab0094f9d93a553b~tplv-k3u1fbpfcp-zoom-1.image" alt="License">
-    </a>
-</p>
+<p align=center><img width="200" src="https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/1c77fe2bae044429836b37aa9326f523~tplv-k3u1fbpfcp-watermark.image?" alt="猫步简历 Logo" /></p>
 
 <h1 align="center">猫步简历</h1>
-<h2 align="center">一款开源免费简历制作神器</h2>
+<h2 align="center">一款开源免费、AI 驱动的在线简历制作神器</h2>
 
-<p align="center"><b>基于Vue3 + TypeScript + Vite + Element-plus + pinia实现</b></p>
+<p align="center"><b>基于 Vue 3 + TypeScript + Vite + Element Plus + Pinia 实现</b></p>
 
-**在线地址：[https://maobucv.com](https://maobucv.com/)**
+<p align="center">
+  <img src="https://img.shields.io/badge/Vue-3.5+-42b883?logo=vue.js&logoColor=white" alt="Vue">
+  <img src="https://img.shields.io/badge/Vite-7.x-646CFF?logo=vite&logoColor=white" alt="Vite">
+  <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Element%20Plus-2.x-409EFF?logo=elementplus&logoColor=white" alt="Element Plus">
+  <img src="https://img.shields.io/badge/Pinia-2.x-ffd859?logo=pinia&logoColor=black" alt="Pinia">
+  <img src="https://img.shields.io/badge/Node.js-20.19%2B%20%7C%2022-339933?logo=node.js&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License">
+  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs Welcome">
+</p>
 
+<p align="center">
+  <a href="https://maobucv.com/"><b>🌐 在线体验</b></a> |
+  <a href="https://github.com/Hacker233/resume-design/issues"><b>🐛 问题反馈</b></a> |
+  <a href="./deploy/README.md"><b>🚀 部署指南</b></a> |
+  <a href="./changelog.md"><b>📝 更新日志</b></a>
+</p>
+
+> 如果这个项目对你有帮助，欢迎点一个 ⭐ Star 支持，也欢迎提交 PR / Issue 一起完善猫步简历。
 
 # 目录
+
 - [目录](#目录)
 - [🚀 项目简介](#-项目简介)
-- [🤼 功能介绍](#-功能介绍)
+- [✨ 核心亮点与功能](#-核心亮点与功能)
 - [🎇 项目演示截图](#-项目演示截图)
-- [🐶 技术栈介绍](#-技术栈介绍)
-- [🏊 如何使用](#-如何使用)
+- [🧭 页面与路由](#-页面与路由)
+  - [核心页面](#核心页面)
+  - [旧版入口重定向](#旧版入口重定向)
+  - [其它页面](#其它页面)
+- [🐶 技术栈](#-技术栈)
+- [🏊 快速开始](#-快速开始)
+  - [环境要求](#环境要求)
   - [拉取项目](#拉取项目)
   - [安装项目依赖](#安装项目依赖)
-  - [项目配置](#项目配置)
+  - [环境变量配置](#环境变量配置)
   - [运行项目](#运行项目)
-  - [构建项目](#构建项目)
+  - [构建模式](#构建模式)
+- [⚙️ 构建与预渲染](#-构建与预渲染)
+  - [构建流程](#构建流程)
+  - [npm scripts 一览](#npm-scripts-一览)
+  - [预渲染与 SEO](#预渲染与-seo)
+  - [构建产物检查](#构建产物检查)
 - [🧱 项目结构说明](#-项目结构说明)
-- [🐨 在线制作设计器](#-在线制作设计器)
+- [🐨 在线简历设计器](#-在线简历设计器)
   - [设计器简介](#设计器简介)
-  - [特点描述](#特点描述)
-  - [模板开发](#模板开发)
-  - [组件开发相关目录](#组件开发相关目录)
-- [🐔 积木制作设计器](#-积木制作设计器)
-  - [设计器简介](#设计器简介-1)
-  - [特点描述](#特点描述-1)
-  - [模板开发](#模板开发-1)
-  - [物料组件开发](#物料组件开发)
-  - [设计器应用于其他项目](#设计器应用于其他项目)
-- [🙉 项目代码提交说明](#-项目代码提交说明)
+  - [目录与数据流](#目录与数据流)
+  - [模板与主题开发](#模板与主题开发)
+- [🧩 积木渲染与兼容能力](#-积木渲染与兼容能力)
+  - [保留模块](#保留模块)
+  - [后台管理与预览](#后台管理与预览)
+  - [兼容注意事项](#兼容注意事项)
+- [🗑️ 旧版设计器清理说明](#-旧版设计器清理说明)
+  - [已下线入口与重定向](#已下线入口与重定向)
+  - [已删除内容](#已删除内容)
+  - [为什么保留旧共享渲染栈](#为什么保留旧共享渲染栈)
+- [🛠️ 后台管理](#-后台管理)
+- [🔍 SEO 与预渲染](#-seo-与预渲染)
+- [🚀 部署](#-部署)
+  - [部署命令](#部署命令)
+  - [敏感文件与 .gitignore](#敏感文件与-gitignore)
+- [🤝 开发规范与贡献指南](#-开发规范与贡献指南)
+- [❓ 常见问题](#-常见问题)
 - [🚟 项目交流](#-项目交流)
-- [🍓 成为贡献者](#-成为贡献者)
 - [🚉 问题反馈](#-问题反馈)
 - [🍜 License](#-license)
 - [贡献者](#贡献者)
 
-
 # 🚀 项目简介
-<p align=left>猫步简历是一个开源免费的简历设计制作以及提供模板下载的网站，当前项目为前端项目，完全开源免费。</p>
 
-<p align=left>网站内置有两款设计器，可以方便快捷的制作出精美的简历，除此之外，网站还提供有完整的后台管理系统，可以方便管理整个网站。</p>
+猫步简历（resume-design）是一个开源免费的在线简历制作与模板分享平台，当前仓库为前端项目，完全开源免费。项目面向求职者、模板创作者和开发者，提供从模板选择、在线编辑、AI 辅助到 PDF / PNG / JSON / Markdown 导出的完整简历制作流程。
 
-<p align=left>该项目已发布两个纯前端版本，这两个纯前端版本之后，项目将接入后台系统，所以如果单纯想要学习前端的小伙伴可以直接下载发布的两个版本之一即可。如果小伙伴想要学习设计器，则可以直接拉取最新前端代码即可。</p>
+当前主线已经完成设计器收敛与代码清理：
+
+- **用户端保留一套在线简历设计器**：入口为 `/designResume/:id`，专注于简历模块配置、主题调整、实时预览与多格式导出。
+- **模板与预览链路完整保留**：模板列表 `/resume`、模板详情、在线预览、PDF / PNG 导出以及后台模板管理继续可用。
+- **旧版设计器入口已下线并重定向**：`/designer`、`/custom`、`/template`、`/legoDesigner`、`/legoTemplateList`、`/postWorkSuccess`、`/person/legoCreate` 等旧入口已下线并重定向到对应可用页面。
+- **历史数据继续兼容**：旧共享渲染栈、积木渲染组件、积木字体、后台积木管理以及 `/legoPrintPdfPreview` 均保留，已有模板、历史评论和积木作品仍可渲染、预览和管理。
+- **SEO 与部署能力完善**：`build:ssr` 会预渲染模板详情页与 `sitemap.html`，项目提供 Docker + Nginx + 阿里云 ACR 的一键部署与回滚脚本。
+
+项目已发布两个纯前端版本，这两个纯前端版本之后，项目将接入后台系统。如果单纯想要学习前端，可以直接下载发布的两个版本之一；如果想要学习设计器、后台管理或完整部署方案，直接拉取最新前端代码即可。
+
+在线地址：[https://maobucv.com](https://maobucv.com/)
 
 纯前端版本：<https://github.com/huajian-pro/resume-design/releases>
 
-# 🤼 功能介绍
-- [x] 用户邮箱验证码登录注册、忘记密码、找回密码等功能
-- [x] 用户个人中心相关信息管理等功能
-- [x] 在线制作设计器（专注简历布局）
-- [x] 积木创作设计器（任意布局）
-- [x] 导出超高清PDF（支持复制、图标等）
-- [x] 支持在线以及导出JSON数据
-- [x] 支持评论
-- [x] 支持Word简历模板下载
-- [x] 支持PPT模板下载
-- [x] 支持保存草稿功能
-- [x] 积分简币体系
-- [x] 支持简历主题任意更改（字体、颜色、背景、间距等）
-- [x] 完整的后台管理系统，各种数据均可后台配置
-- [x] 网站数据统计（访问量、注册人数、简历制作数等）
-- [x] 完善的管理端系统，让网站变得可配置化
+# ✨ 核心亮点与功能
 
+### 简历制作
 
-......更多功能请到官网体验：[猫步简历](https://maobucv.com/)
+- [x] **在线简历设计器**：`/designResume/:id`，按模块配置简历数据，支持实时预览与多页管理
+- [x] **主题自定义**：字体、颜色、背景、间距、页面尺寸、模块样式等均可调整
+- [x] **模板体系**：简历模板列表、分类与风格、模板详情、后台模板管理与审核
+- [x] **多格式导出**：支持导出高清 PDF / PNG，以及 Markdown / JSON 数据
+- [x] **在线预览与分享**：支持简历预览弹窗、独立预览页与在线简历预览
+- [x] **草稿与数据导入导出**：支持保存草稿、在线编辑以及导入 / 导出 JSON 数据
+- [x] **AI 辅助**：AI 智能生成简历、AI 简历诊断、AI JSON 转 Markdown、AI 润色与生成日志记录
+- [x] **个人中心**：个人信息、账号设置、我的简历、我的评论、资产积分、导出记录、AI 生成 / 优化记录、在线简历、我的测评等
+
+### 内容与资源
+
+- [x] Word / PPT 简历模板浏览与下载
+- [x] 软件分享、网站分享、网盘资源分享与详情页
+- [x] 文章 / 资讯管理与详情页
+- [x] 图片压缩工具
+- [x] WebCode 页面
+- [x] 会员充值与会员权益
+- [x] 友链申请、站点地图与友情链接
+- [x] 积分简币体系与支付订单
+- [x] 邮箱验证码登录注册、忘记密码、重置密码
+- [x] 评论体系与历史评论兼容展示
+
+### 后台管理
+
+- [x] 管理面板与网站数据统计
+- [x] 模板管理（旧模板、新版设计器模板、分类、风格、待审核模板）
+- [x] 用户管理、会员管理、组织管理、赞助者列表
+- [x] 简历列表、导出记录、评论列表
+- [x] Word / PPT 模板与分类管理
+- [x] 文章、分类与发布管理
+- [x] 积分配置、简币流水、支付订单统计
+- [x] 网站配置、友链管理、微信群管理、首页菜单与后台菜单配置
+- [x] 软件 / 网站 / 网盘资源分享管理
+- [x] AI 模型列表与 AI 调用日志
+- [x] 积木分类、积木模板与用户积木作品管理
+- [x] 组织管理员独立后台（`/orgAdmin`）
+
+### 工程化与兼容
+
+- [x] **SEO 预渲染**：模板详情页与 `sitemap.html` 构建时静态预渲染
+- [x] **首屏与资源优化**：字体使用 WOFF2，模板静态页跳过 Vue 挂载，图片优化与按需加载
+- [x] **一键部署**：Docker 多阶段构建、阿里云 ACR 推送、服务器容器更新与健康检查
+- [x] **兼容保留**：旧共享渲染栈与积木渲染 / 后台管理链路继续可用
+- [x] **规范提交**：commitlint + husky + lint-staged + commitizen
 
 # 🎇 项目演示截图
 
 **网站首页：**
-<p align=center><img src="https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/e6475e91ab344eb28f338ea50716face~tplv-k3u1fbpfcp-zoom-in-crop-mark:1512:0:0:0.awebp?" alt="网页捕获_26-4-2023_17656_maobucv.com.jpeg"  /></p>
+<p align=center><img src="https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/e6475e91ab344eb28f338ea50716face~tplv-k3u1fbpfcp-zoom-in-crop-mark:1512:0:0:0.awebp?" alt="网站首页"  /></p>
 
 **管理端：**
 
-<p align=center><img src="https://p1-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/2f4565ce066d4d9491eb9280b9a5b6a8~tplv-k3u1fbpfcp-watermark.image?" alt="image.png"  /></p>
+<p align=center><img src="https://p1-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/2f4565ce066d4d9491eb9280b9a5b6a8~tplv-k3u1fbpfcp-watermark.image?" alt="管理端"  /></p>
 
-**设计器一：**
+**在线简历设计器：**
 
-<p align=center><img src="https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/732352538cf94b53b9f083e32dad389e~tplv-k3u1fbpfcp-watermark.image?" alt="design-1.png"  /></p>
-
-**设计器二：**
-
-<p align=center><img src="https://p6-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/0ad17cb4117c48d1a73ac4f533f027e9~tplv-k3u1fbpfcp-watermark.image?" alt="design-2.png"  /></p>
+<p align=center><img src="https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/732352538cf94b53b9f083e32dad389e~tplv-k3u1fbpfcp-watermark.image?" alt="在线简历设计器"  /></p>
 
 ......更多页面请到官网体验：[猫步简历](https://maobucv.com/)
 
-# 🐶 技术栈介绍
+# 🧭 页面与路由
 
-**前端技术栈：** 
-- Vue3.x
-- Vite3.x
-- TypeScript4.x
-- Element-plus
-- Pinia
+## 核心页面
 
-**后端技术栈：**
-- nest.js
+| 路由 | 说明 |
+| --- | --- |
+| `/` | 网站首页，展示模板、功能介绍、友链与社群入口 |
+| `/resume` | 简历模板列表页 |
+| `/resumedetail/:id` | 简历模板详情页 |
+| `/designResume/:id` | **当前唯一在用的在线简历设计器** |
+| `/createTemplate` | 管理端模板创建 / 编辑页（需要管理员权限） |
+| `/pdfPreview` | 老版本简历预览页（兼容保留） |
+| `/resumePreview` | 新版设计器预览页 |
+| `/outResumePreview` | 外部 / 导出预览页 |
+| `/online/:id` | 在线简历预览页（兼容保留） |
+| `/legoPrintPdfPreview` | 积木制作打印预览页（兼容保留） |
+| `/word`、`/wordPreview/:id` | Word 模板列表与详情 |
+| `/ppt`、`/pptPreview/:id` | PPT 模板列表与详情 |
+| `/generateAiResume` | AI 智能简历生成 |
+| `/aiDiagnosticCV` | AI 简历诊断 |
+| `/resumeService` | 简历定制服务 |
+| `/imgCompress` | 图片压缩工具 |
+| `/membership` | 会员充值 |
+| `/linksApply` | 友链申请 |
+| `/sitemap` | 站点地图（构建时同时生成静态 `sitemap.html`） |
+| `/person/*` | 个人中心（个人信息、账号设置、我的简历、评论、积分、导出记录、AI 日志等） |
+| `/admin/*` | 后台管理系统，默认重定向 `/admin/panel` |
+| `/orgAdmin/*` | 组织管理员后台 |
+| `/:pathMatch(.*)*` | 404 页面 |
 
-**数据库：**
+## 旧版入口重定向
+
+以下旧入口已不再渲染旧页面，统一保留路由重定向，避免历史链接失效：
+
+| 旧入口 | 当前行为 |
+| --- | --- |
+| `/designer` | 重定向至 `/resume` |
+| `/custom` | 重定向至 `/resume` |
+| `/template` | 重定向至 `/resume` |
+| `/legoDesigner` | 重定向至 `/resume` |
+| `/legoTemplateList` | 重定向至 `/resume` |
+| `/postWorkSuccess` | 重定向至 `/resume` |
+| `/person/legoCreate` | 重定向至 `/person/myResume` |
+
+## 其它页面
+
+- 登录相关：`/emailVerify`、`/forgetPassword`、`/resetPassword`、`/QQLogin`
+- 内容分享：`/soft`、`/softDetail/:sourceId`、`/website`、`/websiteDetail/:websiteId`、`/panshare`、`/panShareDetail`、`/articleDetail`、`/webCode`
+- 站点相关：`/orgSettled`、`/deployDoc`、`/noPermission`、`/404`
+
+# 🐶 技术栈
+
+**前端技术栈：**
+
+- Node.js 20.19+（推荐 Node 22，生产镜像使用 Node 22）
+- Vue 3.5+
+- Vite 7.x
+- TypeScript 5.x
+- Element Plus 2.x
+- Pinia 2.x
+- Vue Router 4.x
+- VueUse Head（SEO / 页面标题）
+- Axios、html2canvas、Puppeteer（构建预渲染）、Sharp（图片优化）
+
+**构建与部署：**
+
+- pnpm（锁文件为 `pnpm-lock.yaml`，Docker 构建使用 pnpm 10）
+- Docker 多阶段构建 + Nginx 静态站点
+- 阿里云 ACR 镜像仓库
+- Husky / lint-staged / commitlint / Commitizen
+
+**后端技术栈（独立后端项目）：**
+
+- Nest.js
 - MongoDB
+- MinIO
 
-**文件存储：**
-- minio
+# 🏊 快速开始
 
+## 环境要求
 
-# 🏊 如何使用
+- **Node.js**：`20.19+` 或 `22.12+`，推荐使用与 Docker 构建一致的 Node 22
+- **包管理工具**：推荐 [pnpm](https://pnpm.io/installation)，也可以使用 npm / yarn
+- **Git**
+- **Chromium / Chrome**：仅在执行 `build:ssr` 预渲染模板页时需要
+- **网络**：`generate:prerender-data` 和预渲染默认访问 `https://maobucv.com`，可通过 `PRERENDER_API_BASE` 覆盖
+- **后端服务**：本地开发可连接官方后端或自建后端；纯前端页面开发可不受影响
+
+> pnpm 全局安装方法：`npm i -g pnpm`
 
 ## 拉取项目
 
-
+```bash
+git clone https://github.com/Hacker233/resume-design.git
+cd resume-design
 ```
-git clone https://github.com/huajian-pro/resume-design.git
-```
--   推荐使用包管理工具[pnpm](https://pnpm.io/installation)
--   或使用[yarn](https://yarnpkg.com/getting-started/install)、npm（node自带无需额外安装）包管理工具
--   Node版本请确保在v16.0及以上
-> pnpm全局安装方法`npm i -g pnpm`
 
 ## 安装项目依赖
 
-```
-cd resume-design
-
-// 使用pnpm安装依赖（推荐）
+```bash
+# 使用 pnpm 安装依赖（推荐）
 pnpm install
 ```
-注意：如果安装失败请切换网络或者清空npm缓存重试。
 
-## 项目配置
+`postinstall` 会尝试安装 Husky Git hooks，并通过 Puppeteer 下载 Chrome。若网络受限，可以忽略 Puppeteer 下载失败，改用系统已有的 Chrome / Chromium。
 
-<p align=left>注意：如果你拉取的为纯前端项目，则可以跳过此步骤。</p>
+注意：如果安装失败，请切换网络、清理 npm / pnpm 缓存后重试。
 
-若要运行项目，需要有相对应的后台，如果没有自己搭建的后台，则可以连接猫步简历官方后台。 **修改对应文件**：
+## 环境变量配置
 
-**修改前：**
+项目使用 `.env.*` 文件配置环境变量，最终由 `src/config/index.ts` 和 `vite.config.ts` 读取。
 
+| 文件 | 用途 |
+| --- | --- |
+| `.env.development` | 本地开发环境，默认连接 `http://localhost:3399` |
+| `.env.production` | 生产环境通用配置，默认连接 `https://maobucv.com` |
+| `.env.spa` | 纯 SPA 构建模式（`VITE_BUILD_MODE=spa`） |
+| `.env.ssr` | 预渲染构建模式（`VITE_BUILD_MODE=ssr`） |
+
+常用环境变量：
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `VITE_SERVER_ADDRESS` | 开发：`http://localhost:3399`；生产：`https://maobucv.com` | 后端接口地址 |
+| `VITE_PUBLIC_PATH` | `/` | 静态资源公共路径 |
+| `VITE_OUTPUT_DIR` | `dist` | 构建输出目录 |
+| `VITE_BUILD_MODE` | `spa` / `ssr` | 构建模式，由 `.env.spa` / `.env.ssr` 指定 |
+| `VITE_BUILD_COMPRESS` | `none` | 构建压缩方式：`gzip`、`brotli` 或 `none` |
+| `VITE_BUILD_COMPRESS_DELETE_ORIGIN_FILE` | `false` | 压缩后是否删除原文件 |
+| `PRERENDER_API_BASE` | `https://maobucv.com` | 预渲染数据接口地址 |
+| `PRERENDER_API_TIMEOUT` | `15000` | 预渲染接口请求超时（毫秒） |
+| `PRERENDER_CONCURRENCY` | `4` | 预渲染并发数（最大 4） |
+| `PRERENDER_PORT` | `5137` | 预渲染阶段本地服务端口 |
+
+如需连接自己的后端，将对应环境文件中的 `VITE_SERVER_ADDRESS` 改为你的后台地址即可：
+
+```env
+VITE_SERVER_ADDRESS=https://your-api.example.com
 ```
-// src/config/index.ts
 
-const serverAddress =
-  import.meta.env.MODE === 'development' ? 'http://localhost:3399' : 'https://maobucv.com';
-const CONFIG = {
-  // serverAddress: 'http://localhost:3399',
-  // serverAddress: 'https://maobucv.com',
-  serverAddress: serverAddress,
-  smallpigAddress: 'https://maobucv.com' // 此地址为资源分享菜单的后台地址，可不管
-};
-export default CONFIG;
-```
-**修改后：**
-```
-// src/config/index.ts
-
-const serverAddress = 'https://maobucv.com';
-const CONFIG = {
-  // serverAddress: 'http://localhost:3399',
-  // serverAddress: 'https://maobucv.com',
-  serverAddress: serverAddress,
-  smallpigAddress: 'https://maobucv.com' // 此地址为资源分享菜单的后台地址，可不管
-};
-export default CONFIG;
-```
-**备注**：如想搭建自己的后台，可到[猫步简历官网](https://maobucv.com)获取后端源码。
+`src/config/index.ts` 中还可以配置用户最多可保存的在线简历数量、是否开启邮箱验证、支付方式等站点参数。
 
 ## 运行项目
 
-进入项目目录，执行命令：
+进入项目目录，执行：
 
-```
+```bash
 pnpm dev
 ```
 
-注意：如果运行失败，建议检查依赖是否安装完整、以及检查Node版本是否大于16。
+注意：如果运行失败，建议检查依赖是否安装完整，以及 Node 版本是否满足 Vite 7 的要求（Node 20.19+ / 22+）。
 
-## 构建项目
+## 构建模式
 
-进入项目目录，执行命令：
+| 命令 | 说明 |
+| --- | --- |
+| `pnpm build` | 等同于 `pnpm build:ssr`，生产构建 + 数据生成 + 模板页预渲染 |
+| `pnpm build:ssr` | 完整生产构建，生成模板数据、预渲染数据、模板静态页和 `sitemap.html` |
+| `pnpm build:spa` | 纯 SPA 构建，不进行预渲染，适合只部署单页应用或调试 |
+| `pnpm build:local` | 清理 `dist` 后直接执行 `vite build` |
+| `pnpm build:dev` | 使用 development 模式构建 |
+| `pnpm preview` | 先执行完整构建，再使用 `vite preview` 预览 |
+| `pnpm preview:dist` | 直接预览已有的 `dist` 构建产物 |
+| `pnpm preview:dev` | 以 development 模式构建并预览 |
 
-```bash
-pnpm install
-pnpm build
-```
+# ⚙️ 构建与预渲染
 
-`pnpm build` 等同于 `build:ssr`：会生成模板列表数据、请求线上接口生成预渲染数据，并用 Puppeteer 预渲染模板页和 sitemap（需要本机有 Chromium/Chrome，并能够访问 `https://maobucv.com`）。只想要纯 SPA 产物时可以用 `pnpm build:spa`。
+## 构建流程
 
-生产环境推荐使用 Docker 部署（前端镜像推送到阿里云 ACR，`resume-web` 容器运行 Nginx），部署步骤、一键脚本和回滚说明见 [deploy/README.md](./deploy/README.md)：
+`pnpm build:ssr` 会按以下顺序执行：
 
-```bash
-npm run deploy
-```
+1. **清理输出目录**：`rimraf dist` 清空旧的构建产物。
+2. **生成模板数据** `generate-templates`：执行 `handleTemplateJson.js`，读取 `ssr-data/` 下的模板、Word、PPT 数据，生成 `public/static/templates.json`、`words.json`、`ppt.json`、`public/sitemap.xml` 以及 `src/static/` 下的静态数据模块。
+3. **生成预渲染数据** `generate:prerender-data`：执行 `generate-prerender-data.ts`，从后端接口获取友链、微信群等公开数据并生成静态页脚数据，写入 `.temp/prerender-data.json`。
+4. **Vite 生产构建 + Puppeteer 预渲染**：执行 `vite build --mode ssr`，构建前端资源，并读取 `public/static/templates.json` 中的模板列表，用 Puppeteer 预渲染模板详情页、首页与 `sitemap.html`。
+
+构建完成后的关键产物：
+
+- `dist/index.html`：SPA 入口（构建后会注入静态页脚 / 首屏内容）
+- `dist/template/template-*.html`：每个已发布简历模板的静态预渲染页
+- `dist/sitemap.html`：静态站点地图页面
+- `dist/sitemap.xml`：由 `handleTemplateJson.js` 生成的站点地图 XML
+- `dist/static/`：JS、CSS、字体、图片等静态资源
+- `.temp/prerender-data.json`：构建过程生成的预渲染数据（已 gitignore）
+
+## npm scripts 一览
+
+| 脚本 | 说明 |
+| --- | --- |
+| `pnpm dev` | 启动 Vite 开发服务器 |
+| `pnpm build` / `pnpm build:ssr` | 完整生产构建与预渲染 |
+| `pnpm build:spa` | 纯 SPA 构建 |
+| `pnpm generate-templates` | 根据 `ssr-data/` 生成模板列表 JSON、静态数据模块与 `sitemap.xml` |
+| `pnpm generate:prerender-data` | 生成 `.temp/prerender-data.json` |
+| `pnpm preview` / `pnpm preview:dist` / `pnpm preview:dev` | 预览构建结果 |
+| `pnpm eslint` | 运行 ESLint 并自动修复 `src` 下的 JS / Vue 文件 |
+| `pnpm prettier` | 使用 Prettier 格式化项目文件 |
+| `pnpm commit` | 使用 Commitizen 生成规范提交信息 |
+| `pnpm fix-memory-limit` | 调整构建内存上限 |
+| `pnpm deploy` | 交互式一键部署（详见部署章节） |
+| `pnpm deploy:init` | 初始化 / 修改 `deploy/web.env` |
+| `pnpm deploy:build` | 构建前端 Docker 镜像并推送到 ACR |
+| `pnpm deploy:local` | 本地构建并部署到远程服务器 |
+| `pnpm deploy:remote` / `pnpm deploy:remote-build` | 远程服务器拉取镜像部署 / 远程服务器构建部署 |
+| `pnpm deploy:status` / `pnpm deploy:rollback` / `pnpm deploy:clean` | 查看状态日志 / 回滚版本 / 清理旧镜像容器 |
+
+## 预渲染与 SEO
+
+项目针对搜索引擎做了以下处理：
+
+- 使用 `@vueuse/head` 和 `src/config/seo.ts` 统一管理页面标题、关键词与描述。
+- `build:ssr` 构建时，通过 Puppeteer 将每个已发布模板渲染为 `dist/template/template-*.html`，页面内包含模板标题、描述、关键词、模板内容和页脚友链等静态 HTML。
+- `public/static/templates.json` 与 `src/static/templates.ts` 等构建数据会被模板列表页、站点地图和预渲染流程复用。
+- `src/main.ts` 会检测 `__PRERENDER_INJECTED` 和 `.html` 模板静态页；模板静态页不会重复挂载 Vue 应用，避免预渲染内容被覆盖或闪烁。
+
+预渲染依赖本机可执行的 Chromium / Chrome，并默认需要访问 `https://maobucv.com`。在 Docker 或自定义本地环境中可以通过 `PUPPETEER_EXECUTABLE_PATH` 指定系统浏览器路径，或通过 `PRERENDER_API_BASE` 指向测试 / 生产接口。
+
+> `ssr-data/` 是 `generate-templates` 与模板预渲染的数据源；如果线上模板有新增或变更，需要同步更新其中的模板 / Word / PPT JSON 数据后再构建，否则生成的模板列表、静态模板页和 `sitemap.xml` 仍是旧数据。
+
+## 构建产物检查
+
+完整构建后建议至少检查以下内容：
+
+- `dist/template/template-*.html` 数量与当前已发布模板数量一致
+- 每个模板页均包含模板 ID、简历渲染区域、模块内容和友链，且不包含接口错误提示
+- `dist/index.html` 与 `dist/sitemap.html` 中的友链正常
+- 产物中包含 WOFF2 字体，且没有意外生成 `.map`、`.gz`、`.ttf` 等不需要的文件（按项目压缩配置确认）
+- 首页、`/resume`、`/designResume/:id`、`/sitemap`、`/legoPrintPdfPreview` 等关键页面可正常访问
 
 # 🧱 项目结构说明
 
-
-```
+```text
 resume-design
-├── LICENSE                 // 协议文件
-├── README.md               // 项目介绍文档
-├── build                   // 项目打包相关配置文件
-│   ├── utils.ts
-│   └── vite
-├── commitlint.config.js    // 项目提交代码相关配置，npm run commit会读取 
-├── dist                    // 项目构建生成文件
-│   ├── favicon.ico
-│   ├── index.html
-│   ├── json
-│   └── static
-├── doc                     // 相关文档存放目录
+├── .github/                    // GitHub 配置
+├── .husky/                     // Git hooks
+├── build/                      // Vite 构建辅助配置
+├── deploy/                     // 部署脚本、Dockerfile、Compose、Nginx 示例
+│   ├── cli.js                  // npm run deploy 入口
+│   ├── Dockerfile              // Node 22 + pnpm + Chromium + Nginx 多阶段构建
+│   ├── docker-compose.yml      // 服务器容器编排
+│   ├── deploy.sh               // 服务器拉取镜像、启动与健康检查
+│   ├── deploy-remote-build.sh  // 服务器远程构建部署
+│   ├── README.md               // 详细部署文档
+│   ├── web.env.example         // 部署配置模板（真实 web.env 不入库）
+│   └── server-assets.example/  // 服务器初始化文件示例
+├── doc/                        // 相关文档
+├── public/                     // 公共静态资源（favicon、iconfont、静态 JSON 等）
+├── ssr-data/                   // 预渲染使用的模板 / Word / PPT 数据
+├── src
+│   ├── App.vue
+│   ├── assets/                 // 图片、字体等静态资源
+│   ├── components/             // 全局公共组件
+│   ├── components.d.ts         // 组件自动注册声明（构建生成）
+│   ├── config/                 // 项目配置（接口地址、SEO 等）
+│   ├── dictionary/             // 项目字典映射（评论类型等）
+│   ├── directives/             // 自定义指令
+│   ├── hooks/                  // 公共 hooks
+│   ├── http/
+│   │   └── api/                // 按业务拆分的接口封装
+│   ├── interface/              // TypeScript 接口定义
+│   ├── main.ts                 // 主入口文件
+│   ├── material/               // 旧共享渲染栈：物料组件（保留兼容）
+│   ├── options/                // 旧共享渲染栈：属性设置面板（保留兼容）
+│   ├── router/                 // 路由配置
+│   ├── schema/                 // 旧共享渲染栈：模型 JSON 定义（保留兼容）
+│   ├── static/                 // 构建生成的模板静态数据
+│   ├── store/                  // Pinia 全局状态管理
+│   ├── style/                  // 公共样式
+│   ├── template/               // 旧共享渲染栈：模板渲染（保留兼容）
+│   ├── utils/                  // 公共工具函数（PDF 导出、通用格式化等）
+│   └── views
+│       ├── index/              // 网站首页
+│       ├── resumeList/         // 简历模板列表
+│       ├── resumeContent/      // 简历模板详情
+│       ├── designerResume/     // 当前在线简历设计器
+│       ├── createTemplate/     // 设计器公共组件、模板编辑与预览
+│       ├── LegoDesigner/       // 保留的积木渲染、widgets、schema、类型、字体
+│       ├── admin/              // 后台管理页面
+│       ├── orgAdmin/           // 组织管理员页面
+│       ├── person/             // 个人中心
+│       ├── PdfPreview/         // 老版本简历预览（兼容）
+│       ├── onlinePreview/      // 在线简历预览（兼容）
+│       ├── word/、wordPreview/ // Word 模板
+│       ├── ppt/、pptPreview/   // PPT 模板
+│       ├── sitemap/            // 站点地图
+│       └── ...                 // AI、会员、图片压缩、内容分享等页面
+├── generate-prerender-data.ts  // 获取友链/社群并生成预渲染页脚数据
+├── handleTemplateJson.js       // 构建前生成模板列表 JSON、src/static 数据与 sitemap.xml
 ├── index.html
 ├── package.json
 ├── pnpm-lock.yaml
-├── prettier.config.js
-├── public                 // 项目公共文件夹
-│   ├── favicon.ico
-│   ├── json
-│   └── static
-├── src
-│   ├── App.vue
-│   ├── assets             // 相关资源存放目录，如图片等
-│   ├── auto-import.d.ts   // 自定引入相关依赖配置文件
-│   ├── components         // 全局公共组件存放目录
-│   ├── components.d.ts    // 组件自动注册配置，如element-plus
-│   ├── config             // 项目全局配置目录，如配置后台接口地址等
-│   ├── dictionary         // 项目中使用到的相关字典映射
-│   ├── env.d.ts           // Typescript等配置
-│   ├── hooks              // 项目公用钩子等
-│   ├── http               // 项目请求API存放目录
-│   ├── i18n               // 国际化相关
-│   ├── interface          // Typescript接口定义
-│   ├── main.ts            // 主入口文件
-│   ├── material           // 在线制作模块的公共物料组件
-│   ├── options            // 在线制作模块的物料属性设置面板组件
-│   ├── router             // 项目路由
-│   ├── schema             // 在线制作模块相关模型JSON定义
-│   ├── store              // 全局状态管理
-│   ├── style              // 公共样式存放
-│   ├── template           // 在线制作模块模板渲染存放目录
-│   ├── utils              // 全局公用工具函数
-│   └── views              // 页面
 ├── tsconfig.json
 ├── tsconfig.node.json
-├── types
-│   ├── custom-types.d.ts
-│   └── global.d.ts
-└── vite.config.ts
+├── types/
+├── vite.config.ts
+└── README.md
 ```
 
 注意：由于项目在不断更新迭代，项目目录结构可能会改变。
 
-# 🐨 在线制作设计器
+# 🐨 在线简历设计器
 
 ## 设计器简介
 
-在线制作设计器主要是项目初期建设时的第一代设计器，功能没有那么复杂，项目目录可能没有那么规范，但是代码还是很清晰明了的。
+当前唯一在用的在线简历设计器入口为 `/designResume/:id`，主页面位于 `src/views/designerResume/`。它复用 `src/views/createTemplate/designer/` 下的公共设计器组件与属性设置面板，主要能力包括：
 
-使用这款设计器只能制作简历，并且让使用者专注于简历数据，不用花费更多精力在配色、字体等方面，以下为在线制作设计器相关截图：
+- 按简历模块配置数据（教育经历、工作经历、项目经历、技能、自定义模块等）
+- 主题配置：字体、颜色、背景、间距、页面尺寸、模块样式等
+- 多页管理与实时预览
+- 预览弹窗、独立预览页
+- 导出 PDF / PNG：导出过程带进度提示，生成结果通过浏览器下载
+- 导出 Markdown / JSON 数据，支持 AI JSON 转 Markdown
+- 模板创建与后台审核：管理员通过 `/createTemplate` 以及后台模板管理维护模板
 
-<p align=center><img src="https://p6-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/07286987deda46b7940e4c2553c68de5~tplv-k3u1fbpfcp-watermark.image?" alt="image.png"  /></p>
+## 目录与数据流
 
+当前设计器相关的主要目录与职责：
 
-<p align=center><img src="https://p3-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/cce6750628e74d088db778c7c5e61d12~tplv-k3u1fbpfcp-watermark.image?" alt="design-online-1.png"  /></p>
+| 路径 | 职责 |
+| --- | --- |
+| `src/views/designerResume/index.vue` | 设计器主页面，组织导航栏、数据配置、渲染预览、弹窗与导出 |
+| `src/views/designerResume/components/` | 设计器专用组件（`NavBar.vue`、`DownloadDialog.vue`、`DownloadOptionCard.vue`、`PageEditorList.vue` 等） |
+| `src/views/createTemplate/designer/` | 公共设计器组件、schema、setters、hooks 等（当前设计器复用） |
+| `src/views/createTemplate/previewer/` | 新版预览页 `/resumePreview` |
+| `src/views/createTemplate/outPreviewer/` | 外部 / 导出预览页 `/outResumePreview` |
+| `src/store/createTemplate.ts` | 当前设计器使用的 Pinia store |
+| `src/utils/pdf.ts` | PDF / PNG 导出工具（当前保留新版导出方法） |
+| `src/http/api/createTemplate.ts` | 设计器模板与用户模板相关接口 |
 
-## 特点描述
+设计器的大致数据流：
 
-该款设计器目前是提供模板最多的，主要用于简历设计制作，用户可以自行添加和删除相对应简历模块，通过简单的拖动实现模块之间顺序交换，主要特点如下：
+1. 页面根据路由参数 `id` 请求模板或用户模板数据。
+2. 数据写入 `useCreateTemplateStore`，驱动左侧数据配置与右侧 `ResumeRender` 实时渲染。
+3. 主题配置、模块编辑、多页管理直接更新 store。
+4. 导出时由 `utils/pdf.ts` 与导出组件生成 PDF / PNG，并展示进度与下载入口。
+5. 预览与分享通过预览弹窗或 `/resumePreview` / `/outResumePreview` / `/online/:id` 等页面展示。
 
-- 专注于简历制作
-- 提供有丰富简历模板
-- 已提前配置了简历模块
-- 让用户专注于数据
-- 可以在模板中添加物料中心组件
+## 模板与主题开发
 
-## 模板开发
+- 模板数据保存在后端，前端模板列表、模板详情和在线渲染分别由 `/resume`、`/resumedetail/:id`、`/designResume/:id` 等页面处理。
+- 模板创建 / 编辑能力集中在 `src/views/createTemplate/designer/`，管理员可通过 `/createTemplate` 以及后台 `CreateTemplateManage` 相关页面维护新版模板和模板风格。
+- 面向旧共享渲染栈的物料组件和属性面板仍位于 `src/material/`、`src/options/`、`src/template/`、`src/schema/`；如果仅维护当前新版设计器，请优先查看 `src/views/createTemplate/designer/` 下的 schema、setters 和 components。
+- 修改导出逻辑时注意同时验证 PDF 与 PNG 的导出结果，尤其是多页、字体和图标资源。
 
-如果想要给在线制作功能添加更多的模板，那么可以到【贡献模板】页面拖拉拽组成一个完整模板，然后提交审核，管理员在后台审核通过后将会展示在模板列表中。
+# 🧩 积木渲染与兼容能力
 
-**页面如下：**
+积木创作编辑器已从用户端下线，但积木的渲染、预览、字体与后台管理能力仍然保留。维护时请勿直接删除整个 `src/views/LegoDesigner/` 目录。
 
-<p align=center><img src="https://p6-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/6ef7d0ff9a2d488299f22113a04a88ad~tplv-k3u1fbpfcp-watermark.image?" alt="design-online-2.png"  /></p>
+## 保留模块
 
-上图中左侧是物料区，该款设计器其实和在线制作设计器是同一款，只不过这儿是用来生成模板使用的。
+| 路径 | 说明 |
+| --- | --- |
+| `src/views/LegoDesigner/render/index.vue` | 积木渲染页面 `RenderPage`，供后台积木模板预览等复用 |
+| `src/views/LegoDesigner/render/PreviewImage/` | 后台预览弹窗中的图片预览封装 |
+| `src/views/LegoDesigner/render/LegoPrintPdfPreview/` | `/legoPrintPdfPreview` 页面，通过 `getLegoUserResumeByIdAsync` 加载积木 JSON 并渲染 |
+| `src/views/LegoDesigner/widgets/` | 积木渲染组件与 `WIDGET_MAP` 注册表；`widgets/icon/iconfont.ts` 仍供 `IconSelectPop` 使用 |
+| `src/views/LegoDesigner/types/` | 积木类型定义 |
+| `src/views/LegoDesigner/schema/index.ts` | 积木 JSON schema 定义 |
+| `src/views/LegoDesigner/hooks/useSelectWidgetItem.ts` | 积木组件内部使用的选择 hook |
+| `src/views/LegoDesigner/utils/common.ts` | 日期格式化方法与 `getIntegralPayNumber` 等共享方法 |
+| `src/views/LegoDesigner/assets/font/` | 全局引入的 `legoFont.css` 与 WOFF2 字体文件 |
+| `src/store/lego.ts` | 积木渲染相关 Pinia store（`useLegoJsonStore` 等） |
+| `src/http/api/lego.ts` | 保留 `getLegoUserResumeByIdAsync` 与后台积木管理接口 |
+| `src/views/admin/legoManage/` | 后台积木分类、积木模板、用户作品管理页面 |
 
-## 组件开发相关目录
+## 后台管理与预览
 
-物料组件和属性设置面板分别存放在src下的两个目录，如下所示：
+- 后台积木管理入口仍保留在 `/admin/legoCategory`、`/admin/legoTemplateListManage`、`/admin/legoUserTemplateList`。
+- 后台积木模板列表使用 `RenderPage` 与 `PreviewImage` 作为预览能力。
+- `/legoPrintPdfPreview?id=<id>` 用于加载历史积木作品数据并渲染打印预览。
+- 历史评论类型 `legoTemplate` 仍保留在 `commentType` 中，`commentType.legoTemplate.path` 已调整为 `/resume`，评论列表可以继续展示历史数据。
 
-<p align=center><img src="https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/0e68e1d7b5424ae38b9e7404f756cafb~tplv-k3u1fbpfcp-watermark.image?" alt="design-online-3.png"  /></p>
+## 兼容注意事项
 
-具体实现步骤可以参考文章：[# 简历开源项目——教你如何新增模板和物料组件](https://juejin.cn/post/7137934645580005390)
-# 🐔 积木制作设计器
+- 不要删除 `src/views/LegoDesigner/assets/font/legoFont.css`：`src/main.ts` 全局引入了该文件。
+- 不要删除 `src/views/LegoDesigner/utils/common.ts` 中的 `legoFormatDate`、`legoFormatDateRange`、`getIntegralPayNumber`：积木日期组件与当前设计器 `NavBar` 仍在使用。
+- 不要删除 `widgets/icon/iconfont.ts`：当前设计器的 `IconSelectPop` 依赖它。
+- 调整积木相关代码前，建议全仓搜索 `LegoDesigner`、`legoDesigner`、`legoPrintPdfPreview`、`useLegoJsonStore` 等引用，确认不影响后台预览、历史数据渲染与打印预览。
 
-## 设计器简介
+# 🗑️ 旧版设计器清理说明
 
-该款设计器为后来新开发的设计器，相较于第一款设计器而言，该款设计器将组件粒度划分为更小，更为灵活，理论而言，不仅可以制作简历，还可以制作海报、logo等等。
+项目已完成三批旧设计器清理，目的是收敛用户端入口、移除冗余编辑器代码和专用资源，降低维护成本与构建体积，同时确保当前在线简历设计器、旧共享渲染栈、积木兼容能力和 SEO 预渲染不受影响。
 
-但是相对于在线制作设计器而言，积木制作设计器使用户没有那么专注于数据，因为太为灵活，所以需要看用户需求，如果只需要简单制作一份简历，在线制作设计器可能是更好的选择。
+## 已下线入口与重定向
 
-**积木设计器截图如下：**
+| 旧入口 | 当前行为 |
+| --- | --- |
+| `/designer` | 重定向至 `/resume` |
+| `/custom` | 重定向至 `/resume` |
+| `/template` | 重定向至 `/resume` |
+| `/legoDesigner` | 重定向至 `/resume` |
+| `/legoTemplateList` | 重定向至 `/resume` |
+| `/postWorkSuccess` | 重定向至 `/resume` |
+| `/person/legoCreate` | 重定向至 `/person/myResume` |
 
-<p align=center><img src="https://p1-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/12e6bcd5214e4619a4308f508654c08c~tplv-k3u1fbpfcp-watermark.image?" alt="lego-design-1.png"  /></p>
+## 已删除内容
 
-## 特点描述
+- 旧 `/designer`、`/custom`、`/template` 页面及对应模板贡献页面（`myContribute`、`myResumeOld` 等）
+- 旧首页自定义模板组件 `CustomTemplate.vue` 与旧的全局 `TemplateCard` 组件
+- 积木编辑器主页面 `src/views/LegoDesigner/index.vue`
+- 积木编辑器专用目录：`src/views/LegoDesigner/components/`、`setters/`、`config/`、`postWordSuccess/`
+- 积木编辑器专用 hooks、截图与背景图资源、`utils/html2img.ts`、`utils/pdf.ts`、`schema/widgetConfig.ts`
+- 用户端积木页面：`src/views/legoTemplateList/`、`src/views/person/legoCreate/`
+- 首页未使用的积木介绍组件 `LegoDesignIntroduce.vue` 及 `lego-index` 图片
+- 旧设计器中已无引用的 API 封装与旧导出方法
 
-积木制作设计器主要为满足灵活多变的设计场景，理论上它可以渲染任何组件，比如数据可视化组件等，它主要集中于如下特点：
+## 为什么保留旧共享渲染栈
 
-- 物料组件粒度更小
-- 画布区域可设计性更强
-- 不仅可制作简历，还可制作海报等
-- 理论可以渲染任何组件
-- 良好的代码结构
+`src/template/`、`src/material/`、`src/options/`、`src/schema/` 以及相关 store、工具仍被历史简历模板渲染、`/pdfPreview`、`/online/:id`、`/resumePreview`、`/outResumePreview` 等链路使用；`src/views/LegoDesigner/` 也被后台预览与 `/legoPrintPdfPreview` 使用。因此这些代码采取“下线用户端入口、保留底层渲染能力”的策略，而不是整目录删除。
 
-## 模板开发
+> 贡献者在提交新的清理改动前，请先确认目标代码没有被当前设计器、后台管理、预览导出或构建脚本引用，并至少运行一次 `pnpm build:spa` 与 `pnpm build:ssr`。
 
-积木制作的模板开发也很简单，任何用户都可以申请提交模板，在设计器内制作出想要的模板，然后提交申请，管理员审核通过即可发布为模板。
+# 🛠️ 后台管理
 
-**如下所示：**
+后台入口为 `/admin`，默认跳转 `/admin/panel`，需要管理员权限。主要模块如下：
 
-<p align=center><img src="https://p6-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/c2b153c3a28a4b1c862a1474e2fcba5f~tplv-k3u1fbpfcp-watermark.image?" alt="lego-design-2.png"  /></p>
+- **面板**：网站数据统计与概览
+- **模板管理**：旧模板列表 / 分类 / 新增 / 审核，新版模板列表、模板风格、用户简历模板
+- **用户与会员**：用户列表、会员列表、会员配置、组织管理、赞助者列表
+- **简历与导出**：简历列表、导出记录
+- **内容管理**：评论列表、文章列表 / 分类 / 发布
+- **模板资源**：Word 模板与分类、PPT 模板与分类
+- **积分与支付**：积分日志、简币消费配置、付费列表、易支付订单、当面付订单
+- **站点配置**：网站配置、友链管理、微信群管理、首页菜单、后台菜单、组织菜单
+- **资源分享**：软件分享、网站分享、网盘分享及其分类 / 类型管理
+- **AI 管理**：AI 模型列表、AI 调用日志
+- **积木管理**：积木分类、积木模板列表、用户积木作品列表
 
-## 物料组件开发
+组织管理员拥有独立后台 `/orgAdmin`，包含组织面板、用户列表、简历模板、支付订单、易支付记录等页面。
 
-为了积木制作设计器与项目更好的解耦，比如让其他项目快速接入积木制作设计器，所以积木制作设计器基本是单独一个目录，如下所示：
+后台页面位于 `src/views/admin/` 与 `src/views/orgAdmin/`，接口封装位于 `src/http/api/`。
 
-<p align=center><img src="https://p6-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/f021e4b0c51645bca4bb36ebf92acc12~tplv-k3u1fbpfcp-watermark.image?" alt="image.png"  /></p>
+# 🔍 SEO 与预渲染
 
-新增物料组件主要关注一下几个目录：
+- **全局 SEO 配置**：`src/config/seo.ts` 提供站点默认 `title`、`description`、`keywords`，路由 meta 中维护页面标题。
+- **动态页面 head**：使用 `@vueuse/head` 的 `useHead` 按页面数据更新标题与描述。
+- **模板页预渲染**：`handleTemplateJson.js` 生成模板列表与模板 SEO 数据，`generate-prerender-data.ts` 获取友链与社群并生成静态页脚数据，`vite.config.ts` 中的预渲染流程使用 Puppeteer 输出每个模板的静态 HTML。
+- **静态模板页跳过挂载**：`src/main.ts` 中检测到 `.html` 模板页或预渲染注入标记时跳过 Vue 挂载，保证静态内容稳定。
+- **sitemap**：构建生成 `dist/sitemap.html`，同时网站提供 `/sitemap` 页面。
+- **友链与社群**：首页与 `sitemap.html` 均展示友链；`generate-prerender-data` 会从接口获取友链、微信群并生成静态页脚。
 
-- schema
-- setters
-- widgets
+# 🚀 部署
 
-大体步骤如下：
+生产环境推荐使用 Docker 部署：本地构建前端镜像并推送到阿里云 ACR，服务器通过 Docker Compose 启动 `resume-web` 容器（Nginx 提供静态站点服务）。完整的“小白版”部署步骤、服务器准备、Nginx 配置、HTTPS、回滚和排障说明见 [deploy/README.md](./deploy/README.md)。
 
-**第一步：定义物料组件JSON**
+```bash
+# 首次使用可初始化部署配置
+npm run deploy:init
 
-在schema/widgetConfig.ts文件中新增一段JSON，JSON例如：
-
+# 交互式一键部署
+npm run deploy
 ```
-{
-  id: '', // 组件唯一性id
-  componentName: 'hj-text-2', // 组件名
-  commentType: '', // 组件类型
-  icon: '', // 组件icon
-  title: '', // 组件中文名称
-  description: '渐变文本-1', // 组件描述信息
-  screenShot: {
-    src: 'text-2.png',
-    width: '116px',
-    height: '37px',
-    borderRadius: '4px'
-  }, // 组件快照
-  keywords: '文本-2', // 组件关键词，用于搜索
-  category: 'text', // 组件分类
-  props: {}, // 组件属性
-  css: {
-    left: 0,
-    top: 0,
-    zIndex: 1,
-    width: 60,
-    height: 20,
-    rotate: 0, // 旋转角度
-    fontSize: 14,
-    letterSpace: 1,
-    lineHeight: 1.5,
-    fontFamily: '方正黑体简体',
-    fontWeight: 500,
-    textAlign: 'justify',
-    padding: {
-      top: 0,
-      right: 0,
-      bottom: 0,
-      left: 0
-    },
-    borderWidth: 0,
-    borderRadius: 10,
-    borderColor: '#eee',
-    borderStyle: 'solid'
-  }, // 组件样式
-  dataSource: {} // 组件单独数据
-}
-```
-将上段JSON添加到List字段中去，左侧物料区对应的分类下就会有对应的组件选择了，主要注意JSON中相关字段含义。其中props和css、dataSource对象中的每一个字段都有对应属性设置组件，比如你在css中添加了fontSize字段，那么右侧属性面板将会出现如下选项：
 
+## 部署命令
 
-<p align=center><img src="https://p6-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/04652436dc9944d7a69b7d26a2145732~tplv-k3u1fbpfcp-watermark.image?" alt="image.png"  /></p>
+| 命令 | 说明 |
+| --- | --- |
+| `npm run deploy` | 交互式部署主流程：检查配置 → 构建 / 选择镜像 → 推送 ACR → 部署到服务器 → 健康检查 |
+| `npm run deploy:init` | 初始化或修改 `deploy/web.env` 部署配置 |
+| `npm run deploy:build` | 本地 Docker 构建前端镜像并推送到 ACR，支持 `--tag` 指定版本 |
+| `npm run deploy:local` | 本机执行 `build:ssr` → 校验 `dist` → 打包镜像推送 ACR → 远程部署 |
+| `npm run deploy:remote` | 构建 / 上传并远程部署前端（支持 `--skip-build` / `--skip-upload`） |
+| `npm run deploy:remote-build` | 将源码上传到服务器并在服务器上构建部署 |
+| `npm run deploy:status` | 查看前端容器状态，支持 `--logs` 查看日志 |
+| `npm run deploy:rollback` | 回滚到指定镜像版本 |
+| `npm run deploy:clean` | 清理旧镜像 / 容器，支持 `--deep` 深度清理 |
 
-如果没有对应属性设置组件，则需要自己定义。
+部署构建默认使用 `build:ssr`（`WEB_BUILD_MODE=ssr`），也可以通过部署配置或构建参数切换为 `spa`。Docker 构建阶段会安装 Chromium 与中文字体相关依赖，用于模板页预渲染。
 
-**第二步：编写组件代码**
+## 敏感文件与 .gitignore
 
-在widgets文件夹下新增组件代码，比如下图新增了头像组件：
+以下部署相关敏感文件或生成目录已加入 `.gitignore`，**不要提交到 Git**：
 
-<p align=center><img src="https://p6-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/386d33e9373b4af28a63b17d65f7e501~tplv-k3u1fbpfcp-watermark.image?" alt="image.png"  /></p>
+- `deploy/web.env`、`deploy/web.env.local`：真实部署配置（ACR 地址 / 账号密码 / 服务器地址等）
+- `deploy/server-assets/`：服务器初始化文件（Nginx 配置、证书、工具站点等）
+- 证书目录：`certs/` 及相关 `.crt` / `.pem`
+- `dist/`、`dist-ssr/`：构建产物
+- `node_modules/`
+- `.temp/`：预渲染临时数据
+- 本地编辑器与系统文件
 
-并且需要在widgets目录下的index.ts中注册该组件。
+开源用户可以参考 `deploy/web.env.example` 与 `deploy/server-assets.example/` 自行准备配置。
 
-**第三步：新增组件设置面板**
+# 🤝 开发规范与贡献指南
 
-如果你新增的props和css、dataSource对象中的字段有对应的组件，那么你无需执行这一步，否则需要在setters目录下新增属性设置组件：
+项目使用 Husky + lint-staged + commitlint + Commitizen 规范提交信息。为了通过提交校验，建议使用项目提供的提交命令，而不是随意编写 commit message。
 
-<p align=center><img src="https://p1-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/6d57ee20d9e1407dbbedf575106cd354~tplv-k3u1fbpfcp-watermark.image?" alt="image.png"  /></p>
-需要注意每新增一个组件都需要在当对应目录下的ts文件中注册组件。
+大致流程如下：
 
-## 设计器应用于其他项目
-
-由于积木制作设计器较为独立，所以抽离到其他项目中比较容易，但是还是有一些点需要注意：
-
-- 设计器使用了pinia，需要单独去剥离，存放在store目录下
-- 设计器有导航栏，可能使用全局公共组件，如果不需要直接删除即可
-- 涉及到发送请求的地方不需要也直接删除掉
-- 其他地方调用了公共组件，可以将公共组件抽离到legoDesigner目录下
-
-# 🙉 项目代码提交说明
-
-为了规范项目的代码提交，项目内安装了husky等插件，提交代码则不能使用传统的git命令提交。
-
-**大致流程如下：**
-
-add更改
-
-```
+```bash
 git add .
-```
-
-执行命令：
-
-```
 npm run commit
-```
-会出现如下界面，根据本次改动内容具体选择：
-
-<p align=center><img src="https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/51bba01a17c74b619c6d6a7b2fae080d~tplv-k3u1fbpfcp-watermark.image?" alt="image.png"  /></p>
-
-如果代码校验没有通过，则会还原当前改变，并且将变化存入了stash，你需要执行如下命令弹出更改：
-
-```
-git stash pop
-```
-推送代码
-
-```
 git push
 ```
+
+提交时会显示 Commitizen 交互界面，根据本次改动内容选择类型与描述。如果代码校验未通过，改动会被还原并存入 stash，需要执行以下命令恢复后重新修改：
+
+```bash
+git stash pop
+```
+
+其他约定：
+
+- 开发前请先阅读相关目录结构和路由配置，确认不会破坏当前设计器、后台管理、预览导出与预渲染链路。
+- 修改公共组件、store、接口或构建脚本后，至少运行 `pnpm build:spa` 与 `pnpm build:ssr` 验证。
+- `src/components.d.ts`、`.eslintrc-auto-import.json` 等文件由 Vite 自动导入 / 组件自动注册插件更新，提交前检查变更是否合理。
+- 合并请求统一提交到 `main` 分支。
+- 发现并修复问题欢迎提交 PR：<https://github.com/Hacker233/resume-design/pulls>
+
+# ❓ 常见问题
+
+### 1. 运行 `pnpm dev` 报 Node 版本或依赖错误？
+
+请确认 Node.js 版本满足 Vite 7 要求（Node 20.19+ / 22+），并重新执行 `pnpm install`。如果曾经用其他包管理器安装过依赖，建议先清理 `node_modules` 后使用 pnpm 重新安装。
+
+### 2. `build:ssr` 预渲染失败怎么办？
+
+预渲染需要本机有可执行的 Chromium / Chrome，并且能够访问 `PRERENDER_API_BASE`（默认 `https://maobucv.com`）。可以：
+
+- 设置 `PUPPETEER_EXECUTABLE_PATH` 指向系统浏览器路径
+- 设置 `PRERENDER_API_BASE` 指向可访问的测试 / 生产接口
+- 检查网络、接口超时，适当调整 `PRERENDER_API_TIMEOUT`
+- 仅需要 SPA 产物时改用 `pnpm build:spa`
+
+### 3. 构建时内存不足？
+
+Docker 构建中默认使用 Node 内存上限 4096MB，本地也可以设置：
+
+```bash
+NODE_OPTIONS=--max_old_space_size=4096 pnpm build:ssr
+```
+
+或运行 `pnpm fix-memory-limit`。
+
+### 4. 为什么 `/designer`、`/legoDesigner` 访问后跳到了 `/resume`？
+
+这些旧版设计器的用户端入口已经下线，但为了兼容历史链接，路由中保留了重定向。当前在线简历设计器入口为 `/designResume/:id`。
+
+### 5. 为什么 `src/views/LegoDesigner/` 目录还存在？
+
+积木编辑器 UI 已删除，但 `render/`、`widgets/`、`schema/index.ts`、`types/`、字体与共享工具仍被后台预览、`/legoPrintPdfPreview` 和当前设计器的图标选择器等使用，因此不能整目录删除。
+
+### 6. 如何连接自己的后端？
+
+修改对应环境文件中的 `VITE_SERVER_ADDRESS`，例如 `.env.development` 或 `.env.production`。部署环境需要同时确认 Nginx 对 `/huajian` 接口的反向代理配置。
+
+### 7. 为什么模板页是 `.html` 静态页，而不是普通 SPA 页面？
+
+模板详情页在 `build:ssr` 阶段通过 Puppeteer 预渲染为 `dist/template/template-*.html`，用于提升首屏速度与 SEO 收录。`src/main.ts` 会识别模板静态页并跳过 Vue 挂载。
+
+### 8. 部署配置缺失或仍是占位符怎么办？
+
+执行 `npm run deploy:init` 或运行 `npm run deploy` 后按菜单提示填写 `deploy/web.env`，并确保 `deploy/server-assets/` 中的 Nginx、证书、工具站点文件已准备好。详细说明见 [deploy/README.md](./deploy/README.md)。
+
 # 🚟 项目交流
 
 - **开放微信交流群**
 
-添加开源作者微信：LHQfighting，备注【猫步简历】，进入猫步简历技术交流群。
+添加开源作者微信：`LHQfighting`，备注【猫步简历】，进入猫步简历技术交流群。
 
 - **知识星球学习社区**
 
-此社区只开放给已获取猫步简历项目后端源代码的伙伴，社区内部会持续推送最新后端源码，后端源码具体获取方式可到猫步简历官网查看：[猫步简历](https://maobucv.com)
+此社区只开放给已获取猫步简历项目后端源代码的伙伴，社区内部会持续推送最新后端源码。后端源码具体获取方式可到猫步简历官网查看：[猫步简历](https://maobucv.com)
 
 <p align="center">
     <img width="200" src="https://gitee.com/sharemore52/resume-design/raw/main/src/assets/images/vx.jpg">
     <img width="200" src="https://gitee.com/sharemore52/resume-design/raw/main/src/assets/images/xingqiu.jpg">
 </p>
 
-# 🍓 成为贡献者
-
-由于项目目前主要还是小编一个人作为主要代码贡献者，所以工作量很大，分支主要维护在main分支，所以大家提交PR是直接请求合并到main分支即可。
-
-如果你发现了问题并且解决了他，欢迎提交PR吧！成为开源贡献中的一员！
-
-**PR地址：**[pull request](https://github.com/Hacker233/resume-design/pulls)
-
 # 🚉 问题反馈
 
-如果在使用猫步简历的过程中遇到问题，获取你有好的想法、需求等，都可以反馈给开源作者，作者将及时响应。
+如果在使用猫步简历的过程中遇到问题，或者有好的想法、需求，都可以反馈给开源作者，作者将及时响应。
+
 **反馈途径：**
 
 1. 开放微信交流群直接询问
-2. 直接提[issue](https://github.com/Hacker233/resume-design/issues)（强烈建议）
+2. 直接提 [issue](https://github.com/Hacker233/resume-design/issues)（强烈建议）
 
 # 🍜 License
 
@@ -544,7 +778,7 @@ git push
     </td>
     <td align="center" style="word-wrap: break-word; width: 75.0; height: 75.0">
         <a href=https://github.com/Hbisedm>
-            <img src=https://avatars.githubusercontent.com/u/51397088?v=4 width="50;"  style="border-radius:50%;align-items:center;justify-content:center;overflow:hidden;padding-top:10px" alt=Sam/>
+            <img src=https://avatars.githubusercontent.com/u/51397088?v=4 width="50;" style="border-radius:50%;align-items:center;justify-content:center;overflow:hidden;padding-top:10px" alt=Sam/>
             <br />
             <sub style="font-size:14px"><b>Sam</b></sub>
         </a>

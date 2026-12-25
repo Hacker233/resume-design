@@ -26,37 +26,11 @@ export const deleteTemplateAsync: any = (id: string) => {
   });
 };
 
-// 查询模板列表
-export const getTemplateListAsync: any = (params: any) => {
-  return http.request({
-    url: '/huajian/common/getTemplateList',
-    method: 'get',
-    params: params
-  });
-};
-
 // 查询单个简历数据-有草稿则会返回草稿
 export const getTemplateInfoAsync: any = (id: string) => {
   return http.request({
     url: `/huajian/resume/template/${id}`,
     method: 'get'
-  });
-};
-
-// 查询单个简历模板数据
-export const getResetTemplateInfoAsync: any = (id: string) => {
-  return http.request({
-    url: `/huajian/resume/templateReset/${id}`,
-    method: 'get'
-  });
-};
-
-// 保存用户简历
-export const updateUserresumeAsync: any = (data: any) => {
-  return http.request({
-    url: '/huajian/userresume/template',
-    method: 'post',
-    data: data
   });
 };
 
@@ -75,14 +49,6 @@ export const getResumeListAllAsync: any = (params: any) => {
     url: '/huajian/resume/templateListAll',
     method: 'get',
     params: params
-  });
-};
-
-// 用户删除自己的简历
-export const deleteUserResumeAsync: any = (id: string) => {
-  return http.request({
-    url: `/huajian/userresume/deleteResume/${id}`,
-    method: 'delete'
   });
 };
 
@@ -139,29 +105,12 @@ export const getPNGAsync: any = (params: any) => {
   });
 };
 
-// 增加resume导出次数
-export const addMakeResumeCountAsync: any = () => {
-  return http.request({
-    url: '/huajian/pdf/addMakeResumeCount',
-    method: 'get'
-  });
-};
-
 // 审核模板
 export const auditTemplateAsync: any = (data: any) => {
   return http.request({
     url: '/huajian/resume/auditTemplate',
     method: 'post',
     data: data
-  });
-};
-
-// 用户查询自己贡献的模板列表
-export const getMyContributeTemplateListAsync: any = (params: any) => {
-  return http.request({
-    url: '/huajian/resume/getMyContributeTemplateList',
-    method: 'get',
-    params: params
   });
 };
 

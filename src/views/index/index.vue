@@ -7,7 +7,6 @@
       <project-introduce
         @free-make="freeMake"
         @see-more="seeMore"
-        @lego-design="legoDesign"
         @webcode="webcode"
       ></project-introduce>
     </div>
@@ -26,10 +25,6 @@
     <!-- 网站开源信息 -->
     <website-open-source></website-open-source>
 
-    <!-- 积木创作 -->
-    <!-- <lego-design-introduce-vue ref="legoDesignRef"></lego-design-introduce-vue> -->
-    <!-- 自定义模板 -->
-    <!-- <custom-template-vue ref="customTempleRef"></custom-template-vue> -->
     <!-- 成为赞助者 -->
     <!-- <sponsor-com-vue ref="sponsorRefs"></sponsor-com-vue> -->
     <!-- 网站相关数据 -->
@@ -65,10 +60,8 @@
   import ProjectIntroduce from './components/IndexProduct.vue';
   import TemplateSelect from './components/TemplateSelect.vue';
   import JobzxProduct from './components/JobzxProduct.vue';
-  // import CustomTemplateVue from './components/CustomTemplate.vue';
   // import SponsorComVue from './components/SponsorCom.vue';
   import FooterCom from '@/components/FooterCom/FooterCom.vue';
-  // import LegoDesignIntroduceVue from './components/LegoDesignIntroduce.vue';
   // import CallMe from './components/CallMe.vue';
   import { onBeforeUnmount, onMounted, ref } from 'vue';
   import { throttle } from 'lodash';
@@ -139,12 +132,6 @@
   const templeTef = ref<any>(null);
   const seeMore = () => {
     templeTef.value.scrollIntoView();
-  };
-
-  // 点击积木创作
-  const legoDesignRef = ref<any>(null);
-  const legoDesign = () => {
-    legoDesignRef.value.scrollIntoView();
   };
 
   // 点击成为赞助者

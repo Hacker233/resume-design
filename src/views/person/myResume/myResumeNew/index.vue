@@ -12,7 +12,6 @@
         <template v-for="(item, index) in legoCreateList" :key="index">
           <resume-card
             :card-data="item"
-            type="new"
             @to-design="toDesign"
             @delete="deleteUserCreate"
           >
@@ -117,7 +116,7 @@
 
   // 去模板页面
   const toTemplate = () => {
-    router.push('/template');
+    router.push('/resume');
   };
 </script>
 <style lang="scss" scoped>

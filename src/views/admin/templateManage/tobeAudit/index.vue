@@ -43,7 +43,6 @@
     <el-table-column label="操作" width="270">
       <template #default="scope">
         <el-button link size="small" @click="edit(scope.row)">编辑</el-button>
-        <el-button link size="small" @click="toPreview(scope.row)">预览</el-button>
         <el-button link size="small" @click="audit(scope.row)">审核</el-button>
         <el-button link type="primary" size="small" @click="deleteTemplate(scope.row)"
           >删除</el-button
@@ -181,19 +180,6 @@
   // 取消审核弹窗
   const cancleAudit = () => {
     dialogAuditVisible.value = false;
-  };
-
-  // 点击去预览
-  const router = useRouter();
-  const toPreview = (row: any) => {
-    router.push({
-      path: '/custom',
-      query: {
-        ID: row.ID,
-        previewUrl: row.previewUrl,
-        category: JSON.stringify(row.CATEGORY)
-      }
-    });
   };
 </script>
 <style lang="scss" scoped>

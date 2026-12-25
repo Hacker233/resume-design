@@ -1,7 +1,7 @@
 <template>
   <div class="template-card-box" @mouseover="mouseover" @mouseleave="mouseleave">
     <div class="card-image">
-      <img :src="type === 'old' ? cardData.previewUrl : cardData.template_cover" alt="简历预览" srcset="" />
+      <img :src="cardData.template_cover" alt="简历预览" srcset="" />
       <div class="card-badge" v-if="cardData.is_new">
         新
       </div>
@@ -35,7 +35,6 @@
 
   const props = defineProps<{
     cardData: any;
-    type: string;
   }>();
   const emit = defineEmits(['delete']);
 
@@ -67,22 +66,12 @@
   const { selectedModuleId } = storeToRefs(appStore.useCreateTemplateStore);
   const router = useRouter();
   const toDesign = () => {
-    console.log(props.cardData);
-    if (props.type === 'old') {
-      router.push({
-        path: '/designer',
-        query: {
-          id: props.cardData.ID
-        }
-      });
-    } else {
-      openGlobalLoading(); // 等待动画层
-      resetResumeJson(); // 重置json数据
-      selectedModuleId.value = ''; // 重置选中模块
-      router.push({
-        path: `/designResume/${props.cardData.template_id}`
-      });
-    }
+    openGlobalLoading(); // 等待动画层
+    resetResumeJson(); // 重置json数据
+    selectedModuleId.value = ''; // 重置选中模块
+    router.push({
+      path: `/designResume/${props.cardData.template_id}`
+    });
   };
 
 
@@ -95,11 +84,7 @@
       type: 'warning'
     })
       .then(async () => {
-        if (props.type === 'old') {
-          emit('delete', props.cardData.ID);
-        } else {
-          emit('delete', props.cardData._id);
-        }
+        emit('delete', props.cardData._id);
       })
       .catch(() => {});
   };

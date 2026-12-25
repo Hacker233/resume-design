@@ -17,44 +17,6 @@ export const createRequestId = () => {
   return `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 };
 
-// 生成pdf方法（旧版设计器 /pdfPreview）
-export const exportPdf = async (id?: string, height?: string) => {
-  const { resumeJsonNewStore } = appStore.useResumeJsonNewStore;
-  const fileName = resumeJsonNewStore.TITLE;
-  const params = {
-    scene: 'legacy',
-    resumeId: id,
-    height: height,
-    requestId: createRequestId(),
-    timezone: '',
-    filename: ''
-  };
-
-  ElMessage.info('正在生成PDF，请稍等...'); // 提示用户生成中
-
-  const pdfData = await getResumePdfAsync(params);
-  const blob = new Blob([pdfData], { type: 'application/pdf' });
-  triggerDownload(blob, `${fileName}.pdf`);
-  ElMessage.success('下载完成！');
-};
-
-// 生成PNG方法（旧版设计器 /pdfPreview）
-export const exportPNG = async (id?: string, height?: string) => {
-  const { resumeJsonNewStore } = appStore.useResumeJsonNewStore;
-  const fileName = resumeJsonNewStore.TITLE;
-  const params = {
-    scene: 'legacy',
-    resumeId: id,
-    height: height,
-    requestId: createRequestId(),
-    filename: ''
-  };
-
-  const pngData = await getPNGAsync(params);
-  const blob = new Blob([pngData], { type: 'image/png' });
-  triggerDownload(blob, `${fileName}.png`);
-};
-
 // 改版后生成pdf方法（新版打印页 /resumePreview）
 export const exportPdfNew = async (id?: string) => {
   const { HJNewJsonStore } = appStore.useCreateTemplateStore;
