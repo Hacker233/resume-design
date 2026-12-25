@@ -947,7 +947,19 @@
       }
     }
 
-    @media screen and (max-width: 1024px) {
+    @media screen and (max-width: 1366px) and (min-width: 1181px) {
+      padding: 0 16px 0 20px;
+
+      .center {
+        padding-left: 12px;
+      }
+
+      .right .attendance-total {
+        display: none;
+      }
+    }
+
+    @media screen and (max-width: 1180px) {
       padding: 0 12px 0 16px;
 
       > .logo {

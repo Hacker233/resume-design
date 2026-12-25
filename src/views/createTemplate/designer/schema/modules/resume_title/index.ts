@@ -5,6 +5,7 @@ import commonProps from '../../commonProps';
 import ResumeTitle_1 from './ResumeTitle_1';
 import ResumeTitle_2 from './ResumeTitle_2';
 import ResumeTitle_3 from './ResumeTitle_3';
+import ResumeTitle_4 from './ResumeTitle_4';
 
 const resume_title = {
   id: 'resumeTitle', // 模块id
@@ -14,7 +15,12 @@ const resume_title = {
   props: commonProps['resumeTitle'], // 公共的props
   dataSource: cloneDeep(commonDataSource['resume_title']), // 该分类下公用数据源
   css: commonCss['resumeTitle'], // 公共css属性
-  list: [ResumeTitle_1, ResumeTitle_2, ResumeTitle_3]
+  list: [
+    ResumeTitle_1,
+    ResumeTitle_2,
+    ResumeTitle_3,
+    ResumeTitle_4
+  ]
 };
 
 export default resume_title;

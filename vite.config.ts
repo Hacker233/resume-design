@@ -167,7 +167,7 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
               fs.mkdirSync(templateDir, { recursive: true });
             }
 
-            // 预渲染期间所有页面共享这些接口的响应结果，避免 110 个模板页重复请求触发后端
+            // 预渲染期间所有页面共享这些接口的响应结果，避免 111 个模板页重复请求触发后端
             // 每 IP 每分钟 500 次的限流；访问量统计接口在预渲染时直接返回成功，避免虚增浏览量。
             const PRERENDER_SKIPPED_API_PATHS = new Set(['/huajian/common/addWebsiteViews']);
             const PRERENDER_CACHEABLE_API_PATHS = new Set([

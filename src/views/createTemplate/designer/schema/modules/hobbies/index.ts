@@ -5,6 +5,7 @@ import { cloneDeep } from 'lodash';
 import Hobbies_1 from './Hobbies_1';
 import Hobbies_2 from './Hobbies_2';
 import Hobbies_3 from './Hobbies_3';
+import Hobbies_13 from './Hobbies_13';
 import Hobbies_4 from './Hobbies_4';
 import Hobbies_5 from './Hobbies_5';
 import Hobbies_6 from './Hobbies_6';
@@ -35,7 +36,8 @@ const hobbies = {
     Hobbies_9,
     Hobbies_10,
     Hobbies_11,
-    Hobbies_12
+    Hobbies_12,
+    Hobbies_13
   ]
 };
 

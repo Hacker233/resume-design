@@ -4,6 +4,7 @@ import commonProps from '../../commonProps';
 import JobIntention_1 from './JobIntention_1';
 import JobIntention_2 from './JobIntention_2';
 import JobIntention_3 from './JobIntention_3';
+import JobIntention_11 from './JobIntention_11';
 import JobIntention_4 from './JobIntention_4';
 import JobIntention_5 from './JobIntention_5';
 import JobIntention_6 from './JobIntention_6';
@@ -31,7 +32,8 @@ const job_intention = {
     JobIntention_7,
     JobIntention_8,
     JobIntention_9,
-    JobIntention_10
+    JobIntention_10,
+    JobIntention_11
   ]
 };
 

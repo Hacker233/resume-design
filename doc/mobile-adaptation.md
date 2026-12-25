@@ -83,7 +83,7 @@ Footer 的 SSR fallback HTML 由 `generate-prerender-data.ts` 生成，移动端
 1. 核心页面在 `320px / 390px / 768px / 1024px / 1440px` 下无横向溢出。
 2. 桌面端（`> 1024px`）视觉和交互不变。
 3. 常用流程可点击：筛选表单、分页、弹窗、抽屉、列表操作按钮。
-4. 运行 `npm run build:ssr`，确认 110 个模板页、首页友链和 `sitemap.html` 校验通过。
+4. 运行 `npm run build:ssr`，确认 111 个模板页、首页友链和 `sitemap.html` 校验通过。
 
 临时验证脚本放在 `.temp/` 下且不要提交。
 

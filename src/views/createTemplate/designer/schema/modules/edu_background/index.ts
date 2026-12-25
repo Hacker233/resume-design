@@ -5,6 +5,7 @@ import commonProps from '../../commonProps';
 import EduBackground_1 from './EduBackground_1';
 import EduBackground_2 from './EduBackground_2';
 import EduBackground_3 from './EduBackground_3';
+import EduBackground_13 from './EduBackground_13';
 import EduBackground_4 from './EduBackground_4';
 import EduBackground_5 from './EduBackground_5';
 import EduBackground_6 from './EduBackground_6';
@@ -35,7 +36,8 @@ const edu_background = {
     EduBackground_9,
     EduBackground_10,
     EduBackground_11,
-    EduBackground_12
+    EduBackground_12,
+    EduBackground_13
   ]
 };
 

@@ -18,6 +18,7 @@ import SkillSpecialties_13 from './SkillSpecialties_13';
 import SkillSpecialties_14 from './SkillSpecialties_14';
 import SkillSpecialties_15 from './SkillSpecialties_15';
 import SkillSpecialties_16 from './SkillSpecialties_16';
+import SkillSpecialties_17 from './SkillSpecialties_17';
 
 const skill_specialties = {
   id: 'skillSpecialties', // 模块id
@@ -43,7 +44,8 @@ const skill_specialties = {
     SkillSpecialties_13,
     SkillSpecialties_14,
     SkillSpecialties_15,
-    SkillSpecialties_16
+    SkillSpecialties_16,
+    SkillSpecialties_17
   ]
 };
 

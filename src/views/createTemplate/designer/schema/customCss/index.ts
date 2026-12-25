@@ -11,6 +11,7 @@ import BaseInfo_10 from './base_info/BaseInfo_10';
 import BaseInfo_11 from './base_info/BaseInfo_11';
 import BaseInfo_12 from './base_info/BaseInfo_12';
 import BaseInfo_13 from './base_info/BaseInfo_13';
+import BaseInfo_14 from './base_info/BaseInfo_14';
 
 // 求职意向
 import JobIntention_1 from './job_intention/JobIntention_1';
@@ -189,11 +190,25 @@ import ModuleTitle_16 from './module_title/Module_Title_16';
 import ModuleTitle_17 from './module_title/Module_Title_17';
 import ModuleTitle_18 from './module_title/Module_Title_18';
 import ModuleTitle_19 from './module_title/Module_Title_19';
+import ModuleTitle_20 from './module_title/Module_Title_20';
 
 // 页面
 import base_page from './pages/base_page';
 import left_right_page from './pages/left_right_page';
 import page_1 from './pages/page_1';
+
+import ResumeTitle_4 from './resume_title/ResumeTitle_4';
+import JobIntention_11 from './job_intention/JobIntention_11';
+import EduBackground_13 from './edu_background/EduBackground_13';
+import SkillSpecialties_17 from './skill_specialties/SkillSpecialties_17';
+import CampusExperience_12 from './campus_experience/CampusExperience_12';
+import InternshipExperience_12 from './internship_experience/InternshipExperience_12';
+import WorkExperience_12 from './work_experience/WorkExperience_12';
+import ProjectExperience_12 from './project_experience/ProjectExperience_12';
+import Awards_13 from './awards/Awards_13';
+import Hobbies_13 from './hobbies/Hobbies_13';
+import SelfEvaluation_11 from './self_evaluation/SelfEvaluation_11';
+import WorksDisplay_11 from './works_display/WorksDisplay_11';
 
 const customCss: any = {
   BaseInfo_1,
@@ -209,6 +224,19 @@ const customCss: any = {
   BaseInfo_11,
   BaseInfo_12,
   BaseInfo_13,
+  BaseInfo_14,
+  ResumeTitle_4,
+  JobIntention_11,
+  EduBackground_13,
+  SkillSpecialties_17,
+  CampusExperience_12,
+  InternshipExperience_12,
+  WorkExperience_12,
+  ProjectExperience_12,
+  Awards_13,
+  Hobbies_13,
+  SelfEvaluation_11,
+  WorksDisplay_11,
 
   JobIntention_1,
   JobIntention_2,
@@ -374,6 +402,7 @@ const customCss: any = {
   ModuleTitle_17,
   ModuleTitle_18,
   ModuleTitle_19,
+  ModuleTitle_20,
 
   base_page,
   left_right_page,

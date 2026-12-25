@@ -17,6 +17,7 @@ import BaseInfo_10 from '../modules/BaseInfo/BaseInfo_10.vue';
 import BaseInfo_11 from '../modules/BaseInfo/BaseInfo_11.vue';
 import BaseInfo_12 from '../modules/BaseInfo/BaseInfo_12.vue';
 import BaseInfo_13 from '../modules/BaseInfo/BaseInfo_13.vue';
+import BaseInfo_14 from '../modules/BaseInfo/BaseInfo_14.vue';
 
 // 求职意向
 import JobIntention_1 from '../modules/JobIntention/JobIntention_1.vue';
@@ -171,8 +172,33 @@ import Custom_1 from '../modules/Custom/Custom_1.vue';
 import Custom_2 from '../modules/Custom/Custom_2.vue';
 import Custom_3 from '../modules/Custom/Custom_3.vue';
 
+import ResumeTitle_4 from '../modules/ResumeTitle/ResumeTitle_4.vue';
+import JobIntention_11 from '../modules/JobIntention/JobIntention_11.vue';
+import EduBackground_13 from '../modules/EduBackground/EduBackground_13.vue';
+import SkillSpecialties_17 from '../modules/SkillSpecialties/SkillSpecialties_17.vue';
+import CampusExperience_12 from '../modules/CampusExperience/CampusExperience_12.vue';
+import InternshipExperience_12 from '../modules/InternshipExperience/InternshipExperience_12.vue';
+import WorkExperience_12 from '../modules/WorkExperience/WorkExperience_12.vue';
+import ProjectExperience_12 from '../modules/ProjectExperience/ProjectExperience_12.vue';
+import Awards_13 from '../modules/Awards/Awards_13.vue';
+import Hobbies_13 from '../modules/Hobbies/Hobbies_13.vue';
+import SelfEvaluation_11 from '../modules/SelfEvaluation/SelfEvaluation_11.vue';
+import WorksDisplay_11 from '../modules/WorksDisplay/WorksDisplay_11.vue';
+
 // 定义页面组件列表
 const moduleComponents: any = {
+  ResumeTitle_4,
+  JobIntention_11,
+  EduBackground_13,
+  SkillSpecialties_17,
+  CampusExperience_12,
+  InternshipExperience_12,
+  WorkExperience_12,
+  ProjectExperience_12,
+  Awards_13,
+  Hobbies_13,
+  SelfEvaluation_11,
+  WorksDisplay_11,
   ResumeTitle_1,
   ResumeTitle_2,
   ResumeTitle_3,
@@ -191,6 +217,7 @@ const moduleComponents: any = {
   BaseInfo_11,
   BaseInfo_12,
   BaseInfo_13,
+  BaseInfo_14,
 
   // 求职意向
   JobIntention_1,

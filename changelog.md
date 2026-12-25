@@ -2,6 +2,18 @@
 
 ## [2.6.6] - 2026.12.25
 ### 新增
+* 新增「松岚暖白」系列物料，覆盖 13 个模块分类并追加到各分类列表末尾，均补充 `screenShot/*.png` 缩略图并挂载 `ModuleTitle_20` 标题样式：
+  - `BaseInfo_14` 基本资料「松岚名片头」：深色名片式个人信息头部，圆形金边头像、姓名、一句话简介与基础资料横向排布
+  - `ResumeTitle_4` 简历标题：深松绿横幅 + 陶土橙侧边条
+  - `JobIntention_11` 求职意向：细线标题 + 横向字段条
+  - `EduBackground_13` 教育背景：细线标题 + 暖白时间线
+  - `SkillSpecialties_17` 技能特长：细线标题 + 双列技能进度条
+  - `CampusExperience_12` 校园经历、`InternshipExperience_12` 实习经验、`WorkExperience_12` 工作经验、`ProjectExperience_12` 项目经验：统一细线标题与暖白正文样式
+  - `Awards_13` 荣誉奖项、`Hobbies_13` 兴趣爱好、`SelfEvaluation_11` 自我评价：细线标题 + 暖白正文
+  - `WorksDisplay_11` 作品展示：双列作品卡片
+* 新增 `ModuleTitle_20` 模块标题物料「极简侧标细线」：左侧主题色竖条 + 加粗标题 + 右侧细线，支持跟随主题色变化，并补充模块标题选择弹窗预览图 `ModuleTitle_20.png` 与 `themeColorProps` 映射
+* 新增示例模板「松岚暖白双栏产品经理简历模板」`doc/templates/songlan-product-manager/`：松柏深绿 × 暖白双栏单页设计，包含 `template.json`、`meta.json`、`cover.png`、`preview.png` 与设计说明文档；已上传封面到 MinIO、写入线上 MongoDB `templates` 集合（已通过状态）并同步 `ssr-data/resume.templates.json`（模板数量更新为 111）
+* 新增模板预设生成器 **Template Studio**（`npm run template:studio`，脚本位于 `tools/template-studio/`）：内置 8 套预设（松岚暖白 / 墨岩暖白 / 午夜紫 / 玫瑰沙暖双栏，经典墨蓝金 / 森绿 / 酒红 / 咖啡单栏），支持自定义内容 JSON、颜色映射与自动渲染，生成 `template.json` / `meta.json` / `README.md` / `preview.png` / `cover.png`，并附完整模板创建流程说明
 * 新增移动端整体适配：断点约定为手机 `<= 768px`、平板 `769px ~ 1024px`、桌面 `> 1024px`，桌面端原有视觉与交互保持不变
 * 新增移动端样式分层：`src/style/mobile.scss` 入口拆分为 `_base.scss`、`_element.scss`、`_logs.scss`、`_designer.scss`、`_admin-panel.scss`、`_admin-lists.scss`、`_admin-integral.scss`，新增 `src/utils/responsive.ts` 统一视口判断
 * 新增管理端统一移动端壳 `AdminLayout.vue`：`/admin` 与 `/orgAdmin` 共用抽屉导航菜单，菜单权限按管理端 / 组织端区分
@@ -11,6 +23,8 @@
 * README 重写并补充移动端适配说明、PDF 字体说明、项目结构与常见问题；更新桌面端 / 移动端演示截图到 `doc/readme/`，README 图片改为仓库内资源，不再依赖外部旧图床
 
 ### 优化
+* 模板列表 `/resume` 桌面端网格优化：可用宽度 1268px 下由 3 列改为 4 列两端对齐，`<=1300px` 居中 3 列、`<=1024px` 3 列、`<=768px` 2 列；修复 1181~1366px 导航栏溢出并调整导航折叠断点为 1180px
+* 全站模板示例人物姓名统一为「猫步简历」，同步更新线上 MongoDB、`ssr-data/resume.templates.json` 与后端 `src/initJson/resume.templates.json`，模板标题中残留的旧人物名同步替换
 * 公共页面移动端适配：首页、导航栏、Footer SSR、模板列表 `/resume`、模板详情 `/resumedetail/:id`、简历预览、登录注册、找回密码、会员、友链、内容分享、图片压缩等页面
 * 移动端导航栏 Logo 尺寸优化：手机端高度 34px、平板端 38px，桌面端保持原尺寸
 * 个人中心移动端适配：个人信息、账号设置、我的简历 / 在线简历、我的评论、简币明细、导出记录、AI 生成 / 诊断 / 优化记录、组织管理等列表
@@ -23,7 +37,7 @@
 * 客服二维码弹层优化：改为三列网格布局，弹层高度由约 417px 降至约 190px，小屏自动收窄并处理长名称省略
 * 管理端高频列表新增移动卡片展示，隐藏桌面表格；筛选表单、日期范围选择器与编辑 / 新增弹窗移动端重新排版；菜单管理等树形表格与导入会员 Excel 预览保留横向滚动
 * 旧版设计器与积木功能清理：移除积木相关页面、路由、API、store、字体与资源，旧入口保留重定向；移除旧设计器入口与无引用代码，保留旧共享渲染栈兼容历史模板
-* 依赖与构建说明同步：`package.json` 版本更新为 `2.6.6`，README 构建检查补充 110 个模板页校验、`NotoSansKR-*.woff2` 字体产物与移动端验证说明
+* 依赖与构建说明同步：`package.json` 版本更新为 `2.6.6`，README 构建检查补充 111 个模板页校验、`NotoSansKR-*.woff2` 字体产物与移动端验证说明
 
 ### 修复
 * 修复移动端刷新页面每次弹出“在电脑端访问体验更佳”通知的问题，改为底部提示条并增加 7 天冷却机制

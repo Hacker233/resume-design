@@ -5,6 +5,7 @@ import commonProps from '../../commonProps';
 import CampusExperience_1 from './CampusExperience_1';
 import CampusExperience_2 from './CampusExperience_2';
 import CampusExperience_3 from './CampusExperience_3';
+import CampusExperience_12 from './CampusExperience_12';
 import CampusExperience_4 from './CampusExperience_4';
 import CampusExperience_5 from './CampusExperience_5';
 import CampusExperience_6 from './CampusExperience_6';
@@ -33,7 +34,8 @@ const base_info = {
     CampusExperience_8,
     CampusExperience_9,
     CampusExperience_10,
-    CampusExperience_11
+    CampusExperience_11,
+    CampusExperience_12
   ]
 };
 

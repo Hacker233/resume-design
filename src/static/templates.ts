@@ -1209,6 +1209,17 @@ const templates = [
       "imageUrl": "https://maobucv.com:9000/resume/createTemplate/Snipaste_2026-03-05_20-34-38-1772714259870.png",
       "canonicalUrl": "https://maobucv.com/template/template-110.html"
     }
+  },
+  {
+    "id": "6b2e60420135320e7d3c2d09",
+    "page": "template-111.html",
+    "title": "松岚暖白双栏产品经理简历模板",
+    "seo": {
+      "description": "松岚暖白双栏产品经理简历模板 - 猫步简历提供的简洁简历模板，适合互联网通信行业，适用于产品经理岗位，助力您的求职之路",
+      "keywords": "松岚暖白双栏产品经理简历模板,简洁简历模板,互联网通信简历,产品经理,猫步简历",
+      "imageUrl": "https://maobucv.com:9000/resume/createTemplate/songlan-product-manager-cover.png",
+      "canonicalUrl": "https://maobucv.com/template/template-111.html"
+    }
   }
 ];
 

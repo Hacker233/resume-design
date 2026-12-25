@@ -50,6 +50,15 @@ const themeColorProps: any = {
       topBgcStyle: ['background', 'backgroundColor']
     }
   },
+  BaseInfo_14: {
+    css: ['background'],
+    customCss: {
+      name: ['color'],
+      abstract: ['color'],
+      avatar: ['borderColor'],
+      userBaseInfo: ['color']
+    }
+  },
   JobIntention_1: {
     css: [],
     customCss: {}
@@ -640,6 +649,11 @@ export const moduleTitleThemeProps: any = {
   },
   ModuleTitle_19: {
     moduleTitle: ['background', 'backgroundColor']
+  },
+  ModuleTitle_20: {
+    moduleTitle: ['borderColor', 'color'],
+    moduleTitleFont: ['color'],
+    moduleTitleLine: ['background']
   }
 };
 export default themeColorProps;

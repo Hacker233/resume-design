@@ -5,6 +5,7 @@ import commonProps from '../../commonProps';
 import Awards_1 from './Awards_1';
 import Awards_2 from './Awards_2';
 import Awards_3 from './Awards_3';
+import Awards_13 from './Awards_13';
 import Awards_4 from './Awards_4';
 import Awards_5 from './Awards_5';
 import Awards_6 from './Awards_6';
@@ -35,7 +36,8 @@ const edu_background = {
     Awards_9,
     Awards_10,
     Awards_11,
-    Awards_12
+    Awards_12,
+    Awards_13
   ]
 };
 

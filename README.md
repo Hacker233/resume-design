@@ -144,7 +144,7 @@
 
 ### 工程化与兼容
 
-- [x] **SEO 预渲染**：模板详情页（当前 110 个模板）与 `sitemap.html` 构建时静态预渲染
+- [x] **SEO 预渲染**：模板详情页（当前 111 个模板）与 `sitemap.html` 构建时静态预渲染
 - [x] **首屏与资源优化**：字体使用 WOFF2，模板静态页跳过 Vue 挂载，图片优化与按需加载
 - [x] **PDF 导出兼容**：响应式媒体查询统一限定 `screen`，打印 / PDF 不命中移动端缩放；内置韩文字体兜底
 - [x] **一键部署**：Docker 多阶段构建、阿里云 ACR 推送、服务器容器更新与健康检查
@@ -397,7 +397,7 @@ pnpm dev
 
 完整构建后建议至少检查以下内容：
 
-- `dist/template/template-*.html` 数量与当前已发布模板数量一致（当前为 110 个）
+- `dist/template/template-*.html` 数量与当前已发布模板数量一致（当前为 111 个）
 - 每个模板页均包含模板 ID、简历渲染区域、模块内容和友链，且不包含接口错误提示
 - `dist/index.html` 与 `dist/sitemap.html` 中的友链正常
 - 产物中包含 WOFF2 字体，且包含 `NotoSansKR-*.woff2` 韩文兜底字体
@@ -519,6 +519,7 @@ resume-design
 - 模板创建 / 编辑能力集中在 `src/views/createTemplate/designer/`，管理员可通过 `/createTemplate` 以及后台 `CreateTemplateManage` 相关页面维护新版模板和模板风格。
 - 面向旧共享渲染栈的物料组件和属性面板仍位于 `src/material/`、`src/options/`、`src/template/`、`src/schema/`；如果仅维护当前新版设计器，请优先查看 `src/views/createTemplate/designer/` 下的 schema、setters 和 components。
 - 修改导出逻辑时注意同时验证 PDF 与 PNG 的导出结果，尤其是多页、字体和图标资源。
+- 快速生成新模板：`npm run template:studio -- --list` 查看预设，`npm run template:studio -- --preset songlan --out doc/templates/my-template` 生成完整模板包；支持自定义内容 JSON 与自动渲染封面 / 预览图，详见 [tools/template-studio/README.md](./tools/template-studio/README.md)。
 
 # 📱 移动端适配
 

@@ -5,6 +5,7 @@ import commonProps from '../../commonProps';
 import ProjectExperience_1 from './ProjectExperience_1';
 import ProjectExperience_2 from './ProjectExperience_2';
 import ProjectExperience_3 from './ProjectExperience_3';
+import ProjectExperience_12 from './ProjectExperience_12';
 import ProjectExperience_4 from './ProjectExperience_4';
 import ProjectExperience_5 from './ProjectExperience_5';
 import ProjectExperience_6 from './ProjectExperience_6';
@@ -33,7 +34,8 @@ const project_experience = {
     ProjectExperience_8,
     ProjectExperience_9,
     ProjectExperience_10,
-    ProjectExperience_11
+    ProjectExperience_11,
+    ProjectExperience_12
   ]
 };
 

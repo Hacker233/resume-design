@@ -5,6 +5,7 @@ import { cloneDeep } from 'lodash';
 import WorksDisplay_1 from './WorksDisplay_1';
 import WorksDisplay_2 from './WorksDisplay_2';
 import WorksDisplay_3 from './WorksDisplay_3';
+import WorksDisplay_11 from './WorksDisplay_11';
 import WorksDisplay_4 from './WorksDisplay_4';
 import WorksDisplay_5 from './WorksDisplay_5';
 import WorksDisplay_6 from './WorksDisplay_6';
@@ -31,7 +32,8 @@ const works_display = {
     WorksDisplay_7,
     WorksDisplay_8,
     WorksDisplay_9,
-    WorksDisplay_10
+    WorksDisplay_10,
+    WorksDisplay_11
   ]
 };
 

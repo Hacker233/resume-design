@@ -5,6 +5,7 @@ import commonProps from '../../commonProps';
 import InternshipExperience_1 from './InternshipExperience_1';
 import InternshipExperience_2 from './InternshipExperience_2';
 import InternshipExperience_3 from './InternshipExperience_3';
+import InternshipExperience_12 from './InternshipExperience_12';
 import InternshipExperience_4 from './InternshipExperience_4';
 import InternshipExperience_5 from './InternshipExperience_5';
 import InternshipExperience_6 from './InternshipExperience_6';
@@ -33,7 +34,8 @@ const internship_experience = {
     InternshipExperience_8,
     InternshipExperience_9,
     InternshipExperience_10,
-    InternshipExperience_11
+    InternshipExperience_11,
+    InternshipExperience_12
   ]
 };
 

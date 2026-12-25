@@ -50,36 +50,31 @@
 </script>
 <style lang="scss" scoped>
   .template-card-list-box {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, 300px);
+    justify-content: space-between;
     padding: 30px 0 0 0;
+    gap: 0;
+
     .card-box-item {
-      &:not(:nth-child(4n)) {
-        margin-right: 33px;
-      }
+      min-width: 0;
     }
 
     @media screen and (max-width: 1300px) {
+      grid-template-columns: repeat(3, 300px);
       justify-content: center;
-      gap: 20px 24px;
-      .card-box-item {
-        margin-right: 0 !important;
-      }
+      gap: 0 24px;
     }
 
     @media screen and (max-width: 1024px) {
-      .card-box-item {
-        flex: 0 0 calc(33.333% - 16px);
-        min-width: 0;
-      }
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px 24px;
     }
 
     @media screen and (max-width: 768px) {
-      padding-top: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      .card-box-item {
-        flex: 0 0 calc(50% - 5px);
-      }
+      padding-top: 16px;
     }
   }
 </style>

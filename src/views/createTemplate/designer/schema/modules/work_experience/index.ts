@@ -5,6 +5,7 @@ import commonProps from '../../commonProps';
 import WorkExperience_1 from './WorkExperience_1';
 import WorkExperience_2 from './WorkExperience_2';
 import WorkExperience_3 from './WorkExperience_3';
+import WorkExperience_12 from './WorkExperience_12';
 import WorkExperience_4 from './WorkExperience_4';
 import WorkExperience_5 from './WorkExperience_5';
 import WorkExperience_6 from './WorkExperience_6';
@@ -33,7 +34,8 @@ const work_experience = {
     WorkExperience_8,
     WorkExperience_9,
     WorkExperience_10,
-    WorkExperience_11
+    WorkExperience_11,
+    WorkExperience_12
   ]
 };
 

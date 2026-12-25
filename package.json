@@ -27,6 +27,7 @@
     "preview:dist": "vite preview",
     "eslint": "eslint --ext .js,.vue --ignore-path .gitignore --fix src",
     "prettier": "prettier . --write",
+    "template:studio": "node tools/template-studio/generate-template.mjs",
     "commit": "git-cz",
     "postinstall": "husky install && (npx puppeteer browsers install chrome || echo 'Puppeteer Chrome installation skipped due to network issues')",
     "fix-memory-limit": "cross-env LIMIT=4096 increase-memory-limit"

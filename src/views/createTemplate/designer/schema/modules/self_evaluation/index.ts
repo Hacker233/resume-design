@@ -5,6 +5,7 @@ import { cloneDeep } from 'lodash';
 import SelfEvaluation_1 from './SelfEvaluation_1';
 import SelfEvaluation_2 from './SelfEvaluation_2';
 import SelfEvaluation_3 from './SelfEvaluation_3';
+import SelfEvaluation_11 from './SelfEvaluation_11';
 import SelfEvaluation_4 from './SelfEvaluation_4';
 import SelfEvaluation_5 from './SelfEvaluation_5';
 import SelfEvaluation_6 from './SelfEvaluation_6';
@@ -31,7 +32,8 @@ const self_evaluation = {
     SelfEvaluation_7,
     SelfEvaluation_8,
     SelfEvaluation_9,
-    SelfEvaluation_10
+    SelfEvaluation_10,
+    SelfEvaluation_11
   ]
 };
 
