@@ -40,4 +40,40 @@
     display: flex;
     justify-content: center;
   }
+
+  @media screen and (max-width: 1024px) {
+    .word-carousel-box {
+      .img-box {
+        width: 100%;
+        max-width: 500px;
+        height: auto;
+        aspect-ratio: 500 / 680;
+      }
+
+      :deep(.el-carousel__container) {
+        height: auto !important;
+        aspect-ratio: 500 / 680;
+        max-width: 500px;
+        margin: 0 auto;
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .word-carousel-box {
+      .title {
+        height: 44px;
+        font-size: 18px;
+        margin-bottom: 12px;
+      }
+
+      .img-box {
+        box-shadow: none;
+      }
+
+      :deep(.el-carousel__container) {
+        max-width: 100%;
+      }
+    }
+  }
 </style>

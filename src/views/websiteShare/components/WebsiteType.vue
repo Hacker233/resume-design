@@ -136,4 +136,40 @@
       }
     }
   }
+
+  @media screen and (max-width: 1024px) {
+    .website-type-list-box {
+      min-height: 0;
+
+      .left {
+        width: 100%;
+        min-width: 0;
+
+        ul {
+          flex-direction: row;
+          justify-content: flex-start;
+          gap: 8px;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+          padding-bottom: 4px;
+
+          &::-webkit-scrollbar {
+            display: none;
+          }
+
+          li {
+            width: auto;
+            flex-shrink: 0;
+            height: 36px;
+            padding: 0 12px;
+            margin-bottom: 0;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            font-size: 13px;
+          }
+        }
+      }
+    }
+  }
 </style>

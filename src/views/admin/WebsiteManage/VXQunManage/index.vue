@@ -7,7 +7,7 @@
   </div>
 
   <!-- 表格列表 -->
-  <el-table class="vxqun-list-table" :data="qunList" style="width: 100%" size="default" border>
+  <el-table class="vxqun-list-table admin-desktop-table" :data="qunList" style="width: 100%" size="default" border>
     <el-table-column prop="name" label="群名称" />
     <el-table-column prop="qr_code" label="二维码">
       <template #default="scope">
@@ -37,6 +37,43 @@
       </template>
     </el-table-column>
   </el-table>
+
+  <!-- 移动端卡片列表 -->
+  <div v-if="qunList.length" class="admin-mobile-cards">
+    <div v-for="item in qunList" :key="item._id" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.name || '微信群' }}</div>
+      </div>
+      <div class="admin-card-info">
+        <div v-if="item.qr_code" class="admin-card-row">
+          <span class="admin-card-label">二维码</span>
+          <span class="admin-card-value">
+            <img class="admin-card-proof" :src="item.qr_code" alt="微信群二维码" />
+          </span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">创建日期</span>
+          <span class="admin-card-value">{{
+            item.createDate ? formatListDate(item.createDate) : '-'
+          }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">更新日期</span>
+          <span class="admin-card-value">{{
+            item.updateDate ? formatListDate(item.updateDate) : '-'
+          }}</span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link size="small" @click="edit(item)">编辑</el-button>
+        <el-button link type="primary" size="small" @click="deleteTemplate(item)"
+          >删除</el-button
+        >
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无微信群</div>
+
   <!-- 新增和编辑分类弹窗 -->
   <qun-dialog
     :dialog-pay-visible="dialogPayVisible"

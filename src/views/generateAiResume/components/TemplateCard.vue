@@ -216,4 +216,61 @@
   .previewImg {
     height: 90vh;
   }
+
+  @media screen and (max-width: 1024px) {
+    .card-wraper {
+      width: 100%;
+      height: auto;
+      margin-bottom: 0;
+      background-color: #fff;
+
+      .template-card-box {
+        height: auto;
+        aspect-ratio: 215 / 295;
+
+        img {
+          object-fit: cover;
+        }
+      }
+
+      .viewer-box {
+        flex: 0 0 32px;
+        height: 32px;
+        box-sizing: border-box;
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .card-wraper {
+      border-radius: 6px;
+
+      &:hover {
+        transform: none;
+        box-shadow: none;
+      }
+
+      .viewer-box {
+        padding: 0 4px;
+
+        .create-user .name {
+          max-width: 70px;
+          font-size: 10px;
+        }
+
+        .icon-box {
+          .svg-icon {
+            margin-left: 4px;
+            width: 12px;
+            height: 12px;
+          }
+
+          .number {
+            margin-left: 2px;
+            font-size: 10px;
+          }
+        }
+      }
+    }
+  }
 </style>

@@ -56,6 +56,9 @@
   .resume-use-card-list-box {
     display: flex;
     justify-content: center;
+    flex-wrap: wrap;
+    padding: 0 12px;
+    box-sizing: border-box;
     .card-item {
       display: inline-block;
       flex-shrink: 0;
@@ -105,6 +108,33 @@
           padding: 0;
           color: #b07d7d;
           text-decoration: none;
+        }
+      }
+    }
+
+    @media screen and (max-width: 1440px) {
+      .card-item {
+        width: calc(33.333% - 32px);
+        max-width: 240px;
+        height: 250px;
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      padding: 0 8px;
+      .card-item {
+        width: calc(50% - 16px);
+        max-width: none;
+        height: 190px;
+        margin: 8px;
+        .img-box {
+          padding: 10px;
+        }
+        .title-box {
+          height: 42px;
+          h3 {
+            font-size: 15px;
+          }
         }
       }
     }

@@ -192,6 +192,61 @@
           background-image: linear-gradient(300deg, #1fd1f9 0%, #7f6dbb 50%);
         }
       }
+
+      @media screen and (max-width: 1024px) {
+        width: 100%;
+        max-width: 1200px;
+        padding: 0 20px;
+        box-sizing: border-box;
+        .service-card-box {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 16px;
+          .card {
+            width: 100%;
+            min-width: 0;
+          }
+        }
+        .see-more-box {
+          margin-top: 36px;
+        }
+      }
+
+      @media screen and (max-width: 768px) {
+        padding: 0 14px;
+        .service-card-box {
+          grid-template-columns: 1fr;
+          gap: 12px;
+          .card {
+            padding: 16px 14px;
+            img {
+              height: 72px;
+            }
+            h4 {
+              font-size: 17px;
+              margin: 6px 0 10px;
+            }
+            .card-content {
+              font-size: 13px;
+            }
+          }
+        }
+        .see-more-box {
+          margin-top: 24px;
+          :deep(.custom-btn) {
+            width: 100%;
+            height: 44px;
+            span {
+              font-size: 16px;
+              letter-spacing: 3px;
+            }
+          }
+        }
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      padding-bottom: 40px;
     }
   }
 </style>

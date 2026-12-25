@@ -94,4 +94,20 @@
       margin-top: 30px;
     }
   }
+
+  @media screen and (max-width: 768px) {
+    .forget-password-box {
+      padding: 20px 16px;
+
+      .email-box {
+        width: 100%;
+        max-width: 420px;
+        margin-top: 20px;
+
+        :deep(.el-form) {
+          width: 100%;
+        }
+      }
+    }
+  }
 </style>

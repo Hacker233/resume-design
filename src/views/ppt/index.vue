@@ -134,8 +134,28 @@
       min-height: 500px;
       padding: 20px 0;
       width: 1300px;
+      /* responsive additions below */
       .no-data-box {
         margin-top: 80px;
+      }
+    }
+
+    @media screen and (max-width: 1320px) {
+      .content-box {
+        width: 100%;
+        max-width: 1300px;
+        padding: 16px 16px 20px;
+        box-sizing: border-box;
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      .content-box {
+        padding: 12px 12px 16px;
+
+        .no-data-box {
+          margin-top: 40px;
+        }
       }
     }
   }

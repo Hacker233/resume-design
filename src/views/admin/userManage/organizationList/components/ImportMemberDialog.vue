@@ -7,6 +7,7 @@
     width="700px"
     :show-close="false"
     :close-on-click-modal="false"
+    append-to-body
   >
     <el-upload
       v-if="!previewData.length"
@@ -24,14 +25,16 @@
       </template>
     </el-upload>
 
-    <el-table v-else :data="previewData" border style="width: 100%">
-      <el-table-column
-        v-for="(header, index) in tableHeaders"
-        :key="index"
-        :prop="header"
-        :label="header"
-      />
-    </el-table>
+    <div v-else class="import-member-table-wrap">
+      <el-table :data="previewData" border style="width: 100%">
+        <el-table-column
+          v-for="(header, index) in tableHeaders"
+          :key="index"
+          :prop="header"
+          :label="header"
+        />
+      </el-table>
+    </div>
 
     <div v-if="previewData.length" class="reupload-btn">
       <el-button type="primary" plain @click="handleReupload">重新上传</el-button>
@@ -150,5 +153,15 @@
   .reupload-btn {
     margin-top: 20px;
     text-align: center;
+  }
+
+  .import-member-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+
+    :deep(.el-table) {
+      min-width: 520px;
+    }
   }
 </style>

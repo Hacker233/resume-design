@@ -8,7 +8,7 @@
 
   <!-- 表格列表 -->
   <el-table
-    class="template-list-table"
+    class="template-list-table admin-desktop-table"
     :data="configPayList"
     style="width: 100%"
     size="default"
@@ -43,6 +43,53 @@
       </template>
     </el-table-column>
   </el-table>
+
+  <!-- 移动端卡片列表 -->
+  <div v-if="configPayList.length" class="admin-mobile-cards">
+    <div v-for="item in configPayList" :key="item._id" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.integral_pay_name || '消费配置' }}</div>
+        <el-tag type="success" size="small">{{ item.integral_pay_num ?? 0 }} 简币</el-tag>
+      </div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">消费类型</span>
+          <span class="admin-card-value">{{ item.integral_pay_type || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">消费数量</span>
+          <span class="admin-card-value">{{ item.integral_pay_num ?? 0 }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">消费描述</span>
+          <span class="admin-card-value">{{ item.integral_pay_desc || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">AI 模型</span>
+          <span class="admin-card-value admin-tag-list">
+            <template v-if="item.integral_pay_model?.length">
+              <el-tag
+                v-for="(model, modelIndex) in item.integral_pay_model"
+                :key="modelIndex"
+                type="success"
+                size="small"
+                >{{ model }}</el-tag
+              >
+            </template>
+            <span v-else>-</span>
+          </span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link size="small" @click="edit(item)">编辑</el-button>
+        <el-button link type="primary" size="small" @click="deleteTemplate(item)"
+          >删除</el-button
+        >
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无消费配置</div>
+
   <!-- 新增和编辑分类弹窗 -->
   <integral-pay-config-dialog
     :dialog-pay-visible="dialogPayVisible"

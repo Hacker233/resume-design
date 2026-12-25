@@ -1370,7 +1370,7 @@
   }
   
   // 响应式设计
-  @media (max-width: 768px) {
+  @media screen and (max-width: 768px) {
     .attendance-dialog-content-box {
       flex-direction: column;
       padding: 16px;

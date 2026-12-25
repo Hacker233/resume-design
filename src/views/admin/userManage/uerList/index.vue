@@ -75,7 +75,7 @@
   </div>
 
   <el-table
-    class="template-list-table"
+    class="template-list-table admin-desktop-table"
     :data="tableData"
     style="width: 100%"
     size="default"
@@ -160,6 +160,82 @@
       </template>
     </el-table-column>
   </el-table>
+
+  <!-- 移动端卡片列表 -->
+  <div v-if="tableData.length" class="admin-mobile-cards">
+    <div v-for="item in tableData" :key="item.email" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.name || item.email || '用户' }}</div>
+        <el-avatar :size="44" :src="item.profilePic" />
+      </div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">序号</span>
+          <span class="admin-card-value">{{ item.serialNumber || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">邮箱</span>
+          <span class="admin-card-value">{{ item.email || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">角色</span>
+          <span class="admin-card-value">
+            <template v-if="item.roles?.length">
+              <el-tag v-for="role in item.roles" :key="role" type="success">{{ role }}</el-tag>
+            </template>
+            <span v-else>-</span>
+          </span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">简币数量</span>
+          <span class="admin-card-value">{{ item.integral ?? 0 }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">邮箱验证</span>
+          <span class="admin-card-value">
+            <el-tag v-if="item.valid === '已验证'" type="success">{{ item.valid }}</el-tag>
+            <el-tag v-else type="danger">{{ item.valid || '-' }}</el-tag>
+          </span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">用户状态</span>
+          <span class="admin-card-value">
+            <el-tag v-if="item.accountStatus === 1" type="success">启用中</el-tag>
+            <el-tag v-else-if="item.accountStatus === 2" type="danger">永久封禁</el-tag>
+            <span v-else>-</span>
+          </span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">所属组织</span>
+          <span class="admin-card-value">{{ item.organization || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">全站免费</span>
+          <span class="admin-card-value">
+            <el-tag v-if="item.isAllFree" type="success">是</el-tag>
+            <el-tag v-else type="danger">否</el-tag>
+          </span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">注册日期</span>
+          <span class="admin-card-value">{{
+            item.createDate ? formatListDate(item.createDate) : '-'
+          }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">更新日期</span>
+          <span class="admin-card-value">{{
+            item.updateDate ? formatListDate(item.updateDate) : '-'
+          }}</span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link size="small" @click="edit(item)">编辑</el-button>
+        <el-button link type="primary" size="small" @click="deleteUser(item)">删除</el-button>
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无数据</div>
 
   <!-- 分页组件 -->
   <Pagination

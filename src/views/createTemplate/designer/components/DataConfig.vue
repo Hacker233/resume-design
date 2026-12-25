@@ -527,6 +527,122 @@
       box-shadow: 0 1px 9px 10px rgba(0, 0, 0, 0.04);
     }
   }
+
+  @media screen and (max-width: 768px) {
+    .data-config-box {
+      .data-config-title-box {
+        height: 44px;
+        padding: 0 10px;
+
+        .unfold-box-all {
+          font-size: 13px;
+        }
+      }
+
+      .module-box {
+        flex: 0 0 auto;
+        margin: 10px 8px;
+
+        &:hover {
+          box-shadow: none;
+        }
+      }
+
+      .module-title-box {
+        height: auto;
+        min-height: 46px;
+        padding: 6px 8px;
+        gap: 4px;
+        box-sizing: border-box;
+      }
+
+      .module-content-box {
+        display: block;
+        padding: 12px 10px 4px;
+
+        > div {
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+
+        :deep(.field) {
+          height: auto !important;
+          margin-bottom: 16px !important;
+        }
+
+        :deep(.field .field-top) {
+          margin-bottom: 6px;
+        }
+
+        :deep(.field .label) {
+          font-size: 14px;
+        }
+
+        :deep(.avatar-editor) {
+          height: auto;
+          min-height: 80px;
+
+          .hj-avatar-uploader {
+            height: 80px;
+            flex-shrink: 0;
+          }
+
+          .tips-box {
+            padding-left: 12px;
+
+            span {
+              font-size: 14px;
+            }
+
+            .tips {
+              font-size: 12px;
+              line-height: 1.4;
+            }
+          }
+        }
+
+        :deep(.module-list-content-box) {
+          display: block;
+
+          > div {
+            width: 100% !important;
+            max-width: 100% !important;
+          }
+
+          .data-item {
+            margin: 0 0 10px !important;
+          }
+        }
+      }
+
+      :deep(.title-left .title) {
+        height: auto;
+        min-width: 0;
+        margin-right: 4px;
+        font-size: 15px;
+      }
+
+      :deep(.title-left .edit-icon) {
+        width: 20px;
+        height: 20px;
+      }
+
+      :deep(.title-left .ai-icon-box) {
+        margin-left: 2px;
+
+        img {
+          width: 18px;
+          height: 18px;
+        }
+      }
+
+      :deep(.data-title-right-box .svg-icon) {
+        margin-left: 4px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
 </style>
 <style lang="scss">
   .module-fast--popver-content-box {

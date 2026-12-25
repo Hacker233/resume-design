@@ -1870,7 +1870,7 @@ defineExpose({
   }
 
   /* 响应式调整 */
-  @media (max-width: 1024px) {
+  @media screen and (max-width: 1024px) {
     .overall-score {
       flex-direction: column;
       align-items: center;
@@ -1887,7 +1887,7 @@ defineExpose({
     }
   }
 
-  @media (max-width: 768px) {
+  @media screen and (max-width: 768px) {
     .chart-container {
       height: 250px;
     }
@@ -2787,7 +2787,7 @@ defineExpose({
   }
 
   /* 响应式设计 */
-  @media (max-width: 768px) {
+  @media screen and (max-width: 768px) {
     .overall-score {
       flex-direction: column;
       align-items: center;

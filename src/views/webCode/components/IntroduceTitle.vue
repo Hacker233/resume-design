@@ -48,4 +48,31 @@
       color: v-bind('subtitleColor');
     }
   }
+
+  @media screen and (max-width: 768px) {
+    .title {
+      margin-top: 40px;
+      padding: 0 12px;
+      box-sizing: border-box;
+      text-align: center;
+      overflow: hidden;
+
+      h1 {
+        font-size: 22px;
+        line-height: 1.4;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+
+        &::before,
+        &::after {
+          display: none;
+        }
+      }
+
+      p {
+        font-size: 13px;
+        line-height: 1.6;
+      }
+    }
+  }
 </style>

@@ -83,5 +83,26 @@
       font-size: 14px;
       color: v-bind('subtitleColor');
     }
+
+    @media screen and (max-width: 768px) {
+      height: 132px;
+      margin-bottom: 12px;
+      padding: 0 16px;
+      box-sizing: border-box;
+      text-align: center;
+      h2 {
+        font-size: 22px;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+        &::before,
+        &::after {
+          display: none;
+        }
+      }
+      p {
+        font-size: 13px;
+        line-height: 1.6;
+      }
+    }
   }
 </style>

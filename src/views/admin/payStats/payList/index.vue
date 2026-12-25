@@ -18,7 +18,7 @@
   </el-form>
 
   <!-- 表格列表 -->
-  <el-table class="template-list-table" :data="payList" style="width: 100%" size="default" border>
+  <el-table class="template-list-table admin-desktop-table" :data="payList" style="width: 100%" size="default" border>
     <el-table-column prop="email" label="用户邮箱" />
     <el-table-column prop="forever" label="是否永久版">
       <template #default="scope">
@@ -59,6 +59,47 @@
       </template>
     </el-table-column>
   </el-table>
+
+  <!-- 移动端卡片列表 -->
+  <div v-if="payList.length" class="admin-mobile-cards">
+    <div v-for="item in payList" :key="item._id || item.email" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.email || '付费用户' }}</div>
+        <el-tag v-if="item.forever" type="success" size="small">永久版</el-tag>
+        <el-tag v-else type="danger" size="small">非永久</el-tag>
+      </div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">付费类型</span>
+          <span class="admin-card-value">{{ payType(item.type) || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">付费金额</span>
+          <span class="admin-card-value admin-money-value">{{ item.money ?? 0 }}元</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">创建日期</span>
+          <span class="admin-card-value">{{
+            item.createDate ? formatListDate(item.createDate) : '-'
+          }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">更新日期</span>
+          <span class="admin-card-value">{{
+            item.updateDate ? formatListDate(item.updateDate) : '-'
+          }}</span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link size="small" @click="edit(item)">编辑</el-button>
+        <el-button link type="primary" size="small" @click="deleteTemplate(item)"
+          >删除</el-button
+        >
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无付费用户</div>
+
   <!-- 新增和编辑分类弹窗 -->
   <pay-dialog
     :dialog-pay-visible="dialogPayVisible"

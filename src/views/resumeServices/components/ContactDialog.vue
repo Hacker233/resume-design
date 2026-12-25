@@ -104,4 +104,26 @@
   ::v-deep(.el-dialog__body) {
     padding: 20px; // 身体内边距调整
   }
+
+  @media screen and (max-width: 768px) {
+    .resume-contact-dialog-box {
+      flex-direction: column;
+      padding: 8px 0;
+
+      .left,
+      .right {
+        width: 100%;
+
+        img {
+          width: 110px;
+          height: 110px;
+        }
+
+        h2 {
+          margin-top: 8px;
+          font-size: 13px;
+        }
+      }
+    }
+  }
 </style>

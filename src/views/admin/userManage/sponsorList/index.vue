@@ -1,5 +1,5 @@
 <template>
-  <el-table class="template-list-table" :data="tableData" style="width: 100%" size="default" border>
+  <el-table class="template-list-table admin-desktop-table" :data="tableData" style="width: 100%" size="default" border>
     <el-table-column prop="id" label="id" />
     <el-table-column prop="name" label="名称" />
     <el-table-column prop="email" label="邮箱" />
@@ -46,6 +46,64 @@
       </template>
     </el-table-column>
   </el-table>
+
+  <!-- 移动端卡片列表 -->
+  <div v-if="tableData.length" class="admin-mobile-cards">
+    <div v-for="item in tableData" :key="item.id" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.name || '赞助用户' }}</div>
+        <el-tag v-if="item.vaildLabel === '已通过'" type="success" size="small">{{
+          item.vaildLabel
+        }}</el-tag>
+        <el-tag v-else type="danger" size="small">{{ item.vaildLabel || '未通过' }}</el-tag>
+      </div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">邮箱</span>
+          <span class="admin-card-value">{{ item.email || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">微信</span>
+          <span class="admin-card-value">{{ item.vx || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">跳转链接</span>
+          <span class="admin-card-value">{{ item.link || '-' }}</span>
+        </div>
+        <div v-if="item.logo_url" class="admin-card-row">
+          <span class="admin-card-label">Logo</span>
+          <span class="admin-card-value">
+            <img class="admin-card-logo" :src="item.logo_url" alt="logo" />
+          </span>
+        </div>
+        <div v-if="item.sponsor_img" class="admin-card-row">
+          <span class="admin-card-label">支付凭证</span>
+          <span class="admin-card-value">
+            <img class="admin-card-proof" :src="item.sponsor_img" alt="支付凭证" />
+          </span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">注册日期</span>
+          <span class="admin-card-value">{{
+            item.createDate ? formatListDate(item.createDate) : '-'
+          }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">更新日期</span>
+          <span class="admin-card-value">{{
+            item.updateDate ? formatListDate(item.updateDate) : '-'
+          }}</span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link type="primary" size="small" @click="audit(item)">审核</el-button>
+        <el-button link type="primary" size="small" @click="deleteSponsor(item)"
+          >删除</el-button
+        >
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无赞助记录</div>
 
   <!-- 分页组件 -->
   <Pagination

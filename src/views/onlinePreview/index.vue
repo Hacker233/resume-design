@@ -26,6 +26,7 @@
   import appStore from '@/store';
   import { storeToRefs } from 'pinia';
   import { getOnlineResumeAsync } from '@/http/api/userResume';
+  import { getResumeFontFamily } from '@/utils/font';
   import OnlineResumeVue from './components/OnlineResume.vue';
 
   const route = useRoute();
@@ -34,6 +35,9 @@
   const { refreshUuid } = storeToRefs(appStore.useUuidStore);
   const { changeResumeJsonData } = appStore.useResumeJsonNewStore;
   const { resumeJsonNewStore } = storeToRefs(appStore.useResumeJsonNewStore); // store里的模板数据
+  const resumeFontFamily = computed(() =>
+    getResumeFontFamily(resumeJsonNewStore.value.GLOBAL_STYLE.fontFamily)
+  );
 
   // 查询在线简历数据
   const getOnlineResume = async () => {
@@ -89,6 +93,8 @@
 <style lang="scss" scoped>
   .online-preview-box {
     padding: 30px 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     .design {
       background: white;
       width: 820px;
@@ -99,9 +105,7 @@
       border-radius: 5px;
       box-shadow: 0px 16px 22px 2px rgb(0 37 58 / 10%);
       .design-content {
-        font-family: v-bind(
-          'resumeJsonNewStore.GLOBAL_STYLE.fontFamily ? resumeJsonNewStore.GLOBAL_STYLE.fontFamily : "微软雅黑"'
-        );
+        font-family: v-bind(resumeFontFamily);
       }
 
       .lines {
@@ -126,6 +130,62 @@
           transform: translate(-50%, -50%);
         }
       }
+    }
+  }
+
+  @media screen and (max-width: 1024px) {
+    .online-preview-box {
+      padding: 16px 0;
+
+      .design {
+        zoom: 0.82;
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .online-preview-box {
+      padding: 12px 0;
+
+      .design {
+        zoom: 0.8;
+      }
+    }
+  }
+
+  @media screen and (max-width: 680px) {
+    .online-preview-box .design {
+      zoom: 0.68;
+    }
+  }
+
+  @media screen and (max-width: 560px) {
+    .online-preview-box .design {
+      zoom: 0.55;
+    }
+  }
+
+  @media screen and (max-width: 460px) {
+    .online-preview-box .design {
+      zoom: 0.46;
+    }
+  }
+
+  @media screen and (max-width: 420px) {
+    .online-preview-box .design {
+      zoom: 0.42;
+    }
+  }
+
+  @media screen and (max-width: 360px) {
+    .online-preview-box .design {
+      zoom: 0.39;
+    }
+  }
+
+  @media screen and (max-width: 340px) {
+    .online-preview-box .design {
+      zoom: 0.34;
     }
   }
 </style>

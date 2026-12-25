@@ -6,7 +6,7 @@
     :show-close="false"
     :close-on-click-modal="false"
     append-to-body
-    class="custom-dialog"
+    class="custom-dialog ai-edit-dialog"
     @open="handleOpen"
   >
     <div class="ai-content-edit-page-select-warpper">
@@ -735,5 +735,79 @@
   .dialog-footer {
     display: flex;
     justify-content: flex-end;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-content-edit-page-select-warpper {
+      .content-box {
+        margin-bottom: 10px;
+
+        .title {
+          height: auto;
+          margin-left: 10px;
+          font-size: 14px;
+        }
+      }
+
+      .model-selector {
+        margin-bottom: 12px;
+
+        .el-radio-group {
+          display: flex;
+          flex-direction: column;
+          width: 100%;
+        }
+
+        .el-radio {
+          width: 100%;
+          min-width: 0;
+          margin-right: 0;
+          box-sizing: border-box;
+        }
+      }
+
+      .bottom {
+        flex-direction: column;
+        gap: 12px;
+
+        .ai-content {
+          padding: 12px;
+
+          .title {
+            font-size: 15px;
+            margin-bottom: 8px;
+          }
+
+          .el-textarea {
+            height: 160px;
+          }
+
+          .content {
+            height: 160px;
+          }
+        }
+
+        .ai-content-center {
+          width: 100%;
+          flex-direction: row;
+          gap: 10px;
+          padding: 2px 0;
+
+          span {
+            margin-top: 0;
+          }
+        }
+      }
+    }
+
+    .ai-edit-dialog .dialog-footer {
+      width: 100%;
+      gap: 10px;
+
+      .el-button {
+        flex: 1;
+        margin-left: 0;
+      }
+    }
   }
 </style>

@@ -259,4 +259,32 @@
       }
     }
   }
+
+  @media screen and (max-width: 1024px) {
+    .product-price-box {
+      flex-wrap: wrap;
+      margin: 30px 0 60px;
+
+      .card {
+        width: calc(50% - 16px);
+        max-width: 420px;
+        margin: 0 8px 16px;
+      }
+    }
+  }
+
+  @media screen and (max-width: 640px) {
+    .product-price-box {
+      flex-direction: column;
+      align-items: center;
+      margin: 20px 0 40px;
+
+      .card {
+        width: calc(100% - 24px);
+        max-width: 460px;
+        min-height: auto;
+        margin: 0 0 14px;
+      }
+    }
+  }
 </style>

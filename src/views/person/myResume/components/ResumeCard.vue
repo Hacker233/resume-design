@@ -1,5 +1,5 @@
 <template>
-  <div class="template-card-box" @mouseover="mouseover" @mouseleave="mouseleave">
+  <div class="template-card-box" @mouseover="mouseover" @mouseleave="mouseleave" @click="handleCardClick">
     <div class="card-image">
       <img :src="cardData.template_cover" alt="简历预览" srcset="" />
       <div class="card-badge" v-if="cardData.is_new">
@@ -11,12 +11,12 @@
       <p class="card-date">{{ formatDate(cardData.create_time || cardData.created_at) }}</p>
     </div>
     <!-- 遮罩层 -->
-    <div v-show="isShowLayer" class="mask-layer">
-      <div class="delete-box" @click="deleteUserResume">
+    <div v-show="isShowLayer" class="mask-layer" @click.stop="isShowLayer = false">
+      <div class="delete-box" @click.stop="deleteUserResume">
         <svg-icon icon-name="icon-shanchu" color="#fff" size="20px"></svg-icon>
       </div>
       <div class="action-buttons">
-        <div class="design-button" @click="toDesign">
+        <div class="design-button" @click.stop="toDesign">
           <svg-icon icon-name="icon-bianji" color="#fff" size="14px" />
           继续编辑
         </div>
@@ -45,6 +45,10 @@
   };
   const mouseleave = () => {
     isShowLayer.value = false;
+  };
+  // 触屏设备没有 hover，点击卡片展开操作层
+  const handleCardClick = () => {
+    isShowLayer.value = true;
   };
 
   // 格式化日期
@@ -224,5 +228,38 @@
   
   .previewImg {
     height: 90vh;
+  }
+
+  @media screen and (max-width: 768px) {
+    .template-card-box {
+      border-radius: 10px;
+
+      &:hover {
+        transform: none;
+      }
+
+      .card-image {
+        height: 220px;
+      }
+
+      .mask-layer {
+        border-radius: 10px;
+
+        .action-buttons {
+          width: 80%;
+
+          .design-button {
+            padding: 10px 0;
+            font-size: 13px;
+          }
+        }
+      }
+    }
+  }
+
+  @media (hover: none) {
+    .template-card-box .mask-layer {
+      background-color: rgba(0, 0, 0, 0.55);
+    }
   }
 </style>

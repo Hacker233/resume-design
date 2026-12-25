@@ -904,7 +904,64 @@
   }
 
   /* 响应式 */
-  @media (max-width: 768px) {
+  @media screen and (max-width: 1024px) {
+    .generate-ai-resume-box {
+      .genetate-content-box {
+        width: 100%;
+        padding: 16px 12px 24px;
+        box-sizing: border-box;
+
+        .custom-steps-horizontal {
+          width: 100%;
+          padding: 20px 8px;
+          box-sizing: border-box;
+
+          :deep(.el-step__title) {
+            font-size: 14px;
+            margin-top: 8px;
+          }
+
+          :deep(.el-step__description) {
+            font-size: 12px;
+          }
+        }
+
+        .steps-components-box {
+          width: 100%;
+          padding-top: 12px;
+          box-sizing: border-box;
+        }
+
+        .next-step-box {
+          width: 100%;
+          margin: 20px 0;
+          flex-wrap: wrap;
+          gap: 10px;
+
+          .next-step {
+            width: 100%;
+            max-width: 280px;
+            height: 52px;
+            margin: 0 !important;
+          }
+        }
+      }
+
+      .resume-preview-container {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+
+    .detailed-report {
+      min-width: 0 !important;
+      width: 100%;
+      margin-top: 12px;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
     .page-header .title {
       font-size: 1.9rem;
     }

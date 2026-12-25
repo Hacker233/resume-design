@@ -216,4 +216,38 @@
       }
     }
   }
+
+  @media screen and (max-width: 1024px) {
+    .nav-bar-box {
+      padding: 0 12px;
+
+      .nav-left {
+        width: auto;
+        flex-shrink: 0;
+      }
+
+      .nav-center {
+        min-width: 0;
+        padding: 0 8px;
+
+        p {
+          font-size: 14px;
+        }
+      }
+
+      .nav-right {
+        width: auto;
+        flex-shrink: 0;
+
+        .ai-bot-container {
+          margin-right: 8px;
+          padding: 4px 6px;
+
+          .ai-bot-text {
+            display: none;
+          }
+        }
+      }
+    }
+  }
 </style>

@@ -1,0 +1,124 @@
+/*
+ * 简历设计器 / 创建模板移动端样式
+ */
+
+@media screen and (max-width: 768px) {
+  /* 模块样式设置抽屉：移动端全宽展示，避免定宽控件被裁切 */
+  html body .el-drawer.module-style-setting-drawer {
+    width: 100vw !important;
+
+    .el-drawer__header {
+      padding: 14px 16px !important;
+    }
+
+    .el-drawer__body {
+      padding: 0 !important;
+    }
+
+    .collapse-line-bolck {
+      height: 48px;
+
+      h1 {
+        font-size: 14px !important;
+      }
+    }
+
+    .el-collapse-item__header {
+      padding: 0 16px !important;
+      font-size: 14px !important;
+      letter-spacing: 0 !important;
+    }
+
+    .el-collapse-item__content {
+      padding: 16px 12px 8px !important;
+    }
+
+    .el-form-item {
+      margin-bottom: 16px !important;
+    }
+
+    .el-form-item__label {
+      width: 86px !important;
+      margin-right: 10px !important;
+      padding: 0 8px 0 4px !important;
+      font-size: 13px !important;
+      letter-spacing: 0 !important;
+      flex-shrink: 0;
+      box-sizing: border-box;
+    }
+
+    .el-form-item__content {
+      min-width: 0;
+    }
+
+    /* 内边距 / 外边距 / 边框宽度 / 圆角：多列数字输入自适应 */
+    .padding-editor-box,
+    .margin-editor-box {
+      .el-form-item {
+        align-items: flex-start;
+      }
+
+      .el-form-item__content {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .padding-setting-box {
+        width: 100% !important;
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+
+        > div {
+          flex: 1 1 0;
+          width: auto !important;
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 8px;
+
+          .el-input-number {
+            width: 100% !important;
+            min-width: 0;
+            margin: 0 !important;
+          }
+        }
+
+        .el-input__wrapper {
+          padding-left: 4px;
+          padding-right: 24px;
+        }
+      }
+    }
+
+    /* 背景图上传区域自适应宽度 */
+    .avatar-editor {
+      .hj-avatar-uploader {
+        width: 100% !important;
+        max-width: 300px;
+      }
+
+      .hj-avatar-uploader .el-upload {
+        width: 100% !important;
+        max-width: 300px;
+      }
+
+      .el-icon.avatar-uploader-icon {
+        width: 100% !important;
+        height: 150px !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+  }
+
+  /* 编辑器内下拉/弹层不再受 60vw 限制 */
+  .el-select__popper.el-popper,
+  .el-dropdown__popper.el-popper,
+  .color-picker-box-popover-box,
+  .icon-editor-pop-box {
+    max-width: 92vw !important;
+  }
+}

@@ -564,7 +564,7 @@ const cancle = () => {
 }
 
 // 响应式设计
-@media (max-width: 576px) {
+@media screen and (max-width: 576px) {
   .ai-dialog {
     width: 90% !important;
     max-width: 400px;

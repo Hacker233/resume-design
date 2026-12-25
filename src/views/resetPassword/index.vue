@@ -186,4 +186,25 @@
       font-size: 16px;
     }
   }
+
+  @media screen and (max-width: 768px) {
+    .reset-password-box {
+      padding: 16px 12px;
+
+      .form-box {
+        width: 100%;
+        max-width: 420px;
+        padding: 24px 16px;
+      }
+
+      :deep(.el-alert__content) {
+        height: auto;
+      }
+
+      .auto-jump {
+        font-size: 14px;
+        text-align: center;
+      }
+    }
+  }
 </style>

@@ -1,0 +1,104 @@
+/*
+ * 移动端基础样式与通用工具类
+ * 断点：手机 <=768px，平板 769~1024px，桌面 >1024px
+ */
+
+/*
+ * 移动端基础适配
+ * 断点约定：
+ *   手机   < 768px
+ *   平板   768px ~ 1024px
+ *   桌面   > 1024px
+ * 仅在 <= 1024px / <= 768px 生效，保证桌面端视觉与交互不变。
+ */
+
+:root {
+  --app-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --app-safe-top: env(safe-area-inset-top, 0px);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 横向滚动容器：用于标签、筛选、工具栏等 */
+.mobile-scroll-x {
+  display: flex;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.mobile-only {
+  display: none !important;
+}
+
+.mobile-hide {
+  /* 桌面端默认不隐藏 */
+}
+
+/* 桌面优先页面（创作器 / 后台）在窄屏下引导使用桌面端 */
+.mobile-desktop-tip {
+  display: none;
+}
+
+/* 管理端移动端卡片列表默认隐藏，窄屏下切换展示 */
+.admin-mobile-cards {
+  display: none;
+}
+
+@media screen and (max-width: 1024px) {
+  body {
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  .mobile-desktop-tip {
+    display: block;
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 3000;
+    max-width: 90vw;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(31, 45, 38, 0.88);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    pointer-events: none;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .mobile-only {
+    display: initial !important;
+  }
+
+  .mobile-hidden-tablet {
+    display: none !important;
+  }
+}
+
+
+@media screen and (max-width: 768px) {
+  .mobile-hidden {
+    display: none !important;
+  }
+}

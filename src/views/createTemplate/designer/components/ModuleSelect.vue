@@ -41,7 +41,11 @@
               @start="start"
             >
               <template #item="{ element }">
-                <div class="img-box" :style="getImgBoxStyle(element?.screenShot)">
+                <div
+                  class="img-box"
+                  :style="getImgBoxStyle(element?.screenShot)"
+                  @click="handleClickAdd(element)"
+                >
                   <img
                     :src="
                       getImgListStyleImageFile(
@@ -82,17 +86,23 @@
   import { IModule } from '../../types/IHJNewSchema';
   import NoData from './NoData.vue';
   import { useSetModuleSchema } from '../hooks/useSetModuleSchema';
+  import { isCompactViewport } from '@/utils/responsive';
 
   interface IModuleSelect {
     showTitle?: boolean;
     showModuleName?: boolean;
+    clickToAdd?: boolean;
   }
-  withDefaults(defineProps<IModuleSelect>(), {
+  const props = withDefaults(defineProps<IModuleSelect>(), {
     showTitle: true,
-    showModuleName: true
+    showModuleName: true,
+    clickToAdd: false
   });
+  const emit = defineEmits(['added']);
 
-  const { selectedModuleListId } = storeToRefs(appStore.useCreateTemplateStore);
+  const { selectedModuleListId, HJNewJsonStore, selectedModuleId } = storeToRefs(
+    appStore.useCreateTemplateStore
+  );
   selectedModuleListId.value = '';
 
   // 点击模块选择
@@ -129,6 +139,16 @@
   // 组件数据
   const handleData = (data: IModule) => {
     return useSetModuleSchema(data);
+  };
+
+  // 移动端无法把模块从抽屉拖到预览区，改为点击缩略图直接添加到简历末尾
+  const handleClickAdd = (data: any) => {
+    if (!props.clickToAdd) return;
+    if (!isCompactViewport()) return;
+    const element = handleData(data);
+    HJNewJsonStore.value.componentsTree.push(element);
+    selectedModuleId.value = element.id;
+    emit('added');
   };
 </script>
 <style lang="scss" scoped>

@@ -308,6 +308,62 @@
         }
       }
     }
+
+    @media screen and (max-width: 1024px) {
+      min-height: auto;
+      padding-bottom: 24px;
+      .list-box ul {
+        gap: 20px;
+        padding: 0 20px;
+        box-sizing: border-box;
+        li {
+          width: 224px;
+        }
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      .list-box ul {
+        gap: 12px;
+        padding: 0 12px;
+        li {
+          width: calc(50% - 6px);
+          height: 172px;
+          padding: 8px 4px;
+          box-sizing: border-box;
+          h3 {
+            font-size: 13px;
+            letter-spacing: 0;
+          }
+          p {
+            letter-spacing: 0.5px;
+            .number {
+              font-size: 26px;
+            }
+            &.number-size-md .number {
+              font-size: 22px;
+            }
+            &.number-size-sm .number {
+              font-size: 18px;
+            }
+            &.number-size-xs .number {
+              font-size: 15px;
+            }
+            span {
+              font-size: 13px;
+            }
+          }
+          .juejin {
+            width: 48px;
+            height: 48px;
+          }
+          &.online-count-item .last-updated {
+            font-size: 10px;
+            margin-top: 0;
+          }
+        }
+      }
+    }
   }
 
   // 边框脉冲动画

@@ -1,0 +1,372 @@
+/*
+ * 管理端通用列表页：筛选区、移动端卡片、导入/编辑弹窗
+ */
+
+@media screen and (max-width: 768px) {
+  /* 管理端筛选区 */
+  .admin-box .content {
+    .top-box > .el-button {
+      width: 100%;
+      margin-left: 0;
+    }
+
+    > .el-form--inline {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      width: 100%;
+
+      .el-form-item {
+        display: flex;
+        width: 100%;
+        margin: 0 !important;
+      }
+
+      .el-form-item__content {
+        flex: 1;
+        min-width: 0;
+        margin-left: 0 !important;
+      }
+
+      .el-input,
+      .el-select,
+      .el-date-editor {
+        width: 100% !important;
+      }
+    }
+
+    .top-box .el-form--inline,
+    .demo-form-inline {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      width: 100%;
+      margin-bottom: 12px !important;
+
+      .el-form-item {
+        display: flex;
+        width: 100%;
+        margin: 0 !important;
+      }
+
+      .el-form-item__label {
+        flex-shrink: 0;
+        width: auto !important;
+      }
+
+      .el-form-item__content {
+        flex: 1;
+        min-width: 0;
+        margin-left: 0 !important;
+      }
+
+      .el-input,
+      .el-select,
+      .el-date-editor,
+      .el-input-number {
+        width: 100% !important;
+      }
+
+      /* 查询表单最后一行按钮：移动端自动换行并等分宽度 */
+      .el-form-item:last-child {
+        .el-form-item__content {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          width: 100%;
+        }
+
+        .el-button {
+          flex: 1 1 72px;
+          min-height: 40px;
+          margin-left: 0 !important;
+          padding: 0 10px;
+        }
+      }
+    }
+
+    .filter-container {
+      margin-bottom: 12px;
+
+      .filter-form {
+        width: 100%;
+      }
+
+      .filter-grid {
+        display: flex !important;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+
+        > * {
+          width: 100% !important;
+          min-width: 0;
+        }
+      }
+
+      .filter-item {
+        display: flex;
+        width: 100%;
+        margin: 0 !important;
+
+        .el-form-item__label {
+          width: 88px !important;
+          flex-shrink: 0;
+          justify-content: flex-end;
+        }
+
+        .el-form-item__content {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .el-input,
+        .el-select {
+          width: 100% !important;
+        }
+      }
+
+      .filter-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        .el-button {
+          flex: 1 1 calc(33.333% - 6px);
+          margin-left: 0 !important;
+          min-height: 36px;
+        }
+      }
+
+      .el-date-editor {
+        width: 100% !important;
+      }
+    }
+  }
+
+  /* 管理端移动端卡片列表（默认隐藏规则见 _base.scss） */
+  .admin-empty {
+    padding: 32px 12px;
+    text-align: center;
+    font-size: 14px;
+    color: #909399;
+  }
+
+  /* 管理端编辑/新增弹窗（含 JSON 编辑器）移动端单列 */
+  .el-dialog.import-json {
+    .code-mirror-box {
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px !important;
+
+      .left {
+        width: 100% !important;
+      }
+
+      .cm-editor {
+        height: 280px !important;
+      }
+
+      .right {
+        width: 100%;
+
+        .confirm-btn {
+          margin-top: 12px;
+          gap: 10px;
+
+          .el-button {
+            flex: 1;
+            margin-left: 0 !important;
+          }
+        }
+
+        .avatar-uploader .el-upload,
+        .avatar-uploader .avatar,
+        .el-icon.avatar-uploader-icon {
+          width: 180px !important;
+          height: 250px !important;
+        }
+      }
+    }
+  }
+
+  .admin-box {
+    .admin-desktop-table {
+      display: none !important;
+    }
+
+    .admin-mobile-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .admin-mobile-card {
+      padding: 12px;
+      border: 1px solid #ebeef5;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      box-sizing: border-box;
+
+      .admin-card-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .admin-card-title {
+        flex: 1;
+        min-width: 0;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.45;
+        color: #303133;
+        word-break: break-word;
+      }
+
+      .admin-card-cover {
+        width: 82px;
+        height: 108px;
+        border-radius: 6px;
+        object-fit: cover;
+        background: #f5f7fa;
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+
+      .admin-card-info {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #606266;
+      }
+
+      .admin-card-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .admin-card-label {
+        flex-shrink: 0;
+        width: 72px;
+        color: #909399;
+      }
+
+      .admin-card-value {
+        flex: 1;
+        min-width: 0;
+        color: #303133;
+        word-break: break-all;
+      }
+
+      .admin-money-value {
+        font-weight: 600;
+        color: #e6a23c;
+      }
+
+      .admin-card-error {
+        color: #f56c6c;
+      }
+
+      .admin-card-secret {
+        font-family: Consolas, Menlo, Courier, monospace;
+        font-size: 12px;
+      }
+
+      .admin-card-proof {
+        width: 88px;
+        max-height: 110px;
+        object-fit: contain;
+        border-radius: 6px;
+        background: #f5f7fa;
+        display: block;
+      }
+
+      .admin-card-logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #f5f7fa;
+        flex-shrink: 0;
+      }
+
+      .admin-card-images {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .admin-card-proof-img {
+        width: 96px;
+        max-height: 130px;
+        object-fit: contain;
+        border-radius: 6px;
+        background: #f5f7fa;
+        display: block;
+      }
+
+      .admin-card-summary {
+        padding: 8px 10px;
+        border-radius: 6px;
+        background: #f5f7fa;
+        color: #606266;
+        font-size: 13px;
+        line-height: 1.6;
+        word-break: break-word;
+      }
+
+      .admin-tag-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .admin-file-links {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .admin-file-link {
+        color: #409eff;
+        font-size: 12px;
+        line-height: 1.5;
+        word-break: break-all;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+
+      .admin-card-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid #f2f3f5;
+
+        .el-button {
+          flex: 1 1 auto;
+          margin-left: 0 !important;
+          min-height: 34px;
+          padding: 0 12px;
+          border: 1px solid #ebeef5;
+          border-radius: 8px;
+          background: #fff;
+        }
+      }
+    }
+  }
+}

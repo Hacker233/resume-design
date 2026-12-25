@@ -50,28 +50,28 @@ export const exportPNGNew = async (id?: string) => {
 };
 
 // 返回预览PDF
-export const exportPdfPreview = (id?: string) => {
+export const exportPdfPreview = async (id?: string) => {
   const { pageCount } = appStore.useCreateTemplateStore;
-  return new Promise(async (resolve) => {
-    const params = {
-      url: `${location.origin}/resumePreview?type=page&id=${id}`,
-      printBackground: true,
-      timezone: '',
-      margin: '',
-      filename: '',
-      format: 'A4',
-      integralPayGoodsId: id,
-      pageCount: pageCount
-    };
+  const params = {
+    url: `${location.origin}/resumePreview?type=page&id=${id}`,
+    printBackground: true,
+    timezone: '',
+    margin: '',
+    filename: '',
+    format: 'A4',
+    integralPayGoodsId: id,
+    pageCount: pageCount
+  };
 
+  try {
     const { blob } = await getPreviewPdfAsync(params);
     if (!blob) {
       ElMessage.error('网络过慢，请求超时，请重新尝试导出');
-      resolve(null);
-      return;
-    } else {
-      resolve({ blob, pageCount });
-      return { blob, pageCount };
+      return null;
     }
-  });
+    return { blob, pageCount };
+  } catch (error) {
+    console.error('获取预览PDF失败:', error);
+    return null;
+  }
 };

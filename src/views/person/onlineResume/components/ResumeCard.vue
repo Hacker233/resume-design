@@ -1,14 +1,14 @@
 <template>
-  <div class="template-card-box" @mouseover="mouseover" @mouseleave="mouseleave">
+  <div class="template-card-box" @mouseover="mouseover" @mouseleave="mouseleave" @click="handleCardClick">
     <img :src="cardData.previewUrl" alt="" srcset="" />
     <!-- 遮罩层 -->
-    <div v-show="isShowLayer" class="mask-layer">
+    <div v-show="isShowLayer" class="mask-layer" @click.stop="isShowLayer = false">
       <el-tooltip class="box-item" effect="dark" content="设置">
-        <div class="delete-box" @click="settingOnlineResume">
+        <div class="delete-box" @click.stop="settingOnlineResume">
           <svg-icon icon-name="icon-shezhi" color="#fff" size="20px"></svg-icon>
         </div>
       </el-tooltip>
-      <div class="design-button" @click="toOnlinePreview">立即查看</div>
+      <div class="design-button" @click.stop="toOnlinePreview">立即查看</div>
     </div>
   </div>
 
@@ -37,6 +37,10 @@
   };
   const mouseleave = () => {
     isShowLayer.value = false;
+  };
+  // 触屏设备点击卡片展开操作层
+  const handleCardClick = () => {
+    isShowLayer.value = true;
   };
 
   // 点击查看
@@ -134,5 +138,22 @@
   }
   .previewImg {
     height: 90vh;
+  }
+
+  @media screen and (max-width: 768px) {
+    .template-card-box {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 260 / 365;
+      margin-bottom: 0;
+
+      .mask-layer {
+        .design-button {
+          width: 86px;
+          height: 30px;
+          font-size: 12px;
+        }
+      }
+    }
   }
 </style>

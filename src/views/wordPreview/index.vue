@@ -332,7 +332,7 @@
     gap: 30px;
     margin-bottom: 40px;
 
-    @media (max-width: 1024px) {
+    @media screen and (max-width: 1024px) {
       grid-template-columns: 1fr;
     }
   }
@@ -343,7 +343,7 @@
       display: flex;
       gap: 20px;
 
-      @media (max-width: 768px) {
+      @media screen and (max-width: 768px) {
         flex-direction: column;
         align-items: center;
       }

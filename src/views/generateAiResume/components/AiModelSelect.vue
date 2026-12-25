@@ -31,6 +31,7 @@
 <style lang="scss" scoped>
   .aimodel-select {
     width: 80%;
+    box-sizing: border-box;
     padding: 2.5rem;
     background: rgba(255, 255, 255, 0.95);
     border-radius: 16px;
@@ -50,6 +51,13 @@
       mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
       mask-composite: exclude;
       animation: borderGlow 2s infinite alternate;
+    }
+  }
+
+  @media screen and (max-width: 1024px) {
+    .aimodel-select {
+      width: 100%;
+      padding: 1.25rem;
     }
   }
 </style>

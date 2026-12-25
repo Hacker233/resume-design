@@ -1426,15 +1426,15 @@ import { resumeJsonToMarkdown, markdownToPlainText } from '@/utils/jsonToMd';
     display: flex;
     flex-direction: column;
     
-    @media (max-width: 992px) {
+    @media screen and (max-width: 992px) {
       max-width: calc(33.333% - 10px);
     }
     
-    @media (max-width: 768px) {
+    @media screen and (max-width: 768px) {
       max-width: calc(50% - 7.5px);
     }
     
-    @media (max-width: 576px) {
+    @media screen and (max-width: 576px) {
       max-width: 100%;
     }
     
@@ -2297,7 +2297,7 @@ import { resumeJsonToMarkdown, markdownToPlainText } from '@/utils/jsonToMd';
   }
 
   /* 响应式 */
-  @media (max-width: 768px) {
+  @media screen and (max-width: 768px) {
     .ai-diagnostic-cv {
       padding: 20px 16px;
     }
@@ -2442,7 +2442,7 @@ import { resumeJsonToMarkdown, markdownToPlainText } from '@/utils/jsonToMd';
     }
   }
 
-  @media (max-width: 480px) {
+  @media screen and (max-width: 480px) {
     .page-header {
       padding: 25px 0 20px;
 

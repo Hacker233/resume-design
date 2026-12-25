@@ -354,6 +354,23 @@
       margin: 0 auto;
     }
 
+    @media screen and (max-width: 768px) {
+      .download-content {
+        padding: 0;
+      }
+
+      .download-options {
+        gap: 12px;
+        max-width: none;
+      }
+
+      .user-info-bar {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px;
+      }
+    }
+
     .download-option-wrapper {
       position: relative;
       width: 100%;

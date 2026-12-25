@@ -81,7 +81,7 @@
     background-size: 100% 300%;
   }
 
-  @media (min-width: 600px) {
+  @media screen and (min-width: 600px) {
     .scene {
       height: 100vh;
     }

@@ -16,7 +16,7 @@
   </el-form>
 
   <!-- 表格列表 -->
-  <el-table class="model-list-table" :data="aiModelList" style="width: 100%" size="default" border>
+  <el-table class="model-list-table admin-desktop-table" :data="aiModelList" style="width: 100%" size="default" border>
     <el-table-column prop="model_name" label="模型名称" />
     <el-table-column prop="model_description" label="模型描述" />
     <el-table-column prop="model_is_free" label="是否收费">
@@ -48,6 +48,48 @@
       </template>
     </el-table-column>
   </el-table>
+
+  <!-- 移动端卡片列表 -->
+  <div v-if="aiModelList.length" class="admin-mobile-cards">
+    <div v-for="item in aiModelList" :key="item._id || item.model_name" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.model_name || 'AI 模型' }}</div>
+        <el-tag v-if="item.model_is_free" type="success" size="small">免费</el-tag>
+        <el-tag v-else type="warning" size="small">收费</el-tag>
+      </div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">模型描述</span>
+          <span class="admin-card-value">{{ item.model_description || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">模型 API</span>
+          <span class="admin-card-value">{{ item.model_api || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">模型 KEY</span>
+          <span class="admin-card-value admin-card-secret">{{ item.model_key || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">创建日期</span>
+          <span class="admin-card-value">{{
+            item.createDate ? formatListDate(item.createDate) : '-'
+          }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">更新日期</span>
+          <span class="admin-card-value">{{
+            item.updateDate ? formatListDate(item.updateDate) : '-'
+          }}</span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link size="small" @click="edit(item)">编辑</el-button>
+        <el-button link type="danger" size="small" @click="handleDelete(item)">删除</el-button>
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无 AI 模型</div>
 
   <!-- 新增和编辑弹窗 -->
   <add-and-edit-dialog

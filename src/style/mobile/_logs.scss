@@ -1,0 +1,96 @@
+/*
+ * 移动端日志卡片列表（个人中心 / 管理端日志共用）
+ */
+
+@media screen and (max-width: 768px) {
+  /* 桌面端日志表格在移动端替换为卡片列表 */
+  .desktop-logs-table {
+    display: none !important;
+  }
+
+  .ai-content-optimize-dialog-logs .mobile-logs-cards,
+  .mobile-logs-cards {
+    display: flex !important;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 120px;
+
+    .mobile-log-card {
+      padding: 12px;
+      border: 1px solid #ebeef5;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .log-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+
+      .log-model {
+        font-size: 14px;
+        font-weight: 600;
+        color: #303133;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .el-tag {
+        flex-shrink: 0;
+      }
+    }
+
+    .log-card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .log-card-content {
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #f5f7fa;
+      color: #606266;
+      font-size: 12px;
+      line-height: 1.6;
+      word-break: break-all;
+    }
+
+    .log-card-name {
+      font-size: 14px;
+      color: #303133;
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+
+    .log-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #909399;
+    }
+
+    .log-card-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f5f7fa;
+    }
+
+    .mobile-log-empty {
+      padding: 32px 0;
+      text-align: center;
+      color: #909399;
+      font-size: 14px;
+    }
+  }
+}

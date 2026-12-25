@@ -1,4 +1,5 @@
 import { IHJNewSchema, IModule } from '../../types/IHJNewSchema';
+import { getResumeFontFamily } from '@/utils/font';
 
 // 使用 import.meta.glob 来加载资产目录下的所有图片
 const images = import.meta.glob('/src/assets/createTemplateImages/*', { eager: true });
@@ -48,7 +49,7 @@ export const useGetCustomStyle = (module: IModule | IHJNewSchema, prop: string) 
           backgroundRepeat: element.css?.backgroundRepeat || '',
           opacity: element.css?.opacity ?? '',
           fontSize: element.css?.fontSize ? `${element.css.fontSize}px` : '',
-          fontFamily: element.css?.fontFamily || '',
+          fontFamily: element.css?.fontFamily ? getResumeFontFamily(element.css.fontFamily) : '',
           fontWeight: element.css?.fontWeight || '',
           color: element.css?.color ?? '',
           display: element.css?.display || '',

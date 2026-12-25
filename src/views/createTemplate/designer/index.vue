@@ -30,6 +30,7 @@
         <module-config></module-config>
       </div>
     </div>
+    <div class="mobile-desktop-tip">模板创作器建议在电脑端使用，窄屏可横向滚动查看</div>
   </div>
 </template>
 
@@ -152,6 +153,14 @@
         min-width: 500px;
         background-color: #fff;
         flex: 1;
+      }
+    }
+  }
+
+  @media screen and (max-width: 1024px) {
+    .create-template-box {
+      .content-wrapper {
+        -webkit-overflow-scrolling: touch;
       }
     }
   }

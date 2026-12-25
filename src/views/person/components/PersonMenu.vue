@@ -211,29 +211,69 @@
     }
   }
 
-  @media (max-width: 768px) {
+  @media screen and (max-width: 768px) {
     .person-menu {
-      padding: 15px 0;
+      width: 100%;
+      padding: 8px 10px 10px;
+      box-sizing: border-box;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      .menu-list {
+        display: flex;
+        gap: 8px;
+        width: max-content;
+        padding: 0 2px;
+      }
 
       .menu-item {
-        padding: 12px 20px;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 72px;
+        padding: 8px 10px;
+        gap: 4px;
+        border-left: none;
+        border-bottom: 2px solid transparent;
+        border-radius: 8px;
+        overflow: visible;
+        box-sizing: border-box;
+
+        &::before {
+          display: none;
+        }
+
+        &:hover {
+          background-color: transparent;
+          border-left-color: transparent;
+        }
+
+        &.active {
+          background-color: #f0f2ff;
+          border-left-color: transparent;
+          border-bottom-color: #667eea;
+        }
 
         .menu-icon {
-          margin-right: 12px;
+          margin-right: 0;
 
           svg {
-            size: 18px;
+            width: 18px;
+            height: 18px;
           }
         }
 
         .menu-title {
-          font-size: 13px;
+          font-size: 12px;
+          white-space: nowrap;
         }
 
         .menu-indicator {
-          right: 15px;
-          width: 5px;
-          height: 5px;
+          display: none;
         }
       }
     }

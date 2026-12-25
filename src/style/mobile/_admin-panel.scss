@@ -1,0 +1,89 @@
+/*
+ * 管理端数据面板（/admin/panel、/orgAdmin/orgPanel）
+ */
+
+@media screen and (max-width: 768px) {
+  /* 管理端数据面板 */
+  .admin-box .panel-box {
+    gap: 12px;
+
+    > * {
+      flex: 1 1 100%;
+      min-width: 0;
+      width: 100%;
+      padding: 14px 12px !important;
+      box-sizing: border-box;
+      border-radius: 8px;
+    }
+
+    .filter-container {
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+
+    .echarts-title-box {
+      margin-bottom: 14px;
+
+      h1 {
+        font-size: 18px;
+        padding-bottom: 8px;
+        margin-bottom: 4px;
+      }
+
+      p {
+        font-size: 12px;
+      }
+    }
+
+    .echart-filter-box {
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .statistics-box {
+      flex: 1 1 100% !important;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      width: 100%;
+      min-width: 0;
+
+      .ml-4 {
+        margin-left: 0 !important;
+      }
+
+      .el-statistic {
+        flex: 1 1 calc(50% - 8px);
+        min-width: 0;
+      }
+
+      .el-statistic__head {
+        font-size: 12px;
+        line-height: 1.4;
+        word-break: break-word;
+        margin-bottom: 4px;
+      }
+
+      .el-statistic__content {
+        font-size: 18px;
+        line-height: 1.3;
+      }
+    }
+
+    .date-box {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .date-box .el-date-editor,
+    .el-date-editor {
+      width: 100% !important;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+  }
+}

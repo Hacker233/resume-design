@@ -181,7 +181,7 @@
         gap: 40px;
         margin-bottom: 60px;
 
-        @media (max-width: 768px) {
+        @media screen and (max-width: 768px) {
           flex-direction: column;
         }
       }

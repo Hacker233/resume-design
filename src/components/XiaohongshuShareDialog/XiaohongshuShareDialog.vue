@@ -288,7 +288,7 @@
       box-sizing: border-box;
     }
     
-    @media (max-width: 900px) {
+    @media screen and (max-width: 900px) {
       .step-content-horizontal {
         flex-direction: column;
       }

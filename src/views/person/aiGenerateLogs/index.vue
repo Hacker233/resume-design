@@ -4,7 +4,7 @@
       <!-- 表格列表 -->
       <el-table
         v-loading="loading"
-        class="ai-optimize-logs"
+        class="ai-optimize-logs desktop-logs-table"
         :data="logsList"
         style="width: 100%"
         size="default"
@@ -85,6 +85,42 @@
           </template>
         </el-table-column>
       </el-table>
+
+      <!-- 移动端生成记录卡片 -->
+      <div v-loading="loading" class="mobile-logs-cards">
+        <div v-for="(row, index) in logsList" :key="index" class="mobile-log-card">
+          <div class="log-card-head">
+            <span class="log-model">
+              {{ row.ai_model === 'glm-4-flash' ? '免费模型' : truncateContent(row.ai_model, 18) }}
+            </span>
+            <el-tag
+              :type="row.resume_type === 'MD' ? 'success' : 'info'"
+              size="small"
+            >
+              {{ row.resume_type === 'MD' ? 'Markdown简历' : '模版简历' }}
+            </el-tag>
+          </div>
+          <div class="log-card-content">{{ truncateContent(row.ai_content, 120) }}</div>
+          <div class="log-card-meta">
+            <span>{{ formatListDate(row.createDate) }}</span>
+          </div>
+          <div class="log-card-actions">
+            <el-button
+              v-if="row.resume_type === 'MD'"
+              link
+              type="primary"
+              size="small"
+              @click="detail(row)"
+            >
+              详情
+            </el-button>
+            <el-button v-else link type="primary" size="small" @click="goEdit(row)">
+              去编辑
+            </el-button>
+          </div>
+        </div>
+        <div v-if="!logsList.length && !loading" class="mobile-log-empty">暂无生成记录</div>
+      </div>
 
       <!-- 分页组件 -->
       <Pagination
@@ -290,6 +326,88 @@ import appStore from '@/store';
       -webkit-box-orient: vertical;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+  }
+
+  .mobile-logs-cards {
+    display: none;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-optimize-logs-container {
+      min-height: 300px;
+    }
+
+    .ai-content-optimize-dialog-logs {
+      :deep(.desktop-logs-table) {
+        display: none;
+      }
+
+      .mobile-logs-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 120px;
+
+        .mobile-log-card {
+          padding: 12px;
+          border: 1px solid #ebeef5;
+          border-radius: 10px;
+          background: #fff;
+
+          .log-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+
+            .log-model {
+              font-size: 14px;
+              font-weight: 600;
+              color: #303133;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            }
+
+            :deep(.el-tag) {
+              flex-shrink: 0;
+            }
+          }
+
+          .log-card-content {
+            padding: 8px 10px;
+            border-radius: 6px;
+            background: #f5f7fa;
+            color: #606266;
+            font-size: 12px;
+            line-height: 1.6;
+            word-break: break-all;
+          }
+
+          .log-card-meta {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #909399;
+          }
+
+          .log-card-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #f5f7fa;
+          }
+        }
+
+        .mobile-log-empty {
+          padding: 32px 0;
+          text-align: center;
+          color: #909399;
+          font-size: 14px;
+        }
+      }
     }
   }
 </style>

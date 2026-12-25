@@ -466,7 +466,7 @@
     }
   }
   
-  @media (max-width: 768px) {
+  @media screen and (max-width: 768px) {
     .my-integral-box {
       padding: 15px;
       

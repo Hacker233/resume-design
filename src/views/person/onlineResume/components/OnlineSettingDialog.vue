@@ -184,4 +184,47 @@
       background-color: rgba($color: #000000, $alpha: 0.05);
     }
   }
+
+  @media screen and (max-width: 768px) {
+    .copy-link-icon {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+    }
+
+    .qr-code-item {
+      align-items: center;
+    }
+  }
+</style>
+
+<style lang="scss">
+  @media screen and (max-width: 768px) {
+    .el-dialog {
+      .el-form-item {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .el-form-item .el-form-item__label {
+        justify-content: flex-start;
+        width: auto !important;
+        margin-bottom: 6px;
+      }
+
+      .el-form-item .el-form-item__content {
+        margin-left: 0 !important;
+        min-width: 0;
+      }
+
+      .el-input-group__prepend {
+        max-width: 44%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 12px;
+      }
+    }
+  }
 </style>

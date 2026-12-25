@@ -5,7 +5,7 @@
   </div>
 
   <el-table
-    class="soft-share-list-table"
+    class="soft-share-list-table admin-desktop-table"
     :data="tableData"
     style="width: 100%"
     size="default"
@@ -96,6 +96,52 @@
       </template>
     </el-table-column>
   </el-table>
+
+  <!-- 移动端卡片列表 -->
+  <div v-if="tableData.length" class="admin-mobile-cards">
+    <div v-for="item in tableData" :key="item._id" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.source_title || '未命名软件' }}</div>
+        <img v-if="item.source_cover" class="admin-card-cover" :src="item.source_cover" alt="软件封面" />
+      </div>
+      <div v-if="item.source_abstract" class="admin-card-summary">{{ item.source_abstract }}</div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">软件分类</span>
+          <span class="admin-card-value">{{ item.source_category || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">软件标签</span>
+          <span class="admin-card-value"><span class="admin-tag-list"><template v-if="item.source_tags?.length"><el-tag v-for="(tag, ti) in item.source_tags" :key="ti" type="success" size="small">{{ tag }}</el-tag></template><span v-else>-</span></span></span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">下载方式</span>
+          <span class="admin-card-value"><span class="admin-file-links"><template v-if="item.source_download?.length"><a v-for="(file, fi) in item.source_download" :key="fi" href="javascript: void(0)" class="admin-file-link" @click="downloadFile(file.link)">{{ file.name }}<span v-if="file.pass">({{ file.pass }})</span></a></template><span v-else>-</span></span></span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">创建日期</span>
+          <span class="admin-card-value">{{ item.source_create_date ? formatListDate(item.source_create_date) : '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">更新日期</span>
+          <span class="admin-card-value">{{ item.updateDate ? formatListDate(item.updateDate) : '-' }}</span>
+        </div>
+        <div v-if="item.source_screen?.length" class="admin-card-row">
+          <span class="admin-card-label">软件图片</span>
+          <span class="admin-card-value admin-card-images">
+            <img v-for="(screen, si) in item.source_screen" :key="si" class="admin-card-proof-img" :src="screen.url || screen.response?.data?.fileUrl" alt="软件图片" />
+          </span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link size="small" @click="edit(item)">编辑</el-button>
+        <el-button link size="small" @click="toDetail(item)">详情</el-button>
+        <el-button link type="primary" size="small" @click="deleteSoft(item)">删除</el-button>
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无软件分享</div>
+
 
   <!-- 分页组件 -->
   <Pagination

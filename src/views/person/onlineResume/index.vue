@@ -75,5 +75,29 @@
         margin-right: calc(260px + 15px);
       }
     }
+
+    @media screen and (max-width: 768px) {
+      .resume-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+
+        > :last-child:nth-child(3n - 1) {
+          margin-right: 0;
+        }
+
+        :deep(.template-card-box) {
+          width: 100%;
+          margin-bottom: 0;
+        }
+      }
+    }
+
+    @media screen and (max-width: 480px) {
+      .resume-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
   }
 </style>

@@ -1,5 +1,6 @@
 import { IModule } from '../../types/IHJNewSchema';
 import themeColorProps, { moduleTitleThemeProps } from '../dicts/themeColorProps';
+import { getResumeFontFamily } from '@/utils/font';
 
 // 返回最外层样式
 export const useGetBoxStyle = (props: { module: IModule }) => {
@@ -94,7 +95,7 @@ export const useGetBoxStyle = (props: { module: IModule }) => {
       backgroundRepeat: props.module.css?.backgroundRepeat || '',
       opacity: props.module.css.opacity || 1,
       fontSize: `${props.module.css.fontSize}px` || '',
-      fontFamily: props.module.css.fontFamily || '微软雅黑',
+      fontFamily: getResumeFontFamily(props.module.css.fontFamily),
       fontWeight: props.module.css.fontWeight || 400,
       color: props.module.css.color || '#000',
       display: props.module.css.display || 'flex',

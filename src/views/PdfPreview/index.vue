@@ -10,6 +10,7 @@
   import IDESIGNJSON from '@/interface/design';
   import appStore from '@/store';
   import { closeGlobalLoading } from '@/utils/common';
+  import { getResumeFontFamily } from '@/utils/font';
   import { storeToRefs } from 'pinia';
   import custom from '@/template/custom/index.vue';
   import resumeBackgroundComponents from '@/utils/registerResumeBackgroundCom';
@@ -17,6 +18,9 @@
 
   // store相关数据
   const { resumeJsonNewStore } = storeToRefs(appStore.useResumeJsonNewStore);
+  const resumeFontFamily = computed(() =>
+    getResumeFontFamily(resumeJsonNewStore.value.GLOBAL_STYLE.fontFamily)
+  );
   const resumeBackgroundName = computed(() => {
     return resumeJsonNewStore.value.GLOBAL_STYLE.resumeBackgroundCom
       ? resumeBackgroundComponents[resumeJsonNewStore.value.GLOBAL_STYLE.resumeBackgroundCom]
@@ -75,9 +79,56 @@
     position: relative;
     margin: 0 auto;
     .design-content {
-      font-family: v-bind(
-        'resumeJsonNewStore.GLOBAL_STYLE.fontFamily ? resumeJsonNewStore.GLOBAL_STYLE.fontFamily : "微软雅黑"'
-      );
+      font-family: v-bind(resumeFontFamily);
+    }
+  }
+
+  @media screen and (max-width: 1024px) {
+    .design {
+      zoom: 0.82;
+      margin: 12px auto;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .design {
+      zoom: 0.8;
+    }
+  }
+
+  @media screen and (max-width: 680px) {
+    .design {
+      zoom: 0.68;
+    }
+  }
+
+  @media screen and (max-width: 560px) {
+    .design {
+      zoom: 0.55;
+    }
+  }
+
+  @media screen and (max-width: 460px) {
+    .design {
+      zoom: 0.46;
+    }
+  }
+
+  @media screen and (max-width: 420px) {
+    .design {
+      zoom: 0.42;
+    }
+  }
+
+  @media screen and (max-width: 360px) {
+    .design {
+      zoom: 0.39;
+    }
+  }
+
+  @media screen and (max-width: 340px) {
+    .design {
+      zoom: 0.34;
     }
   }
 </style>

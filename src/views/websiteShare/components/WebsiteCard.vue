@@ -169,4 +169,27 @@
       }
     }
   }
+
+  @media screen and (max-width: 1024px) {
+    .website-card-box {
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      box-sizing: border-box;
+      overflow: hidden;
+
+      &:hover {
+        transform: none !important;
+        box-shadow: 0px 0px 20px -5px rgba(158, 158, 158, 0.4);
+      }
+
+      .card-top {
+        min-width: 0;
+
+        .title-abstract-box {
+          min-width: 0;
+        }
+      }
+    }
+  }
 </style>

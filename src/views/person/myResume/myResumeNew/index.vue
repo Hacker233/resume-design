@@ -167,7 +167,7 @@
       
       .create-list-box {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 16px;
         transition: all 0.3s ease;
       }
@@ -245,18 +245,18 @@
     }
   }
 
-  @media (max-width: 1200px) {
+  @media screen and (max-width: 1200px) {
     .my-resume-new {
       .create-list-container {
         .create-list-box {
-          grid-template-columns: repeat(2, 1fr);
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 20px;
         }
       }
     }
   }
 
-  @media (max-width: 768px) {
+  @media screen and (max-width: 768px) {
     .my-resume-new {
       .resume-stats {
         flex-direction: column;
@@ -285,6 +285,18 @@
       
       .pagination-container {
         margin-top: 20px;
+      }
+    }
+  }
+
+  @media screen and (max-width: 560px) {
+    .my-resume-new {
+      .create-list-container {
+        padding: 12px 0;
+
+        .create-list-box {
+          grid-template-columns: minmax(0, 1fr);
+        }
       }
     }
   }

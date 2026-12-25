@@ -14,7 +14,7 @@
 
     <!-- 表格列表 -->
     <el-table
-      class="article-list-table"
+      class="article-list-table admin-desktop-table"
       :data="tableData"
       style="width: 100%"
       size="default"
@@ -60,6 +60,57 @@
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 移动端卡片列表 -->
+    <div v-if="tableData.length" class="admin-mobile-cards">
+      <div v-for="item in tableData" :key="item._id || item.serial_number" class="admin-mobile-card">
+        <div class="admin-card-head">
+          <div class="admin-card-title">{{ item.user_email || 'AI 调用日志' }}</div>
+          <el-tag
+            v-if="item.response_status === undefined || item.response_status === true"
+            type="success"
+            size="small"
+            >调用成功</el-tag
+          >
+          <el-tag v-else type="danger" size="small">调用失败</el-tag>
+        </div>
+        <div class="admin-card-info">
+          <div class="admin-card-row">
+            <span class="admin-card-label">调用模型</span>
+            <span class="admin-card-value">{{ item.ai_model || '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">AI 用途</span>
+            <span class="admin-card-value">{{ aiPurposeDic[item.type] || item.type || '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">调用流水号</span>
+            <span class="admin-card-value">{{ item.serial_number || '-' }}</span>
+          </div>
+          <div
+            v-if="item.error_msg"
+            class="admin-card-row"
+          >
+            <span class="admin-card-label">失败原因</span>
+            <span class="admin-card-value admin-card-error">{{ item.error_msg }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">创建日期</span>
+            <span class="admin-card-value">{{
+              item.createDate ? formatListDate(item.createDate) : '-'
+            }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">更新日期</span>
+            <span class="admin-card-value">{{
+              item.updateDate ? formatListDate(item.updateDate) : '-'
+            }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div v-else class="admin-empty admin-mobile-cards">暂无 AI 调用日志</div>
+
     <!-- 分页组件 -->
     <Pagination
       :total="total"

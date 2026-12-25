@@ -20,7 +20,7 @@
       </el-form-item>
     </el-form>
   </div>
-  <el-table class="template-list-table" :data="tableData" style="width: 100%" size="default" border>
+  <el-table class="template-list-table admin-desktop-table" :data="tableData" style="width: 100%" size="default" border>
     <el-table-column prop="user_email" label="用户邮箱" />
     <el-table-column prop="template_id" label="模版id" />
     <el-table-column prop="resume_title" label="简历标题" />
@@ -57,6 +57,57 @@
       </template>
     </el-table-column>
   </el-table>
+
+  <!-- 移动端卡片列表 -->
+  <div v-if="tableData.length" class="admin-mobile-cards">
+    <div v-for="item in tableData" :key="item.template_id" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.resume_title || '未命名简历' }}</div>
+        <img
+          v-if="item.template_cover"
+          class="admin-card-cover"
+          :src="item.template_cover"
+          alt="封面"
+        />
+      </div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">用户邮箱</span>
+          <span class="admin-card-value">{{ item.user_email || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">模板ID</span>
+          <span class="admin-card-value">{{ item.template_id || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">所属组织</span>
+          <span class="admin-card-value">
+            <el-tag v-if="item.organization" type="info">{{ item.organization }}</el-tag>
+            <span v-else>-</span>
+          </span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">创建日期</span>
+          <span class="admin-card-value">{{
+            item.createDate ? moment(new Date(item.createDate)).format('YYYY-MM-DD HH:mm:ss') : '-'
+          }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">更新日期</span>
+          <span class="admin-card-value">{{
+            item.updateDate ? moment(new Date(item.updateDate)).format('YYYY-MM-DD HH:mm:ss') : '-'
+          }}</span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link size="small" @click="openJsonDrawer(item)">JSON</el-button>
+        <el-button link type="primary" size="small" @click="previewResume(item)"
+          >预览</el-button
+        >
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无数据</div>
 
   <!-- 分页组件 -->
   <Pagination

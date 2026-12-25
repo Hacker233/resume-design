@@ -108,5 +108,37 @@
         color: #018060;
       }
     }
+
+    @media screen and (max-width: 768px) {
+      .left {
+        width: 100%;
+        min-width: 0;
+
+        ul {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+          padding-bottom: 4px;
+
+          &::-webkit-scrollbar {
+            display: none;
+          }
+
+          li {
+            padding: 0 12px;
+            height: 36px;
+            font-size: 13px;
+            letter-spacing: 0;
+            margin-right: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+
+            .catalog-icon {
+              margin-right: 4px;
+            }
+          }
+        }
+      }
+    }
   }
 </style>

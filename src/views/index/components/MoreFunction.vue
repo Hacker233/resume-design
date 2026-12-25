@@ -295,4 +295,67 @@
     color: #555;
     margin: 0;
   }
+
+  @media screen and (max-width: 1024px) {
+    .more-function-outer {
+      height: auto;
+      padding: 28px 20px;
+      box-sizing: border-box;
+    }
+    .bubble-canvas {
+      height: 100%;
+    }
+    .more-function-inner {
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .function-card {
+      flex: 0 0 calc(50% - 8px);
+      max-width: none;
+      padding: 24px 16px;
+      box-sizing: border-box;
+    }
+    .function-title {
+      font-size: 18px;
+    }
+    .function-desc {
+      font-size: 13px;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .more-function-outer {
+      padding: 20px 12px 24px;
+    }
+    .more-function-inner {
+      gap: 10px;
+    }
+    .function-card {
+      flex: 0 0 calc(50% - 5px);
+      padding: 18px 10px;
+      border-radius: 16px;
+    }
+    .icon-container {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 12px;
+      .icon-glow {
+        width: 60px;
+        height: 60px;
+      }
+    }
+    .function-icon {
+      width: 26px;
+      height: 26px;
+    }
+    .function-title {
+      font-size: 15px;
+      margin-bottom: 6px;
+      letter-spacing: 0;
+    }
+    .function-desc {
+      font-size: 12px;
+      line-height: 1.5;
+    }
+  }
 </style>

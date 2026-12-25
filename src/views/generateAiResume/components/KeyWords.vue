@@ -218,6 +218,18 @@
     );
   }
 
+  @media screen and (max-width: 1024px) {
+    .ai-form-container {
+      width: 100%;
+      padding: 0.5rem 0;
+      box-sizing: border-box;
+    }
+
+    .cyber-form {
+      padding: 1.25rem;
+    }
+  }
+
   .cyber-form {
     width: 100%;
     padding: 2.5rem;

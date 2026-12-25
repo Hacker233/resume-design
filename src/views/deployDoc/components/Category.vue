@@ -128,4 +128,44 @@
       }
     }
   }
+
+  @media screen and (max-width: 768px) {
+    .category-box {
+      flex-direction: column;
+      margin-bottom: 16px;
+
+      .left {
+        width: 100%;
+        min-width: 0;
+
+        ul {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+          padding-bottom: 6px;
+
+          &::-webkit-scrollbar {
+            display: none;
+          }
+
+          li {
+            padding: 0 12px;
+            margin-right: 8px;
+            letter-spacing: 0;
+            font-size: 13px;
+            white-space: nowrap;
+          }
+        }
+      }
+
+      .right {
+        align-self: flex-end;
+        padding-bottom: 4px;
+
+        .sort-box {
+          margin-left: 12px;
+        }
+      }
+    }
+  }
 </style>

@@ -156,5 +156,41 @@
         }
       }
     }
+
+    .card-list {
+      @media screen and (max-width: 1440px) {
+        width: 100%;
+        max-width: 1400px;
+        padding: 0 20px;
+        box-sizing: border-box;
+      }
+      @media screen and (max-width: 1024px) {
+        gap: 16px 12px;
+        justify-content: center;
+        .card-list-item-box {
+          flex: 0 0 calc(33.333% - 8px);
+        }
+      }
+      @media screen and (max-width: 900px) {
+        .card-list-item-box {
+          flex: 0 0 calc(50% - 6px);
+        }
+      }
+      @media screen and (max-width: 768px) {
+        padding: 0 12px;
+        gap: 10px;
+        .card-list-item-box {
+          flex: 0 0 calc(50% - 5px);
+          min-width: 0;
+        }
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      padding-bottom: 16px;
+      .more {
+        padding: 8px 0 28px 0;
+      }
+    }
   }
 </style>

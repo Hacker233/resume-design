@@ -40,8 +40,9 @@
         effect="light"
         content="如有内容位于分割线处，请通过调整模块边距或上下文中内容处回车来解决"
         placement="right"
+        :disabled="isCompactLayout"
       >
-        <li>
+        <li @click="showMobileHelp">
           <svg-icon icon-name="icon-wenti" color="#2cbd99" size="20px"></svg-icon>
         </li>
       </el-tooltip>
@@ -95,8 +96,22 @@
   import AddAnyModuleDrawer from './AddAnyModuleDrawer.vue';
   import SelectModuleTitleDialog from '@/views/createTemplate/designer/components/SelectModuleTitleDialog.vue';
   import ImportOtherResumeDataDialog from './ImportOtherResumeDataDialog.vue';
+  import { ElMessageBox } from 'element-plus';
+  import { isCompactViewport } from '@/utils/responsive';
 
   const { selectedModuleId } = storeToRefs(appStore.useCreateTemplateStore);
+
+  const isCompactLayout = isCompactViewport();
+
+  // 移动端提示语较长，改用居中弹窗，避免 tooltip 在底部工具栏旁溢出
+  const showMobileHelp = () => {
+    if (!isCompactLayout) return;
+    ElMessageBox.alert(
+      '如有内容位于分割线处，请通过调整模块边距或上下文中内容处回车来解决。',
+      '提示',
+      { confirmButtonText: '我知道了' }
+    );
+  };
 
   // 该模块是否有moduleTitle
   const isModuleTitle = computed(() => {

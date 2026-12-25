@@ -39,4 +39,41 @@
     display: flex;
     justify-content: center;
   }
+
+  @media screen and (max-width: 1024px) {
+    .word-carousel-box {
+      .img-box {
+        width: 100%;
+        max-width: 760px;
+        height: auto;
+        aspect-ratio: 16 / 9;
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .word-carousel-box {
+      .title {
+        height: 44px;
+        font-size: 18px;
+        margin-bottom: 12px;
+      }
+
+      .img-box {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        box-shadow: none;
+      }
+
+      :deep(.el-carousel) {
+        height: auto !important;
+
+        .el-carousel__container {
+          height: auto !important;
+          aspect-ratio: 16 / 9;
+        }
+      }
+    }
+  }
 </style>

@@ -1,6 +1,7 @@
 import { storeToRefs } from 'pinia';
 import appStore from '@/store';
 import { IModule } from '../../types/IHJNewSchema';
+import { getResumeFontFamily } from '@/utils/font';
 
 // 返回最外层样式
 export const useGetPageStyle = () => {
@@ -229,7 +230,7 @@ export const useGetPageStyle = () => {
       backgroundRepeat: HJNewJsonStore.value.css?.backgroundRepeat || '',
       opacity: HJNewJsonStore.value.css.opacity ?? 1,
       fontSize: `${HJNewJsonStore.value.css.fontSize}px` || '',
-      fontFamily: HJNewJsonStore.value.css.fontFamily || '微软雅黑',
+      fontFamily: getResumeFontFamily(HJNewJsonStore.value.css.fontFamily),
       fontWeight: HJNewJsonStore.value.css.fontWeight || 400,
       color: HJNewJsonStore.value.css.color || '#000',
       display: HJNewJsonStore.value.css.display || 'flex',

@@ -1,0 +1,17 @@
+/*
+ * 移动端适配入口
+ * 断点约定：
+ *   手机   <= 768px
+ *   平板   769px ~ 1024px
+ *   桌面   > 1024px
+ * 仅在媒体查询内生效，保证桌面端视觉与交互不变。
+ * 样式按业务模块拆分到 ./mobile/ 目录，避免继续膨胀成全局补丁文件。
+ */
+
+@use './mobile/base';
+@use './mobile/element';
+@use './mobile/logs';
+@use './mobile/designer';
+@use './mobile/admin-panel';
+@use './mobile/admin-lists';
+@use './mobile/admin-integral';

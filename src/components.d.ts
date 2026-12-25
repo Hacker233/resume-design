@@ -8,6 +8,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AdminLayout: typeof import('./components/AdminLayout/AdminLayout.vue')['default']
     AiLoading: typeof import('./components/AiLoading/AiLoading.vue')['default']
     AiModelSelect: typeof import('./components/AiModelSelect/AiModelSelect.vue')['default']
     ApplyLinksDialog: typeof import('./components/ApplyLinksDialog/ApplyLinksDialog.vue')['default']
@@ -110,6 +111,7 @@ declare module 'vue' {
     LoadingCom: typeof import('./components/Loading/LoadingCom.vue')['default']
     LoginDialog: typeof import('./components/LoginDialog/LoginDialog.vue')['default']
     LogoCom: typeof import('./components/LogoCom/LogoCom.vue')['default']
+    MobileDesktopTip: typeof import('./components/MobileDesktopTip/MobileDesktopTip.vue')['default']
     ModelBox: typeof import('./components/ModelBox/ModelBox.vue')['default']
     ModelPreviewBox: typeof import('./components/ResumePreview/components/ModelPreviewBox.vue')['default']
     NavBar: typeof import('./components/NavBar/NavBar.vue')['default']

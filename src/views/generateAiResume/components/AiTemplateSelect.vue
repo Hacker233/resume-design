@@ -96,4 +96,27 @@
       gap: 20px; /* 卡片之间的间距 */
     }
   }
+
+  @media screen and (max-width: 1024px) {
+    .ai-template-select-box {
+      width: 100%;
+      box-sizing: border-box;
+
+      .ai-card-list {
+        min-width: 0;
+        height: auto;
+        min-height: 300px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        box-sizing: border-box;
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-template-select-box .ai-card-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+  }
 </style>

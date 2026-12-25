@@ -33,7 +33,7 @@
 
     <!-- 表格列表 -->
     <el-table
-      class="article-list-table"
+      class="article-list-table admin-desktop-table"
       :data="tableData"
       style="width: 100%"
       size="default"
@@ -99,6 +99,70 @@
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 移动端卡片列表 -->
+    <div v-if="tableData.length" class="admin-mobile-cards">
+      <div v-for="item in tableData" :key="item._id" class="admin-mobile-card integral-mobile-card">
+        <div class="integral-card-head">
+          <div class="integral-card-main">
+            <div class="admin-card-title">{{ item.integral_reason || '简币记录' }}</div>
+            <div class="integral-card-tags">
+              <el-tag v-if="item.integral_type === '1'" type="success" size="small"
+                >获取简币</el-tag
+              >
+              <el-tag v-else type="danger" size="small">消费简币</el-tag>
+              <span class="integral-card-date">{{
+                item.createDate ? formatListDate(item.createDate) : '-'
+              }}</span>
+            </div>
+          </div>
+          <div
+            class="integral-card-value"
+            :class="Number(item.integral_value) > 0 ? 'is-plus' : 'is-minus'"
+          >
+            <span>{{ getFormatIntegral(item.integral_value) }}</span>
+            <img width="18" src="@/assets/images/jianB.png" alt="简币" />
+          </div>
+        </div>
+        <div class="admin-card-info">
+          <div class="admin-card-row">
+            <span class="admin-card-label">用户邮箱</span>
+            <span class="admin-card-value">{{ item.integral_user_email || '-' }}</span>
+          </div>
+          <div
+            v-if="item.integral_pay_goods_id"
+            class="admin-card-row"
+          >
+            <span class="admin-card-label">消费资源ID</span>
+            <span class="admin-card-value">{{ item.integral_pay_goods_id }}</span>
+          </div>
+          <div
+            v-if="item.integral_add_goods_id"
+            class="admin-card-row"
+          >
+            <span class="admin-card-label">获取资源ID</span>
+            <span class="admin-card-value">{{ item.integral_add_goods_id }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">记录ID</span>
+            <span class="admin-card-value">{{ item._id || '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">更新日期</span>
+            <span class="admin-card-value">{{
+              item.updateDate ? formatListDate(item.updateDate) : '-'
+            }}</span>
+          </div>
+        </div>
+        <div class="admin-card-actions">
+          <el-button link type="primary" size="small" @click="deleteIntegral(item)"
+            >删除记录</el-button
+          >
+        </div>
+      </div>
+    </div>
+    <div v-else class="admin-empty admin-mobile-cards">暂无简币记录</div>
+
     <!-- 分页组件 -->
     <Pagination
       :total="total"

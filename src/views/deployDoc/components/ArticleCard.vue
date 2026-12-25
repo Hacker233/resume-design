@@ -201,4 +201,71 @@
       }
     }
   }
+
+  @media screen and (max-width: 768px) {
+    .article-card-box {
+      height: auto;
+      min-height: 150px;
+      margin-bottom: 14px;
+      padding: 12px 12px 10px;
+
+      &:hover {
+        box-shadow: none;
+      }
+
+      .article-top {
+        height: auto;
+        margin-bottom: 8px;
+
+        .user-info-box {
+          flex-wrap: wrap;
+          gap: 6px;
+
+          .name-time {
+            padding-left: 10px;
+          }
+
+          .tags {
+            margin-left: 0;
+            height: auto;
+            padding-top: 0;
+          }
+        }
+      }
+
+      .article-bottom {
+        .bottom-left {
+          h1 {
+            font-size: 16px;
+            line-height: 1.4;
+            margin-bottom: 6px;
+          }
+
+          .article-abstract {
+            height: 40px;
+
+            p {
+              font-size: 12px;
+              line-height: 20px;
+            }
+          }
+
+          .views-comments-box {
+            height: 32px;
+          }
+        }
+
+        .bottom-right {
+          width: auto;
+          margin-left: 10px;
+          flex-shrink: 0;
+
+          img {
+            width: 100px;
+            height: 72px;
+          }
+        }
+      }
+    }
+  }
 </style>

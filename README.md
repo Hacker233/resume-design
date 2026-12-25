@@ -1,4 +1,4 @@
-<p align=center><img width="200" src="https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/1c77fe2bae044429836b37aa9326f523~tplv-k3u1fbpfcp-watermark.image?" alt="猫步简历 Logo" /></p>
+<p align=center><img width="240" src="./src/assets/images/logo-maobu.png" alt="猫步简历 Logo" /></p>
 
 <h1 align="center">猫步简历</h1>
 <h2 align="center">一款开源免费、AI 驱动的在线简历制作神器</h2>
@@ -20,6 +20,7 @@
   <a href="https://maobucv.com/"><b>🌐 在线体验</b></a> |
   <a href="https://github.com/Hacker233/resume-design/issues"><b>🐛 问题反馈</b></a> |
   <a href="./deploy/README.md"><b>🚀 部署指南</b></a> |
+  <a href="./doc/mobile-adaptation.md"><b>📱 移动端适配</b></a> |
   <a href="./changelog.md"><b>📝 更新日志</b></a>
 </p>
 
@@ -53,6 +54,7 @@
   - [设计器简介](#设计器简介)
   - [目录与数据流](#目录与数据流)
   - [模板与主题开发](#模板与主题开发)
+- [📱 移动端适配](#-移动端适配)
 - [🗑️ 旧版设计器清理说明](#-旧版设计器清理说明)
   - [已下线入口与重定向](#已下线入口与重定向)
   - [已删除内容](#已删除内容)
@@ -74,13 +76,15 @@
 
 猫步简历（resume-design）是一个开源免费的在线简历制作与模板分享平台，当前仓库为前端项目，完全开源免费。项目面向求职者、模板创作者和开发者，提供从模板选择、在线编辑、AI 辅助到 PDF / PNG / JSON / Markdown 导出的完整简历制作流程。
 
-当前主线已经完成设计器收敛与代码清理：
+当前主线已经完成设计器收敛、代码清理与移动端适配：
 
 - **用户端保留一套在线简历设计器**：入口为 `/designResume/:id`，专注于简历模块配置、主题调整、实时预览与多格式导出。
 - **模板与预览链路完整保留**：模板列表 `/resume`、模板详情、在线预览、PDF / PNG 导出以及后台模板管理继续可用。
 - **旧版设计器入口已下线并重定向**：`/designer`、`/custom`、`/template` 等旧入口已下线并重定向到对应可用页面；旧积木入口 `/legoDesigner`、`/legoTemplateList`、`/postWorkSuccess`、`/person/legoCreate` 同样仅保留重定向。
 - **积木创作功能已彻底移除**：用户端积木编辑器、后台积木管理页面、积木接口与导出链路、积木相关 store / API / 组件均已删除；当前设计器仍使用的图标、字体和简币工具已迁移到公共目录。
 - **旧简历渲染栈继续兼容**：旧共享渲染栈仍被历史模板渲染、预览与导出链路使用，继续保留。
+- **移动端完整适配**：公共页面、个人中心、会员、在线简历设计器、AI 弹窗与后台高频列表均支持手机和平板；响应式样式统一使用 `@media screen and (...)`，不污染打印与 PDF 导出。
+- **PDF 导出更稳定**：内置 `Noto Sans KR` 韩文字体兜底，修复无韩文字体环境导出 PDF 缺字问题；打印时保持桌面布局，不应用移动端缩放。
 - **SEO 与部署能力完善**：`build:ssr` 会预渲染模板详情页与 `sitemap.html`，项目提供 Docker + Nginx + 阿里云 ACR 的一键部署与回滚脚本。
 
 项目已发布两个纯前端版本，这两个纯前端版本之后，项目将接入后台系统。如果单纯想要学习前端，可以直接下载发布的两个版本之一；如果想要学习设计器、后台管理或完整部署方案，直接拉取最新前端代码即可。
@@ -101,6 +105,7 @@
 - [x] **草稿与数据导入导出**：支持保存草稿、在线编辑以及导入 / 导出 JSON 数据
 - [x] **AI 辅助**：AI 智能生成简历、AI 简历诊断、AI JSON 转 Markdown、AI 润色与生成日志记录
 - [x] **个人中心**：个人信息、账号设置、我的简历、我的评论、资产积分、导出记录、AI 生成 / 优化记录、在线简历、我的测评等
+- [x] **PDF 导出兼容**：内置韩文字体 `Noto Sans KR` 兜底，响应式样式限定 `@media screen and (...)`，打印 / PDF 继续使用桌面布局
 
 ### 内容与资源
 
@@ -129,26 +134,43 @@
 - [x] AI 模型列表与 AI 调用日志
 - [x] 组织管理员独立后台（`/orgAdmin`）
 
+### 移动端体验
+
+- [x] **响应式布局**：手机 `<= 768px` 单列 / 双列卡片、平板 `769px ~ 1024px` 紧凑布局、桌面保持原有视觉与交互
+- [x] **公共页面与个人中心**：首页、模板列表与详情、预览、登录注册、会员、个人中心等页面完成移动端适配
+- [x] **在线简历设计器**：移动端编辑面板改为底部抽屉，工具栏、日期 / 样式弹窗、AI 诊断与润色弹窗适配小屏
+- [x] **移动端交互细节**：底部提示条关闭后 7 天内不再弹出；客服二维码弹层、模板图片预览、模板卡片遮罩优化
+- [x] **后台移动卡片**：`/admin` 与 `/orgAdmin` 共用移动端导航壳，高频列表切换为移动卡片，树形菜单与 Excel 预览保留横向滚动
+
 ### 工程化与兼容
 
-- [x] **SEO 预渲染**：模板详情页与 `sitemap.html` 构建时静态预渲染
+- [x] **SEO 预渲染**：模板详情页（当前 110 个模板）与 `sitemap.html` 构建时静态预渲染
 - [x] **首屏与资源优化**：字体使用 WOFF2，模板静态页跳过 Vue 挂载，图片优化与按需加载
+- [x] **PDF 导出兼容**：响应式媒体查询统一限定 `screen`，打印 / PDF 不命中移动端缩放；内置韩文字体兜底
 - [x] **一键部署**：Docker 多阶段构建、阿里云 ACR 推送、服务器容器更新与健康检查
 - [x] **兼容保留**：旧共享渲染栈继续兼容历史模板预览与导出，积木创作功能已彻底移除
 - [x] **规范提交**：commitlint + husky + lint-staged + commitizen
 
 # 🎇 项目演示截图
 
+> 以下截图均基于当前项目本地运行效果重新截取，图片保存在仓库 `doc/readme/` 目录中，不依赖外部图床。
+
+### 桌面端
+
 **网站首页：**
-<p align=center><img src="https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/e6475e91ab344eb28f338ea50716face~tplv-k3u1fbpfcp-zoom-in-crop-mark:1512:0:0:0.awebp?" alt="网站首页"  /></p>
+<p align=center><img src="./doc/readme/home-desktop.png" alt="网站首页 - 桌面端" /></p>
 
-**管理端：**
-
-<p align=center><img src="https://p1-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/2f4565ce066d4d9491eb9280b9a5b6a8~tplv-k3u1fbpfcp-watermark.image?" alt="管理端"  /></p>
+**模板列表：**
+<p align=center><img src="./doc/readme/templates-desktop.png" alt="简历模板列表 - 桌面端" /></p>
 
 **在线简历设计器：**
+<p align=center><img src="./doc/readme/designer-desktop.png" alt="在线简历设计器 - 桌面端" /></p>
 
-<p align=center><img src="https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/732352538cf94b53b9f083e32dad389e~tplv-k3u1fbpfcp-watermark.image?" alt="在线简历设计器"  /></p>
+### 移动端
+
+| 移动端首页 | 移动端模板列表 | 移动端简历编辑抽屉 |
+| --- | --- | --- |
+| <img src="./doc/readme/home-mobile.png" alt="移动端首页" width="220" /> | <img src="./doc/readme/templates-mobile.png" alt="移动端模板列表" width="220" /> | <img src="./doc/readme/designer-mobile.png" alt="移动端简历编辑抽屉" width="220" /> |
 
 ......更多页面请到官网体验：[猫步简历](https://maobucv.com/)
 
@@ -214,6 +236,7 @@
 - Vue Router 4.x
 - VueUse Head（SEO / 页面标题）
 - Axios、html2canvas、Puppeteer（构建预渲染）、Sharp（图片优化）
+- 字体资源使用 WOFF2，内置 `Noto Sans KR` 作为韩文兜底字体
 
 **构建与部署：**
 
@@ -374,11 +397,12 @@ pnpm dev
 
 完整构建后建议至少检查以下内容：
 
-- `dist/template/template-*.html` 数量与当前已发布模板数量一致
+- `dist/template/template-*.html` 数量与当前已发布模板数量一致（当前为 110 个）
 - 每个模板页均包含模板 ID、简历渲染区域、模块内容和友链，且不包含接口错误提示
 - `dist/index.html` 与 `dist/sitemap.html` 中的友链正常
-- 产物中包含 WOFF2 字体，且没有意外生成 `.map`、`.gz`、`.ttf` 等不需要的文件（按项目压缩配置确认）
-- 首页、`/resume`、`/designResume/:id`、`/sitemap` 等关键页面可正常访问
+- 产物中包含 WOFF2 字体，且包含 `NotoSansKR-*.woff2` 韩文兜底字体
+- 产物中没有意外生成 `.map`、`.gz`、`.ttf` 等不需要的文件（按项目压缩配置确认）
+- 首页、`/resume`、`/designResume/:id`、`/sitemap` 等关键页面可正常访问；报告与构建日志显示 `Prerender validation passed`
 
 # 🧱 项目结构说明
 
@@ -396,13 +420,13 @@ resume-design
 │   ├── README.md               // 详细部署文档
 │   ├── web.env.example         // 部署配置模板（真实 web.env 不入库）
 │   └── server-assets.example/  // 服务器初始化文件示例
-├── doc/                        // 相关文档
+├── doc/                        // 相关文档（mobile-adaptation.md、readme/ 演示截图等）
 ├── public/                     // 公共静态资源（favicon、iconfont、静态 JSON 等）
 ├── ssr-data/                   // 预渲染使用的模板 / Word / PPT 数据
 ├── src
 │   ├── App.vue
-│   ├── assets/                 // 图片、字体等静态资源
-│   ├── components/             // 全局公共组件
+│   ├── assets/                 // 图片、字体等静态资源（含 Noto Sans KR 韩文字体）
+│   ├── components/             // 全局公共组件（含 AdminLayout、MobileDesktopTip、PreviewImage 等）
 │   ├── components.d.ts         // 组件自动注册声明（构建生成）
 │   ├── config/                 // 项目配置（接口地址、SEO 等）
 │   ├── dictionary/             // 项目字典映射（评论类型等）
@@ -418,9 +442,9 @@ resume-design
 │   ├── schema/                 // 旧共享渲染栈：模型 JSON 定义（保留兼容）
 │   ├── static/                 // 构建生成的模板静态数据
 │   ├── store/                  // Pinia 全局状态管理
-│   ├── style/                  // 公共样式
+│   ├── style/                  // 公共样式与 src/style/mobile/ 移动端分层样式
 │   ├── template/               // 旧共享渲染栈：模板渲染（保留兼容）
-│   ├── utils/                  // 公共工具函数（PDF 导出、通用格式化等）
+│   ├── utils/                  // 公共工具函数（PDF 导出、字体兜底、响应式判断等）
 │   └── views
 │       ├── index/              // 网站首页
 │       ├── resumeList/         // 简历模板列表
@@ -460,8 +484,10 @@ resume-design
 - 主题配置：字体、颜色、背景、间距、页面尺寸、模块样式等
 - 多页管理与实时预览
 - 预览弹窗、独立预览页
-- 导出 PDF / PNG：导出过程带进度提示，生成结果通过浏览器下载
+- 导出 PDF / PNG：导出过程带进度提示，生成结果通过浏览器下载；预览弹窗支持取消等待、失败重试与移动端自适应预览
 - 导出 Markdown / JSON 数据，支持 AI JSON 转 Markdown
+- 支持内置韩文字体兜底，导出中文 / 韩文简历时避免出现缺字
+- 移动端适配：编辑面板改为底部抽屉，工具栏、日期范围、样式 popover 与 AI 诊断 / 润色弹窗针对小屏重新排版
 - 模板创建与后台审核：管理员通过 `/createTemplate` 以及后台模板管理维护模板
 
 ## 目录与数据流
@@ -493,6 +519,41 @@ resume-design
 - 模板创建 / 编辑能力集中在 `src/views/createTemplate/designer/`，管理员可通过 `/createTemplate` 以及后台 `CreateTemplateManage` 相关页面维护新版模板和模板风格。
 - 面向旧共享渲染栈的物料组件和属性面板仍位于 `src/material/`、`src/options/`、`src/template/`、`src/schema/`；如果仅维护当前新版设计器，请优先查看 `src/views/createTemplate/designer/` 下的 schema、setters 和 components。
 - 修改导出逻辑时注意同时验证 PDF 与 PNG 的导出结果，尤其是多页、字体和图标资源。
+
+# 📱 移动端适配
+
+项目已针对手机与平板完成响应式适配，断点约定如下：
+
+| 设备 | 宽度 | 布局策略 |
+| --- | --- | --- |
+| 手机 | `<= 768px` | 单列 / 双列卡片、底部抽屉、紧凑弹窗 |
+| 平板 | `769px ~ 1024px` | 折叠导航、紧凑布局 |
+| 桌面 | `> 1024px` | 保持原有桌面视觉与交互 |
+
+### 适配范围
+
+- **公共页面**：首页、模板列表、模板详情、简历预览、Footer、登录注册、会员、内容分享等页面
+- **个人中心与设计器**：个人中心列表、在线简历设计器（底部编辑抽屉、工具栏、日期 / 样式弹窗、AI 简历诊断与润色弹窗、PDF 预览弹窗）
+- **后台管理**：`/admin` 与 `/orgAdmin` 共用移动端导航壳；高频列表切换为移动卡片，复杂树形表格与 Excel 预览保留横向滚动
+- **移动端交互**：
+  - “建议在电脑端访问”改为底部提示条，点击关闭后 7 天内不再重复弹出，超期后再次进入网站会重新提示
+  - 模板卡片遮罩仅在桌面端 hover 显示，触屏端保留右上角预览入口
+  - 模板图片预览按视口自适应，完整显示不裁切，点击遮罩或关闭按钮均可关闭
+  - 客服二维码弹层改为三列网格布局，移动端自动收窄
+
+### 工程约定
+
+- 移动端样式入口为 `src/style/mobile.scss`，按模块拆分在 `src/style/mobile/`；页面专属样式优先留在对应页面或组件内。
+- JS 视口判断统一使用 `src/utils/responsive.ts` 中的 `isMobileViewport()` 与 `isCompactViewport()`。
+- 不引入第二套 UI 库，不做全局 `px-to-vw`，桌面端 `> 1024px` 视觉与功能保持不变。
+- 所有响应式宽度媒体查询必须写成 `@media screen and (...)`，否则 A4 打印宽度下可能命中移动端样式，导致 PDF 缩放或裁切。
+- 详细规范、目录职责与测试清单见 [doc/mobile-adaptation.md](./doc/mobile-adaptation.md)。
+
+### PDF / 打印字体
+
+- 打印 / PDF 使用桌面布局，移动端缩放、隐藏等样式仅作用于屏幕。
+- 简历渲染页的字体栈统一通过 `src/utils/font.ts` 追加 `Noto Sans KR` 兜底，字体文件位于 `src/assets/font/koreanFont.css` 及同目录 WOFF2 文件，避免服务端缺少韩文字体时导出 PDF 出现方框或缺字。
+- 修改字体或导出逻辑后，建议同时验证桌面端预览、移动端预览、`/resumePreview` 打印页及实际导出的 PDF 字体嵌入情况。
 
 # 🗑️ 旧版设计器清理说明
 
@@ -556,6 +617,13 @@ resume-design
 
 后台页面位于 `src/views/admin/` 与 `src/views/orgAdmin/`，接口封装位于 `src/http/api/`。
 
+移动端说明：
+
+- `/admin` 与 `/orgAdmin` 共用 `src/components/AdminLayout/AdminLayout.vue` 抽屉导航壳。
+- 高频后台列表在 `<= 768px` 下切换为移动卡片（桌面表格隐藏），新增列表字段时需同步维护桌面表格与移动卡片。
+- 菜单管理等复杂树形表格、导入会员 Excel 预览保留横向滚动，不强改为卡片。
+- 列表筛选区、编辑 / 新增弹窗、日期范围选择器在移动端已做紧凑布局与 `append-to-body` 处理。
+
 # 🔍 SEO 与预渲染
 
 - **全局 SEO 配置**：`src/config/seo.ts` 提供站点默认 `title`、`description`、`keywords`，路由 meta 中维护页面标题。
@@ -591,7 +659,7 @@ npm run deploy
 | `npm run deploy:rollback` | 回滚到指定镜像版本 |
 | `npm run deploy:clean` | 清理旧镜像 / 容器，支持 `--deep` 深度清理 |
 
-部署构建默认使用 `build:ssr`（`WEB_BUILD_MODE=ssr`），也可以通过部署配置或构建参数切换为 `spa`。Docker 构建阶段会安装 Chromium 与中文字体相关依赖，用于模板页预渲染。
+部署构建默认使用 `build:ssr`（`WEB_BUILD_MODE=ssr`），也可以通过部署配置或构建参数切换为 `spa`。Docker 构建阶段会安装 Chromium 用于模板页预渲染；简历使用的韩文兜底字体 `Noto Sans KR` 随前端静态资源打包，导出 PDF 时不依赖服务器系统韩文字体。
 
 ## 敏感文件与 .gitignore
 
@@ -678,6 +746,16 @@ NODE_OPTIONS=--max_old_space_size=4096 pnpm build:ssr
 
 执行 `npm run deploy:init` 或运行 `npm run deploy` 后按菜单提示填写 `deploy/web.env`，并确保 `deploy/server-assets/` 中的 Nginx、证书、工具站点文件已准备好。详细说明见 [deploy/README.md](./deploy/README.md)。
 
+### 9. 移动端“建议在电脑端访问”为什么关闭后不再弹出？
+
+移动端提示条关闭后会把过期时间写入浏览器 `localStorage` 的 `mobileDesktopTipSuppressedUntil` 字段，默认 7 天内不再显示；超过 7 天后再次进入网站会重新提示。如需重新测试，可清除该字段或调整 `src/components/MobileDesktopTip/MobileDesktopTip.vue` 中的 `TIP_COOLDOWN`。
+
+### 10. 导出 PDF 时韩文缺字，或移动端样式串到打印布局怎么办？
+
+- 简历字体栈已通过 `src/utils/font.ts` 统一追加内置 `Noto Sans KR` 韩文字体兜底；请确认构建产物中包含 `NotoSansKR-*.woff2`，且没有覆盖简历渲染使用的字体栈。
+- 所有响应式宽度媒体查询必须写成 `@media screen and (...)`。如果误写成普通 `@media (max-width: ...)`，A4 打印宽度（约 794 CSS px）可能命中移动端样式，导致导出的 PDF 被缩放、裁切或布局错乱。
+- 可参考 [doc/mobile-adaptation.md](./doc/mobile-adaptation.md) 的验证清单，分别检查桌面端、移动端、`/resumePreview` 打印页和实际导出的 PDF。
+
 # 🚟 项目交流
 
 - **开放微信交流群**
@@ -689,8 +767,8 @@ NODE_OPTIONS=--max_old_space_size=4096 pnpm build:ssr
 此社区只开放给已获取猫步简历项目后端源代码的伙伴，社区内部会持续推送最新后端源码。后端源码具体获取方式可到猫步简历官网查看：[猫步简历](https://maobucv.com)
 
 <p align="center">
-    <img width="200" src="https://gitee.com/sharemore52/resume-design/raw/main/src/assets/images/vx.jpg">
-    <img width="200" src="https://gitee.com/sharemore52/resume-design/raw/main/src/assets/images/xingqiu.jpg">
+    <img width="200" src="./src/assets/images/vx.jpg" alt="添加作者微信">
+    <img width="200" src="./src/assets/images/xingqiu.jpg" alt="知识星球">
 </p>
 
 # 🚉 问题反馈

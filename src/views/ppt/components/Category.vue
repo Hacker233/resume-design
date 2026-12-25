@@ -196,5 +196,63 @@
         color: #018060;
       }
     }
+
+    @media screen and (max-width: 768px) {
+      flex-direction: column;
+      padding: 10px 12px 0;
+      box-sizing: border-box;
+
+      .left {
+        width: 100%;
+
+        .left-category {
+          margin: 6px 0;
+
+          .category-title {
+            width: auto;
+            margin-right: 10px;
+            white-space: nowrap;
+          }
+
+          ul {
+            min-width: 0;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+
+            &::-webkit-scrollbar {
+              display: none;
+            }
+
+            li {
+              flex-shrink: 0;
+              margin-right: 16px;
+              white-space: nowrap;
+            }
+          }
+        }
+
+        .left-tag {
+          ul {
+            flex-wrap: wrap;
+            overflow-x: visible;
+
+            li {
+              margin-bottom: 6px;
+            }
+          }
+        }
+      }
+
+      .right {
+        align-self: flex-end;
+        padding: 0 0 6px;
+
+        .sort-box {
+          margin-left: 0;
+        }
+      }
+    }
   }
 </style>

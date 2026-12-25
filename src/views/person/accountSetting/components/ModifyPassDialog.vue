@@ -273,4 +273,82 @@
       }
     }
   }
+
+  @media screen and (max-width: 768px) {
+    :deep(.el-form-item) {
+      flex-direction: column;
+      align-items: stretch;
+      margin-bottom: 18px !important;
+    }
+
+    :deep(.el-form-item__label) {
+      justify-content: flex-start !important;
+      width: auto !important;
+      margin-bottom: 6px;
+    }
+
+    :deep(.el-form-item__content) {
+      margin-left: 0 !important;
+      min-width: 0;
+    }
+
+    :deep(.el-input) {
+      max-width: 100% !important;
+    }
+
+    :deep(.password-hint) {
+      line-height: 1.5;
+    }
+  }
+</style>
+
+<style lang="scss">
+  @media screen and (max-width: 768px) {
+    .modify-pass-dialog {
+      .el-dialog__body {
+        padding: 16px !important;
+      }
+
+      .el-dialog__footer {
+        padding: 12px 16px 16px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .el-form .el-form-item {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        margin-bottom: 18px;
+      }
+
+      .el-form .el-form-item .el-form-item__label {
+        justify-content: flex-start;
+        width: auto !important;
+        margin-bottom: 6px;
+        font-size: 14px;
+      }
+
+      .el-form .el-form-item .el-form-item__content {
+        margin-left: 0 !important;
+        min-width: 0;
+      }
+
+      .el-form .el-form-item .el-input {
+        max-width: 100%;
+      }
+
+      .dialog-footer {
+        display: flex;
+        width: 100%;
+        gap: 10px;
+
+        .el-button {
+          flex: 1;
+          margin-left: 0;
+        }
+      }
+    }
+  }
 </style>

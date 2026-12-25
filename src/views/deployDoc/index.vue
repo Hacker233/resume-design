@@ -167,4 +167,27 @@
       }
     }
   }
+
+  @media screen and (max-width: 1140px) {
+    .template-box {
+      .content-box {
+        width: 100%;
+        max-width: 1100px;
+        padding: 16px 16px 20px;
+        box-sizing: border-box;
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .template-box {
+      .content-box {
+        padding: 12px 12px 16px;
+
+        .no-data-box {
+          margin-top: 40px;
+        }
+      }
+    }
+  }
 </style>

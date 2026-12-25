@@ -186,5 +186,34 @@
         }
       }
     }
+
+    @media screen and (max-width: 768px) {
+      .comment-card-box {
+        padding: 12px;
+        align-items: flex-start;
+        gap: 10px;
+
+        .card-left {
+          min-width: 0;
+
+          p {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 8px 0;
+          }
+        }
+
+        .card-right {
+          width: 40px;
+          height: 40px;
+          flex-shrink: 0;
+
+          .svg-icon {
+            width: 18px;
+            height: 18px;
+          }
+        }
+      }
+    }
   }
 </style>

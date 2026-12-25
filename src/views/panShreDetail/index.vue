@@ -88,4 +88,49 @@
       align-items: flex-start;
     }
   }
+
+  @media screen and (max-width: 1240px) {
+    .soft-detail-box {
+      width: 100%;
+      max-width: 1200px;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .soft-detail-box {
+      padding: 12px;
+
+      .head-box {
+        height: auto;
+        flex-direction: column;
+
+        .head-left {
+          width: 100%;
+          padding: 20px;
+
+          h1 {
+            font-size: 20px;
+          }
+        }
+
+        .head-right {
+          padding: 0 20px 24px;
+          justify-content: center;
+
+          img {
+            width: 180px;
+            height: 170px;
+          }
+        }
+      }
+
+      .soft-detail-bottom {
+        flex-direction: column;
+        gap: 16px;
+        padding-top: 16px;
+      }
+    }
+  }
 </style>

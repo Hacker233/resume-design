@@ -116,5 +116,27 @@
         padding: 30px 0 0 0;
       }
     }
+
+    @media screen and (max-width: 1320px) {
+      .soft-content-box {
+        width: 100%;
+        max-width: 1300px;
+        padding: 16px 16px 20px;
+        box-sizing: border-box;
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      .soft-content-box {
+        padding: 12px 12px 16px;
+
+        .soft-list-box {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px 10px;
+          padding-top: 16px;
+        }
+      }
+    }
   }
 </style>

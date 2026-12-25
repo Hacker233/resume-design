@@ -80,51 +80,113 @@
 <style lang="scss">
   .customer-service-box-popover {
     width: 320px !important;
-    border-radius: 12px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+    padding: 16px 14px 10px !important;
+    border: 1px solid #eef2f6 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 10px 30px rgba(17, 24, 39, 0.14) !important;
+
     .customer-service-box-content {
+      min-width: 0;
       color: #333;
       font-size: 14px;
       line-height: 1.6;
 
       p {
-        margin-bottom: 16px;
-        color: #2cbd99;
+        margin: 0 0 14px;
+        color: #1fa889;
+        font-size: 14px;
         font-weight: 500;
+        line-height: 1.55;
         text-align: center;
       }
+
       .qrcode-container {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-around;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px 8px;
+        align-items: start;
       }
 
       .add-wechat {
         display: flex;
         flex-direction: column;
         align-items: center;
-        margin-bottom: 12px;
+        min-width: 0;
+        margin-bottom: 0;
 
         img {
-          width: 120px;
-          height: 120px;
+          display: block;
+          width: 100%;
+          max-width: 92px;
+          height: auto;
+          aspect-ratio: 1 / 1;
           margin-bottom: 8px;
-          border: 1px solid #eee;
-          border-radius: 8px;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+          object-fit: contain;
+          background: #fff;
+          border: 1px solid #edf0f2;
+          border-radius: 10px;
+          box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
           cursor: pointer;
-          transition: all 0.3s;
+          transition:
+            transform 0.2s ease,
+            box-shadow 0.2s ease;
+
           &:hover {
-            transform: scale(1.03);
+            transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
           }
         }
 
         h5 {
+          max-width: 100%;
           margin: 0;
-          font-size: 14px;
-          font-weight: 500;
+          overflow: hidden;
           color: #2cbd99;
+          font-size: 13px;
+          font-weight: 500;
+          line-height: 1.4;
+          text-align: center;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .customer-service-box-popover {
+      width: min(320px, calc(100vw - 70px)) !important;
+      max-width: calc(100vw - 70px) !important;
+      padding: 14px 12px 8px !important;
+      border-radius: 14px !important;
+
+      .customer-service-box-content {
+        p {
+          margin-bottom: 12px;
+          font-size: 13px;
+          line-height: 1.5;
+          text-wrap: balance;
+        }
+
+        .qrcode-container {
+          gap: 10px 6px;
+        }
+
+        .add-wechat {
+          img {
+            margin-bottom: 6px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+
+            &:hover {
+              transform: none;
+              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+            }
+          }
+
+          h5 {
+            font-size: 12px;
+          }
         }
       }
     }

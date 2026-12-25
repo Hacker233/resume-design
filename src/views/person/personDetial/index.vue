@@ -534,7 +534,7 @@
     }
   }
 
-  @media (max-width: 768px) {
+  @media screen and (max-width: 768px) {
     .membership-content {
       flex-direction: column;
       align-items: flex-start;

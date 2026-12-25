@@ -1,5 +1,5 @@
 <template>
-  <div class="card-wraper" @mouseover="mouseover" @mouseleave="mouseleave">
+  <div class="card-wraper" @mouseover="mouseover" @mouseleave="mouseleave" @click="toDesign">
     <div class="template-card-box">
       <img
         :src="cardData.template_cover"
@@ -8,10 +8,10 @@
       />
       <!-- 遮罩层 -->
       <div ref="maskLayerRef" class="mask-layer">
-        <div class="preview-icon" title="预览" @click="previreImg">
+        <div class="preview-icon" title="预览" @click.stop="previreImg">
           <svg-icon icon-name="icon-yulan" class-name="yulan"></svg-icon>
         </div>
-        <div class="design-button" @click="toDesign">立即免费制作</div>
+        <div class="design-button">立即免费制作</div>
       </div>
     </div>
     <!-- 使用人数 -->
@@ -305,5 +305,100 @@
 
   .previewImg {
     height: 90vh;
+  }
+
+  @media screen and (max-width: 1024px) {
+    .card-wraper {
+      width: 100%;
+      height: auto;
+      margin-bottom: 20px;
+      .template-card-box {
+        height: auto;
+        aspect-ratio: 300 / 400;
+      }
+      .viewer-box {
+        flex: 0 0 44px;
+        height: 44px;
+        box-sizing: border-box;
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .card-wraper {
+      margin-bottom: 12px;
+      border-radius: 6px;
+      &:hover {
+        transform: none;
+        box-shadow: none;
+      }
+      .template-card-box {
+        border-radius: 6px;
+        img {
+          object-fit: cover;
+        }
+        .mask-layer {
+          .design-button {
+            width: auto;
+            height: 30px;
+            padding: 0 10px;
+            font-size: 12px;
+            white-space: nowrap;
+          }
+          .preview-icon {
+            width: 28px;
+            height: 28px;
+            right: 6px;
+            top: 6px;
+            .yulan {
+              font-size: 16px;
+            }
+          }
+        }
+      }
+      .viewer-box {
+        flex: 0 0 38px;
+        height: 38px;
+        padding: 0 5px;
+        .create-user {
+          .name {
+            margin-left: 4px;
+            font-size: 12px;
+          }
+        }
+        .icon-box {
+          margin-right: 0;
+          .svg-icon {
+            margin-left: 4px;
+            width: 14px;
+            height: 14px;
+          }
+          .number {
+            font-size: 10px;
+            margin-left: 2px;
+          }
+        }
+      }
+    }
+  }
+
+  @media (hover: none) {
+    .card-wraper .template-card-box .mask-layer {
+      /* 触屏设备没有 hover：不常显整张遮罩，仅保留右上角预览入口 */
+      opacity: 1 !important;
+      background: transparent;
+      backdrop-filter: none;
+      pointer-events: none;
+
+      .design-button {
+        display: none;
+      }
+
+      .preview-icon {
+        pointer-events: auto;
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      }
+    }
   }
 </style>

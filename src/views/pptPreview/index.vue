@@ -458,4 +458,120 @@
       display: flex;
     }
   }
+
+  @media screen and (max-width: 1240px) {
+    .ppt-preview-box {
+      padding: 0 12px;
+      box-sizing: border-box;
+
+      .content-box {
+        width: 100%;
+        max-width: 1200px;
+        box-sizing: border-box;
+      }
+
+      .bottom-box {
+        width: 100%;
+        max-width: 1200px;
+        box-sizing: border-box;
+        flex-wrap: wrap;
+      }
+    }
+  }
+
+  @media screen and (max-width: 1024px) {
+    .ppt-preview-box {
+      .content-box {
+        flex-direction: column;
+        padding: 12px 0;
+
+        .left {
+          width: 100%;
+          min-width: 0;
+
+          .img-big-preview .big-img-box {
+            padding: 12px;
+
+            :deep(.el-image) {
+              height: auto !important;
+              aspect-ratio: 16 / 9;
+            }
+          }
+
+          .img-list-box {
+            height: 80px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+
+            :deep(.c-scrollbar) {
+              width: 100% !important;
+            }
+          }
+        }
+
+        .right {
+          margin-left: 0;
+          margin-top: 16px;
+          min-width: 0;
+
+          .top {
+            height: auto;
+            margin-bottom: 12px;
+            padding: 16px 12px;
+
+            h1 {
+              margin-bottom: 14px;
+              font-size: 16px;
+            }
+
+            .views-downs-box {
+              margin-top: 16px;
+
+              .icon-box {
+                margin-right: 18px;
+              }
+            }
+          }
+
+          .info-box {
+            padding: 16px 12px;
+
+            .profile-box {
+              p {
+                padding-left: 10px;
+              }
+            }
+          }
+        }
+      }
+
+      .bottom-box {
+        margin: 16px auto;
+        padding: 12px;
+        min-height: 0;
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .ppt-preview-box {
+      .content-box {
+        .left .img-list-box {
+          margin-top: 4px;
+          height: 68px;
+
+          .img-item-box {
+            width: 120px !important;
+            height: 68px !important;
+            margin: 0 4px;
+
+            :deep(.el-image) {
+              width: 100% !important;
+              height: 100% !important;
+            }
+          }
+        }
+      }
+    }
+  }
 </style>

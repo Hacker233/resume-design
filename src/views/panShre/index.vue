@@ -134,5 +134,20 @@
       padding: 20px 0;
       margin: 0 auto;
     }
+
+    @media screen and (max-width: 1320px) {
+      .pan-share-content-box {
+        width: 100%;
+        max-width: 1300px;
+        padding: 16px 16px 20px;
+        box-sizing: border-box;
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      .pan-share-content-box {
+        padding: 12px 12px 16px;
+      }
+    }
   }
 </style>

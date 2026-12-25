@@ -39,7 +39,7 @@
   </el-form>
   <!-- 表格列表 -->
   <el-table
-    class="template-list-table"
+    class="template-list-table admin-desktop-table"
     :data="websiteList"
     style="width: 100%; margin-top: 20px"
     size="default"
@@ -106,6 +106,59 @@
       </template>
     </el-table-column>
   </el-table>
+
+  <!-- 移动端卡片列表 -->
+  <div v-if="websiteList.length" class="admin-mobile-cards">
+    <div v-for="item in websiteList" :key="item._id" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.website_title || '未命名网站' }}</div>
+        <img v-if="item.website_icon" class="admin-card-logo" :src="item.website_icon" alt="网站图标" />
+      </div>
+      <div v-if="item.website_abstract" class="admin-card-summary">{{ item.website_abstract }}</div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">网站类型</span>
+          <span class="admin-card-value">{{ item.website_type_name || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">网站分类</span>
+          <span class="admin-card-value">{{ item.website_category || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">网站链接</span>
+          <span class="admin-card-value"><a v-if="item.website_link" class="admin-file-link" :href="item.website_link" target="_blank" rel="noopener noreferrer">{{ item.website_link }}</a><span v-else>-</span></span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">网站标签</span>
+          <span class="admin-card-value">{{ item.website_tags || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">网站浏览量</span>
+          <span class="admin-card-value">{{ item.website_views ?? 0 }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">创建日期</span>
+          <span class="admin-card-value">{{ item.createDate ? formatListDate(item.createDate) : '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">更新日期</span>
+          <span class="admin-card-value">{{ item.updateDate ? formatListDate(item.updateDate) : '-' }}</span>
+        </div>
+        <div v-if="item.website_screen" class="admin-card-row">
+          <span class="admin-card-label">网站快照</span>
+          <span class="admin-card-value">
+            <img class="admin-card-proof" :src="item.website_screen" alt="网站快照" />
+          </span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link size="small" @click="edit(item)">编辑</el-button>
+        <el-button link type="primary" size="small" @click="deleteWebsite(item)">删除</el-button>
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无网站分享</div>
+
 
   <!-- 分页组件 -->
   <Pagination

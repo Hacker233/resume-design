@@ -30,7 +30,7 @@
 
     <!-- 表格列表 -->
     <el-table
-      class="template-list-table"
+      class="template-list-table admin-desktop-table"
       :data="tableData"
       style="width: 100%"
       size="default"
@@ -83,6 +83,55 @@
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 移动端卡片列表 -->
+    <div v-if="tableData.length" class="admin-mobile-cards">
+      <div v-for="item in tableData" :key="item._id" class="admin-mobile-card">
+        <div class="admin-card-head">
+          <div class="admin-card-title">{{ item.username || item.email || '评论' }}</div>
+          <el-tag v-if="!item.is_delete" type="success" size="small">正常</el-tag>
+          <el-tag v-else type="danger" size="small">已删除</el-tag>
+        </div>
+        <div class="admin-card-info">
+          <div class="admin-card-row">
+            <span class="admin-card-label">用户邮箱</span>
+            <span class="admin-card-value">{{ item.email || '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">评论类型</span>
+            <span class="admin-card-value">{{
+              commentType[item.comment_type]?.label || item.comment_type || '-'
+            }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">点赞数</span>
+            <span class="admin-card-value">{{ item.like ?? 0 }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">评论日期</span>
+            <span class="admin-card-value">{{
+              item.createDate ? formatListDate(item.createDate) : '-'
+            }}</span>
+          </div>
+        </div>
+        <div class="admin-card-summary comment-mobile-content" v-dompurify-html="item.content"></div>
+        <div class="admin-card-actions">
+          <el-button
+            v-if="!item.is_delete"
+            link
+            type="primary"
+            size="small"
+            @click="deleteComment(item)"
+            >删除</el-button
+          >
+          <el-button v-else link type="primary" size="small" @click="recoverComment(item)"
+            >恢复</el-button
+          >
+          <el-button link size="small" @click="toDetail(item)">详情</el-button>
+        </div>
+      </div>
+    </div>
+    <div v-else class="admin-empty admin-mobile-cards">暂无评论</div>
   </div>
 
   <!-- 删除评论弹窗 -->

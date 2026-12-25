@@ -35,4 +35,16 @@
       min-width: 400px;
     }
   }
+
+  @media screen and (max-width: 1024px) {
+    .panel-box {
+      gap: 12px;
+
+      > * {
+        flex: 1 1 100%;
+        min-width: 0;
+        width: 100%;
+      }
+    }
+  }
 </style>

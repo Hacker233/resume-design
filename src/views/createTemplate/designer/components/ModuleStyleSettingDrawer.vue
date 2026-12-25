@@ -7,6 +7,7 @@
     modal-class="modal-style-setting-drawer"
     :direction="route.query.type !== 'create' ? 'ltr' : 'rtl'"
     title="模块样式设置"
+    append-to-body
     destroy-on-close
     @close="handleClose"
     @open="handleOpen"
@@ -58,6 +59,7 @@
   import { useGetSelectedModule } from '../hooks/useGetSelectedModule';
   import settersStyleCptMap from '../setters/style/settersStyleCptMap';
   import appStore from '@/store';
+  import { isMobileViewport } from '@/utils/responsive';
   import { IModule } from '../../types/IHJNewSchema';
 
   const route = useRoute();
@@ -81,6 +83,9 @@
   const module = ref<IModule | any>({});
   const handleOpen = () => {
     module.value = useGetSelectedModule(selectedModuleId.value);
+    if (isMobileViewport()) {
+      activeNames.value = ['styleProp'];
+    }
   };
 
   // 折叠面板

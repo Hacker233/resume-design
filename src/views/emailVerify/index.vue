@@ -172,4 +172,17 @@
       }
     }
   }
+
+  @media screen and (max-width: 768px) {
+    .email-verify-box {
+      padding: 24px 16px;
+
+      .goEmail {
+        font-size: 16px;
+        text-align: center;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  }
 </style>

@@ -229,7 +229,7 @@
     }
   }
 
-  @media (max-width: 768px) {
+  @media screen and (max-width: 768px) {
     .sitemap {
       padding: 15px;
 

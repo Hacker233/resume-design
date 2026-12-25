@@ -363,4 +363,14 @@
       max-width: 100px;
     }
   }
+
+  @media screen and (max-width: 768px) {
+    .comment-view {
+      width: 100% !important;
+      max-width: 100%;
+      margin: 24px auto;
+      padding: 0 12px;
+      box-sizing: border-box;
+    }
+  }
 </style>

@@ -14,7 +14,7 @@
 
     <!-- 表格列表 -->
     <el-table
-      class="organization-list-table"
+      class="organization-list-table admin-desktop-table"
       :data="tableData"
       style="width: 100%"
       size="default"
@@ -100,6 +100,101 @@
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 移动端卡片列表 -->
+    <div v-if="tableData.length" class="admin-mobile-cards">
+      <div v-for="item in tableData" :key="item._id" class="admin-mobile-card">
+        <div class="admin-card-head">
+          <div class="admin-card-title">{{ item.name || '组织' }}</div>
+          <el-tag v-if="item.remainingDays > 0" type="success" size="small">正常</el-tag>
+          <el-tag v-else type="danger" size="small">已到期</el-tag>
+        </div>
+        <div class="admin-card-info">
+          <div class="admin-card-row">
+            <span class="admin-card-label">组织域名</span>
+            <span class="admin-card-value">{{ item.domain || '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">组织描述</span>
+            <span class="admin-card-value">{{ item.description || '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">负责人</span>
+            <span class="admin-card-value">{{ item.admin || '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">成员数量</span>
+            <span class="admin-card-value">{{ item.memberCount ?? 0 }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">到期时间</span>
+            <span class="admin-card-value">{{
+              item.endDate ? formatListDate(item.endDate) : '-'
+            }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">剩余天数</span>
+            <span class="admin-card-value">
+              <el-tag :type="item.remainingDays > 0 ? 'success' : 'danger'" size="small">{{
+                item.remainingDays
+              }}</el-tag>
+            </span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">实缴总费用</span>
+            <span class="admin-card-value admin-money-value"
+              >￥{{ Number(item.totalPayment || 0).toFixed(2) }}</span
+            >
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">全站免费</span>
+            <span class="admin-card-value">
+              <el-tag v-if="item.isAllFree" type="success" size="small">是</el-tag>
+              <el-tag v-else type="danger" size="small">否</el-tag>
+            </span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">入驻方式</span>
+            <span class="admin-card-value">{{
+              entryTypeList.find((entry) => entry.value === item.entryType)?.label || '-'
+            }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">注册赠送会员</span>
+            <span class="admin-card-value">
+              <el-tag v-if="item.isRegisterGiftMember" type="success" size="small">是</el-tag>
+              <el-tag v-else type="danger" size="small">否</el-tag>
+            </span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">赠送会员天数</span>
+            <span class="admin-card-value">{{ item.giftMemberDays || 0 }}</span>
+          </div>
+          <div v-if="item.logo" class="admin-card-row">
+            <span class="admin-card-label">组织 Logo</span>
+            <span class="admin-card-value">
+              <img class="admin-card-logo" :src="item.logo" alt="组织 Logo" />
+            </span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">创建日期</span>
+            <span class="admin-card-value">{{
+              item.createDate ? formatListDate(item.createDate) : '-'
+            }}</span>
+          </div>
+        </div>
+        <div class="admin-card-actions">
+          <el-button link type="primary" size="small" @click="handleImportMember(item)"
+            >导入成员</el-button
+          >
+          <el-button link size="small" @click="handleEdit(item)">编辑</el-button>
+          <el-button link type="danger" size="small" @click="handleDelete(item)"
+            >删除</el-button
+          >
+        </div>
+      </div>
+    </div>
+    <div v-else class="admin-empty admin-mobile-cards">暂无组织</div>
 
     <!-- 分页组件 -->
     <Pagination

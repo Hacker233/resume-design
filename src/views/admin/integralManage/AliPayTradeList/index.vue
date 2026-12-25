@@ -37,7 +37,7 @@
 
     <!-- 表格列表 -->
     <el-table
-      class="article-list-table"
+      class="article-list-table admin-desktop-table"
       :data="tableData"
       style="width: 100%"
       size="default"
@@ -90,6 +90,75 @@
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 移动端卡片列表 -->
+    <div v-if="tableData.length" class="admin-mobile-cards">
+      <div v-for="item in tableData" :key="item._id || item.tradeNo" class="admin-mobile-card">
+        <div class="admin-card-head">
+          <div class="admin-card-title">{{ item.subject || '当面付订单' }}</div>
+          <el-tag
+            :type="(tradeStatusTags[item.tradeStatus] && tradeStatusTags[item.tradeStatus].tag) || 'info'"
+            size="small"
+          >{{ tradeStatusTags[item.tradeStatus]?.desc || item.tradeStatus || '-' }}</el-tag>
+        </div>
+        <div class="admin-card-info">
+          <div class="admin-card-row">
+            <span class="admin-card-label">用户邮箱</span>
+            <span class="admin-card-value">{{ item.email || '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">所属组织</span>
+            <span class="admin-card-value">{{ item.organization || '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">订单金额</span>
+            <span class="admin-card-value admin-money-value">{{ item.totalAmount ?? '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">实付金额</span>
+            <span class="admin-card-value">{{ item.buyerPayAmount ?? '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">实收金额</span>
+            <span class="admin-card-value">{{ item.receiptAmount ?? '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">支付宝交易号</span>
+            <span class="admin-card-value">{{ item.tradeNo || '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">商户订单号</span>
+            <span class="admin-card-value">{{ item.outTradeNo || '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">买家账号</span>
+            <span class="admin-card-value">{{ item.buyerLogonId || '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">创建日期</span>
+            <span class="admin-card-value">{{
+              item.createDate ? formatListDate(item.createDate) : '-'
+            }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">更新日期</span>
+            <span class="admin-card-value">{{
+              item.updateDate ? formatListDate(item.updateDate) : '-'
+            }}</span>
+          </div>
+        </div>
+        <div class="admin-card-actions">
+          <el-button link type="primary" size="small" @click="refundTrade(item)"
+            >退款</el-button
+          >
+          <el-button link type="primary" size="small" @click="updateAliPayTrade(item)"
+            >同步订单</el-button
+          >
+        </div>
+      </div>
+    </div>
+    <div v-else class="admin-empty admin-mobile-cards">暂无当面付订单</div>
+
     <!-- 分页组件 -->
     <Pagination
       :total="total"

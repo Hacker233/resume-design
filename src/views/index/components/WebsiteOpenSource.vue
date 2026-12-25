@@ -144,6 +144,54 @@
           text-align: justify;
         }
       }
+
+      @media screen and (max-width: 1024px) {
+        width: 100%;
+        max-width: 1000px;
+        padding: 0 20px;
+        box-sizing: border-box;
+        .card-top {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 16px;
+        }
+        .card {
+          width: 100%;
+          min-width: 0;
+          height: auto;
+          aspect-ratio: 1 / 1;
+        }
+      }
+
+      @media screen and (max-width: 768px) {
+        padding: 0 14px;
+        .card-top {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+          margin-bottom: 10px;
+        }
+        .card {
+          height: 120px;
+          aspect-ratio: auto;
+          padding: 8px;
+          img {
+            width: 44px;
+          }
+          h5 {
+            font-size: 15px;
+            margin: 4px 0;
+            letter-spacing: 0.5px;
+          }
+          p {
+            font-size: 12px;
+            margin: 0;
+          }
+        }
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      padding-bottom: 36px;
     }
   }
   .vx-box {

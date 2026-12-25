@@ -187,4 +187,36 @@
       margin: 0;
     }
   }
+
+  @media screen and (max-width: 768px) {
+    .el-form {
+      flex-direction: column;
+      gap: 10px;
+
+      .el-form-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        margin: 0;
+
+        :deep(.el-form-item__label) {
+          width: 88px !important;
+          flex-shrink: 0;
+          justify-content: flex-start;
+          padding-right: 8px;
+        }
+
+        :deep(.el-form-item__content) {
+          flex: 1;
+          min-width: 0;
+          margin-left: 0 !important;
+
+          .el-select,
+          .el-input {
+            width: 100%;
+          }
+        }
+      }
+    }
+  }
 </style>

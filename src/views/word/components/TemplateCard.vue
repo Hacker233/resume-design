@@ -1,5 +1,5 @@
 <template>
-  <div class="card-wraper" @mouseover="mouseover" @mouseleave="mouseleave">
+  <div class="card-wraper" @mouseover="mouseover" @mouseleave="mouseleave" @click="toDesign">
     <div class="template-card-box">
       <img :src="getImgUrl(cardData.previewUrl)" alt="" srcset="" />
       <!-- 遮罩层 -->
@@ -8,11 +8,11 @@
           v-if="cardData.NAME !== 'custom'"
           class="preview-icon"
           title="预览"
-          @click="previreImg"
+          @click.stop="previreImg"
         >
           <svg-icon icon-name="icon-yulan" class-name="yulan" color="#fff"></svg-icon>
         </div>
-        <div class="design-button" @click="toDesign">立即下载</div>
+        <div class="design-button" @click.stop="toDesign">立即下载</div>
       </div>
     </div>
     <!-- 使用人数 -->
@@ -204,5 +204,105 @@
 
   .previewImg {
     height: 90vh;
+  }
+
+  @media screen and (max-width: 1024px) {
+    .card-wraper {
+      width: 100%;
+      height: auto;
+      margin-bottom: 0;
+
+      .template-card-box {
+        height: auto;
+        aspect-ratio: 300 / 400;
+
+        img {
+          object-fit: cover;
+        }
+      }
+
+      .viewer-box {
+        flex: 0 0 40px;
+        height: 40px;
+        box-sizing: border-box;
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .card-wraper {
+      border-radius: 6px;
+
+      &:hover {
+        transform: none;
+        box-shadow: none;
+      }
+
+      .template-card-box {
+        border-radius: 6px;
+
+        .mask-layer {
+          .design-button {
+            width: auto;
+            height: 28px;
+            padding: 0 10px;
+            font-size: 12px;
+            white-space: nowrap;
+          }
+
+          .preview-icon {
+            right: 6px;
+            top: 6px;
+            width: 26px;
+            height: 26px;
+
+            .yulan {
+              font-size: 16px;
+            }
+          }
+        }
+      }
+
+      .viewer-box {
+        padding: 0 4px;
+
+        .downloads-box {
+          .downloads {
+            margin-left: 3px;
+            font-size: 12px;
+          }
+        }
+
+        .word-name {
+          padding-left: 6px;
+
+          span {
+            font-size: 12px;
+          }
+        }
+
+        .icon-box {
+          margin-right: 0;
+
+          .svg-icon {
+            margin-left: 4px;
+            width: 14px;
+            height: 14px;
+          }
+
+          .number {
+            margin-left: 2px;
+            font-size: 11px;
+          }
+        }
+      }
+    }
+  }
+
+  @media (hover: none) {
+    .card-wraper .template-card-box .mask-layer {
+      opacity: 1 !important;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.02) 0%, rgba(0, 0, 0, 0.32) 100%);
+    }
   }
 </style>

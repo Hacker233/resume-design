@@ -482,4 +482,104 @@
       }
     }
   }
+
+  @media screen and (max-width: 1024px) {
+    .resume-service-container {
+      .resume-service-content {
+        padding: 0 16px 40px;
+        box-sizing: border-box;
+
+        .content-top {
+          height: auto;
+          flex-direction: column;
+
+          .left-content {
+            padding: 30px 0 10px;
+
+            .left-title {
+              .title {
+                font-size: 26px;
+              }
+
+              p {
+                width: 100%;
+                font-size: 16px;
+              }
+            }
+
+            .see-more-box {
+              flex-wrap: wrap;
+              gap: 12px;
+              margin: 20px 0 16px;
+
+              > :first-child {
+                margin-right: 0;
+              }
+
+              :deep(.custom-btn) {
+                width: 100%;
+                max-width: 220px;
+                height: 44px;
+              }
+            }
+          }
+
+          .right-img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1 / 1;
+            max-height: 420px;
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+          }
+        }
+
+        .content-introduce {
+          height: auto;
+          flex-direction: column;
+          gap: 18px;
+          padding: 20px 0;
+        }
+
+        .content-service {
+          .service-card-box {
+            width: 100%;
+            flex-direction: column;
+            gap: 16px;
+
+            .card {
+              width: 100%;
+              padding-bottom: 70px;
+
+              .card-content {
+                height: auto;
+                min-height: 0;
+              }
+            }
+          }
+        }
+
+        .our-advantage {
+          .advantage-card-box {
+            width: 100%;
+
+            .advantage-card {
+              flex-direction: column;
+              padding: 20px 16px;
+              gap: 14px;
+
+              .card-right {
+                padding-left: 0;
+
+                p {
+                  font-size: 14px;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 </style>

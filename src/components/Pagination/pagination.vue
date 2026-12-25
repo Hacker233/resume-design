@@ -1,11 +1,12 @@
 <template>
-  <div class="pagination-box">
+  <div class="pagination-box" :class="{ 'is-page-sizes': isPageSizes }">
     <el-pagination
       background
       :layout="layout"
       :total="total"
       :page-size="limit"
       :page-sizes="[10, 20, 30, 40, 50, 100, 150]"
+      :pager-count="pagerCount"
       :current-page="currentPage"
       :disabled="loading"
       @current-change="handleCurrentChange"
@@ -43,12 +44,88 @@
     if (props.loading) return;
     emit('handleSizeChange', val);
   };
+
+  // 移动端减少页码按钮数量，避免上一页/下一页换行
+  const isMobile = ref(false);
+  let mediaQuery: MediaQueryList | null = null;
+  const handleMediaChange = (event: MediaQueryListEvent | MediaQueryList) => {
+    isMobile.value = event.matches;
+  };
+  onMounted(() => {
+    mediaQuery = window.matchMedia('(max-width: 768px)');
+    handleMediaChange(mediaQuery);
+    mediaQuery.addEventListener?.('change', handleMediaChange);
+  });
+  onBeforeUnmount(() => {
+    mediaQuery?.removeEventListener?.('change', handleMediaChange);
+  });
+  const pagerCount = computed(() => (isMobile.value ? 5 : 7));
 </script>
 <style lang="scss" scoped>
   .pagination-box {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 60px;
+    width: 100%;
+    min-height: 60px;
+    height: auto;
+    padding: 6px 0;
+    box-sizing: border-box;
+
+    @media screen and (max-width: 768px) {
+      min-height: 56px;
+      padding: 8px 0;
+
+      :deep(.el-pagination) {
+        flex-wrap: nowrap;
+        justify-content: center;
+        align-items: center;
+        column-gap: 4px;
+        width: 100%;
+        padding: 0;
+      }
+
+      :deep(.el-pagination .btn-prev),
+      :deep(.el-pagination .btn-next) {
+        width: 32px;
+        min-width: 32px;
+        height: 32px;
+        margin: 0;
+      }
+
+      :deep(.el-pager) {
+        display: flex;
+        align-items: center;
+        margin: 0;
+        padding: 0;
+      }
+
+      :deep(.el-pager li) {
+        width: 28px;
+        min-width: 28px;
+        height: 32px;
+        line-height: 32px;
+        margin: 0 2px;
+        padding: 0;
+        font-size: 13px;
+      }
+
+      :deep(.el-pagination__total) {
+        margin-right: 4px;
+        font-size: 13px;
+      }
+
+      &.is-page-sizes {
+        :deep(.el-pagination) {
+          flex-wrap: wrap;
+          row-gap: 8px;
+        }
+
+        :deep(.el-pagination__sizes),
+        :deep(.el-pagination__jump) {
+          display: none;
+        }
+      }
+    }
   }
 </style>

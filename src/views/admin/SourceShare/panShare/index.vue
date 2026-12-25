@@ -6,7 +6,7 @@
 
   <!-- 表格列表 -->
   <el-table
-    class="pan-source-list-table"
+    class="pan-source-list-table admin-desktop-table"
     :data="tableData"
     style="width: 100%; margin-top: 20px"
     size="default"
@@ -79,6 +79,56 @@
       </template>
     </el-table-column>
   </el-table>
+
+  <!-- 移动端卡片列表 -->
+  <div v-if="tableData?.length" class="admin-mobile-cards">
+    <div v-for="item in tableData" :key="item._id" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.pan_source_title || '未命名资源' }}</div>
+        <img v-if="item.pan_source_cover" class="admin-card-cover" :src="item.pan_source_cover" alt="资源封面" />
+      </div>
+      <div v-if="item.pan_source_abstract" class="admin-card-summary">{{ item.pan_source_abstract }}</div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">资源价格</span>
+          <span class="admin-card-value"><span class="admin-money-value">{{ item.pan_source_price ?? '-' }}</span></span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">发布者</span>
+          <span class="admin-card-value">{{ item.pan_source_user_email || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">下载 / 点赞</span>
+          <span class="admin-card-value">{{ item.downloads ?? 0 }} / {{ item.pan_source_likes_count ?? 0 }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">审核状态</span>
+          <span class="admin-card-value"><el-tag v-if="item.pan_source_status === '1'" type="warning" size="small">待审核</el-tag><el-tag v-else-if="item.pan_source_status === '3'" type="success" size="small">已通过</el-tag><el-tag v-else type="danger" size="small">已拒绝</el-tag></span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">创建日期</span>
+          <span class="admin-card-value">{{ item.createDate ? formatListDate(item.createDate) : '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">更新日期</span>
+          <span class="admin-card-value">{{ item.updateDate ? formatListDate(item.updateDate) : '-' }}</span>
+        </div>
+        <div v-if="item.pan_source_screen?.length" class="admin-card-row">
+          <span class="admin-card-label">截图</span>
+          <span class="admin-card-value admin-card-images">
+            <img v-for="(screen, si) in item.pan_source_screen" :key="si" class="admin-card-proof-img" :src="screen.url || screen.response?.data?.fileUrl" alt="资源截图" />
+          </span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link size="small" @click="audit(item)">审核</el-button>
+        <el-button link size="small" @click="edit(item)">编辑</el-button>
+        <el-button link type="primary" size="small" @click="deleteTemplate(item)">删除</el-button>
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无网盘资源</div>
+
 
   <!-- 分页组件 -->
   <Pagination

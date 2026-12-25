@@ -50,4 +50,23 @@
       padding: 10px 0;
     }
   }
+
+  @media screen and (max-width: 1024px) {
+    .correl-website-box .websote-card-wrap {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-column-gap: 16px;
+      grid-row-gap: 12px;
+    }
+  }
+
+  @media screen and (max-width: 640px) {
+    .correl-website-box .websote-card-wrap {
+      grid-template-columns: minmax(0, 1fr);
+      grid-column-gap: 0;
+    }
+  }
+
+  .correl-website-box .websote-card-wrap .card-item {
+    min-width: 0;
+  }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <div ref="chartRef" :style="{ width: props.width, height: props.height }"></div>
+  <div ref="chartRef" class="panel-echart" :style="{ width: props.width, height: props.height }"></div>
 </template>
 
 <script lang="ts" setup>

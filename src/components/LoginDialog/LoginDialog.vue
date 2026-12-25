@@ -232,6 +232,15 @@
             </div>
           </div>
         </div>
+        <!-- 移动端注册/登录切换 -->
+        <div class="mobile-auth-switch">
+          <template v-if="!isSignUp">
+            还没有账号？<a v-if="websiteConfig.open_sign" href="#" @click.prevent="signUp">立即注册</a>
+          </template>
+          <template v-else>
+            已有账号？<a href="#" @click.prevent="signIn">立即登录</a>
+          </template>
+        </div>
       </div>
     </div>
   </el-dialog>
@@ -886,6 +895,99 @@
     .agree-text-active {
       opacity: 1;
     }
+
+    .mobile-auth-switch {
+      display: none;
+    }
+
+    @media screen and (max-width: 768px) {
+      .container {
+        width: 100%;
+        min-height: 0;
+        box-shadow: none;
+        border-radius: 0;
+      }
+
+      .form-container {
+        position: relative;
+        width: 100% !important;
+        height: auto;
+        padding: 28px 18px 8px;
+        box-sizing: border-box;
+        transform: none !important;
+        opacity: 1;
+      }
+
+      .sign-in-container {
+        display: flex;
+      }
+
+      .sign-up-container {
+        display: none;
+        animation: none !important;
+      }
+
+      .container.right-panel-active .sign-in-container {
+        display: none;
+      }
+
+      .container.right-panel-active .sign-up-container {
+        display: flex;
+        opacity: 1;
+        z-index: 5;
+      }
+
+      .overlay-container {
+        display: none;
+      }
+
+      .mobile-auth-switch {
+        display: block;
+        padding: 6px 16px 22px;
+        text-align: center;
+        font-size: 14px;
+        color: #606266;
+
+        a {
+          margin: 0 0 0 4px;
+          color: #00c091;
+          font-size: 14px;
+          font-weight: 600;
+        }
+      }
+
+      .email-code-box {
+        height: auto;
+        gap: 8px;
+
+        .get-email-code {
+          width: auto;
+          min-width: 108px;
+          margin-left: 0;
+          padding: 0 10px;
+          font-size: 13px;
+          letter-spacing: 0;
+          flex-shrink: 0;
+        }
+      }
+
+      .other-login-box {
+        margin-top: 18px;
+      }
+
+      .close-loding-dialog-box {
+        top: 12px;
+        right: 12px;
+        z-index: 1000;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #f5f7fa;
+      }
+    }
   }
 </style>
 <style lang="scss">
@@ -897,6 +999,19 @@
     .el-dialog__body {
       padding: 0 !important;
       min-height: 500px;
+    }
+
+    @media screen and (max-width: 768px) {
+      margin: 4vh auto !important;
+      border-radius: 16px !important;
+      overflow: hidden;
+
+      .el-dialog__body {
+        min-height: 0 !important;
+        max-height: 90vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
     }
   }
 </style>

@@ -134,5 +134,76 @@
         }
       }
     }
+
+    @media screen and (max-width: 1024px) {
+      width: 100%;
+      height: auto;
+      margin-bottom: 0;
+      margin-right: 0 !important;
+      box-sizing: border-box;
+
+      .cover-img {
+        height: auto;
+        aspect-ratio: 300 / 290;
+        object-fit: cover;
+        display: block;
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      border-radius: 8px;
+
+      &:hover {
+        transform: none;
+        box-shadow: none;
+      }
+
+      .cover-img {
+        border-bottom: none;
+      }
+
+      .title-box {
+        height: 52px;
+        padding: 0 8px;
+
+        h1 {
+          font-size: 13px;
+          line-height: 1.4;
+        }
+      }
+
+      .tags-box {
+        height: 26px;
+        padding: 0 8px;
+
+        .tag {
+          font-size: 11px;
+          padding: 2px 4px;
+          letter-spacing: 0;
+          margin-right: 4px;
+        }
+      }
+
+      .views-date-box {
+        height: 32px;
+        padding: 0 8px;
+
+        .icon-box {
+          margin-right: 0;
+
+          .svg-icon {
+            width: 13px;
+            height: 13px;
+          }
+
+          .number {
+            margin-left: 2px;
+            margin-right: 4px;
+            font-size: 10px;
+            letter-spacing: 0;
+          }
+        }
+      }
+    }
   }
 </style>

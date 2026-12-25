@@ -58,5 +58,28 @@
         margin-right: 33px;
       }
     }
+
+    @media screen and (max-width: 1300px) {
+      justify-content: center;
+      gap: 20px 24px;
+      .card-box-item {
+        margin-right: 0 !important;
+      }
+    }
+
+    @media screen and (max-width: 1024px) {
+      .card-box-item {
+        flex: 0 0 calc(33.333% - 16px);
+        min-width: 0;
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      padding-top: 16px;
+      gap: 10px;
+      .card-box-item {
+        flex: 0 0 calc(50% - 5px);
+      }
+    }
   }
 </style>

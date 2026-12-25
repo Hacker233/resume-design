@@ -5,6 +5,7 @@
     class="json-drawer"
     direction="ltr"
     title="页面JSON数据"
+    append-to-body
     destroy-on-close
     @close="handleClose"
     @open="handleOpen"

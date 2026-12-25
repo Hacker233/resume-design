@@ -103,6 +103,27 @@
     animation-delay: 4s;
   }
 
+  @media screen and (max-width: 768px) {
+    .container {
+      padding: 0 16px;
+    }
+
+    .container h1 {
+      font-size: 6rem;
+      margin-bottom: 12px;
+    }
+
+    .container p {
+      font-size: 1.1rem;
+      margin-bottom: 28px;
+    }
+
+    .home-button {
+      padding: 12px 24px;
+      font-size: 1rem;
+    }
+  }
+
   @keyframes float {
     0%,
     100% {

@@ -20,7 +20,7 @@
 
     <!-- 表格列表 -->
     <el-table
-      class="article-list-table"
+      class="article-list-table admin-desktop-table"
       :data="tableData"
       style="width: 100%"
       size="default"
@@ -92,6 +92,68 @@
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 移动端卡片列表 -->
+    <div v-if="tableData.length" class="admin-mobile-cards">
+      <div v-for="item in tableData" :key="item._id" class="admin-mobile-card">
+        <div class="admin-card-head">
+          <div class="admin-card-title">{{ item.article_title || '未命名文章' }}</div>
+          <img
+            v-if="item.article_cover"
+            class="admin-card-cover"
+            :src="item.article_cover"
+            alt="封面"
+          />
+        </div>
+        <div v-if="item.article_abstract" class="admin-card-summary">
+          {{ item.article_abstract }}
+        </div>
+        <div class="admin-card-info">
+          <div class="admin-card-row">
+            <span class="admin-card-label">作者邮箱</span>
+            <span class="admin-card-value">{{ item.article_auther_email || '-' }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">文章分类</span>
+            <span class="admin-card-value">{{ item.article_category || '-' }}</span>
+          </div>
+          <div v-if="item.article_tags?.length" class="admin-card-row">
+            <span class="admin-card-label">文章标签</span>
+            <span class="admin-card-value admin-tag-list">
+              <el-tag v-for="(tagItem, tagIndex) in item.article_tags" :key="tagIndex" size="small" type="success">{{
+                tagItem
+              }}</el-tag>
+            </span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">浏览/点赞</span>
+            <span class="admin-card-value"
+              >{{ item.article_views ?? 0 }} / {{ item.article_likes ?? 0 }}</span
+            >
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">创建日期</span>
+            <span class="admin-card-value">{{
+              item.createDate ? formatListDate(item.createDate) : '-'
+            }}</span>
+          </div>
+          <div class="admin-card-row">
+            <span class="admin-card-label">更新日期</span>
+            <span class="admin-card-value">{{
+              item.updateDate ? formatListDate(item.updateDate) : '-'
+            }}</span>
+          </div>
+        </div>
+        <div class="admin-card-actions">
+          <el-button link size="small" @click="edit(item)">编辑</el-button>
+          <el-button link type="primary" size="small" @click="deleteArticle(item)"
+            >删除</el-button
+          >
+        </div>
+      </div>
+    </div>
+    <div v-else class="admin-empty admin-mobile-cards">暂无文章</div>
+
     <!-- 分页组件 -->
     <Pagination
       :total="total"

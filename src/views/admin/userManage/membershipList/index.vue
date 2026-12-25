@@ -33,7 +33,7 @@
   </el-form>
 
   <el-table
-    class="template-list-table"
+    class="template-list-table admin-desktop-table"
     :data="tableData"
     style="width: 100%"
     size="default"
@@ -118,6 +118,68 @@
       </template>
     </el-table-column>
   </el-table>
+
+  <!-- 移动端卡片列表 -->
+  <div v-if="tableData.length" class="admin-mobile-cards">
+    <div v-for="item in tableData" :key="item.email || item._id" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.email || '会员用户' }}</div>
+        <el-tag type="success" size="small">{{ typeListDic[item.type] || item.type || '-' }}</el-tag>
+      </div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">订单号</span>
+          <span class="admin-card-value">{{ item.tradeNo || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">商户订单号</span>
+          <span class="admin-card-value">{{ item.outTradeNo || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">开通渠道</span>
+          <span class="admin-card-value">{{
+            item.channelType
+              ? channelTypeDic[item.channelType as keyof typeof channelTypeDic] || item.channelType
+              : '-'
+          }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">开通日期</span>
+          <span class="admin-card-value">{{
+            item.startDate ? formatListDate(item.startDate) : '-'
+          }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">到期日期</span>
+          <span class="admin-card-value">{{
+            item.endDate ? formatListDate(item.endDate) : '-'
+          }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">是否到期</span>
+          <span class="admin-card-value">
+            <el-tag v-if="item.isExpired" type="danger" size="small">已到期</el-tag>
+            <el-tag v-else type="success" size="small">正常</el-tag>
+          </span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">剩余天数</span>
+          <span class="admin-card-value">{{ item.daysRemaining ?? 0 }}天</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">所属组织</span>
+          <span class="admin-card-value">{{ item.organization || '-' }}</span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link size="small" @click="edit(item)">编辑</el-button>
+        <el-button link type="primary" size="small" @click="deleteMembership(item)"
+          >删除</el-button
+        >
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无会员记录</div>
 
   <!-- 分页组件 -->
   <Pagination

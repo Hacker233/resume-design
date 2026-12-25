@@ -245,4 +245,64 @@
       height: 48px;
     }
   }
+
+  @media screen and (max-width: 768px) {
+    .field {
+      height: auto;
+      margin-bottom: 16px;
+
+      .el-input {
+        height: 40px;
+      }
+
+      .field-bottom {
+        flex-wrap: wrap;
+        gap: 8px;
+
+        .date-picker-container {
+          flex: 1 1 100%;
+          width: 100%;
+          gap: 6px;
+
+          :deep(.el-date-editor) {
+            flex: 1 1 0;
+            width: auto;
+            min-width: 0;
+            height: 40px;
+
+            .el-input__wrapper {
+              padding: 1px 8px;
+            }
+
+            .el-input__prefix {
+              margin-right: 2px;
+            }
+          }
+        }
+
+        .radio-container {
+          width: 100%;
+          margin-left: 0;
+          justify-content: flex-end;
+
+          .custom-radio {
+            max-width: none;
+
+            :deep(.el-radio__label) {
+              max-width: none;
+              overflow: visible;
+              text-overflow: clip;
+            }
+          }
+
+          .edit-input {
+            flex: 1;
+            width: auto !important;
+            min-width: 0;
+            margin-left: 8px !important;
+          }
+        }
+      }
+    }
+  }
 </style>

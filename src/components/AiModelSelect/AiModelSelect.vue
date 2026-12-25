@@ -403,4 +403,24 @@
       opacity: 0.7;
     }
   }
+
+  @media screen and (max-width: 768px) {
+    .ai-model-select-cpt {
+      .el-radio-group {
+        margin-left: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .el-radio {
+        margin-right: 0;
+        margin-bottom: 0;
+        min-width: calc(50% - 4px);
+        flex: 1 1 calc(50% - 4px);
+        box-sizing: border-box;
+        padding: 8px;
+      }
+    }
+  }
 </style>

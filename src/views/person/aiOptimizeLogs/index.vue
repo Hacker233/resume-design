@@ -5,7 +5,7 @@
       <div class="table-container">
         <el-table
           v-loading="loading"
-          class="ai-optimize-logs"
+          class="ai-optimize-logs desktop-logs-table"
           :data="logsList"
           size="default"
           border
@@ -118,6 +118,47 @@
           </template>
         </el-table-column>
         </el-table>
+
+        <!-- 移动端诊断记录卡片 -->
+        <div v-loading="loading" class="mobile-logs-cards">
+          <div v-for="(row, index) in logsList" :key="index" class="mobile-log-card">
+            <div class="log-card-head">
+              <span class="log-model">{{ row.ai_model || '免费模型' }}</span>
+              <el-tag
+                :type="getDiagnosisStatusType(row?.status) as any"
+                size="small"
+              >
+                {{ getDiagnosisStatusText(row?.status) }}
+              </el-tag>
+            </div>
+            <div class="log-card-tags">
+              <el-tag :type="getResumeTypeTagType(row?.resume_type) as any" size="small">
+                {{ getResumeTypeText(row?.resume_type) }}
+              </el-tag>
+              <el-tag :type="isNewFormat(row) ? 'primary' : 'info'" size="small">
+                {{ isNewFormat(row) ? '结构化' : 'Markdown' }}
+              </el-tag>
+            </div>
+            <div class="log-card-name">{{ row.resume_name || '未知简历' }}</div>
+            <div class="log-card-meta">
+              <span>{{ formatListDate(row.createDate) }}</span>
+              <span>{{ row.ai_amount }} 简币</span>
+            </div>
+            <div class="log-card-actions">
+              <el-button
+                link
+                size="small"
+                type="primary"
+                @click="detail(row)"
+                :disabled="row?.status === 'pending'"
+                :title="row?.status === 'pending' ? '诊断进行中，暂不可查看' : ''"
+              >
+                查看详情
+              </el-button>
+            </div>
+          </div>
+          <div v-if="!logsList.length && !loading" class="mobile-log-empty">暂无诊断记录</div>
+        </div>
 
         <!-- 分页组件 -->
         <Pagination
@@ -508,6 +549,98 @@ import { getVXQunListUnauthAsync } from '@/http/api/website';
       max-width: 400px;
       line-height: 1.5;
       word-wrap: break-word;
+    }
+  }
+
+  .mobile-logs-cards {
+    display: none;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-optimize-logs-container {
+      min-height: 300px;
+    }
+
+    .ai-content-optimize-dialog-logs {
+      .table-container {
+        :deep(.desktop-logs-table) {
+          display: none;
+        }
+
+        .mobile-logs-cards {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          min-height: 120px;
+
+          .mobile-log-card {
+            padding: 12px;
+            border: 1px solid #ebeef5;
+            border-radius: 10px;
+            background: #fff;
+
+            .log-card-head {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 8px;
+              margin-bottom: 8px;
+
+              .log-model {
+                font-size: 14px;
+                font-weight: 600;
+                color: #303133;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+              }
+
+              :deep(.el-tag) {
+                flex-shrink: 0;
+              }
+            }
+
+            .log-card-tags {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 6px;
+              margin-bottom: 8px;
+            }
+
+            .log-card-name {
+              font-size: 14px;
+              color: #303133;
+              margin-bottom: 6px;
+              word-break: break-all;
+            }
+
+            .log-card-meta {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 8px;
+              font-size: 12px;
+              color: #909399;
+            }
+
+            .log-card-actions {
+              display: flex;
+              justify-content: flex-end;
+              margin-top: 8px;
+              padding-top: 8px;
+              border-top: 1px solid #f5f7fa;
+            }
+          }
+
+          .mobile-log-empty {
+            padding: 32px 0;
+            text-align: center;
+            color: #909399;
+            font-size: 14px;
+          }
+        }
+      }
     }
   }
 

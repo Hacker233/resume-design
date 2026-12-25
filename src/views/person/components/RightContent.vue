@@ -51,20 +51,20 @@
       padding: 30px;
       min-height: 500px;
 
-      @media (max-width: 768px) {
+      @media screen and (max-width: 768px) {
         padding: 20px;
       }
     }
   }
 
-  @media (max-width: 1240px) {
+  @media screen and (max-width: 1240px) {
     .right-content {
       width: 100%;
       margin-top: 20px;
     }
   }
 
-  @media (max-width: 768px) {
+  @media screen and (max-width: 768px) {
     .right-content {
       min-height: 500px;
 

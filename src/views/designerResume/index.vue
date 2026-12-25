@@ -7,11 +7,19 @@
       @download-m-d="downloadMD"
       @download-json="downloadJson"
       @preview-resume="handlePreviewResume"
+      @open-edit-panel="mobileEditOpen = true"
     ></nav-bar>
     <!-- 底部区域 -->
-    <div :key="resetKey" class="bottom-box">
+    <div :key="resetKey" class="bottom-box" :class="{ 'mobile-panel-open': mobileEditOpen }">
+      <div class="mobile-panel-mask" @click="mobileEditOpen = false"></div>
       <!-- 数据配置 -->
       <div v-loading="isLoading" class="left">
+        <div class="mobile-panel-header">
+          <span class="mobile-panel-title">编辑内容</span>
+          <div class="mobile-panel-close" @click="mobileEditOpen = false">
+            <el-icon :size="18"><Close /></el-icon>
+          </div>
+        </div>
         <data-config v-if="HJNewJsonStore.componentsTree.length"></data-config>
         <!-- 暂无数据 -->
         <div v-else class="no-data-box">
@@ -74,8 +82,12 @@
   import AiJsonToMdDrawer from './components/AiJsonToMdDrawer.vue';
   import PreviewResumeDialog from './components/PreviewResumeDialog.vue';
   import FileSaver from 'file-saver';
+  import { Close } from '@element-plus/icons-vue';
+  import { isCompactViewport } from '@/utils/responsive';
 
   const isLoading = ref(true);
+  // 移动端编辑面板开关
+  const mobileEditOpen = ref(false);
   const { HJNewJsonStore, selectedPageName, fromAiGenerate } = storeToRefs(
     appStore.useCreateTemplateStore
   );
@@ -91,10 +103,14 @@
       const styles = window.getComputedStyle(rightBox);
       const paddingLeft = parseFloat(styles.paddingLeft || '0');
       const paddingRight = parseFloat(styles.paddingRight || '0');
-
-      const availableWidth = rightBox.clientWidth - paddingLeft - paddingRight - 90; // 可用宽度
-      zoomScale.value = availableWidth / fixedWidth; // 计算缩放比例
-      if (zoomScale.value > 1) zoomScale.value = 1; // 限制最大比例为 1
+      const isCompact = isCompactViewport();
+      // 桌面端保持原有留白；移动端只保留少量安全边距
+      const sideGap = isCompact ? 8 : 90;
+      let availableWidth = rightBox.clientWidth - paddingLeft - paddingRight - sideGap; // 可用宽度
+      if (isCompact) {
+        availableWidth = Math.min(availableWidth, window.innerWidth - 16);
+      }
+      zoomScale.value = Math.max(0.2, Math.min(availableWidth / fixedWidth, 1)); // 计算缩放比例
     }
   };
 
@@ -160,10 +176,21 @@
 
   // 初始化和窗口变化事件绑定
   onMounted(async () => {
-    adjustZoomScale();
+    nextTick(() => adjustZoomScale());
     window.addEventListener('resize', adjustZoomScale);
     closeGlobalLoading(); // 闭全局等待层
   });
+
+  // 数据加载后重新计算缩放比例
+  watch(
+    () => isLoading.value,
+    (loading) => {
+      if (!loading) {
+        nextTick(() => adjustZoomScale());
+      }
+    },
+    { immediate: true }
+  );
 
   onBeforeUnmount(() => {
     fromAiGenerate.value = false;
@@ -375,6 +402,154 @@
       display: none;
       .el-drawer__body {
         overflow: hidden;
+      }
+    }
+  }
+
+  .mobile-panel-header,
+  .mobile-panel-mask {
+    display: none;
+  }
+
+  @media screen and (max-width: 1024px) {
+    .design-resume-box {
+      height: 100dvh;
+
+      .bottom-box {
+        position: relative;
+        overflow: hidden;
+
+        .mobile-panel-mask {
+          display: block;
+          position: fixed;
+          inset: 0;
+          z-index: 30;
+          background: rgba(0, 0, 0, 0.35);
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.25s ease;
+        }
+
+        &.mobile-panel-open .mobile-panel-mask {
+          opacity: 1;
+          pointer-events: auto;
+        }
+
+        .left {
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          width: 100%;
+          max-width: none;
+          min-width: 0;
+          height: 86dvh;
+          max-height: 86dvh;
+          z-index: 40;
+          display: flex;
+          flex-direction: column;
+          padding-bottom: env(safe-area-inset-bottom, 0px);
+          border-radius: 16px 16px 0 0;
+          overflow: hidden;
+          background: #fff;
+          box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+          transform: translateY(105%);
+          transition: transform 0.25s ease;
+
+          .mobile-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            height: 48px;
+            padding: 0 16px;
+            border-bottom: 1px solid #f0f0f0;
+            background: #fff;
+
+            .mobile-panel-title {
+              font-size: 16px;
+              font-weight: 600;
+              color: #303133;
+            }
+
+            .mobile-panel-close {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              width: 34px;
+              height: 34px;
+              border-radius: 50%;
+              color: #606266;
+              background: #f5f7fa;
+              cursor: pointer;
+            }
+          }
+
+          :deep(.data-config-box) {
+            flex: 1;
+            min-height: 0;
+          }
+        }
+
+        &.mobile-panel-open .left {
+          transform: translateY(0);
+        }
+
+        .right {
+          flex: 1 1 100%;
+          width: 100%;
+          min-width: 0;
+          padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+          box-sizing: border-box;
+
+          :deep(.global-theme-setting-bar-box) {
+            display: none;
+          }
+
+          .resume-container {
+            margin-top: 10px;
+          }
+        }
+
+        .page-eidtor-box {
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          top: auto;
+          z-index: 25;
+          width: 100%;
+          min-height: 0;
+          padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+          box-sizing: border-box;
+          background: rgba(255, 255, 255, 0.96);
+          border-top: 1px solid #eef0f2;
+          box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+          backdrop-filter: blur(8px);
+
+          :deep(.page-editor-icon-list) {
+            width: 100%;
+
+            ul {
+              flex-direction: row;
+              align-items: center;
+              gap: 8px;
+              overflow-x: auto;
+              scrollbar-width: none;
+
+              &::-webkit-scrollbar {
+                display: none;
+              }
+
+              li {
+                flex-shrink: 0;
+                width: 40px;
+                height: 40px;
+                margin-bottom: 0;
+              }
+            }
+          }
+        }
       }
     }
   }

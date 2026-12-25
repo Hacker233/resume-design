@@ -1135,4 +1135,184 @@
       }
     }
   }
+
+  @media screen and (max-width: 1080px) {
+    .membership-box {
+      .membership-content-box {
+        width: 100%;
+        padding: 0 12px;
+        box-sizing: border-box;
+
+        .head {
+          width: 100%;
+          padding: 0 8px;
+          box-sizing: border-box;
+        }
+
+        .pay-content-box {
+          height: auto;
+          padding: 20px 12px;
+
+          .member-goods-container {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+
+            .member-goods-item {
+              width: 100%;
+              box-sizing: border-box;
+              padding: 18px 0 0 16px;
+              height: 140px;
+
+              img {
+                width: 76px;
+                height: 76px;
+                right: 10px;
+                top: 12px;
+              }
+            }
+          }
+
+          .join-membership-info-desc {
+            height: auto;
+            padding: 12px 0;
+          }
+
+          .buy-know {
+            font-size: 12px;
+            line-height: 1.7;
+          }
+
+          .bottom-pay-wrapper {
+            .pay-way {
+              height: auto;
+              flex-wrap: wrap;
+              gap: 10px;
+              padding: 14px 0;
+            }
+
+            .pay-info {
+              height: auto;
+              margin-top: 14px;
+            }
+          }
+        }
+
+        .member-benefit {
+          margin-top: 30px;
+          padding: 0;
+
+          .title {
+            margin-bottom: 24px;
+            font-size: 24px;
+            gap: 10px;
+
+            .title-decoration {
+              width: 44px;
+            }
+          }
+
+          .benefit-table {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+
+            .table-header,
+            .table-body {
+              min-width: 680px;
+            }
+
+            .table-header,
+            .table-row {
+              grid-template-columns: 130px repeat(4, 1fr);
+            }
+
+            .cell {
+              padding: 14px 8px;
+              font-size: 12px;
+
+              &.feature-cell {
+                padding-left: 12px;
+                font-size: 13px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .membership-box {
+      .bg-box {
+        height: 260px;
+      }
+
+      .membership-content-box {
+        .head {
+          height: auto;
+          margin: 16px 0;
+
+          .left {
+            .membership-time .user-info-box {
+              flex-wrap: wrap;
+            }
+          }
+        }
+
+        .pay-content-box {
+          border-radius: 14px;
+
+          .member-goods-container {
+            grid-template-columns: 1fr;
+
+            .member-goods-item {
+              height: 120px;
+              padding-top: 14px;
+
+              .info-container {
+                .goods-price .price-num {
+                  font-size: 32px;
+                  line-height: 44px;
+                }
+              }
+            }
+          }
+
+          .bottom-pay-wrapper {
+            .pay-btn {
+              width: 100%;
+              max-width: 260px;
+            }
+          }
+        }
+
+        .member-benefit {
+          .benefit-table {
+            border-radius: 12px;
+            -webkit-overflow-scrolling: touch;
+
+            .table-header,
+            .table-body {
+              min-width: 720px;
+            }
+
+            .header-cell.feature-header,
+            .cell.feature-cell {
+              position: sticky;
+              left: 0;
+              z-index: 2;
+            }
+
+            .header-cell.feature-header {
+              background: #3b8eef;
+            }
+
+            .cell.feature-cell {
+              background: #f4f9ff;
+              box-shadow: 4px 0 8px rgba(47, 128, 237, 0.06);
+            }
+          }
+        }
+      }
+    }
+  }
 </style>

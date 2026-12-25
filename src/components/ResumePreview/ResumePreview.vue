@@ -24,9 +24,13 @@
   import appStore from '@/store';
   import { storeToRefs } from 'pinia';
   import ResumePreviewCom from './components/ResumePreviewCom.vue';
+  import { getResumeFontFamily } from '@/utils/font';
 
   const { refreshUuid } = storeToRefs(appStore.useUuidStore);
   const { resumeJsonNewStore } = storeToRefs(appStore.useResumeJsonNewStore); // store里的模板数据
+  const resumeFontFamily = computed(() =>
+    getResumeFontFamily(resumeJsonNewStore.value.GLOBAL_STYLE.fontFamily)
+  );
 
   let lineRefs: Array<any> = []; // 分割线的ref
   const setLinesRef = (el: any, index: number) => {
@@ -78,9 +82,7 @@
       border-radius: 5px;
       box-shadow: 0px 16px 22px 2px rgb(0 37 58 / 10%);
       .design-content {
-        font-family: v-bind(
-          'resumeJsonNewStore.GLOBAL_STYLE.fontFamily ? resumeJsonNewStore.GLOBAL_STYLE.fontFamily : "微软雅黑"'
-        );
+        font-family: v-bind(resumeFontFamily);
       }
 
       .lines {

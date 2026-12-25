@@ -241,4 +241,54 @@
       justify-content: space-between;
     }
   }
+
+  @media screen and (max-width: 1240px) {
+    .article-wrapper {
+      width: 100%;
+      max-width: 1200px;
+      padding: 0 12px;
+      box-sizing: border-box;
+
+      .article-detail-box {
+        width: 100%;
+
+        .article-left {
+          width: 100%;
+          max-width: 820px;
+          min-width: 0;
+          margin-right: 0;
+        }
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .article-wrapper {
+      padding: 0 8px;
+
+      .article-detail-box {
+        margin: 10px auto;
+
+        .article-left {
+          .top {
+            padding: 20px 14px;
+
+            .article-title {
+              font-size: 20px;
+              line-height: 1.4;
+            }
+
+            .user-info-box {
+              height: auto;
+              margin-top: 10px;
+            }
+          }
+        }
+
+        .left-pop-box {
+          display: none;
+        }
+      }
+    }
+  }
 </style>

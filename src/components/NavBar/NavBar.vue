@@ -204,8 +204,115 @@
           </el-dropdown>
         </div>
       </div>
+      <!-- 移动端菜单按钮 -->
+      <div class="mobile-menu-btn" @click="mobileMenuVisible = true">
+        <el-icon :size="22"><Menu /></el-icon>
+      </div>
     </div>
   </div>
+  <!-- 移动端导航抽屉 -->
+  <el-drawer
+    v-model="mobileMenuVisible"
+    direction="rtl"
+    size="82%"
+    :with-header="false"
+    append-to-body
+    class="mobile-nav-drawer"
+  >
+    <div class="mobile-nav-panel">
+      <div class="mobile-nav-head">
+        <logo-com></logo-com>
+        <div class="mobile-nav-close" @click="mobileMenuVisible = false">
+          <el-icon :size="20"><Close /></el-icon>
+        </div>
+      </div>
+      <div class="mobile-nav-user">
+        <template v-if="!appStore.useUserInfoStore.userInfo">
+          <el-button class="mobile-login-btn" type="primary" @click="mobileAction(openLoginDialog)">
+            注册 / 登录
+          </el-button>
+        </template>
+        <template v-else>
+          <el-avatar
+            :size="40"
+            :src="appStore.useUserInfoStore.userInfo.photos?.profilePic?.url || undefined"
+          >
+            {{ appStore.useUserInfoStore.userInfo.name?.slice(0, 1) }}
+          </el-avatar>
+          <div class="mobile-user-name">{{ appStore.useUserInfoStore.userInfo.name }}</div>
+        </template>
+      </div>
+      <div class="mobile-nav-menus">
+        <template v-for="(item, index) in indexMenuList" :key="index">
+          <template v-if="item.status === 1">
+            <div v-if="item.children && item.children.length" class="mobile-menu-group">
+              <div class="mobile-menu-group-title">{{ item.title }}</div>
+              <template v-for="(child, cIndex) in item.children" :key="cIndex">
+                <div
+                  v-if="child.status === 1"
+                  class="mobile-menu-item"
+                  :class="{ active: route.path === child.path }"
+                  @click="handleMobileMenuItem(child)"
+                >
+                  {{ child.title }}
+                </div>
+              </template>
+            </div>
+            <div
+              v-else
+              class="mobile-menu-item"
+              :class="{ active: route.path === item.path }"
+              @click="handleMobileMenuItem(item)"
+            >
+              {{ item.title }}
+            </div>
+          </template>
+        </template>
+      </div>
+      <div v-if="appStore.useUserInfoStore.userInfo" class="mobile-nav-actions">
+        <div class="mobile-nav-action" @click="mobileAction(toPerson)">个人中心</div>
+        <div v-if="!userInfo.isAllFree" class="mobile-nav-action" @click="mobileAction(toMyIntegral)">
+          我的资产
+        </div>
+        <div
+          v-if="appStore.useUserInfoStore.userInfo.roles?.indexOf('Admin') !== -1"
+          class="mobile-nav-action"
+          @click="mobileAction(toAdmin)"
+        >
+          管理端
+        </div>
+        <div
+          v-if="appStore.useUserInfoStore.userInfo.roles?.indexOf('OrgAdmin') !== -1"
+          class="mobile-nav-action"
+          @click="mobileAction(toOrgAdmin)"
+        >
+          组织管理
+        </div>
+        <div class="mobile-nav-action danger" @click="mobileAction(loginout)">退出登录</div>
+      </div>
+      <div class="mobile-nav-extra">
+        <div v-config:open_sign_in class="mobile-extra-item" @click="mobileAction(toAttendance)">
+          <span>{{ !appStore.useUserInfoStore.userIntegralInfo.isattendance ? '每日签到' : '今日已签到' }}</span>
+          <span class="extra-muted">今日已签到 {{ attendanceTotal }} 人</span>
+        </div>
+        <template v-if="!userInfo.isAllFree">
+          <div v-config:open_membership class="mobile-extra-item" @click="mobileAction(toMembership)">
+            <span>{{
+              membershipInfo.hasMembership
+                ? membershipInfo.type === 'lifetime'
+                  ? '永久会员'
+                  : `会员剩余${membershipInfo.daysRemaining}天`
+                : '开通会员'
+            }}</span>
+          </div>
+          <div v-config:open_get_source_code class="mobile-extra-item" @click="mobileAction(toMyIntegral)">
+            <span>我的简币</span>
+            <span class="extra-muted">{{ appStore.useUserInfoStore.userIntegralInfo.integralTotal || 0 }}</span>
+          </div>
+        </template>
+      </div>
+    </div>
+  </el-drawer>
   <!-- 签到弹窗 -->
   <attendance-dialog
     :dialog-attendance-visible="dialogAttendanceVisible"
@@ -221,6 +328,35 @@
   import IndexMenuItem from './components/IndexMenuItem.vue';
   import { getMembershipConfigsByUserAsync } from '@/http/api/membership';
   import { getAssetsImagesFile } from '@/utils/common';
+  import { Menu, Close } from '@element-plus/icons-vue';
+
+  // 移动端导航抽屉
+  const mobileMenuVisible = ref(false);
+  const mobileAction = (fn: () => void) => {
+    mobileMenuVisible.value = false;
+    fn();
+  };
+  const handleMobileMenuItem = (item: any) => {
+    mobileMenuVisible.value = false;
+    if (item.isRouter === 1) {
+      router.push(item.path);
+      return;
+    }
+    if (item.path.includes('http')) {
+      if (item.path.includes('jobzx')) {
+        const { token } = appStore.useTokenStore;
+        let id = '';
+        if (token) {
+          id = appStore.useUserInfoStore.userInfo._id;
+        }
+        window.open(item.path + '&id=' + id, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      window.open(item.path, '_blank', 'noopener,noreferrer');
+    } else {
+      window.open(`https://maobucv.com${item.path}`, '_blank', 'noopener,noreferrer');
+    }
+  };
 
   interface IBgcColor {
     bgColor?: string;
@@ -369,6 +505,17 @@
     @supports not (backdrop-filter: blur(12px)) {
       background-color: v-bind('props.bgColor');
     }
+  }
+  .mobile-menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-left: 8px;
+    color: #21a474;
+    cursor: pointer;
+    flex-shrink: 0;
   }
   .nav-bar-box {
     display: flex;
@@ -799,9 +946,181 @@
         }
       }
     }
+
+    @media screen and (max-width: 1024px) {
+      padding: 0 12px 0 16px;
+
+      > .logo {
+        height: 38px;
+        flex-shrink: 0;
+      }
+
+      .center {
+        display: none;
+      }
+
+      .right {
+        .attendance-total,
+        .attendance-box,
+        .membership-box,
+        .jb-num-box {
+          display: none;
+        }
+
+        .user-box {
+          .logon-register-box {
+            .login-btn {
+              margin-left: 0;
+              white-space: nowrap;
+            }
+          }
+          .user-avatar-box {
+            margin-left: 0;
+            right: 0;
+            .el-avatar {
+              width: 36px !important;
+              height: 36px !important;
+            }
+          }
+        }
+
+        .mobile-menu-btn {
+          display: flex;
+        }
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      > .logo {
+        height: 34px;
+      }
+    }
   }
 </style>
 <style lang="scss">
+  .mobile-nav-drawer {
+    .el-drawer__body {
+      padding: 0 !important;
+    }
+    .mobile-nav-panel {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      background: #fff;
+    }
+    .mobile-nav-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 44px;
+      margin-bottom: 12px;
+      .logo {
+        height: 34px;
+      }
+      .mobile-nav-close {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #666;
+        border-radius: 50%;
+        background: #f5f7fa;
+        cursor: pointer;
+      }
+    }
+    .mobile-nav-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f0fdf9, #eef6ff);
+      margin-bottom: 14px;
+      .mobile-login-btn {
+        width: 100%;
+        height: 40px;
+        border-radius: 20px;
+        font-size: 15px;
+      }
+      .mobile-user-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #303133;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+    .mobile-nav-menus {
+      flex: 1;
+      .mobile-menu-group-title {
+        font-size: 12px;
+        color: #909399;
+        padding: 8px 4px 4px;
+        letter-spacing: 1px;
+      }
+      .mobile-menu-item {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 12px;
+        border-radius: 10px;
+        font-size: 15px;
+        color: #303133;
+        cursor: pointer;
+        &.active {
+          color: #00b277;
+          background: rgba(0, 178, 119, 0.08);
+          font-weight: 600;
+        }
+      }
+    }
+    .mobile-nav-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #f0f0f0;
+      .mobile-nav-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        border-radius: 10px;
+        background: #f5f7fa;
+        font-size: 13px;
+        color: #606266;
+        cursor: pointer;
+        &.danger {
+          color: #f56c6c;
+        }
+      }
+    }
+    .mobile-nav-extra {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #f0f0f0;
+      .mobile-extra-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 42px;
+        padding: 0 4px;
+        font-size: 14px;
+        color: #303133;
+        cursor: pointer;
+        .extra-muted {
+          font-size: 12px;
+          color: #909399;
+        }
+      }
+    }
+  }
   .navbar-popper-box {
     // overflow: hidden;
     border: none;

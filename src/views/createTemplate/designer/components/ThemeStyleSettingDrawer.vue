@@ -7,8 +7,10 @@
     modal-class="modal-style-setting-drawer"
     :direction="route.query.type !== 'create' ? 'ltr' : 'rtl'"
     title="全局主题样式设置"
+    append-to-body
     destroy-on-close
     @close="handleClose"
+    @open="handleOpen"
   >
     <!-- 全局样式配置 -->
     <el-collapse v-model="pageActiveNames">
@@ -56,6 +58,7 @@
   import { storeToRefs } from 'pinia';
   import settersStyleCptMap from '../setters/style/settersStyleCptMap';
   import appStore from '@/store';
+  import { isMobileViewport } from '@/utils/responsive';
 
   const route = useRoute();
 
@@ -75,6 +78,13 @@
 
   // 页面配置折叠面吧
   const pageActiveNames = ref([]);
+
+  // 移动端打开时默认展开主题配置，避免看起来是空白抽屉
+  const handleOpen = () => {
+    if (isMobileViewport()) {
+      pageActiveNames.value = ['styleProp'];
+    }
+  };
 
   // 返回样式属性设置组件
   const getStyleSetterCom = (key: string | number) => {

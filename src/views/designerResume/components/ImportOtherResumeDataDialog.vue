@@ -176,6 +176,58 @@
     }
   }
 
+  @media screen and (max-width: 768px) {
+    .import-other-resume-data-dialog {
+      .import-other-resume-data-content {
+        gap: 12px;
+        min-height: 200px;
+
+        .create-list-box {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+          padding: 4px 0;
+
+          > * {
+            width: 100%;
+            height: auto;
+            min-width: 0;
+          }
+
+          .template-card-box {
+            width: 100% !important;
+            height: auto !important;
+            aspect-ratio: 3 / 4;
+            margin-bottom: 0;
+
+            img {
+              display: block;
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+            }
+
+            /* 触屏没有 hover，直接常显导入按钮 */
+            .mask-layer {
+              display: block !important;
+              background-color: rgba(0, 0, 0, 0.25);
+
+              .design-button {
+                width: 96px;
+                height: 34px;
+                font-size: 13px;
+              }
+            }
+          }
+        }
+
+        .audit-no-data-box {
+          height: 200px;
+        }
+      }
+    }
+  }
+
   @keyframes spin {
     0% {
       transform: rotate(0deg);

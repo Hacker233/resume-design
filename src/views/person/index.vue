@@ -141,20 +141,20 @@
     z-index: 2;
     padding: 0 20px;
 
-    @media (max-width: 1240px) {
+    @media screen and (max-width: 1240px) {
       width: 100%;
       flex-direction: column;
       align-items: center;
     }
 
-    @media (max-width: 768px) {
+    @media screen and (max-width: 768px) {
       gap: 20px;
       margin-top: -60px;
       padding: 0 15px;
     }
   }
 
-  @media (max-width: 768px) {
+  @media screen and (max-width: 768px) {
     .top-bg {
       height: 240px;
       padding-top: 40px;

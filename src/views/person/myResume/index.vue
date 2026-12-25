@@ -29,7 +29,7 @@
     }
   }
   
-  @media (max-width: 768px) {
+  @media screen and (max-width: 768px) {
     .my-resume-container {
       padding: 15px;
       

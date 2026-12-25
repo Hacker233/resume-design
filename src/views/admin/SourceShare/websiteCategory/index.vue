@@ -19,7 +19,7 @@
   </el-form>
   <!-- 表格列表 -->
   <el-table
-    class="template-list-table"
+    class="template-list-table admin-desktop-table"
     :data="categoryList"
     style="width: 100%; margin-top: 20px"
     size="default"
@@ -62,6 +62,50 @@
       </template>
     </el-table-column>
   </el-table>
+  <!-- 移动端卡片列表 -->
+  <div v-if="categoryList?.length" class="admin-mobile-cards">
+    <div v-for="item in categoryList" :key="item._id" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.website_category || '未命名分类' }}</div>
+      </div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">所属类型</span>
+          <span class="admin-card-value">{{ item.website_type_name || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">类型ID</span>
+          <span class="admin-card-value">{{ item.website_type_id || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">分类名称</span>
+          <span class="admin-card-value">{{ item.website_category || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">分类排序</span>
+          <span class="admin-card-value">{{ item.website_category_sort ?? '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">图标</span>
+          <span class="admin-card-value"><svg-icon :icon-name="item.website_category_icon" size="28px" color="#00c091"></svg-icon></span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">创建日期</span>
+          <span class="admin-card-value">{{ item.createDate ? formatListDate(item.createDate) : '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">更新日期</span>
+          <span class="admin-card-value">{{ item.updateDate ? formatListDate(item.updateDate) : '-' }}</span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link size="small" @click="edit(item)">编辑</el-button>
+        <el-button link type="primary" size="small" @click="deleteWebsiteType(item)">删除</el-button>
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无数据</div>
+
 
   <!-- 分页组件 -->
   <Pagination

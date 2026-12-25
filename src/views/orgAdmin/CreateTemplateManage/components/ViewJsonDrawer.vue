@@ -1,10 +1,11 @@
-json-user-drawer<template>
+<template>
   <el-drawer
     :model-value="drawer"
     :size="820"
     class="json-user-drawer"
     direction="ltr"
     title="简历JSON数据"
+    append-to-body
     destroy-on-close
     @close="handleClose"
     @open="handleOpen"

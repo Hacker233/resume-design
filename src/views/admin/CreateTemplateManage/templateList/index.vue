@@ -3,7 +3,7 @@
   <div class="top-box">
     <el-button type="primary" size="default" @click="createTemplate"> 创建模版 </el-button>
   </div>
-  <el-table class="template-list-table" :data="tableData" style="width: 100%" size="default" border>
+  <el-table class="template-list-table admin-desktop-table" :data="tableData" style="width: 100%" size="default" border>
     <el-table-column prop="_id" label="模板id" />
     <el-table-column prop="template_title" label="模板名称" />
     <el-table-column prop="template_style" label="模板风格">
@@ -64,6 +64,72 @@
       </template>
     </el-table-column>
   </el-table>
+
+  <!-- 移动端卡片列表 -->
+  <div v-if="tableData.length" class="admin-mobile-cards">
+    <div v-for="item in tableData" :key="item._id" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.template_title || '-' }}</div>
+        <img
+          v-if="item.template_cover"
+          class="admin-card-cover"
+          :src="item.template_cover"
+          alt="封面"
+        />
+      </div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">模板ID</span>
+          <span class="admin-card-value">{{ item._id || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">模板风格</span>
+          <span class="admin-card-value">{{ item.template_style || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">模板用途</span>
+          <span class="admin-card-value">{{ item.template_use || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">所属行业</span>
+          <span class="admin-card-value">{{ item.template_industry || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">所属岗位</span>
+          <span class="admin-card-value">{{ item.template_post || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">审核状态</span>
+          <span class="admin-card-value">
+            <el-tag v-if="item.template_status == 1" type="success">已同意</el-tag>
+            <el-tag v-else-if="item.template_status == 2" type="error">拒绝</el-tag>
+            <el-tag v-else-if="item.template_status == 3" type="info">待审核</el-tag>
+            <span v-else>-</span>
+          </span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">创建日期</span>
+          <span class="admin-card-value">{{
+            item.createDate ? moment(new Date(item.createDate)).format('YYYY-MM-DD HH:mm:ss') : '-'
+          }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">更新日期</span>
+          <span class="admin-card-value">{{
+            item.updateDate ? moment(new Date(item.updateDate)).format('YYYY-MM-DD HH:mm:ss') : '-'
+          }}</span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link size="small" @click="edit(item)">编辑</el-button>
+        <el-button link size="small" @click="audit(item)">审核</el-button>
+        <el-button link type="primary" size="small" @click="deleteTemplate(item)"
+          >删除</el-button
+        >
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无数据</div>
 
   <!-- 分页组件 -->
   <Pagination

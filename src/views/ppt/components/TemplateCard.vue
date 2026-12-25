@@ -1,10 +1,10 @@
 <template>
-  <div class="card-wraper" @mouseover="mouseover" @mouseleave="mouseleave">
+  <div class="card-wraper" @mouseover="mouseover" @mouseleave="mouseleave" @click="toDesign">
     <div class="template-card-box">
       <img :src="getImgUrl(cardData.cover)" alt="" srcset="" />
       <!-- 遮罩层 -->
       <div ref="maskLayerRef" class="mask-layer">
-        <div class="design-button" @click="toDesign">立即下载</div>
+        <div class="design-button" @click.stop="toDesign">立即下载</div>
       </div>
     </div>
     <!-- 使用人数 -->
@@ -183,5 +183,95 @@
 
   .previewImg {
     height: 90vh;
+  }
+
+  @media screen and (max-width: 1024px) {
+    .card-wraper {
+      width: 100%;
+      height: auto;
+      margin-bottom: 0;
+      background-color: #fff;
+
+      .template-card-box {
+        height: auto;
+        aspect-ratio: 306 / 175;
+
+        img {
+          object-fit: cover;
+        }
+      }
+
+      .viewer-box {
+        flex: 0 0 40px;
+        height: 40px;
+        box-sizing: border-box;
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .card-wraper {
+      border-radius: 6px;
+
+      &:hover {
+        transform: none;
+        box-shadow: none;
+      }
+
+      .template-card-box {
+        border-radius: 6px 6px 0 0;
+
+        .mask-layer {
+          .design-button {
+            width: auto;
+            height: 28px;
+            padding: 0 10px;
+            font-size: 12px;
+            white-space: nowrap;
+          }
+        }
+      }
+
+      .viewer-box {
+        padding: 0 4px;
+
+        .downloads-box {
+          .downloads {
+            margin-left: 3px;
+            font-size: 12px;
+          }
+        }
+
+        .word-name {
+          padding-left: 6px;
+
+          span {
+            font-size: 12px;
+          }
+        }
+
+        .icon-box {
+          margin-right: 0;
+
+          .svg-icon {
+            margin-left: 4px;
+            width: 14px;
+            height: 14px;
+          }
+
+          .number {
+            margin-left: 2px;
+            font-size: 11px;
+          }
+        }
+      }
+    }
+  }
+
+  @media (hover: none) {
+    .card-wraper .template-card-box .mask-layer {
+      opacity: 1 !important;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.02) 0%, rgba(0, 0, 0, 0.3) 100%);
+    }
   }
 </style>

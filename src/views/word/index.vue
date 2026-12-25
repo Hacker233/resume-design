@@ -143,5 +143,26 @@
         margin-top: 80px;
       }
     }
+
+    @media screen and (max-width: 1320px) {
+      .content-box {
+        width: 100%;
+        max-width: 1300px;
+        padding: 16px 16px 20px;
+        box-sizing: border-box;
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      padding-bottom: 16px;
+
+      .content-box {
+        padding: 12px 12px 16px;
+
+        .no-data-box {
+          margin-top: 40px;
+        }
+      }
+    }
   }
 </style>

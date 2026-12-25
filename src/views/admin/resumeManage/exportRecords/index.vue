@@ -15,7 +15,7 @@
       <el-button @click="resetForm">重置</el-button>
     </el-form-item>
   </el-form>
-  <el-table class="template-list-table" :data="tableData" style="width: 100%" size="default" border>
+  <el-table class="template-list-table admin-desktop-table" :data="tableData" style="width: 100%" size="default" border>
     <el-table-column prop="email" label="用户邮箱" />
     <el-table-column prop="type" label="导出类型">
       <template #default="scope">
@@ -55,6 +55,55 @@
       </template>
     </el-table-column>
   </el-table>
+
+  <!-- 移动端卡片列表 -->
+  <div v-if="tableData.length" class="admin-mobile-cards">
+    <div v-for="item in tableData" :key="item._id" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.email || '导出记录' }}</div>
+        <el-tag :type="item.type === 'pdf' ? 'primary' : 'success'" size="small">
+          {{ item.type === 'pdf' ? 'PDF' : '图片' }}
+        </el-tag>
+      </div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">过期时间</span>
+          <span class="admin-card-value">{{
+            item.expiresAt ? formatListDate(item.expiresAt) : '-'
+          }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">是否过期</span>
+          <span class="admin-card-value">
+            <el-tag :type="item.isExpired ? 'danger' : 'success'" size="small">
+              {{ item.isExpired ? '是' : '否' }}
+            </el-tag>
+          </span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">创建日期</span>
+          <span class="admin-card-value">{{
+            item.createDate ? formatListDate(item.createDate) : '-'
+          }}</span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button
+          v-if="!item.isExpired"
+          type="success"
+          size="small"
+          @click="downloadFile(item)"
+        >
+          下载
+        </el-button>
+        <span v-else class="expired-text">已过期</span>
+        <el-button link type="primary" size="small" @click="deleteExportRecord(item)"
+          >删除</el-button
+        >
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无导出记录</div>
 
   <!-- 分页组件 -->
   <Pagination :total="total" :limit="limit" is-page-sizes :current-page="currentPage"

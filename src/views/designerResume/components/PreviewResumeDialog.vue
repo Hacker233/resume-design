@@ -1,7 +1,6 @@
 <template>
   <el-dialog
     :model-value="dialogPreviewResumeVisible"
-    title="导出PDF预览（如和设计页面有差异，请调整各模块边距后再导出）"
     width="860px"
     :show-close="true"
     :close-on-click-modal="false"
@@ -10,13 +9,32 @@
     @close="cancle"
     @open="handleOpen"
   >
+    <template #header>
+      <div class="preview-dialog-header">
+        <div class="preview-dialog-title">简历预览</div>
+        <div class="preview-dialog-subtitle">
+          导出 PDF 预览，如与设计页面有差异，请调整各模块边距后再导出
+        </div>
+      </div>
+    </template>
+
     <div class="pdf-preview-dialog">
       <!-- 加载状态 -->
       <div v-if="loading" class="loading-container">
-        <el-icon class="is-loading"><Loading /></el-icon>
-        <el-progress :percentage="progressPercent" :stroke-width="8" :format="progressFormat" />
-        <span>正在为您生成高清预览，可能需要10-30秒，请耐心等待...</span>
-        <p class="loading-tip">小贴士：PDF生成时间取决于简历复杂度和网络状况</p>
+        <div class="loading-spinner">
+          <el-icon class="is-loading"><Loading /></el-icon>
+        </div>
+        <div class="loading-progress">
+          <el-progress
+            :percentage="progressPercent"
+            :stroke-width="8"
+            :format="progressFormat"
+            color="#2cbd99"
+          />
+        </div>
+        <span class="loading-text">正在为您生成高清预览，可能需要 10-30 秒，请耐心等待...</span>
+        <p class="loading-tip">小贴士：PDF 生成时间取决于简历复杂度和网络状况</p>
+        <el-button class="cancel-loading-btn" round @click="cancle">取消等待</el-button>
       </div>
 
       <!-- PDF 预览区域 -->
@@ -36,7 +54,7 @@
           closable
           @close="error = ''"
         />
-        <el-button @click="handleOpen">重试</el-button>
+        <el-button class="retry-btn" @click="handleOpen">重新生成</el-button>
       </div>
     </div>
   </el-dialog>
@@ -66,15 +84,31 @@
   const currentPage = ref(1);
   const pageCount = ref(0);
   const progressPercent = ref(0);
-  const progressInterval = ref<any>(null);
+  let progressInterval: ReturnType<typeof setInterval> | null = null;
+  let requestSeq = 0;
 
-  // 取消
-  const cancle = () => {
-    // 清理资源
+  const clearProgressTimer = () => {
+    if (progressInterval) {
+      clearInterval(progressInterval);
+      progressInterval = null;
+    }
+  };
+
+  const revokePdfUrl = () => {
     if (pdfUrl.value) {
       URL.revokeObjectURL(pdfUrl.value);
       pdfUrl.value = '';
     }
+  };
+
+  // 取消 / 关闭
+  const cancle = () => {
+    requestSeq++;
+    clearProgressTimer();
+    loading.value = false;
+    progressPercent.value = 0;
+    error.value = '';
+    revokePdfUrl();
     emit('cancle');
   };
 
@@ -85,55 +119,80 @@
 
   // 打开弹窗时加载PDF
   const handleOpen = async () => {
-    try {
-      loading.value = true;
-      error.value = '';
-      currentPage.value = 1;
-      pageCount.value = 0;
-      progressPercent.value = 0;
+    const seq = ++requestSeq;
+    revokePdfUrl();
+    clearProgressTimer();
+    error.value = '';
+    currentPage.value = 1;
+    pageCount.value = 0;
+    progressPercent.value = 0;
+    loading.value = true;
 
-      // 启动模拟进度
-      progressInterval.value = setInterval(() => {
-        if (progressPercent.value < 90) {
-          progressPercent.value += Math.floor(Math.random() * 5) + 1;
-        }
-      }, 500);
-
-      // 清理之前的PDF
-      if (pdfUrl.value) {
-        URL.revokeObjectURL(pdfUrl.value);
-        pdfUrl.value = '';
+    // 平滑推进模拟进度，封顶 95%，避免长时间停在 0%
+    progressInterval = setInterval(() => {
+      if (progressPercent.value < 95) {
+        const step = Math.max(1, Math.ceil((95 - progressPercent.value) * 0.06));
+        progressPercent.value = Math.min(95, progressPercent.value + step);
       }
+    }, 400);
 
+    try {
       // 获取PDF Blob
       const data: any = await exportPdfPreview(route.params.id as string);
+      if (seq !== requestSeq) return;
 
-      if (data.blob) {
-        // 创建对象URL用于预览
+      if (data?.blob) {
         pdfUrl.value = URL.createObjectURL(data.blob);
-        pageCount.value = data.pageCount;
+        pageCount.value = data.pageCount || 1;
       } else {
-        throw new Error('未能获取PDF内容');
+        throw new Error('预览生成失败，请稍后重试');
       }
     } catch (err) {
+      if (seq !== requestSeq) return;
       console.error('生成预览出错:', err);
       error.value = err instanceof Error ? err.message : String(err);
     } finally {
-      if (progressInterval.value) {
-        clearInterval(progressInterval.value);
-        progressInterval.value = null;
+      if (seq === requestSeq) {
+        clearProgressTimer();
+        progressPercent.value = 100;
+        loading.value = false;
       }
-      progressPercent.value = 100;
-      loading.value = false;
     }
   };
 </script>
 
 <style lang="scss">
   .pdf-preview-dialog-container {
-    .el-dialog__body {
-      padding: 30px 15px;
+    .el-dialog__header {
+      padding: 20px 24px 14px;
+      margin-right: 0;
+      border-bottom: 1px solid #f2f3f5;
     }
+
+    .preview-dialog-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 28px;
+
+      .preview-dialog-title {
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: #303133;
+      }
+
+      .preview-dialog-subtitle {
+        font-size: 12px;
+        line-height: 1.5;
+        color: #909399;
+      }
+    }
+
+    .el-dialog__body {
+      padding: 24px 24px 28px;
+    }
+
     .pdf-preview-dialog {
       min-height: 300px;
       display: flex;
@@ -144,22 +203,56 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        height: 300px;
-        gap: 16px;
+        min-height: 300px;
+        padding: 20px 12px;
+        box-sizing: border-box;
+        gap: 14px;
 
-        .el-icon {
-          font-size: 24px;
-          animation: rotating 2s linear infinite;
+        .loading-spinner {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 64px;
+          height: 64px;
+          border-radius: 50%;
+          background: rgba(44, 189, 153, 0.1);
+
+          .el-icon {
+            font-size: 28px;
+            color: #2cbd99;
+            animation: rotating 2s linear infinite;
+          }
         }
 
-        .el-progress {
+        .loading-progress {
           width: 80%;
+          max-width: 420px;
+        }
+
+        .loading-text {
+          font-size: 14px;
+          line-height: 1.5;
+          color: #606266;
+          text-align: center;
         }
 
         .loading-tip {
+          width: 100%;
+          max-width: 420px;
+          margin: 2px 0 0;
+          padding: 10px 12px;
+          box-sizing: border-box;
+          border-radius: 8px;
+          background: #f5f7fa;
           font-size: 12px;
-          color: var(--el-text-color-secondary);
-          margin-top: 8px;
+          line-height: 1.6;
+          color: #909399;
+          text-align: center;
+        }
+
+        .cancel-loading-btn {
+          margin-top: 2px;
+          padding: 0 20px;
         }
       }
 
@@ -174,28 +267,8 @@
           overflow: hidden;
           min-height: 500px;
           box-shadow: rgba(0, 0, 0, 0.16) 0px 10px 36px 0px, rgba(0, 0, 0, 0.06) 0px 0px 0px 1px;
+          background: #fff;
         }
-      }
-
-      .page-controls {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 16px;
-        padding: 8px 0;
-
-        .page-info {
-          min-width: 120px;
-          text-align: center;
-        }
-      }
-
-      .preview-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 12px;
-        padding-top: 16px;
-        border-top: 1px solid #eee;
       }
 
       .error-message {
@@ -203,9 +276,105 @@
         flex-direction: column;
         align-items: center;
         gap: 16px;
+        padding: 12px 0;
 
         .el-alert {
           width: 100%;
+        }
+
+        .retry-btn {
+          min-width: 140px;
+        }
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      .el-dialog__header {
+        padding: 14px 14px 10px !important;
+      }
+
+      .el-dialog__body {
+        padding: 16px 12px 18px !important;
+      }
+
+      .preview-dialog-header {
+        padding-right: 26px;
+        gap: 3px;
+
+        .preview-dialog-title {
+          font-size: 16px;
+        }
+
+        .preview-dialog-subtitle {
+          font-size: 11px;
+          line-height: 1.45;
+        }
+      }
+
+      .pdf-preview-dialog {
+        min-height: 0;
+
+        .loading-container {
+          min-height: 240px;
+          padding: 16px 2px 8px;
+          gap: 12px;
+
+          .loading-spinner {
+            width: 52px;
+            height: 52px;
+
+            .el-icon {
+              font-size: 24px;
+            }
+          }
+
+          .loading-progress {
+            width: 100%;
+          }
+
+          .loading-text {
+            font-size: 13px;
+          }
+
+          .loading-tip {
+            padding: 8px 10px;
+            font-size: 11px;
+          }
+
+          .cancel-loading-btn {
+            min-height: 36px;
+          }
+        }
+
+        .pdf-viewer-container {
+          width: 100%;
+          max-height: calc(100dvh - 250px);
+          overflow-x: hidden;
+          overflow-y: auto;
+          padding-right: 2px;
+          gap: 12px;
+          -webkit-overflow-scrolling: touch;
+
+          .vue-pdf-embed {
+            min-height: 0;
+            width: 100%;
+            border-radius: 4px;
+            box-shadow: rgba(0, 0, 0, 0.12) 0px 4px 14px 0px, rgba(0, 0, 0, 0.06) 0px 0px 0px 1px;
+
+            canvas {
+              width: 100% !important;
+              height: auto !important;
+            }
+          }
+        }
+
+        .error-message {
+          gap: 12px;
+
+          .retry-btn {
+            width: 100%;
+            max-width: 180px;
+          }
         }
       }
     }

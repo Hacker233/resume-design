@@ -49,6 +49,41 @@
     </el-table-column>
   </el-table>
 
+  <!-- 移动端导出记录卡片 -->
+  <div class="export-record-mobile-list">
+    <div v-for="(row, index) in tableData" :key="index" class="export-record-card">
+      <div class="record-card-head">
+        <el-tag :type="row.type === 'pdf' ? 'primary' : 'success'">
+          {{ row.type === 'pdf' ? 'PDF' : '图片' }}
+        </el-tag>
+        <el-tag :type="row.isExpired ? 'danger' : 'success'">
+          {{ row.isExpired ? '已过期' : '未过期' }}
+        </el-tag>
+      </div>
+      <div class="record-card-row">
+        <span class="record-label">过期时间</span>
+        <span>{{ formatListDate(row.expiresAt) }}</span>
+      </div>
+      <div class="record-card-row">
+        <span class="record-label">创建日期</span>
+        <span>{{ formatListDate(row.createDate) }}</span>
+      </div>
+      <div class="record-card-action">
+        <el-button
+          v-if="!row.isExpired"
+          type="success"
+          size="small"
+          @click="downloadFile(row)"
+        >
+          <svg-icon icon-name="icon-xiazai-wenjianxiazai-01" size="14px" color="#fff"></svg-icon>
+          下载
+        </el-button>
+        <span v-else class="expired-text">已过期</span>
+      </div>
+    </div>
+    <div v-if="!tableData.length" class="record-empty">暂无导出记录</div>
+  </div>
+
   <!-- 分页组件 -->
   <Pagination
     :total="total"
@@ -140,5 +175,75 @@
   .expired-text {
     color: #909399;
     font-size: 12px;
+  }
+
+  .export-record-mobile-list {
+    display: none;
+  }
+
+  @media screen and (max-width: 768px) {
+    .el-alert {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+
+      .el-alert__content {
+        line-height: 1.6;
+      }
+    }
+
+    .template-list-table {
+      display: none;
+    }
+
+    .export-record-mobile-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+
+      .export-record-card {
+        padding: 12px;
+        border: 1px solid #ebeef5;
+        border-radius: 10px;
+        background: #fff;
+
+        .record-card-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 10px;
+        }
+
+        .record-card-row {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 4px 0;
+          font-size: 13px;
+          color: #303133;
+
+          .record-label {
+            color: #909399;
+            flex-shrink: 0;
+          }
+        }
+
+        .record-card-action {
+          display: flex;
+          justify-content: flex-end;
+          margin-top: 10px;
+          padding-top: 10px;
+          border-top: 1px solid #f5f7fa;
+        }
+      }
+
+      .record-empty {
+        padding: 32px 0;
+        text-align: center;
+        color: #909399;
+        font-size: 14px;
+      }
+    }
   }
 </style>

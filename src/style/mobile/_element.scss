@@ -1,0 +1,180 @@
+/*
+ * Element Plus 全局移动端覆写
+ * 只放全站通用的组件适配，业务样式不要放这里
+ */
+
+@media screen and (max-width: 768px) {
+  /* 触控目标：至少 40px 高度的可点击元素更易点按 */
+  .el-button {
+    min-height: 32px;
+  }
+
+  /* 圆形图标按钮保持正圆，避免 min-height 把按钮压成椭圆 */
+  .el-button.is-circle {
+    min-height: 0;
+    padding: 0;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+  }
+
+  /* Element Plus 全局移动端覆盖 */
+  .el-dialog {
+    width: 92vw !important;
+    max-width: 92vw !important;
+    margin: 12px auto !important;
+    border-radius: 16px !important;
+
+    .el-dialog__header {
+      padding: 16px 16px 8px !important;
+      font-size: 18px !important;
+    }
+
+    .el-dialog__body {
+      padding: 16px !important;
+    }
+
+    .el-dialog__footer {
+      padding: 12px 16px 16px !important;
+    }
+  }
+
+  .el-message-box {
+    width: 90vw !important;
+    max-width: 90vw !important;
+    padding: 16px !important;
+  }
+
+  .el-notification {
+    width: 92vw !important;
+    right: 4vw !important;
+  }
+
+  .el-drawer.rtl,
+  .el-drawer.ltr {
+    width: 92vw !important;
+  }
+
+  .el-drawer.btt,
+  .el-drawer.ttb {
+    max-height: 86vh;
+  }
+
+  .el-drawer__header {
+    margin-bottom: 0 !important;
+    padding: 16px !important;
+  }
+
+  .el-drawer__body {
+    padding: 16px !important;
+  }
+
+  .el-popover.el-popper,
+  .el-popper {
+    max-width: 92vw !important;
+  }
+
+  /* 日期选择面板在窄屏内完整显示，避免横向溢出 */
+  .el-picker__popper.el-popper {
+    max-width: calc(100vw - 12px) !important;
+  }
+
+  .el-picker-panel.el-date-picker {
+    width: min(322px, calc(100vw - 12px)) !important;
+  }
+
+  .el-picker-panel .el-picker-panel__content {
+    width: auto !important;
+    margin-left: 12px !important;
+    margin-right: 12px !important;
+  }
+
+  .el-picker-panel .el-month-table,
+  .el-picker-panel .el-year-table,
+  .el-picker-panel .el-date-table {
+    width: 100%;
+  }
+
+  .el-message {
+    min-width: 0 !important;
+    max-width: 92vw !important;
+    padding: 10px 14px !important;
+  }
+
+  .el-popper .el-dropdown-menu,
+  .el-dropdown-menu {
+    max-width: 92vw;
+  }
+
+  .el-table {
+    max-width: 100%;
+  }
+
+  .el-pagination {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    justify-content: center;
+  }
+
+  .el-input__inner,
+  .el-textarea__inner {
+    font-size: 16px !important; /* 避免 iOS Safari 输入框聚焦时自动放大 */
+  }
+
+  .el-select .el-input__inner,
+  .el-date-editor .el-input__inner {
+    font-size: 16px !important;
+  }
+
+  /* 客服悬浮入口低于移动端弹窗遮罩，避免遮挡弹窗操作 */
+  .customer-service {
+    z-index: 1500 !important;
+  }
+
+  /* 管理端日期范围选择器：单列展示起止月份，避免 646px 弹层溢出 */
+  .el-picker__popper.el-popper:has(.el-date-range-picker) {
+    max-width: calc(100vw - 12px) !important;
+  }
+
+  .el-picker-panel.el-date-range-picker {
+    width: calc(100vw - 12px) !important;
+    max-width: calc(100vw - 12px) !important;
+
+    .el-picker-panel__body {
+      width: 100% !important;
+      min-width: 0 !important;
+      margin-left: 0 !important;
+      flex-direction: column;
+      max-height: 58vh;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+
+    .el-picker-panel__sidebar {
+      display: none !important;
+    }
+
+    .el-picker-panel.has-sidebar .el-picker-panel__body,
+    &.has-sidebar .el-picker-panel__body {
+      margin-left: 0 !important;
+    }
+
+    .el-picker-panel__content.el-date-range-picker__content {
+      width: auto !important;
+      max-width: none !important;
+      flex: none !important;
+      margin: 0 !important;
+      padding: 10px 12px !important;
+      box-sizing: border-box;
+
+      &.is-left {
+        border-right: none;
+        border-bottom: 1px solid #ebeef5;
+      }
+    }
+
+    .el-date-table {
+      width: 100% !important;
+      table-layout: fixed;
+    }
+  }
+}

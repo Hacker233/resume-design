@@ -60,18 +60,17 @@ const writeDataToFile = (data: any) => {
 
 // generate-prerender-data.ts
 const generateFooterHtml = (vxquns = [], links = []) => {
-  // 关键 CSS - 添加作用域限定
+  // 关键 CSS：与 src/components/FooterCom/FooterCom.vue 保持同一套结构和移动端规则
   const criticalCSS = `
     <style>
-      .global-footer-box {
+      .global-footer {
         background-color: #2a2a2a;
         color: #e0e0e0;
         padding: 40px 0 10px 0;
         font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
-        width: 100%;
       }
-      
-      .recommend {
+
+      .global-footer .footer-content {
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
@@ -80,29 +79,23 @@ const generateFooterHtml = (vxquns = [], links = []) => {
         margin: 0 auto;
         padding: 0 15px 15px;
       }
-      
-      .contact-me {
+
+      .global-footer .footer-section {
         min-width: 150px;
         margin-bottom: 0;
         padding: 0 5px;
       }
-      
-      .about-me, .links {
-        min-width: 150px;
-        margin-bottom: 0;
-        padding: 0 5px;
-      }
-      
-      h4 {
+
+      .global-footer .footer-section .section-title {
         color: #ffffff;
         font-size: 16px;
         font-weight: 600;
-        margin-bottom: 10px;
+        margin: 0 0 10px;
         position: relative;
         padding-bottom: 5px;
       }
-      
-      h4::after {
+
+      .global-footer .footer-section .section-title::after {
         content: '';
         position: absolute;
         left: 0;
@@ -111,45 +104,103 @@ const generateFooterHtml = (vxquns = [], links = []) => {
         height: 2px;
         background: linear-gradient(90deg, #4caf50, #8bc34a);
       }
-      
-      .add-wechat {
-        text-align: center;
-        margin-right: 10px;
+
+      .global-footer .contact-section .qr-codes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        min-height: 120px;
       }
-      
-      .add-wechat img {
+
+      .global-footer .contact-section .qr-item {
+        text-align: center;
+        width: 100px;
+      }
+
+      .global-footer .contact-section .qr-image {
         width: 100px;
         height: 100px;
         border-radius: 5px;
         border: 1px solid rgba(255, 255, 255, 0.1);
+        background: linear-gradient(90deg, #3a3a3a 0%, #2e2e2e 50%, #3a3a3a 100%);
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
       }
-      
-      h5 {
-        margin-top: 5px;
+
+      .global-footer .contact-section .qr-title {
+        margin: 5px 0 0;
         font-size: 14px;
         color: #b0b0b0;
+      }
+
+      .global-footer .social-links,
+      .global-footer .product-links,
+      .global-footer .sitemap-links {
+        list-style: none;
+        padding: 0;
         margin: 0;
+      }
+
+      .global-footer .social-links li,
+      .global-footer .product-links li,
+      .global-footer .sitemap-links li {
         margin-bottom: 8px;
       }
-      
-      .links-box {
+
+      .global-footer .social-links a,
+      .global-footer .product-links a,
+      .global-footer .sitemap-link {
         display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
         align-items: center;
-      }
-      
-      .links-box p {
-        margin: 0;
-      }
-      
-      .links-box a {
-        color: #8d8d8d;
-        font-size: 13px;
+        color: #b0b0b0;
         text-decoration: none;
+        font-size: 14px;
       }
-      
-      .apply-links {
+
+      .global-footer .social-links i,
+      .global-footer .product-links i,
+      .global-footer .sitemap-link i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        margin-right: 6px;
+        font-style: normal;
+      }
+
+      .global-footer .icon-bilibili::before { content: '📺'; }
+      .global-footer .icon-juejin::before { content: '🔍'; }
+      .global-footer .icon-zhihu::before { content: '❓'; }
+      .global-footer .icon-product::before { content: '🔗'; }
+      .global-footer .icon-sitemap::before { content: '🗺️'; }
+
+      .global-footer .friend-links-section {
+        background-color: rgba(0, 0, 0, 0.1);
+        padding: 10px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .global-footer .friend-links-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 15px;
+      }
+
+      .global-footer .friend-links-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+
+      .global-footer .friend-links-title {
+        color: #b0b0b0;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .global-footer .apply-btn {
         background: rgba(76, 175, 80, 0.1);
         border: 1px solid rgba(76, 175, 80, 0.3);
         color: #4caf50;
@@ -157,53 +208,205 @@ const generateFooterHtml = (vxquns = [], links = []) => {
         border-radius: 14px;
         font-size: 12px;
         cursor: pointer;
-        display: inline-flex;
+        display: flex;
         align-items: center;
         gap: 4px;
       }
-      
-      .site-map {
-        color: #b0b0b0;
-        font-size: 14px;
+
+      .global-footer .apply-btn .icon-apply::before {
+        content: '+';
+        font-style: normal;
+      }
+
+      .global-footer .friend-links-list {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .global-footer .friend-link {
+        color: #8d8d8d;
+        font-size: 13px;
         text-decoration: none;
       }
-      
-      .line {
+
+      .global-footer .link-separator {
+        color: #555;
+        font-size: 11px;
+        user-select: none;
+      }
+
+      .global-footer .footer-bottom {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 10px 15px;
+        text-align: center;
+      }
+
+      .global-footer .footer-bottom .divider {
         height: 1px;
         background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
         margin-bottom: 10px;
-        max-width: 1200px;
-        margin: 0 auto;
       }
-      
-      .copyright-notice p, .icp-record-number a {
+
+      .global-footer .footer-bottom .copyright {
         color: #757575;
         font-size: 12px;
+        margin-bottom: 5px;
+      }
+
+      .global-footer .footer-bottom .icp a {
+        color: #757575;
+        font-size: 14px;
         text-decoration: none;
       }
-      
-      .copyright-notice, .icp-record-number {
-        text-align: center;
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0 15px;
-      }
-      
+
       @media (max-width: 900px) {
-        .contact-me, .about-me, .links {
-          flex: 0 0 calc(50% - 15px);
+        .global-footer {
+          padding: 32px 0 10px 0;
+        }
+
+        .global-footer .footer-content {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 22px 16px;
+          max-width: 760px;
+          padding: 0 16px 20px;
+        }
+
+        .global-footer .footer-section {
+          min-width: 0;
+          padding: 0;
+        }
+
+        .global-footer .contact-section {
+          grid-column: 1 / -1;
+        }
+
+        .global-footer .contact-section .qr-codes {
+          justify-content: center;
+          gap: 12px;
+          min-height: 0;
+        }
+
+        .global-footer .contact-section .qr-item {
+          flex-shrink: 0;
+        }
+
+        .global-footer .friend-links-section {
+          padding: 12px 0;
+        }
+
+        .global-footer .friend-links-container {
+          padding: 0 16px;
         }
       }
-      
+
       @media (max-width: 600px) {
-        .recommend {
-          flex-direction: column;
-          gap: 15px;
+        .global-footer {
+          padding: 24px 0 10px 0;
         }
-        
-        .contact-me, .about-me, .links {
-          flex: 0 0 100%;
-          min-width: 100%;
+
+        .global-footer .footer-content {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 18px 14px;
+          max-width: none;
+          padding: 0 16px 18px;
+        }
+
+        .global-footer .footer-section .section-title {
+          font-size: 15px;
+          margin-bottom: 10px;
+          padding-bottom: 6px;
+        }
+
+        .global-footer .contact-section .qr-codes {
+          gap: 10px;
+        }
+
+        .global-footer .contact-section .qr-item {
+          width: calc((100% - 30px) / 4);
+          max-width: 80px;
+          min-width: 0;
+        }
+
+        .global-footer .contact-section .qr-image {
+          width: 100%;
+          height: auto;
+          aspect-ratio: 1 / 1;
+        }
+
+        .global-footer .contact-section .qr-title {
+          margin-top: 6px;
+          font-size: 12px;
+          line-height: 1.3;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .global-footer .social-links li,
+        .global-footer .product-links li {
+          margin-bottom: 7px;
+        }
+
+        .global-footer .social-links a,
+        .global-footer .product-links a {
+          font-size: 13px;
+        }
+
+        .global-footer .sitemap-section {
+          grid-column: 1 / -1;
+        }
+
+        .global-footer .sitemap-links {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px 20px;
+        }
+
+        .global-footer .sitemap-links li {
+          margin-bottom: 0;
+        }
+
+        .global-footer .sitemap-link {
+          font-size: 13px;
+        }
+
+        .global-footer .friend-links-header {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          margin-bottom: 10px;
+        }
+
+        .global-footer .friend-links-list {
+          gap: 6px 10px;
+          line-height: 1.7;
+        }
+
+        .global-footer .friend-link {
+          font-size: 12px;
+        }
+
+        .global-footer .link-separator {
+          display: none;
+        }
+
+        .global-footer .footer-bottom {
+          padding: 10px 16px 0;
+        }
+
+        .global-footer .footer-bottom .copyright {
+          font-size: 11px;
+          line-height: 1.6;
+          margin-bottom: 4px;
+        }
+
+        .global-footer .footer-bottom .icp a {
+          font-size: 12px;
         }
       }
     </style>
@@ -211,64 +414,83 @@ const generateFooterHtml = (vxquns = [], links = []) => {
 
   const vxQunHtml = vxquns
     .map(
-      (item) => `
-      <div class="add-wechat">
-        <img src="${item.qr_code || item.qrcode || ''}" alt="${
+      (item: any) => `
+      <div class="qr-item">
+        <img class="qr-image" src="${item.qr_code || item.qrcode || ''}" alt="${
         item.name || ''
       } 二维码" title="扫描二维码添加 ${item.name || ''}" loading="lazy" />
-        <h5>${item.name || ''}</h5>
+        <p class="qr-title">${item.name || ''}</p>
       </div>
     `
     )
     .join('\n');
 
-  const linksHtml = links
-    .filter((item) => item.audit === 1)
+  const filteredLinks = links.filter((item: any) => item.audit === 1);
+  const linksHtml = filteredLinks
     .map(
-      (item) => `
-      <p><a href="${item.link || item.url || '#'}" target="_blank" rel="noopener noreferrer">${
+      (item: any, index: number) => `
+      <a class="friend-link" href="${item.link || item.url || '#'}" target="_blank" rel="noopener noreferrer">${
         item.name || ''
-      }</a></p>
+      }</a>${index < filteredLinks.length - 1 ? '<span class="link-separator">|</span>' : ''}
     `
     )
     .join('\n');
 
   return `
     ${criticalCSS}
-    <div class="global-footer-box" id="global-footer-box">
-      <div class="recommend">
-        <div class="contact-me" v-viewer>
-          <h4>联系我们</h4>
-          ${vxQunHtml}
+    <footer class="global-footer" id="global-footer-box">
+      <div class="footer-content">
+        <div class="footer-section contact-section">
+          <h3 class="section-title">联系我们</h3>
+          <div class="qr-codes">${vxQunHtml}</div>
         </div>
-        <div class="about-me">
-          <h4>社交平台</h4>
-          <h5><a href="https://space.bilibili.com/493520625" target="_blank" rel="noopener noreferrer">哔哩哔哩</a></h5>
-          <h5><a href="https://juejin.cn/user/3034307822112798" target="_blank" rel="noopener noreferrer">稀土掘金</a></h5>
-          <h5><a href="https://www.zhihu.com/people/luhongquan" target="_blank" rel="noopener noreferrer">个人知乎</a></h5>
+        <div class="footer-section social-section">
+          <h3 class="section-title">社交平台</h3>
+          <ul class="social-links">
+            <li><a href="https://space.bilibili.com/493520625" target="_blank" rel="noopener noreferrer"><i class="icon-bilibili"></i> 哔哩哔哩</a></li>
+            <li><a href="https://juejin.cn/user/3034307822112798" target="_blank" rel="noopener noreferrer"><i class="icon-juejin"></i> 稀土掘金</a></li>
+            <li><a href="https://www.zhihu.com/people/luhongquan" target="_blank" rel="noopener noreferrer"><i class="icon-zhihu"></i> 个人知乎</a></li>
+          </ul>
         </div>
-        <div class="links">
-          <div class="links-box">
-            <h4>友情链接</h4>
-            <button class="apply-links" onclick="applyLinks()">+ 申请友链</button>
+        <div class="footer-section product-section">
+          <h3 class="section-title">关联产品</h3>
+          <ul class="product-links">
+            <li><a href="https://nav.maobucv.com" target="_blank" rel="noopener noreferrer"><i class="icon-product"></i> 猫步导航</a></li>
+            <li><a href="https://tools.maobucv.com" target="_blank" rel="noopener noreferrer"><i class="icon-product"></i> 猫步工具箱</a></li>
+            <li><a href="https://joblife.cn" target="_blank" rel="noopener noreferrer"><i class="icon-product"></i> 薪导航</a></li>
+          </ul>
+        </div>
+        <div class="footer-section sitemap-section">
+          <h3 class="section-title">网站地图</h3>
+          <ul class="sitemap-links">
+            <li><a href="https://maobucv.com/sitemap.xml" class="sitemap-link"><i class="icon-sitemap"></i> 站点地图</a></li>
+            <li><a href="https://maobucv.com/sitemap.html" class="sitemap-link"><i class="icon-sitemap"></i> 全站导航</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="friend-links-section">
+        <div class="friend-links-container">
+          <div class="friend-links-header">
+            <span class="friend-links-title">友情链接</span>
+            <button class="apply-btn" onclick="window.location.href='/linksApply'">
+              <i class="icon-apply"></i> 申请友链
+            </button>
           </div>
-          <div class="links-box">
+          <div class="friend-links-list">
             ${linksHtml}
           </div>
         </div>
-        <div class="links">
-          <h4>网站地图</h4>
-          <a class="site-map" href="https://maobucv.com/sitemap.xml">🗺️ 站点地图</a>
+      </div>
+      <div class="footer-bottom">
+        <div class="divider"></div>
+        <div class="copyright">
+          <p>Copyright © ${new Date().getFullYear()} 猫步简历 All Rights Reserved.</p>
+        </div>
+        <div class="icp">
+          <a href="https://beian.miit.gov.cn" target="_blank" rel="noopener noreferrer">蜀ICP备2020034752号</a>
         </div>
       </div>
-      <div class="line"></div>
-      <div class="copyright-notice">
-        <p>Copyright © ${new Date().getFullYear()} 猫步简历 All Rights Reserved.</p>
-      </div>
-      <div class="icp-record-number">
-        <p><a href="https://beian.miit.gov.cn" target="_blank" rel="noopener noreferrer">蜀ICP备2020034752号</a></p>
-      </div>
-    </div>
+    </footer>
   `;
 };
 

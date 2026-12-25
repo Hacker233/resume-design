@@ -6,21 +6,31 @@
     class="add-any-module-drawer"
     modal-class="modal-add-any-module-drawer"
     direction="ltr"
-    title="拖拽以添加任意模块"
+    :title="isCompactLayout ? '点击模块添加到简历' : '拖拽以添加任意模块'"
+    append-to-body
     destroy-on-close
     @close="handleClose"
   >
-    <module-select v-if="drawer" :show-module-name="false" :show-title="false"></module-select>
+    <module-select
+      v-if="drawer"
+      :show-module-name="false"
+      :show-title="false"
+      click-to-add
+      @added="handleClose"
+    ></module-select>
   </el-drawer>
 </template>
 <script lang="ts" setup>
   import ModuleSelect from '@/views/createTemplate/designer/components/ModuleSelect.vue';
+  import { isCompactViewport } from '@/utils/responsive';
 
   const emit = defineEmits(['closeStyleDrawer']);
 
   defineProps<{
     drawer: boolean;
   }>();
+
+  const isCompactLayout = isCompactViewport();
 
   // 关闭弹窗
   const handleClose = () => {

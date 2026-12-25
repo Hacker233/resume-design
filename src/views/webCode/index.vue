@@ -211,4 +211,64 @@
       margin-top: -150px;
     }
   }
+
+  @media screen and (max-width: 1280px) {
+    .web-code-box {
+      .content-bottom-box {
+        width: 100%;
+        max-width: 1250px;
+        padding: 0 16px;
+        box-sizing: border-box;
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .web-code-box {
+      min-height: 300px;
+
+      .bgc-img {
+        height: 220px;
+      }
+
+      .content-bottom-box {
+        padding: 0 12px;
+
+        .title-box {
+          height: 220px;
+
+          h1 {
+            font-size: 28px;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            margin-top: 0;
+          }
+        }
+
+        .card-list-box {
+          margin: 24px 0 8px;
+
+          .card-box {
+            width: 100%;
+            margin-bottom: 16px;
+
+            :deep(.introduce-card-box) {
+              width: 100%;
+              height: auto;
+              min-height: 180px;
+              padding-bottom: 16px;
+            }
+          }
+        }
+
+        .back-sytstem-box {
+          margin: 32px 0 12px;
+        }
+      }
+
+      .product {
+        margin-top: 0;
+      }
+    }
+  }
 </style>

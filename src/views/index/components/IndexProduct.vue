@@ -273,5 +273,133 @@
         transform: translate(0px, 0px);
       }
     }
+
+    @media screen and (max-width: 1024px) {
+      height: auto;
+      min-height: auto;
+      max-height: none;
+      overflow: visible;
+      padding-top: 65px;
+      .content {
+        min-height: auto;
+        .left {
+          padding-left: 24px;
+          .content-box {
+            .dynamic-title {
+              font-size: 34px;
+              line-height: 1.35;
+            }
+            h2 {
+              font-size: 15px;
+              line-height: 1.8;
+            }
+            .see-more-box {
+              margin: 20px 0 30px;
+              :deep(.custom-btn) {
+                span {
+                  font-size: 16px;
+                  letter-spacing: 2px;
+                }
+              }
+            }
+            .card-box {
+              gap: 12px;
+              .card {
+                min-width: 0;
+                height: 140px;
+                padding-top: 10px;
+                border-radius: 14px;
+                img {
+                  width: 72px;
+                }
+                h3 {
+                  font-size: 14px;
+                }
+              }
+            }
+          }
+        }
+        .right {
+          img {
+            width: 96%;
+          }
+        }
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      padding-top: 56px;
+      background-position: center top;
+      .content {
+        flex-direction: column;
+        .left {
+          width: 100%;
+          padding: 0 16px;
+          box-sizing: border-box;
+          .content-box {
+            height: auto;
+            padding: 24px 0 8px;
+            .dynamic-title {
+              font-size: 26px;
+              letter-spacing: 0.5px;
+              margin-bottom: 12px;
+              text-align: left;
+            }
+            h2 {
+              font-size: 13px;
+              letter-spacing: 0.5px;
+              line-height: 1.8;
+              text-align: left;
+            }
+            .see-more-box {
+              width: 100%;
+              margin: 18px 0 20px;
+              gap: 10px;
+              :deep(.custom-btn) {
+                width: 100%;
+                min-width: 0;
+                height: 44px;
+                margin: 0;
+                padding: 8px 12px;
+                span {
+                  font-size: 15px;
+                  letter-spacing: 2px;
+                }
+              }
+            }
+            .card-box {
+              display: grid;
+              grid-template-columns: repeat(4, minmax(0, 1fr));
+              gap: 8px;
+              .card {
+                width: 100%;
+                height: 104px;
+                padding-top: 8px;
+                border-radius: 12px;
+                img {
+                  width: 48px;
+                }
+                h3 {
+                  font-size: 12px;
+                  letter-spacing: 0;
+                }
+              }
+            }
+          }
+        }
+        .right {
+          width: 100%;
+          padding: 4px 16px 28px;
+          box-sizing: border-box;
+          img {
+            width: 100%;
+            max-width: 460px;
+          }
+        }
+      }
+      .scroll-more-box {
+        display: none;
+      }
+    }
   }
 </style>

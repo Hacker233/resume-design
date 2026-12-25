@@ -296,49 +296,97 @@
     }
   }
 
-  @media (max-width: 1240px) {
+  @media screen and (max-width: 1240px) {
     .left-card {
       width: 100%;
       max-width: 400px;
     }
   }
 
-  @media (max-width: 768px) {
+  @media screen and (max-width: 768px) {
     .left-card {
       width: 100%;
       max-width: 100%;
+      min-height: 0;
+      border-radius: 12px;
+      box-sizing: border-box;
+
+      &:hover {
+        transform: none;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
 
       .user-info-section {
-        padding: 20px 15px;
+        padding: 14px 16px;
+        border-bottom: 1px solid #f0f0f0;
 
         .avatar-container {
-          .avatar-uploader {
-            margin-bottom: 15px;
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          text-align: left;
 
-            .avatar,
-            .default-avatar {
-              width: 70px;
-              height: 70px;
-              font-size: 24px;
-            }
+          .avatar-wrapper {
+            flex-shrink: 0;
+            margin-bottom: 0;
 
-            .camera-overlay {
-              width: 24px;
-              height: 24px;
+            .avatar-uploader {
+              height: 64px;
+              width: 64px;
+              margin-bottom: 0;
 
-              svg {
-                size: 14px;
+              :deep(.el-upload) {
+                height: 64px;
+                width: 64px;
+              }
+
+              .avatar,
+              .default-avatar {
+                width: 64px;
+                height: 64px;
+                font-size: 22px;
+              }
+
+              .camera-overlay {
+                width: 22px;
+                height: 22px;
+
+                svg {
+                  width: 12px;
+                  height: 12px;
+                }
               }
             }
           }
 
           .user-details {
+            flex: 1;
+            min-width: 0;
+            text-align: left;
+
             .user-name {
-              font-size: 16px;
+              font-size: 17px;
+              margin-bottom: 4px;
             }
 
             .user-surname {
               font-size: 13px;
+              margin-bottom: 6px;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+
+            .membership-status {
+              flex-direction: row;
+              align-items: center;
+              gap: 8px;
+              margin-top: 0;
+
+              .membership-level {
+                padding: 2px 10px;
+                margin: 0;
+              }
             }
           }
         }

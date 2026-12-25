@@ -7,7 +7,7 @@
       <!-- 简历标题 -->
       <div class="resume-title">
         <p v-show="!isShowIpt">
-          {{ HJNewJsonStore.config.title }}
+          <span class="resume-title-text">{{ HJNewJsonStore.config.title }}</span>
           <el-icon :size="20" color="#74a274" @click="changeTitle">
             <Edit />
           </el-icon>
@@ -117,7 +117,64 @@
         </div>
       </el-tooltip>
     </div>
+    <!-- 移动端精简工具栏 -->
+    <div class="mobile-nav-right">
+      <div class="mobile-nav-btn" @click="emit('openEditPanel')">
+        <svg-icon icon-name="icon-mobanguanli" color="#555" size="18px"></svg-icon>
+        <span>编辑</span>
+      </div>
+      <div class="mobile-nav-btn" @click="previewResume">
+        <svg-icon icon-name="icon-yulan1" color="#555" size="19px"></svg-icon>
+        <span>预览</span>
+      </div>
+      <el-dropdown trigger="click" @command="handleMobileCommand">
+        <div class="mobile-nav-btn">
+          <el-icon :size="19"><MoreFilled /></el-icon>
+          <span>更多</span>
+        </div>
+        <template #dropdown>
+          <el-dropdown-menu class="mobile-designer-more-menu">
+            <el-dropdown-item command="aiOptimize">AI简历诊断</el-dropdown-item>
+            <el-dropdown-item command="translate">AI翻译</el-dropdown-item>
+            <el-dropdown-item command="download">导出</el-dropdown-item>
+            <el-dropdown-item command="saveDraft">暂存</el-dropdown-item>
+            <el-dropdown-item command="history">历史版本</el-dropdown-item>
+            <el-dropdown-item command="reset" divided>重置所有设置</el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
+    </div>
   </nav>
+
+  <!-- 移动端历史版本抽屉 -->
+  <el-drawer
+    v-model="mobileHistoryVisible"
+    title="历史版本"
+    direction="rtl"
+    size="86%"
+    append-to-body
+    class="mobile-designer-history-drawer"
+  >
+    <div class="mobile-history-panel">
+      <div class="mobile-history-tip">
+        <span>仅存储最近7次修改</span>
+        <el-button type="danger" link size="small" @click="clearVersionHistory">
+          <el-icon><Delete /></el-icon>
+          <span>清空历史</span>
+        </el-button>
+      </div>
+      <div v-if="versions.length === 0" class="mobile-history-empty">暂无版本历史</div>
+      <div
+        v-for="version in versions"
+        :key="version.version"
+        class="mobile-history-item"
+        @click="handleMobileVersionSelect(version)"
+      >
+        <span class="version-number">版本 {{ version.version }}</span>
+        <span class="version-date">{{ formatDate(version.createDate) }}</span>
+      </div>
+    </div>
+  </el-drawer>
 
   <!-- 下载弹窗 -->
   <download-dialog
@@ -177,7 +234,7 @@
   import { ref, onMounted, watch, computed } from 'vue';
   import appStore from '@/store';
   import { ElMessageBox, ElNotification, ElMessage } from 'element-plus';
-  import { Delete } from '@element-plus/icons-vue';
+  import { Delete, MoreFilled } from '@element-plus/icons-vue';
   import 'element-plus/es/components/message-box/style/index';
   import { storeToRefs } from 'pinia';
   import DownloadDialog from './DownloadDialog.vue';
@@ -208,8 +265,39 @@
     'publishComment',
     'downloadMD',
     'downloadJson',
-    'previewResume'
+    'previewResume',
+    'openEditPanel'
   ]);
+
+  // 移动端“更多”菜单与历史版本抽屉
+  const mobileHistoryVisible = ref(false);
+  const handleMobileCommand = (command: string) => {
+    switch (command) {
+      case 'aiOptimize':
+        aiOptimize();
+        break;
+      case 'translate':
+        languageSelect();
+        break;
+      case 'download':
+        downloadResume();
+        break;
+      case 'saveDraft':
+        saveDraft();
+        break;
+      case 'history':
+        refreshVersionHistory();
+        mobileHistoryVisible.value = true;
+        break;
+      case 'reset':
+        reset();
+        break;
+    }
+  };
+  const handleMobileVersionSelect = (version: any) => {
+    mobileHistoryVisible.value = false;
+    handleVersionSelect(version);
+  };
   const route = useRoute();
   const id = route.params.id;
 
@@ -218,7 +306,8 @@
 
   // 获取版本历史
   const getVersionHistory = async () => {
-    if (!id) return;
+    const { token } = appStore.useTokenStore;
+    if (!id || !token) return;
     try {
       const data = await getVersionHistoryAsync({ templateId: id });
       if (data.data.status === 200) {
@@ -768,6 +857,9 @@
   });
 </script>
 <style lang="scss" scoped>
+  .mobile-nav-right {
+    display: none;
+  }
   .nav-box {
     height: 50px;
     width: 100%;
@@ -801,7 +893,15 @@
           display: flex;
           align-items: center;
           font-size: 16px;
+          min-width: 0;
+          .resume-title-text {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
           .el-icon {
+            flex-shrink: 0;
             margin-left: 5px;
             cursor: pointer;
             margin-top: 1px;
@@ -1066,5 +1166,130 @@
         padding: 16px 0;
       }
     }
+
+    @media screen and (max-width: 1024px) {
+      .design-nav-left {
+        flex: 1;
+        min-width: 0;
+        padding-left: 10px;
+
+        .return-icon {
+          margin-right: 2px;
+          flex-shrink: 0;
+        }
+
+        .resume-title {
+          flex: 1;
+          min-width: 0;
+
+          p {
+            font-size: 14px;
+            max-width: 100%;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+
+            .resume-title-text {
+              min-width: 0;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            }
+
+            .el-icon {
+              margin-left: 4px;
+            }
+          }
+
+          .el-input {
+            width: 130px;
+          }
+        }
+
+        .draft-tips-box {
+          display: none;
+        }
+      }
+
+      .nav-center {
+        display: none;
+      }
+
+      .nav-right {
+        display: none;
+      }
+
+      .mobile-nav-right {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-shrink: 0;
+        padding-right: 6px;
+
+        .mobile-nav-btn {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          width: 44px;
+          height: 46px;
+          color: #555;
+          font-size: 11px;
+          line-height: 1;
+          cursor: pointer;
+          user-select: none;
+
+          span {
+            margin-top: 4px;
+          }
+        }
+      }
+    }
+  }
+</style>
+<style lang="scss">
+  .mobile-designer-history-drawer {
+    .el-drawer__body {
+      padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .mobile-history-panel {
+      .mobile-history-tip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 10px;
+        font-size: 12px;
+        color: #909399;
+        border-bottom: 1px solid #f0f0f0;
+      }
+      .mobile-history-empty {
+        padding: 36px 0;
+        text-align: center;
+        font-size: 14px;
+        color: #909399;
+      }
+      .mobile-history-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 52px;
+        padding: 0 4px;
+        border-bottom: 1px solid #f5f5f5;
+        cursor: pointer;
+        .version-number {
+          font-size: 14px;
+          font-weight: 500;
+          color: #303133;
+        }
+        .version-date {
+          font-size: 12px;
+          color: #909399;
+        }
+      }
+    }
+  }
+  .mobile-designer-more-menu {
+    min-width: 150px;
   }
 </style>

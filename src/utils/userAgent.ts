@@ -21,13 +21,8 @@ const browser = {
   language: navigator.language.toLowerCase()
 };
 export const userAgent = () => {
-  if (browser.versions.mobile) {
-    ElNotification({
-      title: '提示',
-      message: '在电脑端访问将会获得更好的体验哦~',
-      type: 'warning'
-    });
-  } else if (browser.versions.trident || browser.versions.presto || browser.versions.gecko) {
+  // 移动端改由底部提示条展示（含关闭与冷却时间），不再每次加载弹出右上角通知
+  if (!browser.versions.mobile && (browser.versions.trident || browser.versions.presto || browser.versions.gecko)) {
     ElNotification({
       title: '提示',
       message: '建议使Chrome浏览器访问，以获得最佳体验！~',

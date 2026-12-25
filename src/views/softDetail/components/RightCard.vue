@@ -307,4 +307,10 @@
       }
     }
   }
-</style>
+
+  @media screen and (max-width: 768px) {
+    .right-card-box {
+      width: 100%;
+      min-height: 0;
+    }
+  }</style>

@@ -419,9 +419,21 @@
       background-size: cover;
     }
 
-    @media (max-width: 768px) {
+    @media screen and (max-width: 768px) {
       flex-direction: column;
+      height: auto;
       padding: 3rem 5%;
+
+      .right-img {
+        width: 100%;
+        max-width: 360px;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        background-size: contain;
+        background-position: center;
+        background-repeat: no-repeat;
+        margin: 0 auto;
+      }
     }
 
     .hero-content {
@@ -432,7 +444,7 @@
         margin-bottom: 1rem;
         color: #2c3e50;
 
-        @media (max-width: 480px) {
+        @media screen and (max-width: 480px) {
           font-size: 1.8rem;
         }
       }
@@ -448,7 +460,7 @@
         gap: 1rem;
         margin-bottom: 1.5rem;
 
-        @media (max-width: 480px) {
+        @media screen and (max-width: 480px) {
           flex-direction: column;
         }
       }
@@ -535,11 +547,11 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 2rem;
 
-      @media (max-width: 1024px) {
+      @media screen and (max-width: 1024px) {
         grid-template-columns: repeat(2, 1fr);
       }
 
-      @media (max-width: 480px) {
+      @media screen and (max-width: 480px) {
         grid-template-columns: 1fr;
       }
     }
@@ -649,7 +661,7 @@
     }
 
     // 响应式调整
-    @media (max-width: 768px) {
+    @media screen and (max-width: 768px) {
       padding: 40px 0;
 
       .section-title {
@@ -816,7 +828,7 @@
       gap: 3rem;
       align-items: center;
 
-      @media (max-width: 768px) {
+      @media screen and (max-width: 768px) {
         flex-direction: column;
       }
     }
@@ -888,7 +900,7 @@
       gap: 3rem;
       flex-wrap: wrap;
 
-      @media (max-width: 768px) {
+      @media screen and (max-width: 768px) {
         flex-direction: column;
         gap: 2rem;
       }
@@ -976,7 +988,7 @@
         color: transparent;
         font-weight: 700;
 
-        @media (max-width: 768px) {
+        @media screen and (max-width: 768px) {
           font-size: 2rem;
         }
       }
@@ -1030,7 +1042,7 @@
         position: relative;
         z-index: 1;
 
-        @media (max-width: 768px) {
+        @media screen and (max-width: 768px) {
           grid-template-columns: 1fr;
         }
       }
@@ -1041,7 +1053,7 @@
         flex-direction: column;
         justify-content: center;
 
-        @media (max-width: 768px) {
+        @media screen and (max-width: 768px) {
           padding: 2rem;
         }
 
@@ -1161,7 +1173,7 @@
         padding: 2rem;
         width: 100%;
 
-        @media (max-width: 768px) {
+        @media screen and (max-width: 768px) {
           display: none;
         }
 
@@ -1249,7 +1261,7 @@
         }
 
         // 响应式调整
-        @media (max-width: 768px) {
+        @media screen and (max-width: 768px) {
           .wechat-qrcode-img {
             max-width: 180px;
             border-width: 3px;

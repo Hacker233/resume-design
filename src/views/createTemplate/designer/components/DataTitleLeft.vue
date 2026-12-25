@@ -10,8 +10,8 @@
       v-show="showInput"
       ref="titleIpf"
       v-model="module.title"
+      class="title-edit-input"
       size="large"
-      style="width: 200px"
       @blur="blurTitle"
     ></el-input>
     <el-tooltip effect="light" content="编辑标题" placement="bottom">
@@ -114,10 +114,41 @@
         border-radius: 4px;
       }
     }
+    .title-edit-input {
+      width: 200px;
+    }
     .ai-icon-box {
       display: flex;
       align-items: center;
       margin-left: 6px;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .title-left {
+      flex: 1;
+      min-width: 0;
+
+      .title {
+        min-width: 0;
+        height: auto;
+        margin-right: 4px;
+        font-size: 15px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .title-edit-input {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+      }
+
+      .edit-icon,
+      .ai-icon-box {
+        flex-shrink: 0;
+      }
     }
   }
 </style>

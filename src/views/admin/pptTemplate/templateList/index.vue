@@ -6,7 +6,7 @@
     </div>
   </div>
   <!-- 表格列表 -->
-  <el-table class="template-list-table" :data="tableData" style="width: 100%" size="default" border>
+  <el-table class="template-list-table admin-desktop-table" :data="tableData" style="width: 100%" size="default" border>
     <el-table-column prop="name" label="模板名称" />
     <el-table-column prop="profile" label="模板简介" />
     <el-table-column prop="category" label="模板分类">
@@ -91,6 +91,68 @@
       </template>
     </el-table-column>
   </el-table>
+  <!-- 移动端卡片列表 -->
+  <div v-if="tableData.length" class="admin-mobile-cards">
+    <div v-for="item in tableData" :key="item._id" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.name || '未命名模板' }}</div>
+        <img v-if="item.previewUrl || item.cover" class="admin-card-cover" :src="item.previewUrl ? JSON.parse(item.previewUrl)?.[0]?.url : (item.cover ? JSON.parse(item.cover)?.[0]?.url : '')" alt="预览" />
+      </div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">模板分类</span>
+          <span class="admin-card-value">{{ categoryLabel(item.category || []) || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">模板简介</span>
+          <span class="admin-card-value">{{ item.profile || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">模板标签</span>
+          <span class="admin-card-value">{{ item.tags || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">点赞 / 浏览 / 收藏</span>
+          <span class="admin-card-value">{{ item.likes ?? 0 }} / {{ item.views ?? 0 }} / {{ item.collections ?? 0 }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">模板效果</span>
+          <span class="admin-card-value">{{ item.effect || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">比例 / 页数</span>
+          <span class="admin-card-value">{{ item.proportion || '-' }} / {{ item.pages || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">创建日期</span>
+          <span class="admin-card-value">{{ item.createDate ? formatListDate(item.createDate) : '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">更新日期</span>
+          <span class="admin-card-value">{{ item.updateDate ? formatListDate(item.updateDate) : '-' }}</span>
+        </div>
+        <div v-if="item.fileUrl" class="admin-card-row">
+          <span class="admin-card-label">文件地址</span>
+          <span class="admin-card-value admin-file-links">
+            <a
+              v-for="(file, fileIndex) in (item.fileUrl ? JSON.parse(item.fileUrl) : [])"
+              :key="fileIndex"
+              href="javascript: void(0)"
+              class="admin-file-link"
+              @click="downloadFile(file.url)"
+              >{{ file.url }}</a
+            >
+          </span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link size="small" @click="edit(item)">编辑</el-button>
+        <el-button link type="primary" size="small" @click="deleteTemplate(item)">删除</el-button>
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无 PPT 模板</div>
+
   <!-- 分页组件 -->
   <Pagination
     :total="total"

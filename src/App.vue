@@ -11,10 +11,12 @@
     ></nav-bar>
     <router-view v-show="!isLoading" v-slot="{}" :key="refreshUuid"></router-view>
     <loading-com-vue v-show="isLoading"></loading-com-vue>
+    <mobile-desktop-tip></mobile-desktop-tip>
   </el-config-provider>
 </template>
 <script lang="ts" setup>
-  import LoadingComVue from '@/components/Loading/LoadingCom.vue'; // 全局等待层
+  import LoadingComVue from '@/components/Loading/LoadingCom.vue';
+  import MobileDesktopTip from '@/components/MobileDesktopTip/MobileDesktopTip.vue'; // 全局等待层
 
   import appStore from './store';
   import { storeToRefs } from 'pinia';

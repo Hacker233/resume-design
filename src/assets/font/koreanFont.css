@@ -1,0 +1,16 @@
+/* 韩文字体兜底：随前端静态资源发布，避免服务端无韩文字体时导出 PDF 出现方框/缺字 */
+@font-face {
+  font-family: 'Noto Sans KR';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('./NotoSansKR-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans KR';
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url('./NotoSansKR-Bold.woff2') format('woff2');
+}

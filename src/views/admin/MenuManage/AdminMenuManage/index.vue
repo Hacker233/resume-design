@@ -6,6 +6,7 @@
       <el-button type="primary" size="default" @click="openAddDialog"> 新增菜单 </el-button>
     </div>
     <!-- 表格列表 -->
+    <div class="admin-menu-table-wrap">
     <el-table
       class="article-list-table"
       :data="tableData"
@@ -71,6 +72,7 @@
         </template>
       </el-table-column>
     </el-table>
+    </div>
   </div>
 
   <!-- 新增或者编辑弹窗 -->

@@ -201,4 +201,41 @@
       }
     }
   }
+
+  @media screen and (max-width: 768px) {
+    .editor-box {
+      :deep(.w-e-toolbar) {
+        padding: 2px 4px;
+
+        .w-e-bar-item {
+          height: 30px;
+          padding: 1px 2px;
+
+          button {
+            width: 26px;
+            min-width: 26px;
+            height: 28px;
+            padding: 0 4px;
+          }
+
+          button.select-button {
+            width: auto !important;
+            min-width: 46px;
+            max-width: 58px;
+            padding: 0 4px;
+            font-size: 11px;
+            gap: 2px;
+            overflow: hidden;
+            white-space: nowrap;
+
+            svg {
+              width: 9px;
+              height: 9px;
+              flex-shrink: 0;
+            }
+          }
+        }
+      }
+    }
+  }
 </style>

@@ -160,4 +160,16 @@
       }
     }
   }
-</style>
+
+  @media screen and (max-width: 768px) {
+    .content-left-box {
+      width: 100%;
+      min-height: 0;
+
+      .preview-img-box .img-list img {
+        width: calc(50% - 16px);
+        margin: 8px;
+        box-sizing: border-box;
+      }
+    }
+  }</style>

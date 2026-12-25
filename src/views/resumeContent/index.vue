@@ -434,5 +434,202 @@
         }
       }
     }
+
+    @media screen and (max-width: 1024px) {
+      width: 100%;
+      max-width: 1240px;
+      padding: 24px 16px 36px;
+      box-sizing: border-box;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+
+      .left-resume-preview {
+        zoom: 0.82;
+        flex-shrink: 0;
+      }
+
+      .right-box {
+        width: 100%;
+        max-width: 820px;
+        min-height: 0;
+        padding: 16px;
+        flex-shrink: 0;
+        .right-box-tox {
+          padding-bottom: 20px;
+          .right-title {
+            height: auto;
+            min-height: 44px;
+            padding-bottom: 12px;
+            padding-right: 70px;
+            h1 {
+              font-size: 17px;
+              line-height: 1.4;
+            }
+            .right-tag-img {
+              width: 62px;
+              right: -4px;
+              top: -6px;
+            }
+            .tag-tips {
+              right: -2px;
+              top: 10px;
+              font-size: 9px;
+            }
+            &::after {
+              right: 54px;
+            }
+            &::before {
+              top: 48px;
+            }
+          }
+          .template-tags {
+            margin: 14px 0;
+            gap: 8px 0;
+            .el-tag {
+              margin-right: 8px;
+            }
+          }
+          .use-template-box {
+            gap: 10px;
+            .use-template-btn {
+              height: 46px;
+              margin-top: 12px;
+              font-size: 15px;
+              letter-spacing: 1px;
+
+              & + .use-template-btn {
+                margin-left: 0;
+              }
+            }
+          }
+          .template-tips {
+            margin-top: 18px;
+            line-height: 1.8;
+          }
+        }
+        .right-box-bottom {
+          padding: 12px 0 4px;
+          .template-list-box {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            padding: 15px 0 0;
+
+            .template-card {
+              width: 100%;
+              height: auto;
+              aspect-ratio: 3 / 4;
+              margin-bottom: 0;
+
+              img {
+                display: block;
+                object-fit: cover;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      padding: 14px 12px 28px;
+      gap: 14px;
+      .left-resume-preview {
+        zoom: 0.8;
+      }
+      .right-box {
+        padding: 12px;
+        .right-box-tox {
+          .right-title {
+            padding-right: 58px;
+            .right-tag-img {
+              width: 54px;
+              right: -4px;
+              top: -6px;
+            }
+            .tag-tips {
+              right: -2px;
+              top: 8px;
+              font-size: 8px;
+            }
+            &::after {
+              right: 46px;
+            }
+            &::before {
+              top: 44px;
+            }
+          }
+          .use-views {
+            margin: 10px 0;
+            font-size: 13px;
+          }
+          .use-template-box {
+            flex-direction: column;
+            gap: 0;
+            .use-template-btn {
+              height: 44px;
+              margin-top: 10px;
+              font-size: 15px;
+            }
+          }
+          .template-tips {
+            margin-top: 14px;
+            line-height: 1.7;
+            .tips-content span {
+              display: inline-block;
+              margin: 2px 4px;
+            }
+          }
+        }
+        .right-box-bottom {
+          .template-list-box {
+            .template-card {
+              width: 100%;
+              height: auto;
+              aspect-ratio: 3 / 4;
+            }
+          }
+        }
+      }
+    }
+
+    @media screen and (max-width: 680px) {
+      .left-resume-preview {
+        zoom: 0.68;
+      }
+    }
+
+    @media screen and (max-width: 600px) {
+      .right-box .right-box-bottom .template-list-box {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+    @media screen and (max-width: 560px) {
+      .left-resume-preview {
+        zoom: 0.55;
+      }
+    }
+    @media screen and (max-width: 460px) {
+      .left-resume-preview {
+        zoom: 0.46;
+      }
+    }
+    @media screen and (max-width: 420px) {
+      .left-resume-preview {
+        zoom: 0.42;
+      }
+    }
+    @media screen and (max-width: 360px) {
+      .left-resume-preview {
+        zoom: 0.39;
+      }
+    }
+    @media screen and (max-width: 340px) {
+      .left-resume-preview {
+        zoom: 0.34;
+      }
+    }
   }
 </style>

@@ -98,9 +98,17 @@
     width: 100%;
     padding-bottom: 30px;
     .content-box {
-      width: 1300px;
+      width: 100%;
+      max-width: 1300px;
       margin: 0 auto;
-      padding-bottom: 30px;
+      padding: 0 16px 30px;
+      box-sizing: border-box;
+    }
+
+    @media screen and (max-width: 768px) {
+      .content-box {
+        padding: 0 12px 20px;
+      }
     }
   }
 </style>

@@ -7,7 +7,7 @@
   </div>
 
   <!-- 表格列表 -->
-  <el-table class="link-list-table" :data="qunList" style="width: 100%" size="default" border>
+  <el-table class="link-list-table admin-desktop-table" :data="qunList" style="width: 100%" size="default" border>
     <el-table-column prop="apply_email" label="申请人邮箱">
       <template #default="scope">
         <span>{{ scope.row.apply_email || '-' }}</span>
@@ -50,6 +50,58 @@
       </template>
     </el-table-column>
   </el-table>
+
+  <!-- 移动端卡片列表 -->
+  <div v-if="qunList.length" class="admin-mobile-cards">
+    <div v-for="item in qunList" :key="item._id" class="admin-mobile-card">
+      <div class="admin-card-head">
+        <div class="admin-card-title">{{ item.name || '友情链接' }}</div>
+        <el-tag v-if="item.audit == 2" type="error" size="small">拒绝</el-tag>
+        <el-tag v-else-if="item.audit == 0" type="info" size="small">待审核</el-tag>
+        <el-tag v-else type="success" size="small">审核通过</el-tag>
+      </div>
+      <div class="admin-card-info">
+        <div class="admin-card-row">
+          <span class="admin-card-label">申请人邮箱</span>
+          <span class="admin-card-value">{{ item.apply_email || '-' }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">链接</span>
+          <span class="admin-card-value">
+            <a
+              v-if="item.link"
+              class="admin-file-link"
+              :href="item.link"
+              target="_blank"
+              rel="noopener noreferrer"
+              >{{ item.link }}</a
+            >
+            <span v-else>-</span>
+          </span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">创建日期</span>
+          <span class="admin-card-value">{{
+            item.createDate ? formatListDate(item.createDate) : '-'
+          }}</span>
+        </div>
+        <div class="admin-card-row">
+          <span class="admin-card-label">更新日期</span>
+          <span class="admin-card-value">{{
+            item.updateDate ? formatListDate(item.updateDate) : '-'
+          }}</span>
+        </div>
+      </div>
+      <div class="admin-card-actions">
+        <el-button link size="small" @click="edit(item)">编辑</el-button>
+        <el-button link type="primary" size="small" @click="deleteLink(item)"
+          >删除</el-button
+        >
+      </div>
+    </div>
+  </div>
+  <div v-else class="admin-empty admin-mobile-cards">暂无友情链接</div>
+
   <!-- 新增和编辑友链弹窗 -->
   <link-dialog
     :dialog-pay-visible="dialogPayVisible"

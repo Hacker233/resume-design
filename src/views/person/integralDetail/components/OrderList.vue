@@ -86,11 +86,25 @@
 </script>
 <style lang="scss" scoped>
   .order-list-table-box {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+
     .page-box {
       display: flex;
       justify-content: flex-end;
       height: 70px;
       align-items: center;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .order-list-table-box {
+      .page-box {
+        height: auto;
+        padding: 12px 0;
+        justify-content: center;
+      }
     }
   }
 </style>

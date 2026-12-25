@@ -13,6 +13,7 @@ import 'colorpicker-v3/style.css';
 // 字体文件
 import '@/assets/font/font.css';
 import '@/assets/font/designerFont.css';
+import '@/assets/font/koreanFont.css';
 
 // 滚动条
 import CScrollbar from 'c-scrollbar';
@@ -36,6 +37,7 @@ import UndrawUi from './components/packages/index';
 import { userAgent } from '@/utils/userAgent';
 
 import '@/style/article/github-markdown-light.css';
+import '@/style/mobile.scss';
 
 import contextmenu from 'v-contextmenu';
 import 'v-contextmenu/dist/themes/default.css';

@@ -1,7 +1,7 @@
 {
   "name": "maobucv",
   "private": true,
-  "version": "2.6.5",
+  "version": "2.6.6",
   "description": "猫步简历前端：基于 Vue 3 + TypeScript + Vite + Element Plus + Pinia 的在线简历制作平台",
   "scripts": {
     "deploy": "node deploy/cli.js",
