@@ -7,13 +7,29 @@ import axios from 'axios'; // 需要安装 axios，或者改成你用的请求�
 // 兼容 ESModule 的 __dirname 获取
 const __dirname = path.resolve(); // ✅ 直接使用 Node.js 的 __dirname
 
-const API_BASE = 'https://maobucv.com'; // 请替换成你的接口基础URL
+const API_BASE = process.env.PRERENDER_API_BASE || 'https://maobucv.com';
+const REQUEST_TIMEOUT = Number(process.env.PRERENDER_API_TIMEOUT) || 15000;
+
+async function getWithRetry(url: string, params: Record<string, any>, retries = 3) {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const res = await axios.get(url, { params, timeout: REQUEST_TIMEOUT });
+      return res.data;
+    } catch (error) {
+      lastError = error;
+      if (attempt < retries) {
+        await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+      }
+    }
+  }
+  throw lastError;
+}
 
 // 请求获取无需权限微信群列表
 async function getVXQunListUnauthAsync(params = { page: 1, limit: 100 }) {
   try {
-    const res = await axios.get(`${API_BASE}/huajian/common/getVXQunListUnauth`, { params });
-    return res.data;
+    return await getWithRetry(`${API_BASE}/huajian/common/getVXQunListUnauth`, params);
   } catch (error) {
     console.error('请求微信群列表失败:', error);
     return { data: [] };
@@ -23,8 +39,7 @@ async function getVXQunListUnauthAsync(params = { page: 1, limit: 100 }) {
 // 请求获取友链列表
 async function getLinksListAsync(params = { page: 1, limit: 100 }) {
   try {
-    const res = await axios.get(`${API_BASE}/huajian/common/getLinksList`, { params });
-    return res.data;
+    return await getWithRetry(`${API_BASE}/huajian/common/getLinksList`, params);
   } catch (error) {
     console.error('请求友链列表失败:', error);
     return { data: { list: [] } };
@@ -248,7 +263,7 @@ const generateFooterHtml = (vxquns = [], links = []) => {
       </div>
       <div class="line"></div>
       <div class="copyright-notice">
-        <p>Copyright © 2026 猫步简历 All Rights Reserved.</p>
+        <p>Copyright © ${new Date().getFullYear()} 猫步简历 All Rights Reserved.</p>
       </div>
       <div class="icp-record-number">
         <p><a href="https://beian.miit.gov.cn" target="_blank" rel="noopener noreferrer">蜀ICP备2020034752号</a></p>

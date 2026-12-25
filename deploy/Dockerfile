@@ -27,14 +27,22 @@ RUN apk add --no-cache \
 
 COPY package.json pnpm-lock.yaml .npmrc ./
 # 跳过 postinstall（husky / puppeteer 浏览器下载），构建阶段使用系统 Chromium
-RUN pnpm install --frozen-lockfile --ignore-scripts
+# 使用 BuildKit 缓存挂载复用 pnpm store，减少 lockfile 变化后的依赖重装时间
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile --ignore-scripts
 
 COPY . .
 
 # 默认生产构建：build:ssr（生成模板数据 + 预渲染模板页和 sitemap）
 # 可通过 --build-arg BUILD_MODE=spa 改为纯 SPA 构建
 ARG BUILD_MODE=ssr
-RUN if [ "$BUILD_MODE" = "spa" ]; then pnpm run build:spa; else pnpm run build:ssr; fi
+ARG PRERENDER_CONCURRENCY=4
+ARG PRERENDER_API_BASE=
+RUN if [ "$BUILD_MODE" = "spa" ]; then pnpm run build:spa; else \
+      PRERENDER_CONCURRENCY="$PRERENDER_CONCURRENCY" \
+      PRERENDER_API_BASE="$PRERENDER_API_BASE" \
+      pnpm run build:ssr; \
+    fi
 
 # 运行阶段：Nginx 静态站点
 # 固定使用 Debian 版 nginx 1.31.11：nginx:alpine 在 nginx 1.31.3+ 于部分 Docker 环境存在

@@ -1,25 +1,25 @@
 @font-face {
   font-family: '方正仿宋';
-  src: url('./方正仿宋.ttf');
+  src: url('./方正仿宋.woff2') format('woff2');
 }
 @font-face {
   font-family: '方正书宋简体';
-  src: url('./方正书宋简体.ttf');
+  src: url('./方正书宋简体.woff2') format('woff2');
 }
 @font-face {
   font-family: '手书体';
-  src: url('./手书体.ttf');
+  src: url('./手书体.woff2') format('woff2');
 }
 @font-face {
-  src: url('./微软雅黑.ttf');
+  src: url('./微软雅黑.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
 }
 @font-face {
   font-family: '站酷酷黑';
-  src: url('./站酷酷黑.ttf');
+  src: url('./站酷酷黑.woff2') format('woff2');
 }
 @font-face {
   font-family: '站酷快乐体';
-  src: url('./站酷快乐体.ttf');
+  src: url('./站酷快乐体.woff2') format('woff2');
 }

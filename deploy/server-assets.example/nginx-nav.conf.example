@@ -13,6 +13,9 @@ http {
 
     client_max_body_size 50M;
     sendfile on;
+    tcp_nopush on;
+    keepalive_timeout 65;
+    server_tokens off;
 
     gzip on;
     gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
@@ -37,6 +40,26 @@ http {
         root /usr/share/nginx/html;
         index index.html;
         try_files $uri $uri/ /index.html;
+
+        # 首页 HTML 协商缓存，保证发布后立即生效
+        location = /index.html {
+            add_header Cache-Control "no-cache";
+        }
+
+        # 带 hash 的构建产物长期强缓存（只缓存确定带 hash 的子目录）
+        location ~ ^/static/(js|fonts|images|static)/ {
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+            access_log off;
+            try_files $uri =404;
+        }
+
+        # 模板页可短缓存 + 协商缓存
+        location ~ ^/template/template-\d+\.html$ {
+            types { }
+            default_type text/html;
+            add_header Cache-Control "public, max-age=300, stale-while-revalidate=60";
+        }
 
         # 后端 API（地址改成你的后端服务器；如果后端也在同一台服务器可用 127.0.0.1 或 host 网桥 IP）
         location /huajian {

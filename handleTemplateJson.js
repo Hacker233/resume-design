@@ -123,7 +123,21 @@ fs.writeFileSync(
 
 // 生成sitemap.xml
 const sitemapPath = path.join(__dirname, 'public', 'sitemap.xml');
-const today = new Date().toISOString().split('T')[0]; // 获取当前日期，格式为YYYY-MM-DD
+
+// lastmod 使用数据中的最新更新时间，避免每次构建都因为“今天”变化产生无意义的 diff
+const readDateMs = (value) => {
+  if (!value) return 0;
+  const raw = typeof value === 'object' ? (value.$date ?? value.date ?? value) : value;
+  const ms = new Date(raw).getTime();
+  return Number.isFinite(ms) ? ms : 0;
+};
+const dataLastModifiedMs = Math.max(
+  ...[...originalData, ...wordsData, ...pptData].map((item) =>
+    Math.max(readDateMs(item.updateDate), readDateMs(item.createDate))
+  ),
+  0
+);
+const today = new Date(dataLastModifiedMs || Date.now()).toISOString().split('T')[0];
 
 // 额外的静态页面链接
 const additionalPages = [

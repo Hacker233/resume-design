@@ -3,7 +3,6 @@ import type { UserConfig } from 'vite';
 import { createVitePlugins } from './build/vite/plugin';
 import { wrapperEnv } from './build/utils';
 import autoprefixer from 'autoprefixer';
-import compression from 'vite-plugin-compression';
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
 import path from 'path';
 import chrome from 'puppeteer';
@@ -13,15 +12,16 @@ import templates from './public/static/templates.json';
 
 const fs = require('fs');
 
-const isProduction = process.env.VITE_ENV === 'production';
-const isDev = !isProduction;
-
 export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserConfig> => {
   const root = process.cwd();
   const isBuild = command === 'build';
   const env = loadEnv(mode, root);
   const viteEnv = wrapperEnv(env);
   const { VITE_OUTPUT_DIR } = viteEnv;
+  // 必须在读取 .env 之后再判断环境，否则顶层 process.env 里还没有 VITE_ENV，
+  // 会导致生产构建误开 sourcemap 并退回 esbuild 压缩。
+  const isProduction = viteEnv.VITE_ENV === 'production';
+  const isDev = !isProduction;
 
   console.log('Building in:', isBuild ? 'production' : 'development');
   console.log('Environment variables:', viteEnv);
@@ -72,7 +72,6 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
         compress: {
           drop_console: true,
           drop_debugger: true,
-          pure_funcs: ['console.*'],
           passes: 3,
           dead_code: true,
           unused: true
@@ -125,7 +124,6 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
           lossless: false
         }
       }),
-      compression(),
       {
         name: 'puppeteer-prerender',
         closeBundle: async () => {
@@ -145,17 +143,23 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
             res.sendFile(path.join(staticDir, 'index.html'));
           });
 
-          const server = app.listen(5137, '0.0.0.0', () => {
-            console.log('Prerender server running at http://localhost:5137');
+          // 注意：后端 CORS 白名单只允许 http://localhost:5137，因此这里必须保持该 origin，
+          // 否则预渲染页面的接口请求会被浏览器拦截，导致模板内容为空、首页友链缺失。
+          const port = Number(process.env.PRERENDER_PORT) || 5137;
+          const server = await new Promise<import('http').Server>((resolve, reject) => {
+            const s = app.listen(port, '0.0.0.0', () => resolve(s));
+            s.on('error', reject);
           });
+          const baseUrl = `http://localhost:${port}`;
+          console.log(`Prerender server running at ${baseUrl}`);
 
-          console.log('Starting Puppeteer prerender for templates...');
-          const browser = await chrome.launch({
-            headless: true,
-            args: ['--no-sandbox', '--disable-setuid-sandbox']
-          });
-
+          let browser: Awaited<ReturnType<typeof chrome.launch>> | undefined;
           try {
+            console.log('Starting Puppeteer prerender for templates...');
+            browser = await chrome.launch({
+              headless: true,
+              args: ['--no-sandbox', '--disable-setuid-sandbox']
+            });
             const outputPath = path.resolve(__dirname, VITE_OUTPUT_DIR);
             const templateDir = path.join(outputPath, 'template');
 
@@ -165,7 +169,7 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
 
             // ============= 新增的sitemap预渲染部分 =============
             console.log('Prerendering sitemap page...');
-            const sitemapPage = await browser.newPage();
+            const sitemapPage = await browser!.newPage();
 
             // 设置拦截规则（与现有逻辑一致）
             await sitemapPage.setRequestInterception(true);
@@ -188,11 +192,21 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
             });
 
             try {
-              // 访问sitemap路由
-              await sitemapPage.goto('http://localhost:5137/sitemap', {
-                waitUntil: 'networkidle0',
+              // 访问sitemap路由（等待关键内容渲染完成即可，不再等待所有图片/字体请求）
+              await sitemapPage.goto(`${baseUrl}/sitemap`, {
+                waitUntil: 'domcontentloaded',
                 timeout: 60000
               });
+              await sitemapPage
+                .waitForFunction(() => document.querySelectorAll('.friend-link').length > 0, {
+                  timeout: 30000,
+                  // 默认的 raf 轮询在后台标签页会被浏览器节流/暂停，并发预渲染时必须用定时轮询
+                  polling: 500
+                })
+                .catch(() => console.warn('Sitemap friend links not detected before timeout'));
+              await sitemapPage
+                .waitForNetworkIdle({ idleTime: 300, timeout: 10000 })
+                .catch(() => {});
 
               // 获取处理后的HTML（移除预渲染期间产生的临时消息提示）
               const sitemapHtml = await sitemapPage.evaluate(() => {
@@ -218,11 +232,15 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
             }
             // ============= 新增部分结束 =============
 
-            // 在线制作模版预渲染
+            // 在线制作模版预渲染（并发渲染，缩短构建时间）
             const idList = templates;
-            console.log('idList', idList);
+            const concurrency = Math.max(
+              1,
+              Math.min(4, Number(process.env.PRERENDER_CONCURRENCY) || 4, idList.length || 1)
+            );
+            console.log(`Prerendering ${idList.length} templates with concurrency ${concurrency}...`);
 
-            for (let i = 0; i < idList.length; i++) {
+            const prerenderTemplate = async (i: number) => {
               const id = idList[i].id;
               const pageName = idList[i].page;
               const templateTitle = idList[i].title;
@@ -231,129 +249,181 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
               const templateData = idList[i];
               const seoInfo: any = templateData.seo || {};
 
-              const page = await browser.newPage();
-
-              // 设置拦截规则
-              await page.setRequestInterception(true);
-              page.on('request', (request) => {
-                if (request.url().includes('iconfont.js')) {
-                  request.abort();
-                } else {
-                  request.continue();
-                }
-              });
-
               console.log(`Prerendering template for id: ${id}`);
 
-              // 设置视口为常见的桌面端尺寸（推荐）
-              await page.setViewport({
-                width: 1920,
-                height: 1080,
-                deviceScaleFactor: 1,
-                isMobile: false,
-                hasTouch: false,
-                isLandscape: false
-              });
+              // 预渲染依赖外部接口，偶发网络波动/限流时自动重试，重试仍失败则让构建失败
+              const maxAttempts = 4;
+              let lastError: unknown;
+              for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+                const page = await browser!.newPage();
+                try {
+                  // 设置拦截规则
+                  await page.setRequestInterception(true);
+                  page.on('request', (request) => {
+                    if (request.url().includes('iconfont.js')) {
+                      request.abort();
+                    } else {
+                      request.continue();
+                    }
+                  });
 
-              try {
-                // 方法1：直接访问动态路由
-                await page.goto(`http://localhost:5137/resumedetail/${id}`, {
-                  waitUntil: 'networkidle0',
-                  timeout: 60000
-                });
+                  // 设置视口为常见的桌面端尺寸（推荐）
+                  await page.setViewport({
+                    width: 1920,
+                    height: 1080,
+                    deviceScaleFactor: 1,
+                    isMobile: false,
+                    hasTouch: false,
+                    isLandscape: false
+                  });
 
-                // 获取处理后的HTML（移除预渲染期间产生的临时消息提示）
-                const html = await page.evaluate(() => {
-                  document.querySelectorAll('.el-message').forEach((el) => el.remove());
-                  return document.documentElement.outerHTML;
-                });
-
-                // 插入 native-events.js 脚本
-                const injectedScriptTag = '<script src="/static/native-events.js"></script>';
-
-                // SEO优化 - 使用预生成的SEO信息
-                const title = `${templateTitle} - 专业简历设计 - 猫步简历`;
-                const description = seoInfo.description || `${templateTitle} - 猫步简历提供的专业简历模板，助力您的求职之路`;
-                const keywords = seoInfo.keywords || `${templateTitle},简历模板,专业简历,求职简历,猫步简历`;
-                const canonicalUrl = seoInfo.canonicalUrl || `https://maobucv.com/template/${id}`;
-                const imageUrl = seoInfo.imageUrl || 'https://maobucv.com/static/images/logo-maobu-Cs7LMwDk.png';
-
-                // 结构化数据
-                const schemaData = {
-                  "@context": "https://schema.org",
-                  "@type": "WebPage",
-                  "name": title,
-                  "description": description,
-                  "mainEntityOfPage": {
-                    "@type": "WebPage",
-                    "@id": canonicalUrl
-                  },
-                  "breadcrumb": {
-                    "@type": "BreadcrumbList",
-                    "itemListElement": [
-                      {
-                        "@type": "ListItem",
-                        "position": 1,
-                        "name": "首页",
-                        "item": "https://maobucv.com/"
-                      },
-                      {
-                        "@type": "ListItem",
-                        "position": 2,
-                        "name": "简历模板",
-                        "item": "https://maobucv.com/resume"
-                      },
-                      {
-                        "@type": "ListItem",
-                        "position": 3,
-                        "name": templateTitle
-                      }
-                    ]
+                  // 方法1：直接访问动态路由
+                  await page.goto(`${baseUrl}/resumedetail/${id}`, {
+                    waitUntil: 'domcontentloaded',
+                    timeout: 60000
+                  });
+                  // 等待简历数据与友链真正渲染完成，比 networkidle0 更快也更准确
+                  const readyHandle = await page.waitForFunction(
+                    () => {
+                      if (document.querySelector('.el-message--error')) return 'error';
+                      const content = document.querySelector('[data-template-id]');
+                      const hasContent =
+                        !!content && !!content.getAttribute('data-template-id');
+                      const hasLinks = document.querySelectorAll('.friend-link').length > 0;
+                      const hasLoadingMask = !!document.querySelector('.el-loading-mask');
+                      return hasContent && hasLinks && !hasLoadingMask ? 'ready' : false;
+                    },
+                    {
+                      timeout: 20000,
+                      // 并发时多个页面共享同一个浏览器，后台页面 rAF 会被节流，必须用定时轮询
+                      polling: 500
+                    }
+                  );
+                  const readyState = await readyHandle.jsonValue();
+                  await readyHandle.dispose();
+                  if (readyState !== 'ready') {
+                    throw new Error(`页面出现错误提示或渲染失败 (${String(readyState)})`);
                   }
-                };
+                  await page
+                    .waitForNetworkIdle({ idleTime: 300, timeout: 10000 })
+                    .catch(() => {});
 
-                // 社交分享标签
-                const socialTags = `
-                  <meta property="og:title" content="${title}">
-                  <meta property="og:description" content="${description}">
-                  <meta property="og:url" content="${canonicalUrl}">
-                  <meta property="og:type" content="website">
-                  <meta property="og:image" content="${imageUrl}">
-                  <meta name="twitter:card" content="summary_large_image">
-                  <meta name="twitter:title" content="${title}">
-                  <meta name="twitter:description" content="${description}">
-                  <meta name="twitter:image" content="${imageUrl}">
-                `;
+                  // 获取处理后的HTML（移除预渲染期间产生的临时消息提示）
+                  const html = await page.evaluate(() => {
+                    document.querySelectorAll('.el-message').forEach((el) => el.remove());
+                    return document.documentElement.outerHTML;
+                  });
 
-                // 修改HTML
-                let modifiedHtml = html
-                  // 修改标题
-                  .replace(/<title>.*<\/title>/, `<title>${title}</title>`)
-                  // 修改描述
-                  .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${description}">`)
-                  // 修改关键词
-                  .replace(/<meta name="keywords" content="[^"]*">/, `<meta name="keywords" content="${keywords}">`)
-                  // 修改规范链接
-                  .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${canonicalUrl}">`)
-                  // 替换结构化数据
-                  .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(schemaData)}</script>`)
-                  // 添加社交分享标签
-                  .replace('</head>', `${socialTags}</head>`)
-                  // 插入脚本
-                  .replace('</body>', `${injectedScriptTag}</body>`);
+                  // 插入 native-events.js 脚本
+                  const injectedScriptTag = '<script src="/static/native-events.js"></script>';
 
-                // 保存文件
-                fs.writeFileSync(path.join(templateDir, pageName), modifiedHtml, {
-                  encoding: 'utf-8'
-                });
+                  // SEO优化 - 使用预生成的SEO信息
+                  const title = `${templateTitle} - 专业简历设计 - 猫步简历`;
+                  const description = seoInfo.description || `${templateTitle} - 猫步简历提供的专业简历模板，助力您的求职之路`;
+                  const keywords = seoInfo.keywords || `${templateTitle},简历模板,专业简历,求职简历,猫步简历`;
+                  const canonicalUrl = seoInfo.canonicalUrl || `https://maobucv.com/template/${id}`;
+                  const imageUrl = seoInfo.imageUrl || 'https://maobucv.com/static/images/logo-maobu-Cs7LMwDk.png';
 
-                console.log(`Template ${i + 1} prerendered successfully`);
-              } catch (err) {
-                console.error(`Error prerendering id ${id}:`, err);
-              } finally {
-                await page.close();
+                  // 结构化数据
+                  const schemaData = {
+                    "@context": "https://schema.org",
+                    "@type": "WebPage",
+                    "name": title,
+                    "description": description,
+                    "mainEntityOfPage": {
+                      "@type": "WebPage",
+                      "@id": canonicalUrl
+                    },
+                    "breadcrumb": {
+                      "@type": "BreadcrumbList",
+                      "itemListElement": [
+                        {
+                          "@type": "ListItem",
+                          "position": 1,
+                          "name": "首页",
+                          "item": "https://maobucv.com/"
+                        },
+                        {
+                          "@type": "ListItem",
+                          "position": 2,
+                          "name": "简历模板",
+                          "item": "https://maobucv.com/resume"
+                        },
+                        {
+                          "@type": "ListItem",
+                          "position": 3,
+                          "name": templateTitle
+                        }
+                      ]
+                    }
+                  };
+
+                  // 社交分享标签
+                  const socialTags = `
+                    <meta property="og:title" content="${title}">
+                    <meta property="og:description" content="${description}">
+                    <meta property="og:url" content="${canonicalUrl}">
+                    <meta property="og:type" content="website">
+                    <meta property="og:image" content="${imageUrl}">
+                    <meta name="twitter:card" content="summary_large_image">
+                    <meta name="twitter:title" content="${title}">
+                    <meta name="twitter:description" content="${description}">
+                    <meta name="twitter:image" content="${imageUrl}">
+                  `;
+
+                  // 修改HTML
+                  let modifiedHtml = html
+                    // 修改标题
+                    .replace(/<title>.*<\/title>/, `<title>${title}</title>`)
+                    // 修改描述
+                    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${description}">`)
+                    // 修改关键词
+                    .replace(/<meta name="keywords" content="[^"]*">/, `<meta name="keywords" content="${keywords}">`)
+                    // 修改规范链接
+                    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${canonicalUrl}">`)
+                    // 替换结构化数据
+                    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(schemaData)}</script>`)
+                    // 添加社交分享标签
+                    .replace('</head>', `${socialTags}</head>`)
+                    // 插入脚本
+                    .replace('</body>', `${injectedScriptTag}</body>`);
+
+                  // 保存文件
+                  fs.writeFileSync(path.join(templateDir, pageName), modifiedHtml, {
+                    encoding: 'utf-8'
+                  });
+
+                  console.log(`Template ${i + 1} prerendered successfully`);
+                  return;
+                } catch (err) {
+                  lastError = err;
+                  const message = err instanceof Error ? err.message : String(err);
+                  console.warn(
+                    `Template ${id} attempt ${attempt}/${maxAttempts} failed: ${message.slice(0, 200)}`
+                  );
+                } finally {
+                  await page.close();
+                }
+                if (attempt < maxAttempts) {
+                  await new Promise((resolve) => setTimeout(resolve, attempt * 3000));
+                }
               }
-            }
+              throw new Error(
+                `Template ${id} (${pageName}) failed after ${maxAttempts} attempts: ${
+                  lastError instanceof Error ? lastError.message : String(lastError)
+                }`
+              );
+            };
+
+            let nextIndex = 0;
+            const workers = Array.from({ length: concurrency }, async () => {
+              while (true) {
+                const i = nextIndex++;
+                if (i >= idList.length) return;
+                await prerenderTemplate(i);
+              }
+            });
+            await Promise.all(workers);
 
             // 首页预渲染：统一使用项目依赖的现代 Puppeteer（与模板页同一浏览器），
             // 不再使用 vite-plugin-prerender 自带的老 puppeteer@1.20，避免 Docker 中
@@ -375,7 +445,7 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
             }
 
             let homeHtml = '';
-            const homePage = await browser.newPage();
+            const homePage = await browser!.newPage();
             try {
               await homePage.setRequestInterception(true);
               homePage.on('request', (request) => {
@@ -393,17 +463,20 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
                 hasTouch: false,
                 isLandscape: false
               });
-              await homePage.goto('http://localhost:5137/', {
-                waitUntil: 'networkidle0',
+              await homePage.goto(`${baseUrl}/`, {
+                waitUntil: 'domcontentloaded',
                 timeout: 60000
               });
               await homePage
                 .waitForFunction(
                   () =>
                     document.querySelectorAll('.friend-links-list .friend-link').length > 0,
-                  { timeout: 10000 }
+                  { timeout: 30000, polling: 500 }
                 )
                 .catch(() => console.warn('Homepage friend links not detected before timeout'));
+              await homePage
+                .waitForNetworkIdle({ idleTime: 300, timeout: 10000 })
+                .catch(() => {});
               homeHtml = await homePage.evaluate(() => {
                 document.querySelectorAll('.el-message').forEach((el) => el.remove());
                 return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
@@ -414,8 +487,8 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
               await homePage.close();
             }
 
-            const hasHomeFriendLinks =
-              /class="[^"]*friend-link/.test(homeHtml) || homeHtml.includes('links-box');
+            const friendLinkPattern = /class="[^"]*\bfriend-link\b[^"]*"/;
+            const hasHomeFriendLinks = friendLinkPattern.test(homeHtml);
             if (!homeHtml || !hasHomeFriendLinks || homeHtml.includes('Network Error')) {
               if (footerHtml && baseIndexHtml.includes('<div id="footer"></div>')) {
                 homeHtml = baseIndexHtml.replace('<div id="footer"></div>', footerHtml);
@@ -432,19 +505,52 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
 
             // 构建产物校验：任何一项不通过都直接让构建失败，避免发布残缺或带错误提示的页面
             const problems: string[] = [];
-            if (!homeHtml.includes('friend-link') && !homeHtml.includes('links-box')) {
+            if (!friendLinkPattern.test(homeHtml)) {
               problems.push('index.html 缺少友链');
             }
             if (homeHtml.includes('Network Error') || homeHtml.includes('el-message--error')) {
               problems.push('index.html 含预渲染错误提示');
             }
+            if (homeHtml.includes('<div id="footer"></div>')) {
+              problems.push('index.html 的 footer 占位符未替换');
+            }
+            const sitemapPath = path.join(outputPath, 'sitemap.html');
+            if (!fs.existsSync(sitemapPath)) {
+              problems.push('sitemap.html 未生成');
+            } else {
+              const sitemapHtml = fs.readFileSync(sitemapPath, 'utf-8');
+              if (!friendLinkPattern.test(sitemapHtml)) problems.push('sitemap.html 缺少友链');
+              if (sitemapHtml.includes('Network Error') || sitemapHtml.includes('el-message--error')) {
+                problems.push('sitemap.html 含预渲染错误提示');
+              }
+            }
             const generatedTemplates = fs
               .readdirSync(templateDir)
               .filter((name) => /^template-\d+\.html$/.test(name));
+            if (generatedTemplates.length !== idList.length) {
+              problems.push(
+                `模板页数量不匹配（期望 ${idList.length}，实际 ${generatedTemplates.length}）`
+              );
+            }
+            const missingTemplates = idList
+              .map((item) => item.page)
+              .filter((name) => !generatedTemplates.includes(name));
+            if (missingTemplates.length) {
+              problems.push(
+                `缺少模板页: ${missingTemplates.slice(0, 5).join(', ')}${
+                  missingTemplates.length > 5 ? ` 等 ${missingTemplates.length} 个` : ''
+                }`
+              );
+            }
             for (const name of generatedTemplates) {
               const templateHtml = fs.readFileSync(path.join(templateDir, name), 'utf-8');
-              if (!templateHtml.includes('friend-link')) problems.push(`${name} 缺少友链`);
-              if (!templateHtml.includes('data-template-id')) problems.push(`${name} 缺少简历内容`);
+              if (!friendLinkPattern.test(templateHtml)) problems.push(`${name} 友链未渲染`);
+              if (!/data-template-id="[^"]+"/.test(templateHtml)) {
+                problems.push(`${name} 简历内容为空`);
+              }
+              if (templateHtml.includes('el-loading-mask')) {
+                problems.push(`${name} 仍有加载中遮罩（数据未加载完成）`);
+              }
               if (
                 templateHtml.includes('Network Error') ||
                 templateHtml.includes('el-message--error')
@@ -463,7 +569,8 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
             console.error('Prerender failed:', err);
             throw err;
           } finally {
-            await browser.close();
+            if (browser) await browser.close();
+            server.closeAllConnections?.();
             await new Promise<void>((resolve) => {
               server.close(() => {
                 console.log('Prerender server closed');
