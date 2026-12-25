@@ -184,6 +184,19 @@ import Awards_13 from '../modules/Awards/Awards_13.vue';
 import Hobbies_13 from '../modules/Hobbies/Hobbies_13.vue';
 import SelfEvaluation_11 from '../modules/SelfEvaluation/SelfEvaluation_11.vue';
 import WorksDisplay_11 from '../modules/WorksDisplay/WorksDisplay_11.vue';
+import ResumeTitle_5 from '../modules/ResumeTitle/ResumeTitle_5.vue';
+import BaseInfo_15 from '../modules/BaseInfo/BaseInfo_15.vue';
+import JobIntention_12 from '../modules/JobIntention/JobIntention_12.vue';
+import EduBackground_14 from '../modules/EduBackground/EduBackground_14.vue';
+import CampusExperience_13 from '../modules/CampusExperience/CampusExperience_13.vue';
+import InternshipExperience_13 from '../modules/InternshipExperience/InternshipExperience_13.vue';
+import WorkExperience_13 from '../modules/WorkExperience/WorkExperience_13.vue';
+import ProjectExperience_13 from '../modules/ProjectExperience/ProjectExperience_13.vue';
+import SkillSpecialties_18 from '../modules/SkillSpecialties/SkillSpecialties_18.vue';
+import Awards_14 from '../modules/Awards/Awards_14.vue';
+import WorksDisplay_12 from '../modules/WorksDisplay/WorksDisplay_12.vue';
+import Hobbies_14 from '../modules/Hobbies/Hobbies_14.vue';
+import SelfEvaluation_12 from '../modules/SelfEvaluation/SelfEvaluation_12.vue';
 
 // 定义页面组件列表
 const moduleComponents: any = {
@@ -367,6 +380,19 @@ const moduleComponents: any = {
   // 自定义模块
   Custom_1,
   Custom_2,
-  Custom_3
+  Custom_3,
+  ResumeTitle_5,
+  BaseInfo_15,
+  JobIntention_12,
+  EduBackground_14,
+  CampusExperience_13,
+  InternshipExperience_13,
+  WorkExperience_13,
+  ProjectExperience_13,
+  SkillSpecialties_18,
+  Awards_14,
+  WorksDisplay_12,
+  Hobbies_14,
+  SelfEvaluation_12
 };
 export default moduleComponents;

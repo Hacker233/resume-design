@@ -14,6 +14,7 @@ import CampusExperience_8 from './CampusExperience_8';
 import CampusExperience_9 from './CampusExperience_9';
 import CampusExperience_10 from './CampusExperience_10';
 import CampusExperience_11 from './CampusExperience_11';
+import CampusExperience_13 from './CampusExperience_13';
 
 const base_info = {
   id: 'campusExperience', // 模块id
@@ -35,7 +36,8 @@ const base_info = {
     CampusExperience_9,
     CampusExperience_10,
     CampusExperience_11,
-    CampusExperience_12
+    CampusExperience_12,
+    CampusExperience_13
   ]
 };
 

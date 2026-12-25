@@ -30,7 +30,9 @@
     "template:studio": "node tools/template-studio/generate-template.mjs",
     "commit": "git-cz",
     "postinstall": "husky install && (npx puppeteer browsers install chrome || echo 'Puppeteer Chrome installation skipped due to network issues')",
-    "fix-memory-limit": "cross-env LIMIT=4096 increase-memory-limit"
+    "fix-memory-limit": "cross-env LIMIT=4096 increase-memory-limit",
+    "template:studio:verify": "node tools/template-studio/generate-template.mjs --verify",
+    "template:studio:verify:runtime": "node tools/template-studio/generate-template.mjs --verify-runtime"
   },
   "config": {
     "commitizen": {

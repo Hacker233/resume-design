@@ -12,11 +12,11 @@
 └── README.md       # 模板说明
 ```
 
-## 内置预设：6400 套主题
+## 内置预设：12000 套主题
 
-由 **16 种版式原型 × 40 套主题配色 × 10 种字体风格**组成，预设 ID 格式为 `<版式>-<配色>-<字体>`。
+由 **30 种版式原型 × 40 套主题配色 × 10 种字体风格**组成，预设 ID 格式为 `<版式>-<配色>-<字体>`。
 
-### 16 种版式原型
+### 30 种版式原型
 
 | 版式 ID | 名称 | 分类 | 说明 |
 | --- | --- | --- | --- |
@@ -36,6 +36,24 @@
 | `ink-wash` | 水墨国风单栏 | 创意单栏 | 水墨中国风标题 + 单栏内容 |
 | `gray-yellow-cols` | 灰黄双栏 | 时尚双栏 | 浅灰侧栏 + 高亮强调色标题，13 个模块 |
 | `pro-atmospheric` | 专业大气单栏 | 经典单栏 | 顶部色条 + 专业大气标题栏 |
+| `table-grid` | 表格风单栏 | 表格风 | 表头色块 + 网格边框 + 列对齐的表格风单栏，使用 13 个 Table Grid 专属物料与 `ModuleTitle_21` 表头 |
+| `classic-titlebar` | 经典标题栏单栏 | 经典单栏 | 彩色标题栏 + 经典单栏内容 |
+| `trade-cols` | 深灰侧栏双栏 | 时尚双栏 | 深灰侧栏 + 右侧内容区，13 个模块 |
+| `fashion-cols` | 浅灰侧栏双栏 | 时尚双栏 | 浅灰侧栏 + 双色标题，13 个模块 |
+| `blue-clean` | 蓝白清爽单栏 | 经典单栏 | 蓝白清爽线条 + 单栏内容 |
+| `teacher-modern` | 教师现代单栏 | 经典单栏 | 蓝紫主色 + 清新点缀的现代单栏 |
+| `classic-clean` | 经典简洁蓝单栏 | 经典单栏 | 经典简洁蓝单栏，留白舒适 |
+| `auto-design` | 汽车设计单栏 | 创意单栏 | 蓝紫强调色 + 卡片式模块 |
+| `content-ops` | 内容运营单栏 | 创意单栏 | 精简模块 + 重点突出 |
+| `foreign-trade` | 外贸专员单栏 | 经典单栏 | 深色标题格 + 13 个模块 |
+| `tech-lead` | 高级前端单栏 | 创意单栏 | 蓝色科技点缀 + 模块化单栏 |
+| `nurse-care` | 医护关怀单栏 | 经典单栏 | 温和蓝紫点缀 + 清晰单栏 |
+| `music-art` | 音乐艺术单栏 | 创意单栏 | 橄榄绿艺术点缀 + 灵活单栏 |
+| `actuary-plan` | 精算专业单栏 | 经典单栏 | 专业稳重的经典单栏 |
+
+> 物料单栏的基准模板 `tools/template-studio/bases/songlan-material.json` 是从设计器里的真实物料 schema（`src/views/createTemplate/designer/schema`）和默认 `customCss` 自动组装出来的，可用 `node tools/template-studio/build-material-base.mjs` 重新生成。
+>
+> 表格风单栏的基准模板 `tools/template-studio/bases/table-grid.json` 同样由真实 Table Grid 物料 schema + 默认 `customCss` 自动组装，可用 `node tools/template-studio/build-table-base.mjs` 重新生成；对应 13 个模块物料 + `ModuleTitle_21` 已在前端设计器注册并带缩略图。
 
 > 物料单栏的基准模板 `tools/template-studio/bases/songlan-material.json` 是从设计器里的真实物料 schema（`src/views/createTemplate/designer/schema`）和默认 `customCss` 自动组装出来的，可用 `node tools/template-studio/build-material-base.mjs` 重新生成。
 >
@@ -62,7 +80,7 @@
 | `menghai` | 蒙黑硬朗 | 蒙黑体 / 蒙黑体 |
 | `shuhei` | 数黑潮酷 | 阿里妈妈数黑体 / 阿里妈妈东方大楷 |
 
-> 以上字体均已在 `src/assets/font/font.css` 或 `designerFont.css` 中通过 `@font-face` 引入，预览与 PDF / PNG 导出页面共用同一套字体资源；`--validate-presets` 会校验这 10 种字体组合下 6400 套预设仍互不重复。若在 `presets.mjs` 中新增字体风格，请同步确认该字体已在 `@font-face` 或服务端字体目录中可用。
+> 以上字体均已在 `src/assets/font/font.css` 或 `designerFont.css` 中通过 `@font-face` 引入，预览与 PDF / PNG 导出页面共用同一套字体资源；`--validate-presets` 会校验这 10 种字体组合下 12000 套预设仍互不重复。若在 `presets.mjs` 中新增字体风格，请同步确认该字体已在 `@font-face` 或服务端字体目录中可用。
 
 示例预设 ID：
 
@@ -100,9 +118,16 @@ editorial-bar-mocha-fangsong            咖啡拿铁编辑竖条单栏 · 仿宋
 npm run template:studio
 ```
 
-向导会依次询问：
+向导打开后会先选择操作：
 
-1. **选择版式与风格**（16 种版式，含 13 个新物料的「物料单栏」）
+1. **生成新模板**（默认，回车即可）
+2. **静态自检**（等于 `npm run template:studio:verify`）
+3. **完整自检**（静态 + 浏览器运行时检查，等于 `npm run template:studio:verify:runtime`，需要本地 dev server）
+4. **查看预设列表 / 搜索**（等于 `--list`）
+
+选择「生成新模板」后会依次询问：
+
+1. **选择版式与风格**（30 种版式，含表格风、13 个新物料的「物料单栏」及经典 / 创意 / 时尚单双栏）
 2. **选择主题配色**（40 套配色，输入编号 / 配色 ID / `r` 随机）
 3. **选择字体风格**（10 种字体，输入编号 / 字体 ID / `r` 随机）
 4. **选择内容来源**（默认示例内容，或本地 JSON 文件）
@@ -127,7 +152,7 @@ npm run template:studio
 ### 命令行模式
 
 ```bash
-# 查看 6400 套预设总览（版式 / 配色 / 字体）
+# 查看 12000 套预设总览（版式 / 配色 / 字体）
 npm run template:studio -- --list
 
 # 过滤查看：某个版式 + 配色的 10 种字体预设
@@ -136,8 +161,18 @@ npm run template:studio -- --list --archetype songlan-material --palette pine
 # 搜索预设
 npm run template:studio -- --list --search 物料
 
-# 批量校验：6400 套预设互不重复，且不与现有模板重复
+# 批量校验：12000 套预设互不重复，且不与现有模板重复
 npm run template:studio -- --validate-presets
+
+# 完整自检（静态检查）
+npm run template:studio:verify
+# 等价写法
+npm run template:studio -- --verify
+
+# 静态 + 浏览器运行时自检（需要本地 dev server 运行在 8888）
+npm run template:studio:verify:runtime
+# 等价写法
+npm run template:studio -- --verify-runtime
 
 # 使用预设生成（默认渲染 preview.png / cover.png，并生成一套全新专属物料组件）
 npm run template:studio -- --preset songlan-material-pine-songti --out doc/templates/my-material
@@ -153,6 +188,45 @@ npm run template:studio -- --preset songlan-material-pine-songti --out doc/templ
 ```
 
 默认访问 `http://localhost:8888` 渲染预览，可通过 `--base-url` 或环境变量 `TEMPLATE_STUDIO_URL` 修改。
+
+## 自动化自检（npm run template:studio:verify）
+
+新增持续自检脚本，可在每次修改生成器、物料或模板后运行：
+
+```bash
+npm run template:studio:verify            # 静态自检（9 项）
+npm run template:studio:verify:runtime    # 静态 + 浏览器运行时自检（13 项，需 dev server）
+# 或
+npm run template:studio -- --verify
+npm run template:studio -- --verify-runtime
+```
+
+### 静态自检项（9 项）
+
+1. **预设数量与结构**：校验 `30 × 40 × 10 = 12000` 套预设组合完整；
+2. **预设唯一性**：校验全部预设互不重复，且不与 `ssr-data` 现有模板 / `doc/templates` 重复；
+3. **基准模板完整性**：校验 `bases/songlan-material.json`、`bases/table-grid.json` 均为 13 模块，表格风 `ResumeTitle_5` 高度为 `auto`；
+4. **模板结构完整性（30 种版式）**：逐一生成 30 种版式默认模板，校验模板 ID / 模块 ID 唯一，所有模块引用的 Vue 组件、schema 文件、分类 index、customCss index、registerModules、标题组件及标题 customCss 真实存在且已注册；
+5. **表格风物料文件与注册**：校验 13 个表格模块 + `ModuleTitle_21` 的 Vue、schema、customCss、缩略图、分类 index、customCss index、registerModules、themeColorProps、ModuleTitle 注册完整；
+6. **缩略图尺寸**：使用 `sharp` 检查 14 张缩略图尺寸，避免占位图 / 过小图片混入；
+7. **显隐开关（字段级契约）**：通过 `tools/template-studio/material-contracts.mjs` 为 13 个表格模块逐字段校验（Vue 组件 + 其引用的子组件源码中必须读取 `module.props.<字段>.show` / `propShow('<字段>')`），而不是只检查代码里出现过 `show`；
+8. **字体支持**：检查 10 种字体风格涉及的正文 / 标题字体均已注册在 `@font-face`；
+9. **npm 脚本配置**：检查 `template:studio`、`template:studio:verify`、`template:studio:verify:runtime` 存在。
+
+### 浏览器运行时自检项（追加 4 项）
+
+需要本地前端 dev server 运行在 `http://localhost:8888`（可用 `--base-url` 修改）：
+
+10. **表格风渲染与显隐开关**：真实渲染表格风模板并检查 13 个模块均出现；随后把全部字段的 `show` 置为 `false` 重新渲染，断言所有表格物料 DOM 文本为空（动态验证显隐开关真正生效）；
+11. **全部 30 种版式渲染**：逐一渲染 30 种版式的默认模板，断言无 `pageerror`、无 `vite-error-overlay`、内容非空；
+12. **10 种字体风格加载**：逐一渲染 10 种字体风格，校验 `document.fonts` 中对应正文 / 标题字体均加载成功；
+13. **PDF 导出冒烟**：对表格风模板执行 `page.pdf()`，校验生成有效 PDF 且大小正常。
+
+> 显隐回归的双重防护：除自检脚本外，使用 `table-grid` 版式生成模板（包括默认克隆全新专属物料）时，生成器会在写入文件前后分别执行 `assertTableTemplateVisibility`——任意表格物料缺失字段级显隐处理都会直接中止生成，并提示缺失字段，不会产出有问题的模板或新物料。
+>
+> 生成预览图时如果页面出现 Vite 错误覆盖层或 `pageerror`，现在会直接判定预览渲染失败，不再把带报错覆盖层的截图当成成功输出。
+
+自检退出码：全部通过为 `0`，存在失败项为 `1`，可直接接入 CI 或发布前检查。建议发布前执行：`npm run template:studio:verify:runtime` + `npm run build:ssr`。
 
 ## 全新专属物料组件（默认开启）
 
@@ -224,7 +298,7 @@ npm run template:studio -- --preset songlan-material-pine-songti --out doc/templ
    - `doc/templates/**/template.json` 中的本地模板
    - `tools/template-studio/.generated-registry.json` 中的历史生成记录（运行时自动生成，已加入 `.gitignore`）
 4. **重复时自动生成变体**：如果指纹重复，会自动对主题色做色相偏移（primary / accent / gold）重新生成，并再次校验，直到得到不重复的模板；`meta.json` 会记录 `variant` 变体序号和 `fingerprint`，标题追加 `· 变体N`。
-5. **批量预检**：`--validate-presets` 会一次性校验 **6400 套预设**全部唯一，且都不与现有 111 份模板重复。
+5. **批量预检**：`--validate-presets` 会一次性校验 **12000 套预设**全部唯一，且都不与现有 111 份模板重复。
 
 ## 自定义内容
 
@@ -310,6 +384,8 @@ npm run template:studio -- --preset songlan-material-pine-songti --content ./my-
 - `--new-materials` / `--reuse-materials`：是否生成全新专属物料组件（默认生成，`--reuse-materials` 不修改源码）
 - `--publish`：自动上传 MinIO + 写入 MongoDB + 同步 `ssr-data`（默认新物料时需先部署前端，或加 `--allow-unpublished-materials`）
 - `--allow-unpublished-materials`：新物料未部署前端时强制发布（不推荐）
+- `--verify`：执行静态自检（等价 `npm run template:studio:verify`）
+- `--verify-runtime` / `--runtime`：执行静态 + 浏览器运行时自检（等价 `npm run template:studio:verify:runtime`，需 dev server）
 - `--build-ssr`：发布后自动执行 `npm run build:ssr`
 - `--list` / `--validate-presets`
 
@@ -336,12 +412,13 @@ npm run template:studio -- --preset songlan-material-pine-songti --content ./my-
    - 执行 `npm run build:ssr`（或发布时加 `--build-ssr`），生成新的 `/template/template-N.html` 静态页、`sitemap.xml` 与 `sitemap.html`
    - 按前端部署流程发布后生效
 6. **验证**
+   - 执行 `npm run template:studio:verify` 静态自检；本地 dev server 启动后执行 `npm run template:studio:verify:runtime` 做真实浏览器渲染 / 显隐 / 字体 / PDF 冒烟自检
    - 检查 `/resume` 列表、模板详情页、设计器加载与导出 PDF
    - 检查移动端与桌面端布局，打印/PDF 使用桌面样式
 
 ## 扩展预设
 
-- **新增配色主题**：在 `tools/template-studio/presets.mjs` 的 `palettes` 数组中追加一项（`id / name / primary / primaryDark / accent / gold / paper / ink / body`），即可自动扩展 `16 种版式 × N 套配色 × 10 种字体`。
+- **新增配色主题**：在 `tools/template-studio/presets.mjs` 的 `palettes` 数组中追加一项（`id / name / primary / primaryDark / accent / gold / paper / ink / body`），即可自动扩展 `30 种版式 × N 套配色 × 10 种字体`。
 - **新增字体风格**：在 `typographyStyles` 中追加一项（`id / name / description / bodyFont / headingFont`）；注意正文或标题字体至少有一个与现有风格不同，避免生成重复指纹。
 - **新增版式原型**：在 `archetypes` 中追加一项，指定 `baseId`（必须在 `ssr-data/resume.templates.json` 中存在）或 `baseFile`（`tools/template-studio/bases/` 下的本地基准模板），并补充 `buildArchetypeColorMap` 映射规则。
 

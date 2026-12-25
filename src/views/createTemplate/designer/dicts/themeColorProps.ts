@@ -582,6 +582,221 @@ const themeColorProps: any = {
   Custom_3: {
     css: ['background'],
     customCss: {}
+  },
+  ModuleTitle_21: {
+    css: [],
+    customCss: {
+      moduleTitle: ['background', 'borderColor'],
+      moduleTitleFont: ['color']
+    }
+  },
+  ResumeTitle_5: {
+    css: ['borderColor'],
+    customCss: {
+      title: ['color'],
+      name: ['color'],
+      nameCell: ['color'],
+      mainCell: ['color'],
+      schoolCell: ['color'],
+      labelCell: ['color'],
+      levelCell: ['color'],
+      gradeCell: ['color'],
+      linkCell: ['color'],
+      roleCell: ['color'],
+      bodyLabel: ['color']
+    }
+  },
+  BaseInfo_15: {
+    css: ['borderColor'],
+    customCss: {
+      title: ['color'],
+      name: ['color'],
+      nameCell: ['color'],
+      mainCell: ['color'],
+      schoolCell: ['color'],
+      labelCell: ['color'],
+      levelCell: ['color'],
+      gradeCell: ['color'],
+      linkCell: ['color'],
+      roleCell: ['color'],
+      bodyLabel: ['color']
+    }
+  },
+  JobIntention_12: {
+    css: ['borderColor'],
+    customCss: {
+      title: ['color'],
+      name: ['color'],
+      nameCell: ['color'],
+      mainCell: ['color'],
+      schoolCell: ['color'],
+      labelCell: ['color'],
+      levelCell: ['color'],
+      gradeCell: ['color'],
+      linkCell: ['color'],
+      roleCell: ['color'],
+      bodyLabel: ['color']
+    }
+  },
+  EduBackground_14: {
+    css: ['borderColor'],
+    customCss: {
+      title: ['color'],
+      name: ['color'],
+      nameCell: ['color'],
+      mainCell: ['color'],
+      schoolCell: ['color'],
+      labelCell: ['color'],
+      levelCell: ['color'],
+      gradeCell: ['color'],
+      linkCell: ['color'],
+      roleCell: ['color'],
+      bodyLabel: ['color']
+    }
+  },
+  CampusExperience_13: {
+    css: ['borderColor'],
+    customCss: {
+      title: ['color'],
+      name: ['color'],
+      nameCell: ['color'],
+      mainCell: ['color'],
+      schoolCell: ['color'],
+      labelCell: ['color'],
+      levelCell: ['color'],
+      gradeCell: ['color'],
+      linkCell: ['color'],
+      roleCell: ['color'],
+      bodyLabel: ['color']
+    }
+  },
+  InternshipExperience_13: {
+    css: ['borderColor'],
+    customCss: {
+      title: ['color'],
+      name: ['color'],
+      nameCell: ['color'],
+      mainCell: ['color'],
+      schoolCell: ['color'],
+      labelCell: ['color'],
+      levelCell: ['color'],
+      gradeCell: ['color'],
+      linkCell: ['color'],
+      roleCell: ['color'],
+      bodyLabel: ['color']
+    }
+  },
+  WorkExperience_13: {
+    css: ['borderColor'],
+    customCss: {
+      title: ['color'],
+      name: ['color'],
+      nameCell: ['color'],
+      mainCell: ['color'],
+      schoolCell: ['color'],
+      labelCell: ['color'],
+      levelCell: ['color'],
+      gradeCell: ['color'],
+      linkCell: ['color'],
+      roleCell: ['color'],
+      bodyLabel: ['color']
+    }
+  },
+  ProjectExperience_13: {
+    css: ['borderColor'],
+    customCss: {
+      title: ['color'],
+      name: ['color'],
+      nameCell: ['color'],
+      mainCell: ['color'],
+      schoolCell: ['color'],
+      labelCell: ['color'],
+      levelCell: ['color'],
+      gradeCell: ['color'],
+      linkCell: ['color'],
+      roleCell: ['color'],
+      bodyLabel: ['color']
+    }
+  },
+  SkillSpecialties_18: {
+    css: ['borderColor'],
+    customCss: {
+      title: ['color'],
+      name: ['color'],
+      nameCell: ['color'],
+      mainCell: ['color'],
+      schoolCell: ['color'],
+      labelCell: ['color'],
+      levelCell: ['color'],
+      gradeCell: ['color'],
+      linkCell: ['color'],
+      roleCell: ['color'],
+      bodyLabel: ['color']
+    }
+  },
+  Awards_14: {
+    css: ['borderColor'],
+    customCss: {
+      title: ['color'],
+      name: ['color'],
+      nameCell: ['color'],
+      mainCell: ['color'],
+      schoolCell: ['color'],
+      labelCell: ['color'],
+      levelCell: ['color'],
+      gradeCell: ['color'],
+      linkCell: ['color'],
+      roleCell: ['color'],
+      bodyLabel: ['color']
+    }
+  },
+  WorksDisplay_12: {
+    css: ['borderColor'],
+    customCss: {
+      title: ['color'],
+      name: ['color'],
+      nameCell: ['color'],
+      mainCell: ['color'],
+      schoolCell: ['color'],
+      labelCell: ['color'],
+      levelCell: ['color'],
+      gradeCell: ['color'],
+      linkCell: ['color'],
+      roleCell: ['color'],
+      bodyLabel: ['color']
+    }
+  },
+  Hobbies_14: {
+    css: ['borderColor'],
+    customCss: {
+      title: ['color'],
+      name: ['color'],
+      nameCell: ['color'],
+      mainCell: ['color'],
+      schoolCell: ['color'],
+      labelCell: ['color'],
+      levelCell: ['color'],
+      gradeCell: ['color'],
+      linkCell: ['color'],
+      roleCell: ['color'],
+      bodyLabel: ['color']
+    }
+  },
+  SelfEvaluation_12: {
+    css: ['borderColor'],
+    customCss: {
+      title: ['color'],
+      name: ['color'],
+      nameCell: ['color'],
+      mainCell: ['color'],
+      schoolCell: ['color'],
+      labelCell: ['color'],
+      levelCell: ['color'],
+      gradeCell: ['color'],
+      linkCell: ['color'],
+      roleCell: ['color'],
+      bodyLabel: ['color']
+    }
   }
 };
 

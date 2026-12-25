@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertTableTemplateVisibility, isTablePreset } from './material-contracts.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -326,6 +327,10 @@ function createModuleSchemaFile(module, newName, titleMap) {
 }
 
 export function scaffoldNewMaterials(template, options = {}) {
+  // 表格风物料及后续克隆物料必须满足显隐契约：先从源码层拦截“开关无效”的物料，再开始生成文件
+  if (isTablePreset(options.preset)) {
+    assertTableTemplateVisibility(template);
+  }
   const eol = '\n';
   const manifest = {
     enabled: true,
@@ -436,5 +441,10 @@ export function scaffoldNewMaterials(template, options = {}) {
   manifest.titles = titleManifest;
   manifest.modified_files = [...new Set(manifest.modified_files)];
   manifest.files = [...new Set(manifest.files)];
+
+  // 新物料生成并替换后再次校验，确保克隆出的新物料同样保留显隐处理
+  if (isTablePreset(options.preset)) {
+    assertTableTemplateVisibility(template);
+  }
   return manifest;
 }

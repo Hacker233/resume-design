@@ -22,6 +22,8 @@ import {
   defaultContent
 } from './presets.mjs';
 import { scaffoldNewMaterials } from './scaffold-materials.mjs';
+import { validateTableTemplateVisibility } from './material-contracts.mjs';
+import { assertTemplateIntegrity, validateTemplateIntegrity } from './template-integrity.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -63,6 +65,9 @@ function usage() {
   --new-materials      为本次模板生成全新专属物料组件（默认开启）：Vue + schema + customCss + 缩略图 + 注册
   --reuse-materials    不生成新物料，复用现有物料组件（/ --no-new-materials）
   --allow-unpublished-materials  新物料尚未部署前端时仍强制 --publish（不推荐）
+  --verify             执行 Template Studio 静态自检（预设 / 基准模板 / 物料 / 缩略图 / 字体 / 脚本），也可用 npm run template:studio:verify
+  --verify-runtime     静态自检 + 浏览器运行时自检（全部版式渲染 / 表格显隐 / 字体加载 / PDF 冒烟），需本地 dev server
+  --runtime            与 --verify 联用：追加浏览器运行时自检
   --list               查看预设总览；可加 --archetype / --palette / --typography / --search 过滤
   --validate-presets   校验全部预设是否互不重复且不与现有模板重复
   -h, --help           显示帮助
@@ -94,6 +99,9 @@ function parseArgs(argv) {
     if (arg === '--new-materials') { opts.newMaterials = true; opts.reuseMaterials = false; continue; }
     if (arg === '--reuse-materials' || arg === '--no-new-materials') { opts.reuseMaterials = true; opts.newMaterials = false; continue; }
     if (arg === '--allow-unpublished-materials') { opts.allowUnpublishedMaterials = true; continue; }
+    if (arg === '--verify') { opts.verify = true; continue; }
+    if (arg === '--verify-runtime') { opts.verify = true; opts.runtime = true; continue; }
+    if (arg === '--runtime') { opts.runtime = true; continue; }
     if (arg === '--validate-presets') { opts.validatePresets = true; continue; }
     if (arg.startsWith('--')) {
       const key = arg.slice(2);
@@ -596,8 +604,16 @@ async function renderPreview({ template, pageCountBg, outDir, baseUrl }) {
   try {
     browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] });
     const page = await browser.newPage();
+    const pageErrors = [];
+    const consoleErrors = [];
     await page.setViewport({ width: 1280, height: 1300, deviceScaleFactor: 1 });
-    page.on('pageerror', (error) => console.warn('预览页脚本错误:', error.message.slice(0, 160)));
+    page.on('pageerror', (error) => {
+      pageErrors.push(error.message);
+      console.warn('预览页脚本错误:', error.message.slice(0, 160));
+    });
+    page.on('console', (message) => {
+      if (message.type() === 'error') consoleErrors.push(message.text());
+    });
     await page.setRequestInterception(true);
     page.on('request', (req) => {
       const url = req.url();
@@ -626,6 +642,17 @@ async function renderPreview({ template, pageCountBg, outDir, baseUrl }) {
     });
     await page.waitForSelector('.page-wrapper', { timeout: 45000 });
     await new Promise((resolve) => setTimeout(resolve, 2200));
+    const overlayError = await page.evaluate(() => {
+      const overlay = document.querySelector('vite-error-overlay');
+      if (!overlay) return '';
+      return (overlay.shadowRoot?.textContent || overlay.textContent || 'vite-error-overlay')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 500);
+    });
+    if (overlayError) throw new Error(`预览页出现 Vite 编译/运行错误覆盖层：${overlayError}`);
+    if (pageErrors.length) throw new Error(`预览页脚本错误：${pageErrors[0].slice(0, 300)}`);
+    if (consoleErrors.length) console.warn('预览页控制台错误（不影响截图）：', consoleErrors[0].slice(0, 160));
     const element = await page.$('.page-wrapper');
     if (!element) throw new Error('未找到 .page-wrapper');
     const previewFile = path.join(outDir, 'preview.png');
@@ -731,6 +758,36 @@ async function runInteractiveWizard(opts) {
     console.log('  Template Studio · 模板预设生成向导');
     console.log('==============================================');
     console.log('提示：直接回车使用默认值，任意步骤输入 q 可取消。');
+
+    console.log('\n请选择操作：');
+    console.log('  1. 生成新模板（默认）');
+    console.log('  2. 静态自检（预设 / 基准模板 / 物料 / 缩略图 / 字体 / 脚本）');
+    console.log('  3. 完整自检（静态 + 浏览器渲染：全部版式 / 显隐开关 / 字体加载 / PDF 冒烟）');
+    console.log('  4. 查看预设列表 / 搜索');
+    let action = 'generate';
+    for (;;) {
+      const answer = await ask('请选择 [1/4]，回车默认 1，q 取消: ');
+      if (!answer || answer === '1') {
+        action = 'generate';
+        break;
+      }
+      if (answer === '2') {
+        action = 'verify';
+        break;
+      }
+      if (answer === '3') {
+        action = 'verify-runtime';
+        break;
+      }
+      if (answer === '4') {
+        action = 'list';
+        break;
+      }
+      console.log('请输入 1、2、3 或 4。');
+    }
+    if (action === 'verify') return { action: 'verify' };
+    if (action === 'verify-runtime') return { action: 'verify', runtime: true };
+    if (action === 'list') return { action: 'list' };
 
     const startPreset = opts.preset ? presets[resolvePresetId(opts.preset)] : null;
     const archetypeDefaultIndex = startPreset
@@ -1146,6 +1203,470 @@ function runBuildSsr() {
   console.log('✔ npm run build:ssr 完成');
 }
 
+/* ----------------------------- 自检 ----------------------------- */
+async function createRuntimePreviewPage(browser) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 1300, deviceScaleFactor: 1 });
+  const errors = [];
+  const consoleErrors = [];
+  let currentTemplate = null;
+  const cors = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': '*',
+    'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS'
+  };
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  await page.setRequestInterception(true);
+  page.on('request', (req) => {
+    const url = req.url();
+    if (req.method() === 'OPTIONS') return req.respond({ status: 204, headers: cors, body: '' });
+    if (url.includes('/getUsertemplate/')) {
+      return req.respond({
+        status: 200,
+        contentType: 'application/json',
+        headers: cors,
+        body: JSON.stringify({
+          data: { status: 200, data: { template_title: 'verify', template_json: currentTemplate } }
+        })
+      });
+    }
+    if (url.includes('/huajian/')) {
+      return req.respond({
+        status: 200,
+        contentType: 'application/json',
+        headers: cors,
+        body: JSON.stringify({ data: { status: 200, data: [] } })
+      });
+    }
+    req.continue();
+  });
+  return {
+    page,
+    errors,
+    consoleErrors,
+    setTemplate(template) {
+      currentTemplate = template;
+    },
+    reset() {
+      errors.length = 0;
+      consoleErrors.length = 0;
+    }
+  };
+}
+
+async function renderRuntimeTemplate(ctx, template, baseUrl, key, options = {}) {
+  ctx.reset();
+  ctx.setTemplate(template);
+  const url = `${baseUrl.replace(/\/+$/, '')}/resumePreview?type=page&id=studio-verify-${key}-${Date.now()}`;
+  await ctx.page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await ctx.page.waitForSelector('.page-wrapper', { timeout: 30000 });
+  await new Promise((resolve) => setTimeout(resolve, options.waitMs ?? 350));
+  const info = await ctx.page.evaluate(async (needFonts) => {
+    if (needFonts && document.fonts?.ready) {
+      await Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 8000))]);
+    }
+    const overlay = document.querySelector('vite-error-overlay');
+    const fonts = [];
+    if (document.fonts) {
+      document.fonts.forEach((font) => {
+        if (font.status === 'loaded') fonts.push(font.family.replace(/^["']|["']$/g, ''));
+      });
+    }
+    const overlayText = overlay
+      ? (overlay.shadowRoot?.textContent || overlay.textContent || 'vite-error-overlay')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 200)
+      : '';
+    return {
+      text: document.querySelector('.page-wrapper')?.innerText || '',
+      overlay: overlayText,
+      fonts: [...new Set(fonts)]
+    };
+  }, Boolean(options.needFonts));
+  return { ...info, errors: [...ctx.errors] };
+}
+
+async function runRuntimeChecks(baseUrl, check) {
+  let puppeteer;
+  try {
+    puppeteer = (await import('puppeteer')).default;
+  } catch (error) {
+    await check('运行时自检依赖', () => ({ fail: `未安装 puppeteer：${error.message}` }));
+    return;
+  }
+  const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] });
+  try {
+    let ctx = await createRuntimePreviewPage(browser);
+    const tableSelectors = [
+      '.table-resume-title',
+      '.table-base-info',
+      '.table-job-intention',
+      '.table-edu-box',
+      '.table-skill-box',
+      '.table-exp-box',
+      '.table-awards-box',
+      '.table-text-box',
+      '.table-works-box'
+    ];
+
+    await check('运行时·表格风渲染与显隐开关', async () => {
+      const preset = presets[resolvePresetId('table-grid-pine-default')];
+      const { template } = buildTemplateFromPreset(preset, defaultContent);
+      const normal = await renderRuntimeTemplate(ctx, template, baseUrl, 'table-normal', { waitMs: 700 });
+      const problems = [];
+      if (normal.errors.length) problems.push(`脚本错误：${normal.errors[0].slice(0, 120)}`);
+      if (normal.overlay) problems.push(`出现错误覆盖层：${normal.overlay}`);
+      if (!normal.text.includes('猫步简历')) problems.push('页面未渲染出示例姓名');
+      const counts = await ctx.page.evaluate((selectors) => {
+        const result = {};
+        selectors.forEach((selector) => {
+          result[selector] = document.querySelectorAll(selector).length;
+        });
+        return result;
+      }, tableSelectors);
+      for (const selector of tableSelectors) {
+        if (!counts[selector]) problems.push(`缺少渲染元素 ${selector}`);
+      }
+      if ((counts['.table-exp-box'] || 0) < 4) problems.push('经验类表格模块渲染数量不足');
+      if ((counts['.table-text-box'] || 0) < 2) problems.push('文本类表格模块渲染数量不足');
+
+      const hidden = JSON.parse(JSON.stringify(template));
+      for (const module of hidden.componentsTree || []) {
+        for (const value of Object.values(module.props || {})) {
+          if (value && typeof value === 'object' && 'show' in value) value.show = false;
+        }
+      }
+      const hiddenResult = await renderRuntimeTemplate(ctx, hidden, baseUrl, 'table-hidden', { waitMs: 500 });
+      if (hiddenResult.errors.length) problems.push(`关闭显隐后脚本错误：${hiddenResult.errors[0].slice(0, 120)}`);
+      if (hiddenResult.overlay) problems.push(`关闭显隐后出现错误覆盖层：${hiddenResult.overlay}`);
+      const leftTexts = await ctx.page.evaluate((selectors) => {
+        const result = {};
+        selectors.forEach((selector) => {
+          result[selector] = Array.from(document.querySelectorAll(selector))
+            .map((el) => (el.innerText || '').replace(/\s+/g, ' ').trim())
+            .filter(Boolean);
+        });
+        return result;
+      }, tableSelectors);
+      for (const [selector, texts] of Object.entries(leftTexts)) {
+        if (texts.length) problems.push(`关闭全部显隐后 ${selector} 仍有内容：${texts[0].slice(0, 30)}`);
+      }
+      return problems.length
+        ? { fail: problems.slice(0, 6).join('；') }
+        : `正常渲染 ${Object.values(counts).reduce((a, b) => a + b, 0)} 个表格模块；全部字段关闭后无残留内容`;
+    });
+
+    await check('运行时·全部 30 种版式渲染', async () => {
+      const problems = [];
+      let rendered = 0;
+      for (const archetype of archetypeList) {
+        const presetId = `${archetype.id}-${paletteList[0].id}-default`;
+        const preset = presets[presetId];
+        if (!preset) {
+          problems.push(`${archetype.id} 缺少默认预设`);
+          continue;
+        }
+        const { template } = buildTemplateFromPreset(preset, defaultContent);
+        let result;
+        try {
+          result = await renderRuntimeTemplate(ctx, template, baseUrl, `arch-${archetype.id}`, { waitMs: 260 });
+        } catch (error) {
+          // 偶发路由 / 热更新抖动时，换新页面重试一次并保留明确报错信息
+          await ctx.page.close().catch(() => {});
+          ctx = await createRuntimePreviewPage(browser);
+          try {
+            result = await renderRuntimeTemplate(ctx, template, baseUrl, `arch-${archetype.id}-retry`, { waitMs: 400 });
+          } catch (retryError) {
+            problems.push(`${archetype.id} 渲染失败：${retryError.message.slice(0, 100)}`);
+            continue;
+          }
+        }
+        if (result.errors.length) problems.push(`${archetype.id} 脚本错误：${result.errors[0].slice(0, 100)}`);
+        if (result.overlay) problems.push(`${archetype.id} 出现错误覆盖层：${result.overlay}`);
+        if (!result.text || result.text.replace(/\s+/g, '').length < 10) problems.push(`${archetype.id} 渲染内容为空`);
+        rendered += 1;
+      }
+      return problems.length
+        ? { fail: problems.slice(0, 8).join('；') + (problems.length > 8 ? ` 等 ${problems.length} 项` : '') }
+        : `${rendered} 种版式均正常渲染（无脚本错误 / 无错误覆盖层）`;
+    });
+
+    await check('运行时·10 种字体风格加载', async () => {
+      const problems = [];
+      for (const typography of typographyList) {
+        const preset = presets[`songlan-material-pine-${typography.id}`];
+        if (!preset) {
+          problems.push(`缺少预设 songlan-material-pine-${typography.id}`);
+          continue;
+        }
+        const { template } = buildTemplateFromPreset(preset, defaultContent);
+        const result = await renderRuntimeTemplate(ctx, template, baseUrl, `font-${typography.id}`, {
+          waitMs: 400,
+          needFonts: true
+        });
+        const expected = typography.bodyFont
+          ? [...new Set([typography.bodyFont, typography.headingFont])]
+          : ['微软雅黑', '方正书宋简体'];
+        const missing = expected.filter((font) => !result.fonts.includes(font));
+        if (missing.length) problems.push(`${typography.id} 缺少字体加载：${missing.join('、')}`);
+        if (result.errors.length) problems.push(`${typography.id} 脚本错误`);
+        if (result.overlay) problems.push(`${typography.id} 出现错误覆盖层`);
+      }
+      return problems.length
+        ? { fail: problems.slice(0, 6).join('；') }
+        : `${typographyList.length} 种字体风格的正文 / 标题字体均成功加载`;
+    });
+
+    await check('运行时·PDF 导出冒烟', async () => {
+      const preset = presets[resolvePresetId('table-grid-pine-default')];
+      const { template } = buildTemplateFromPreset(preset, defaultContent);
+      const result = await renderRuntimeTemplate(ctx, template, baseUrl, 'pdf-smoke', { waitMs: 500 });
+      if (result.errors.length || result.overlay) {
+        return { fail: 'PDF 导出前页面存在脚本错误或错误覆盖层' };
+      }
+      const pdf = await ctx.page.pdf({
+        printBackground: true,
+        width: '820px',
+        height: '1160px',
+        pageRanges: '1'
+      });
+      const buffer = Buffer.from(pdf);
+      if (buffer.length < 10000 || !buffer.subarray(0, 5).toString().startsWith('%PDF')) {
+        return { fail: `PDF 文件异常（${buffer.length} 字节）` };
+      }
+      return `PDF 冒烟导出成功（${Math.round(buffer.length / 1024)}KB）`;
+    });
+
+    await ctx.page.close();
+  } finally {
+    await browser.close();
+  }
+}
+
+async function runVerify(options = {}) {
+  const results = [];
+  const pass = (name, detail = '') => {
+    results.push({ name, ok: true, detail });
+    console.log(`✔ ${name}${detail ? ` — ${detail}` : ''}`);
+  };
+  const fail = (name, detail = '') => {
+    results.push({ name, ok: false, detail });
+    console.error(`✘ ${name}${detail ? ` — ${detail}` : ''}`);
+  };
+  const check = async (name, fn) => {
+    try {
+      const detail = await fn();
+      if (detail && typeof detail === 'object' && detail.fail) {
+        fail(name, detail.fail);
+      } else {
+        pass(name, typeof detail === 'string' ? detail : '');
+      }
+    } catch (error) {
+      fail(name, error.message);
+    }
+  };
+
+  console.log('模板生成器自检（Template Studio Verify）\n');
+
+  const designerDir = path.join(ROOT, 'src/views/createTemplate/designer');
+  const tableModules = [
+    { name: 'ResumeTitle_5', vueFolder: 'ResumeTitle', schemaFolder: 'resume_title', cssFolder: 'resume_title' },
+    { name: 'BaseInfo_15', vueFolder: 'BaseInfo', schemaFolder: 'base_info', cssFolder: 'base_info' },
+    { name: 'JobIntention_12', vueFolder: 'JobIntention', schemaFolder: 'job_intention', cssFolder: 'job_intention' },
+    { name: 'EduBackground_14', vueFolder: 'EduBackground', schemaFolder: 'edu_background', cssFolder: 'edu_background' },
+    { name: 'SkillSpecialties_18', vueFolder: 'SkillSpecialties', schemaFolder: 'skill_specialties', cssFolder: 'skill_specialties' },
+    { name: 'CampusExperience_13', vueFolder: 'CampusExperience', schemaFolder: 'campus_experience', cssFolder: 'campus_experience' },
+    { name: 'InternshipExperience_13', vueFolder: 'InternshipExperience', schemaFolder: 'intership_experience', cssFolder: 'internship_experience' },
+    { name: 'WorkExperience_13', vueFolder: 'WorkExperience', schemaFolder: 'work_experience', cssFolder: 'work_experience' },
+    { name: 'ProjectExperience_13', vueFolder: 'ProjectExperience', schemaFolder: 'project_experience', cssFolder: 'project_experience' },
+    { name: 'Awards_14', vueFolder: 'Awards', schemaFolder: 'awards', cssFolder: 'awards' },
+    { name: 'Hobbies_14', vueFolder: 'Hobbies', schemaFolder: 'hobbies', cssFolder: 'hobbies' },
+    { name: 'SelfEvaluation_12', vueFolder: 'SelfEvaluation', schemaFolder: 'self_evaluation', cssFolder: 'self_evaluation' },
+    { name: 'WorksDisplay_12', vueFolder: 'WorksDisplay', schemaFolder: 'works_display', cssFolder: 'works_display' }
+  ];
+
+  await check('预设数量与结构', () => {
+    const total = Object.keys(presets).length;
+    const expected = archetypeList.length * paletteList.length * typographyList.length;
+    if (total < 1000) return { fail: `预设数量不足 1000：当前 ${total}` };
+    if (total !== expected) return { fail: `预设数量 ${total} 与组合数 ${expected} 不一致` };
+    return `${total} 套 = ${archetypeList.length} 版式 × ${paletteList.length} 配色 × ${typographyList.length} 字体风格`;
+  });
+
+  await check('预设唯一性与现有模板比对', () => {
+    const ok = validateAllPresets();
+    return ok ? `全部 ${Object.keys(presets).length} 套唯一，且不与本地 / 线上快照模板重复` : { fail: '存在重复预设或与现有模板冲突' };
+  });
+
+  await check('基准模板完整性', () => {
+    const problems = [];
+    const tableBasePath = path.join(__dirname, 'bases/table-grid.json');
+    const materialBasePath = path.join(__dirname, 'bases/songlan-material.json');
+    if (!fs.existsSync(tableBasePath)) problems.push('缺少 bases/table-grid.json');
+    if (!fs.existsSync(materialBasePath)) problems.push('缺少 bases/songlan-material.json');
+    if (!problems.length) {
+      const tableBase = JSON.parse(fs.readFileSync(tableBasePath, 'utf8'));
+      const materialBase = JSON.parse(fs.readFileSync(materialBasePath, 'utf8'));
+      if ((tableBase.componentsTree || []).length !== 13) problems.push('表格风基准模板模块数不是 13');
+      if ((materialBase.componentsTree || []).length !== 13) problems.push('松岚物料基准模板模块数不是 13');
+      const resumeTitle = (tableBase.componentsTree || []).find((item) => item.componentName === 'ResumeTitle_5');
+      if (!resumeTitle) problems.push('表格风基准模板缺少 ResumeTitle_5');
+      else if (resumeTitle.css?.height !== 'auto') problems.push('ResumeTitle_5 基准高度应为 auto');
+      const expectedTable = tableModules.map((item) => item.name).concat('ModuleTitle_21');
+      const actualTable = (tableBase.componentsTree || []).map((item) => item.componentName).concat(
+        (tableBase.componentsTree || []).map((item) => item.customProps?.ModuleTitleCpt).filter(Boolean)
+      );
+      for (const name of expectedTable) {
+        if (!actualTable.includes(name)) problems.push(`表格风基准模板缺少物料 ${name}`);
+      }
+    }
+    return problems.length ? { fail: problems.join('；') } : 'songlan-material / table-grid 均为 13 模块，表格风标题高度正常';
+  });
+
+  await check('模板结构完整性（30 种版式）', () => {
+    const problems = [];
+    for (const archetype of archetypeList) {
+      const presetId = `${archetype.id}-${paletteList[0].id}-default`;
+      const preset = presets[presetId];
+      if (!preset) {
+        problems.push(`缺少默认预设 ${presetId}`);
+        continue;
+      }
+      const { template } = buildTemplateFromPreset(preset, defaultContent);
+      const templateProblems = validateTemplateIntegrity(template);
+      if (templateProblems.length) {
+        problems.push(`${archetype.id}: ${templateProblems.slice(0, 3).join('、')}`);
+      }
+    }
+    return problems.length
+      ? { fail: problems.slice(0, 8).join('；') + (problems.length > 8 ? ` 等 ${problems.length} 项` : '') }
+      : '30 种版式模板引用的 Vue / schema / customCss / 注册 / 标题物料均完整';
+  });
+
+  await check('表格风物料文件与注册', () => {
+    const problems = [];
+    const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '');
+    const customCssIndex = read(path.join(designerDir, 'schema/customCss/index.ts'));
+    const registerModules = read(path.join(designerDir, 'utils/registerModules.ts'));
+    const themeColorProps = read(path.join(designerDir, 'dicts/themeColorProps.ts'));
+    const titleIndex = read(path.join(designerDir, 'modules/ModuleTitle/index.ts'));
+    for (const item of tableModules) {
+      const files = [
+        ['Vue', path.join(designerDir, 'modules', item.vueFolder, `${item.name}.vue`)],
+        ['schema', path.join(designerDir, 'schema/modules', item.schemaFolder, `${item.name}.ts`)],
+        ['customCss', path.join(designerDir, 'schema/customCss', item.cssFolder, `${item.name}.ts`)],
+        ['缩略图', path.join(designerDir, 'screenShot', `${item.name}.png`)]
+      ];
+      for (const [label, file] of files) {
+        if (!fs.existsSync(file)) problems.push(`${item.name} 缺少${label}`);
+      }
+      if (!read(path.join(designerDir, 'schema/modules', item.schemaFolder, 'index.ts')).includes(item.name)) {
+        problems.push(`${item.name} 未注册到分类 index.ts`);
+      }
+      if (!customCssIndex.includes(item.name)) problems.push(`${item.name} 未注册到 customCss/index.ts`);
+      if (!registerModules.includes(item.name)) problems.push(`${item.name} 未注册到 registerModules.ts`);
+      if (!themeColorProps.includes(`${item.name}:`)) problems.push(`${item.name} 缺少 themeColorProps 映射`);
+    }
+    const titleFiles = [
+      ['Vue', path.join(designerDir, 'modules/ModuleTitle/ModuleTitle_21.vue')],
+      ['customCss', path.join(designerDir, 'schema/customCss/module_title/Module_Title_21.ts')],
+      ['缩略图', path.join(ROOT, 'src/assets/images/moduleTitle/ModuleTitle_21.png')]
+    ];
+    for (const [label, file] of titleFiles) {
+      if (!fs.existsSync(file)) problems.push(`ModuleTitle_21 缺少${label}`);
+    }
+    if (!titleIndex.includes('ModuleTitle_21')) problems.push('ModuleTitle_21 未注册到 ModuleTitle/index.ts');
+    if (!customCssIndex.includes('ModuleTitle_21')) problems.push('ModuleTitle_21 未注册到 customCss/index.ts');
+    if (!themeColorProps.includes('ModuleTitle_21:')) problems.push('ModuleTitle_21 缺少 themeColorProps 映射');
+    return problems.length ? { fail: problems.join('；') } : `${tableModules.length} 个表格模块 + ModuleTitle_21 文件与注册完整`;
+  });
+
+  await check('表格风缩略图尺寸', async () => {
+    let sharp = null;
+    try {
+      sharp = (await import('sharp')).default;
+    } catch (error) {
+      // 未安装 sharp 时退化为文件存在检查
+    }
+    const files = tableModules.map((item) => path.join(designerDir, 'screenShot', `${item.name}.png`));
+    files.push(path.join(ROOT, 'src/assets/images/moduleTitle/ModuleTitle_21.png'));
+    const problems = [];
+    for (const file of files) {
+      if (!fs.existsSync(file)) {
+        problems.push(`缺少 ${path.basename(file)}`);
+        continue;
+      }
+      if (sharp) {
+        const meta = await sharp(file).metadata();
+        if ((meta.width || 0) < 800 || (meta.height || 0) < 40) {
+          problems.push(`${path.basename(file)} 尺寸过小（${meta.width}x${meta.height}），可能仍是占位图`);
+        }
+      } else if (fs.statSync(file).size < 3000) {
+        problems.push(`${path.basename(file)} 文件过小`);
+      }
+    }
+    return problems.length ? { fail: problems.join('；') } : `${files.length} 张真实渲染缩略图尺寸正常`;
+  });
+
+  await check('表格风物料显隐开关（字段级契约）', () => {
+    const tableBase = JSON.parse(fs.readFileSync(path.join(__dirname, 'bases/table-grid.json'), 'utf8'));
+    const problems = validateTableTemplateVisibility(tableBase);
+    return problems.length
+      ? { fail: problems.join('；') }
+      : '13 个表格物料对应字段均在 Vue 组件 / 子组件中读取 props.show（含 BaseInfo helpers、显隐字段逐项校验）';
+  });
+
+  await check('字体风格支持（@font-face）', () => {
+    const required = new Set(['微软雅黑']);
+    for (const typo of typographyList) {
+      if (typo.bodyFont) required.add(typo.bodyFont);
+      if (typo.headingFont) required.add(typo.headingFont);
+    }
+    const faces = new Set();
+    for (const file of ['src/assets/font/font.css', 'src/assets/font/designerFont.css']) {
+      const full = path.join(ROOT, file);
+      if (!fs.existsSync(full)) continue;
+      const css = fs.readFileSync(full, 'utf8');
+      for (const block of css.match(/@font-face\s*\{[^}]*\}/g) || []) {
+        const match = block.match(/font-family\s*:\s*(?:['"]([^'"]+)['"]|([^;\s}]+))/);
+        if (match) faces.add((match[1] || match[2]).trim());
+      }
+    }
+    const missing = [...required].filter((name) => !faces.has(name));
+    return missing.length ? { fail: `缺少 @font-face：${missing.join('、')}` } : `${required.size} 个字体均已在 @font-face 中注册`;
+  });
+
+  await check('npm 脚本配置', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    const scripts = pkg.scripts || {};
+    const missing = ['template:studio', 'template:studio:verify', 'template:studio:verify:runtime'].filter(
+      (name) => !scripts[name]
+    );
+    return missing.length
+      ? { fail: `package.json 缺少脚本：${missing.join('、')}` }
+      : 'template:studio / template:studio:verify / template:studio:verify:runtime 已配置';
+  });
+
+  if (options.runtime) {
+    console.log('\n--- 浏览器运行时自检（需要本地 dev server）---');
+    await runRuntimeChecks(options.baseUrl || 'http://localhost:8888', check);
+  }
+
+  const failed = results.filter((item) => !item.ok);
+  console.log(`\n自检结果：${results.length - failed.length}/${results.length} 项通过`);
+  if (failed.length) {
+    console.error('未通过项：');
+    for (const item of failed) console.error(`  - ${item.name}${item.detail ? `：${item.detail}` : ''}`);
+    return false;
+  }
+  console.log('Template Studio 自检全部通过 ✔');
+  return true;
+}
+
 async function main() {
   const rawArgs = process.argv.slice(2);
   const opts = parseArgs(rawArgs);
@@ -1162,6 +1683,12 @@ async function main() {
     return;
   }
 
+  if (opts.verify) {
+    const ok = await runVerify({ runtime: Boolean(opts.runtime), baseUrl: opts['base-url'] || process.env.TEMPLATE_STUDIO_URL || 'http://localhost:8888' });
+    if (!ok) process.exitCode = 1;
+    return;
+  }
+
   const shouldInteractive = opts.interactive || rawArgs.length === 0;
   if (shouldInteractive) {
     if (rawArgs.length === 0 && !input.isTTY) {
@@ -1171,6 +1698,18 @@ async function main() {
     }
     const wizard = await runInteractiveWizard(opts);
     if (!wizard) return;
+    if (wizard.action === 'verify') {
+      const ok = await runVerify({
+        runtime: Boolean(wizard.runtime),
+        baseUrl: opts['base-url'] || process.env.TEMPLATE_STUDIO_URL || 'http://localhost:8888'
+      });
+      if (!ok) process.exitCode = 1;
+      return;
+    }
+    if (wizard.action === 'list') {
+      printPresetList({});
+      return;
+    }
     opts.preset = wizard.presetId;
     opts.title = wizard.title;
     opts.role = wizard.role;
@@ -1247,9 +1786,11 @@ async function main() {
     ? path.resolve(process.cwd(), opts.out)
     : path.join(ROOT, 'doc', 'templates', 'generated', `${presetId}-${timestamp()}`);
 
+  assertTemplateIntegrity(built.template);
   let materialSet = null;
   if (shouldScaffold) {
     materialSet = scaffoldNewMaterials(built.template, { preset });
+    assertTemplateIntegrity(built.template);
     console.log(
       `已生成专属物料组件: ${materialSet.modules.length} 个模块物料 + ${materialSet.titles.length} 个标题物料` +
         `（新增 ${materialSet.files.length} 个文件，更新 ${materialSet.modified_files.length} 个注册/映射文件）`

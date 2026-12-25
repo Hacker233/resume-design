@@ -6,6 +6,7 @@ import ResumeTitle_1 from './ResumeTitle_1';
 import ResumeTitle_2 from './ResumeTitle_2';
 import ResumeTitle_3 from './ResumeTitle_3';
 import ResumeTitle_4 from './ResumeTitle_4';
+import ResumeTitle_5 from './ResumeTitle_5';
 
 const resume_title = {
   id: 'resumeTitle', // 模块id
@@ -19,7 +20,8 @@ const resume_title = {
     ResumeTitle_1,
     ResumeTitle_2,
     ResumeTitle_3,
-    ResumeTitle_4
+    ResumeTitle_4,
+    ResumeTitle_5
   ]
 };
 

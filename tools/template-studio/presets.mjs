@@ -1,4 +1,4 @@
-// 模板预设库：16 种版式原型 × 40 套主题配色 × 10 种字体风格 = 6400 套预设主题
+// 模板预设库：30 种版式原型 × 40 套主题配色 × 10 种字体风格 = 12000 套预设主题
 // 每个预设由「基准模板 + 配色映射 + 字体风格 + 默认元信息」组成，生成器会在基准模板上注入内容并重新着色
 
 /* ----------------------------- 颜色工具 ----------------------------- */
@@ -190,6 +190,29 @@ function sharedClassicColorMap(palette) {
   };
 }
 
+function classicExtras(palette) {
+  return {
+    ...sharedClassicColorMap(palette),
+    '#f3f3f3': mix(palette.paper, palette.ink, 0.04),
+    '#f6f6f6': mix(palette.paper, palette.ink, 0.03),
+    '#e5e5e5': mix(palette.paper, palette.ink, 0.1),
+    '#000': palette.ink,
+    'rgb(0, 0, 0)': palette.ink
+  };
+}
+
+function tableGridColorMap(palette) {
+  return {
+    '#254665': palette.primary,
+    '#c26b4a': palette.accent,
+    '#1f2a26': palette.ink,
+    '#56645e': palette.body,
+    '#cfd6dc': mix(palette.ink, palette.paper, 0.72),
+    '#f3f6f8': mix(palette.paper, palette.ink, 0.04),
+    '#fbf7ef': palette.paper
+  };
+}
+
 function buildArchetypeColorMap(archetypeId, palette) {
   const base = {
     primary: palette.primary,
@@ -288,12 +311,95 @@ function buildArchetypeColorMap(archetypeId, palette) {
         '#ebebeb': base.borderLight,
         '#000': palette.ink
       };
+    case 'table-grid':
+      return tableGridColorMap(palette);
+    case 'classic-titlebar':
+      return {
+        ...classicExtras(palette),
+        'rgb(31, 135, 232)': base.accent
+      };
+    case 'trade-cols':
+      return {
+        ...classicExtras(palette),
+        'rgb(51, 51, 51)': base.primaryDark,
+        'rgb(37, 70, 101)': base.primary,
+        'rgb(158, 168, 219)': base.accent
+      };
+    case 'fashion-cols':
+      return {
+        ...classicExtras(palette),
+        'rgb(37, 70, 101)': base.primary,
+        'rgb(41, 41, 41)': palette.ink,
+        'rgb(219, 219, 219)': mix(palette.paper, palette.ink, 0.12),
+        'rgb(117, 117, 117)': base.mutedText
+      };
+    case 'blue-clean':
+      return {
+        ...classicExtras(palette),
+        'rgb(11, 112, 189)': base.accent,
+        '#0b70bd': base.accent,
+        'rgb(116, 116, 116)': base.mutedText
+      };
+    case 'teacher-modern':
+      return {
+        ...classicExtras(palette),
+        '#5974d4': base.primary,
+        '#254665': base.primaryDark,
+        '#a1cf0a': base.accent
+      };
+    case 'classic-clean':
+      return {
+        ...classicExtras(palette),
+        'rgb(51, 144, 205)': base.accent
+      };
+    case 'auto-design':
+      return {
+        ...classicExtras(palette),
+        '#5974d4': base.primary,
+        '#7a90dd': base.accent,
+        'rgb(51, 144, 205)': base.accent,
+        '#0b70bd': base.primaryDark
+      };
+    case 'content-ops':
+      return {
+        ...classicExtras(palette),
+        'rgb(37, 70, 101)': base.primary
+      };
+    case 'foreign-trade':
+      return {
+        ...classicExtras(palette),
+        'rgb(53, 53, 53)': base.primaryDark,
+        'rgb(37, 70, 101)': base.primary
+      };
+    case 'tech-lead':
+      return {
+        ...classicExtras(palette),
+        '#5974d4': base.primary,
+        'rgb(32, 151, 243)': base.accent
+      };
+    case 'nurse-care':
+      return {
+        ...classicExtras(palette),
+        'rgb(26, 26, 1)': base.primaryDark,
+        'rgb(121, 134, 204)': base.accent
+      };
+    case 'music-art':
+      return {
+        ...classicExtras(palette),
+        'rgb(37, 70, 101)': base.primary,
+        'rgb(41, 69, 9)': base.accent
+      };
+    case 'actuary-plan':
+      return {
+        ...classicExtras(palette),
+        'rgb(37, 70, 101)': base.primary
+      };
     default:
       return {};
   }
 }
 
-/* ----------------------------- 16 种版式原型 ----------------------------- */
+/* ----------------------------- 30 种版式原型 ----------------------------- */
 const archetypes = [
   {
     id: 'songlan',
@@ -470,6 +576,160 @@ const archetypes = [
     templateUse: '校招简历',
     templateIndustry: '职能支持',
     templatePost: '项目管理'
+  },
+  {
+    id: 'table-grid',
+    label: '表格风单栏',
+    category: '表格风',
+    baseFile: 'table-grid.json',
+    description: '表头色块 + 网格边框 + 列对齐的表格风单栏，使用 13 个 Table Grid 专属物料，适合校招 / 社招 / 职能岗',
+    templateStyle: '经典',
+    templateUse: '社招简历',
+    templateIndustry: '职能支持',
+    templatePost: '项目管理'
+  },
+  {
+    id: 'classic-titlebar',
+    label: '经典标题栏单栏',
+    category: '经典单栏',
+    baseId: '67910402c4a87db755c1b63f',
+    description: '彩色标题栏 + 经典单栏内容，层次醒目，适合通用社招 / 校招',
+    templateStyle: '经典',
+    templateUse: '社招简历',
+    templateIndustry: '互联网通信',
+    templatePost: '项目管理'
+  },
+  {
+    id: 'trade-cols',
+    label: '深灰侧栏双栏',
+    category: '时尚双栏',
+    baseId: '6756f8ac8f0b47d968a0e98c',
+    description: '深灰侧栏 + 右侧内容区，13 个模块的沉稳双栏版式，适合贸易 / 运营 / 职能岗',
+    templateStyle: '时尚',
+    templateUse: '社招简历',
+    templateIndustry: '广告传媒',
+    templatePost: '市场营销'
+  },
+  {
+    id: 'fashion-cols',
+    label: '浅灰侧栏双栏',
+    category: '时尚双栏',
+    baseId: '67505e36c016bbf823ea34c0',
+    description: '浅灰侧栏 + 双色标题双栏版式，13 个模块，适合市场 / 运营 / 设计岗',
+    templateStyle: '时尚',
+    templateUse: '社招简历',
+    templateIndustry: '广告传媒',
+    templatePost: '内容运营'
+  },
+  {
+    id: 'blue-clean',
+    label: '蓝白清爽单栏',
+    category: '经典单栏',
+    baseId: '676015175e80d518fa0c1985',
+    description: '蓝白清爽线条 + 单栏内容，适合技术 / 产品 / 校招岗位',
+    templateStyle: '简洁',
+    templateUse: '校招简历',
+    templateIndustry: '互联网通信',
+    templatePost: '前端开发'
+  },
+  {
+    id: 'teacher-modern',
+    label: '教师现代单栏',
+    category: '经典单栏',
+    baseId: '685beff872f02ccaaf0ded93',
+    description: '蓝紫主色 + 清新点缀的现代单栏，适合教师 / 教育 / 职能岗',
+    templateStyle: '简洁',
+    templateUse: '社招简历',
+    templateIndustry: '教育培训',
+    templatePost: '教师'
+  },
+  {
+    id: 'classic-clean',
+    label: '经典简洁蓝单栏',
+    category: '经典单栏',
+    baseId: '6787c0990a3df5adfa37071d',
+    description: '经典简洁蓝单栏，留白舒适，适合通用社招 / 校招',
+    templateStyle: '经典',
+    templateUse: '社招简历',
+    templateIndustry: '职能支持',
+    templatePost: '项目管理'
+  },
+  {
+    id: 'auto-design',
+    label: '汽车设计单栏',
+    category: '创意单栏',
+    baseId: '6762cecba7abeb18adb74795',
+    description: '蓝紫强调色 + 卡片式模块的单栏设计，适合设计 / 工程 / 汽车行业',
+    templateStyle: '创意',
+    templateUse: '校招简历',
+    templateIndustry: '制造业',
+    templatePost: '汽车设计'
+  },
+  {
+    id: 'content-ops',
+    label: '内容运营单栏',
+    category: '创意单栏',
+    baseId: '67b491443370f88ef925025d',
+    description: '内容运营校招单栏，模块精简、重点突出，适合运营 / 内容 / 市场岗',
+    templateStyle: '简洁',
+    templateUse: '校招简历',
+    templateIndustry: '广告传媒',
+    templatePost: '内容运营'
+  },
+  {
+    id: 'foreign-trade',
+    label: '外贸专员单栏',
+    category: '经典单栏',
+    baseId: '684d291ca230b232d4aa3cec',
+    description: '深色标题格 + 13 个模块的经典单栏，适合外贸 / 商务 / 职能岗',
+    templateStyle: '经典',
+    templateUse: '社招简历',
+    templateIndustry: '贸易物流',
+    templatePost: '外贸专员'
+  },
+  {
+    id: 'tech-lead',
+    label: '高级前端单栏',
+    category: '创意单栏',
+    baseId: '68593fb4a9111428a8357fdb',
+    description: '蓝色科技点缀 + 模块化单栏，适合技术 / 研发 / 产品岗',
+    templateStyle: '创意',
+    templateUse: '社招简历',
+    templateIndustry: '互联网通信',
+    templatePost: '前端开发'
+  },
+  {
+    id: 'nurse-care',
+    label: '医护关怀单栏',
+    category: '经典单栏',
+    baseId: '67ed305a2852fb10a1110cb8',
+    description: '温和蓝紫点缀 + 清晰单栏，适合医护 / 健康 / 服务岗位',
+    templateStyle: '简洁',
+    templateUse: '校招简历',
+    templateIndustry: '医疗健康',
+    templatePost: '护理'
+  },
+  {
+    id: 'music-art',
+    label: '音乐艺术单栏',
+    category: '创意单栏',
+    baseId: '68404c1e7f544115fad65b69',
+    description: '橄榄绿艺术点缀 + 灵活单栏，适合艺术 / 音乐 / 文化岗位',
+    templateStyle: '时尚',
+    templateUse: '校招简历',
+    templateIndustry: '文化艺术',
+    templatePost: '音乐教育'
+  },
+  {
+    id: 'actuary-plan',
+    label: '精算专业单栏',
+    category: '经典单栏',
+    baseId: '6808d880d95401c9f30bdc7c',
+    description: '专业稳重的经典单栏，适合精算 / 金融 / 数据岗位',
+    templateStyle: '经典',
+    templateUse: '实习简历',
+    templateIndustry: '金融银行',
+    templatePost: '精算师'
   }
 ];
 
@@ -487,7 +747,7 @@ const typographyStyles = [
   { id: 'shuhei', name: '数黑潮酷', description: '正文阿里妈妈数黑体 · 标题阿里妈妈东方大楷', bodyFont: '阿里妈妈数黑体', headingFont: '阿里妈妈东方大楷' }
 ];
 
-/* ----------------------------- 生成 6400 套预设 ----------------------------- */
+/* ----------------------------- 生成 12000 套预设 ----------------------------- */
 export const presets = {};
 
 for (const archetype of archetypes) {

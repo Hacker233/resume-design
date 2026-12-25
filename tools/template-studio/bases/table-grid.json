@@ -1,0 +1,4408 @@
+{
+  "id": "ff1bbd3868404e8029b2ccbcc16ccba5",
+  "version": "1.0.0",
+  "componentsTree": [
+    {
+      "id": "dc65f280",
+      "componentName": "ResumeTitle_5",
+      "commentType": "",
+      "icon": "",
+      "title": "简历标题",
+      "description": "表格风简历标题：居中大标题 + 表格边框",
+      "screenShot": {
+        "width": "100%",
+        "url": "",
+        "name": "ResumeTitle_5.png"
+      },
+      "keywords": "简历标题",
+      "category": "resume_title",
+      "props": {
+        "title": {
+          "chName": "简历标题",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        }
+      },
+      "css": {
+        "width": "100%",
+        "height": "auto",
+        "display": "flex",
+        "flexDirection": "column",
+        "justifyContent": "center",
+        "alignItems": "center",
+        "background": "#ffffff",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "fontFamily": "微软雅黑",
+        "color": "#1f2a26",
+        "letterSpacing": 0,
+        "opacity": 1,
+        "position": "relative",
+        "padding": {
+          "top": 18,
+          "right": 20,
+          "bottom": 18,
+          "left": 20
+        },
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 10,
+          "left": 0
+        },
+        "borderWidth": {
+          "top": 1,
+          "right": 1,
+          "bottom": 2,
+          "left": 1
+        },
+        "borderRadius": {
+          "topLeft": 0,
+          "topRight": 0,
+          "bottomLeft": 0,
+          "bottomRight": 0
+        },
+        "borderColor": "#254665",
+        "borderStyle": "solid",
+        "backgroundPath": ""
+      },
+      "customCss": [
+        {
+          "title": "标题样式",
+          "prop": "title",
+          "css": {
+            "fontSize": 28,
+            "fontWeight": 700,
+            "letterSpacing": 4,
+            "color": "#254665",
+            "lineHeight": 1.3,
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "textAlign": "center"
+          }
+        }
+      ],
+      "dataSource": {
+        "title": {
+          "type": "input",
+          "label": "简历标题",
+          "value": "我的简历",
+          "props": {
+            "width": "49%"
+          }
+        }
+      },
+      "customProps": {
+        "showModule": true,
+        "unfoldModule": true
+      }
+    },
+    {
+      "id": "3261ff6f",
+      "componentName": "BaseInfo_15",
+      "commentType": "",
+      "icon": "",
+      "title": "基本资料",
+      "description": "表格风基本信息：表头大格 + 头像/姓名/基础资料",
+      "screenShot": {
+        "width": "100%",
+        "url": "",
+        "name": "BaseInfo_15.png"
+      },
+      "keywords": "基本资料",
+      "category": "base_info",
+      "props": {
+        "title": {
+          "chName": "模块标题",
+          "show": false,
+          "iconfont": "",
+          "config": true
+        },
+        "name": {
+          "chName": "姓名",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "age": {
+          "chName": "年龄",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "address": {
+          "chName": "地址",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "avatar": {
+          "chName": "证件照",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "workService": {
+          "chName": "工作年限",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "phoneNumber": {
+          "chName": "联系电话",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "email": {
+          "chName": "邮箱地址",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "abstract": {
+          "chName": "一句话简介",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "degree": {
+          "chName": "学历",
+          "show": false,
+          "iconfont": "",
+          "config": true
+        }
+      },
+      "css": {
+        "width": "100%",
+        "display": "flex",
+        "flexDirection": "column",
+        "justifyContent": "flex-start",
+        "alignItems": "stretch",
+        "background": "#ffffff",
+        "backgroundPath": "",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "fontFamily": "微软雅黑",
+        "color": "#1f2a26",
+        "letterSpacing": 0,
+        "opacity": 1,
+        "position": "relative",
+        "padding": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 8,
+          "left": 0
+        },
+        "borderWidth": {
+          "top": 1,
+          "right": 1,
+          "bottom": 1,
+          "left": 1
+        },
+        "borderRadius": {
+          "topLeft": 0,
+          "topRight": 0,
+          "bottomLeft": 0,
+          "bottomRight": 0
+        },
+        "borderColor": "#cfd6dc",
+        "borderStyle": "solid"
+      },
+      "customCss": [
+        {
+          "title": "信息模块样式",
+          "prop": "userInfoBlock",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "flexDirection": "row",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "padding": {
+              "top": 14,
+              "right": 16,
+              "bottom": 14,
+              "left": 16
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "background": "none"
+          }
+        },
+        {
+          "title": "姓名简介整体样式",
+          "prop": "nameAbstractBox",
+          "css": {
+            "flex": 1,
+            "minWidth": 0,
+            "display": "flex",
+            "flexDirection": "column",
+            "alignItems": "flex-start",
+            "justifyContent": "center",
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "background": "none"
+          }
+        },
+        {
+          "title": "头像样式",
+          "prop": "avatar",
+          "css": {
+            "width": 76,
+            "height": 76,
+            "rotate": 0,
+            "flexShrink": 0,
+            "backgroundColor": "#f3f6f8",
+            "opacity": 1,
+            "objectFit": "cover",
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "margin": {
+              "top": 0,
+              "right": 16,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderWidth": {
+              "top": 1,
+              "right": 1,
+              "bottom": 1,
+              "left": 1
+            },
+            "borderRadius": {
+              "topLeft": 4,
+              "topRight": 4,
+              "bottomLeft": 4,
+              "bottomRight": 4
+            },
+            "borderColor": "#254665",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "姓名样式",
+          "prop": "name",
+          "css": {
+            "color": "#254665",
+            "fontSize": 23,
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "fontWeight": 700,
+            "letterSpacing": 1,
+            "lineHeight": 1.3,
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 4,
+              "left": 0
+            },
+            "background": "none"
+          }
+        },
+        {
+          "title": "简介样式",
+          "prop": "abstract",
+          "css": {
+            "fontSize": 12.5,
+            "color": "#56645e",
+            "display": "flex",
+            "flexDirection": "row",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "fontWeight": 400,
+            "lineHeight": 1.6,
+            "letterSpacing": 0.2,
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 8,
+              "left": 0
+            },
+            "background": "none"
+          }
+        },
+        {
+          "title": "用户基础资料样式",
+          "prop": "userBaseInfo",
+          "css": {
+            "height": "auto",
+            "fontSize": 12,
+            "color": "#56645e",
+            "display": "flex",
+            "flexDirection": "row",
+            "flexWrap": "wrap",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "fontWeight": 400,
+            "lineHeight": 1.8,
+            "letterSpacing": 0.2,
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          }
+        }
+      ],
+      "dataSource": {
+        "name": {
+          "type": "input",
+          "label": "姓名",
+          "value": "猫步简历",
+          "props": {
+            "width": "49%"
+          }
+        },
+        "age": {
+          "type": "input",
+          "label": "年龄",
+          "value": 25,
+          "props": {
+            "width": "49%"
+          }
+        },
+        "address": {
+          "type": "input",
+          "label": "所在地区",
+          "value": "成都",
+          "props": {
+            "width": "49%"
+          }
+        },
+        "avatar": {
+          "type": "avatar",
+          "label": "证件照",
+          "value": "",
+          "props": {
+            "width": "49%"
+          }
+        },
+        "workService": {
+          "type": "input",
+          "label": "工作年限",
+          "value": 3,
+          "props": {
+            "width": "49%"
+          }
+        },
+        "phoneNumber": {
+          "type": "input",
+          "label": "联系方式",
+          "value": "028-83032406",
+          "props": {
+            "width": "49%"
+          }
+        },
+        "email": {
+          "type": "input",
+          "label": "邮箱地址",
+          "value": "1584775297@qq.com",
+          "props": {
+            "width": "49%"
+          }
+        },
+        "degree": {
+          "type": "select",
+          "label": "学历",
+          "value": "全日制本科",
+          "options": [],
+          "props": {
+            "width": "49%"
+          }
+        },
+        "abstract": {
+          "type": "textarea",
+          "label": "一句话简介",
+          "value": "一句话介绍自己，为什么选择你而不是别人",
+          "props": {
+            "width": "100%"
+          }
+        }
+      },
+      "customProps": {
+        "showModule": true,
+        "unfoldModule": true
+      }
+    },
+    {
+      "id": "7283433f",
+      "componentName": "JobIntention_12",
+      "commentType": "",
+      "icon": "",
+      "title": "求职意向",
+      "description": "表格风求职意向：标签格 + 内容格逐行排列",
+      "screenShot": {
+        "width": "100%",
+        "url": "",
+        "name": "JobIntention_12.png"
+      },
+      "keywords": "求职意向",
+      "category": "job_intention",
+      "props": {
+        "title": {
+          "chName": "求职意向",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "intendedPositions": {
+          "chName": "意向岗位",
+          "show": true,
+          "iconfont": "icon-yixianggangwei",
+          "config": true
+        },
+        "intendedCity": {
+          "chName": "意向城市",
+          "show": true,
+          "iconfont": "icon-zhiyuandidian3",
+          "config": true
+        },
+        "expectSalary": {
+          "chName": "期望薪资",
+          "show": true,
+          "iconfont": "icon-nianduxinchou",
+          "config": true
+        },
+        "jobStatus": {
+          "chName": "求职状态",
+          "show": true,
+          "iconfont": "icon-ruzhiriqi",
+          "config": true
+        },
+        "jobSearchType": {
+          "chName": "求职类型",
+          "show": true,
+          "iconfont": "icon-gongzuoleixing",
+          "config": true
+        }
+      },
+      "css": {
+        "width": "100%",
+        "display": "flex",
+        "flexDirection": "column",
+        "justifyContent": "flex-start",
+        "alignItems": "stretch",
+        "background": "#ffffff",
+        "backgroundPath": "",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "fontFamily": "微软雅黑",
+        "color": "#1f2a26",
+        "letterSpacing": 0,
+        "opacity": 1,
+        "position": "relative",
+        "padding": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 8,
+          "left": 0
+        },
+        "borderWidth": {
+          "top": 1,
+          "right": 1,
+          "bottom": 1,
+          "left": 1
+        },
+        "borderRadius": {
+          "topLeft": 0,
+          "topRight": 0,
+          "bottomLeft": 0,
+          "bottomRight": 0
+        },
+        "borderColor": "#cfd6dc",
+        "borderStyle": "solid"
+      },
+      "customCss": [
+        {
+          "title": "表头整体样式",
+          "prop": "moduleTitle",
+          "css": {
+            "width": "100%",
+            "height": 36,
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "background": "#254665",
+            "padding": {
+              "top": 0,
+              "right": 14,
+              "bottom": 0,
+              "left": 14
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 1,
+              "left": 0
+            },
+            "borderColor": "#254665",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "表头文字样式",
+          "prop": "moduleTitleFont",
+          "css": {
+            "fontSize": 15,
+            "fontWeight": 700,
+            "letterSpacing": 1,
+            "color": "#ffffff",
+            "lineHeight": 1.4,
+            "fontFamily": "微软雅黑",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          }
+        },
+        {
+          "title": "表格行样式",
+          "prop": "rowStyle",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff",
+            "fontSize": 12.5,
+            "lineHeight": 1.7
+          }
+        },
+        {
+          "title": "标签格样式",
+          "prop": "labelCell",
+          "css": {
+            "width": 96,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 12
+            },
+            "background": "#f3f6f8",
+            "color": "#254665",
+            "fontWeight": 600,
+            "fontSize": 12.5,
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "内容格样式",
+          "prop": "valueCell",
+          "css": {
+            "flex": 1,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 12,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#1f2a26",
+            "fontSize": 12.5,
+            "lineHeight": 1.7,
+            "wordBreak": "break-word"
+          }
+        }
+      ],
+      "dataSource": {
+        "intendedPositions": {
+          "type": "input",
+          "label": "意向岗位",
+          "value": "前端工程师",
+          "props": {
+            "width": "49%"
+          }
+        },
+        "intendedCity": {
+          "type": "input",
+          "label": "意向城市",
+          "value": "成都",
+          "props": {
+            "width": "49%"
+          }
+        },
+        "expectSalary": {
+          "type": "select",
+          "label": "期望薪资",
+          "value": "8K ~ 10K",
+          "options": [],
+          "props": {
+            "width": "49%"
+          }
+        },
+        "jobStatus": {
+          "type": "select",
+          "label": "求职状态",
+          "value": "随时入职",
+          "options": [],
+          "props": {
+            "width": "49%"
+          }
+        },
+        "jobSearchType": {
+          "type": "select",
+          "label": "求职类型",
+          "value": "全职",
+          "options": [],
+          "props": {
+            "width": "49%"
+          }
+        }
+      },
+      "customProps": {
+        "ModuleTitleCpt": "ModuleTitle_21",
+        "showModule": true,
+        "unfoldModule": true
+      }
+    },
+    {
+      "id": "6b7239cd",
+      "componentName": "EduBackground_14",
+      "commentType": "",
+      "icon": "",
+      "title": "教育背景",
+      "description": "表格风教育背景：时间/学校/专业/学历列对齐 + 主修课程行",
+      "screenShot": {
+        "width": "100%",
+        "url": "",
+        "name": "EduBackground_14.png"
+      },
+      "keywords": "教育背景",
+      "category": "edu_background",
+      "props": {
+        "title": {
+          "chName": "教育背景",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "date": {
+          "chName": "教育日期",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "schoolName": {
+          "chName": "学校名称",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "specialized": {
+          "chName": "所学专业",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "degree": {
+          "chName": "学历",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "majorCourse": {
+          "chName": "主修课程",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        }
+      },
+      "css": {
+        "width": "100%",
+        "display": "flex",
+        "flexDirection": "column",
+        "justifyContent": "flex-start",
+        "alignItems": "stretch",
+        "background": "#ffffff",
+        "backgroundPath": "",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "fontFamily": "微软雅黑",
+        "color": "#1f2a26",
+        "letterSpacing": 0,
+        "opacity": 1,
+        "position": "relative",
+        "padding": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 8,
+          "left": 0
+        },
+        "borderWidth": {
+          "top": 1,
+          "right": 1,
+          "bottom": 1,
+          "left": 1
+        },
+        "borderRadius": {
+          "topLeft": 0,
+          "topRight": 0,
+          "bottomLeft": 0,
+          "bottomRight": 0
+        },
+        "borderColor": "#cfd6dc",
+        "borderStyle": "solid"
+      },
+      "customCss": [
+        {
+          "title": "表头整体样式",
+          "prop": "moduleTitle",
+          "css": {
+            "width": "100%",
+            "height": 36,
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "background": "#254665",
+            "padding": {
+              "top": 0,
+              "right": 14,
+              "bottom": 0,
+              "left": 14
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 1,
+              "left": 0
+            },
+            "borderColor": "#254665",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "表头文字样式",
+          "prop": "moduleTitleFont",
+          "css": {
+            "fontSize": 15,
+            "fontWeight": 700,
+            "letterSpacing": 1,
+            "color": "#ffffff",
+            "lineHeight": 1.4,
+            "fontFamily": "微软雅黑",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          }
+        },
+        {
+          "title": "表头行样式",
+          "prop": "headerRow",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#f3f6f8",
+            "color": "#254665",
+            "fontSize": 12,
+            "fontWeight": 600
+          }
+        },
+        {
+          "title": "数据行样式",
+          "prop": "rowStyle",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff",
+            "color": "#1f2a26",
+            "fontSize": 12.5
+          }
+        },
+        {
+          "title": "时间格样式",
+          "prop": "dateCell",
+          "css": {
+            "width": 126,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "学校格样式",
+          "prop": "schoolCell",
+          "css": {
+            "flex": 1.2,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#1f2a26",
+            "fontSize": 12.5,
+            "fontWeight": 600
+          }
+        },
+        {
+          "title": "专业格样式",
+          "prop": "majorCell",
+          "css": {
+            "flex": 1,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#56645e",
+            "fontSize": 12.5
+          }
+        },
+        {
+          "title": "学历格样式",
+          "prop": "degreeCell",
+          "css": {
+            "width": 104,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 12,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#254665",
+            "fontSize": 12.5,
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 1
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "主修课程行样式",
+          "prop": "courseRow",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff"
+          }
+        },
+        {
+          "title": "主修课程标签样式",
+          "prop": "courseLabel",
+          "css": {
+            "width": 126,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 12
+            },
+            "background": "#f3f6f8",
+            "color": "#254665",
+            "fontWeight": 600,
+            "fontSize": 12,
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "主修课程内容样式",
+          "prop": "courseText",
+          "css": {
+            "flex": 1,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 12,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        }
+      ],
+      "dataSource": {
+        "list": {
+          "type": "list",
+          "label": "教育背景",
+          "value": [
+            {
+              "date": {
+                "type": "datePicker",
+                "label": "教育日期",
+                "value": [
+                  "2015-5",
+                  "2019-6"
+                ],
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "schoolName": {
+                "type": "input",
+                "label": "学校名称",
+                "value": "猫步简历科技大学",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "specialized": {
+                "type": "input",
+                "label": "所学专业",
+                "value": "计算机科学与技术",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "degree": {
+                "type": "select",
+                "label": "学历",
+                "value": "全日制本科",
+                "options": [],
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "majorCourse": {
+                "type": "editor",
+                "label": "主修课程",
+                "value": "尽量简洁，突出重点，成绩优异的话建议写上GPA及排名等信息，如：GPA：3.72/4（专业前10%）GRE：324",
+                "props": {
+                  "width": "100%"
+                }
+              }
+            },
+            {
+              "date": {
+                "type": "datePicker",
+                "label": "教育日期",
+                "value": [
+                  "2015-5",
+                  "2019-6"
+                ],
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "schoolName": {
+                "type": "input",
+                "label": "学校名称",
+                "value": "中山大学",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "specialized": {
+                "type": "input",
+                "label": "所学专业",
+                "value": "软件工程",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "degree": {
+                "type": "select",
+                "label": "学历",
+                "value": "硕士",
+                "options": [],
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "majorCourse": {
+                "type": "editor",
+                "label": "主修课程",
+                "value": "尽量简洁，突出重点，成绩优异的话建议写上GPA及排名等信息，如：GPA：3.72/4（专业前10%）GRE：324",
+                "props": {
+                  "width": "100%"
+                }
+              }
+            }
+          ],
+          "props": {
+            "width": "100%"
+          }
+        }
+      },
+      "customProps": {
+        "ModuleTitleCpt": "ModuleTitle_21",
+        "showModule": true,
+        "unfoldModule": true
+      }
+    },
+    {
+      "id": "d10f67f5",
+      "componentName": "SkillSpecialties_18",
+      "commentType": "",
+      "icon": "",
+      "title": "技能特长",
+      "description": "表格风技能特长：技能/熟练度/说明三列表格",
+      "screenShot": {
+        "width": "100%",
+        "url": "",
+        "name": "SkillSpecialties_18.png"
+      },
+      "keywords": "技能特长",
+      "category": "skill_specialties",
+      "props": {
+        "title": {
+          "chName": "技能特长",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "skillName": {
+          "chName": "技能名称",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "proficiency": {
+          "chName": "熟练度",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "introduce": {
+          "chName": "技能介绍",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        }
+      },
+      "css": {
+        "width": "100%",
+        "display": "flex",
+        "flexDirection": "column",
+        "justifyContent": "flex-start",
+        "alignItems": "stretch",
+        "background": "#ffffff",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "fontFamily": "微软雅黑",
+        "color": "#1f2a26",
+        "letterSpacing": 0,
+        "opacity": 1,
+        "position": "relative",
+        "padding": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 8,
+          "left": 0
+        },
+        "borderWidth": {
+          "top": 1,
+          "right": 1,
+          "bottom": 1,
+          "left": 1
+        },
+        "borderRadius": {
+          "topLeft": 0,
+          "topRight": 0,
+          "bottomLeft": 0,
+          "bottomRight": 0
+        },
+        "borderColor": "#cfd6dc",
+        "borderStyle": "solid",
+        "backgroundPath": ""
+      },
+      "customCss": [
+        {
+          "title": "表头整体样式",
+          "prop": "moduleTitle",
+          "css": {
+            "width": "100%",
+            "height": 36,
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "background": "#254665",
+            "padding": {
+              "top": 0,
+              "right": 14,
+              "bottom": 0,
+              "left": 14
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 1,
+              "left": 0
+            },
+            "borderColor": "#254665",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "表头文字样式",
+          "prop": "moduleTitleFont",
+          "css": {
+            "fontSize": 15,
+            "fontWeight": 700,
+            "letterSpacing": 1,
+            "color": "#ffffff",
+            "lineHeight": 1.4,
+            "fontFamily": "微软雅黑",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          }
+        },
+        {
+          "title": "表头行样式",
+          "prop": "headerRow",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#f3f6f8",
+            "color": "#254665",
+            "fontSize": 12,
+            "fontWeight": 600
+          }
+        },
+        {
+          "title": "数据行样式",
+          "prop": "rowStyle",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff",
+            "color": "#1f2a26",
+            "fontSize": 12.5
+          }
+        },
+        {
+          "title": "技能名称格样式",
+          "prop": "nameCell",
+          "css": {
+            "flex": 1.2,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#1f2a26",
+            "fontSize": 12.5,
+            "fontWeight": 600
+          }
+        },
+        {
+          "title": "熟练度格样式",
+          "prop": "levelCell",
+          "css": {
+            "width": 96,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#c26b4a",
+            "fontSize": 12,
+            "fontWeight": 600,
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 1
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "说明格样式",
+          "prop": "descCell",
+          "css": {
+            "flex": 2,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 12,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        }
+      ],
+      "dataSource": {
+        "list": {
+          "type": "list",
+          "label": "技能特长",
+          "value": [
+            {
+              "skillName": {
+                "type": "input",
+                "label": "技能名称",
+                "value": "photoshop",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "proficiency": {
+                "type": "select",
+                "label": "熟练度",
+                "value": "熟悉",
+                "options": [],
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "introduce": {
+                "type": "textarea",
+                "label": "技能介绍",
+                "value": "列出你的专业技能：首先，列出你的专业技能，包括你擅长的软件、工具、编程语言、技术和方法。这些技能应该与你申请的职位相关。",
+                "props": {
+                  "width": "100%"
+                }
+              }
+            },
+            {
+              "skillName": {
+                "type": "input",
+                "label": "技能名称",
+                "value": "JavaScript",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "proficiency": {
+                "type": "select",
+                "label": "熟练度",
+                "value": "熟悉",
+                "options": [],
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "introduce": {
+                "type": "textarea",
+                "label": "技能介绍",
+                "value": "分类：将你的专业技能分成几个类别，例如编程语言、软件、技术等。",
+                "props": {
+                  "width": "100%"
+                }
+              }
+            },
+            {
+              "skillName": {
+                "type": "input",
+                "label": "技能名称",
+                "value": "HTML",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "proficiency": {
+                "type": "select",
+                "label": "熟练度",
+                "value": "熟悉",
+                "options": [],
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "introduce": {
+                "type": "textarea",
+                "label": "技能介绍",
+                "value": "强调重点：在每个类别中，强调你最擅长的技能和经验。这些技能应该与你申请的职位相关。",
+                "props": {
+                  "width": "100%"
+                }
+              }
+            },
+            {
+              "skillName": {
+                "type": "input",
+                "label": "技能名称",
+                "value": "Vue3",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "proficiency": {
+                "type": "select",
+                "label": "熟练度",
+                "value": "熟悉",
+                "options": [],
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "introduce": {
+                "type": "textarea",
+                "label": "技能介绍",
+                "value": "使用关键词：使用关键词来描述你的技能，这些关键词应该与你申请的职位相关。这样可以帮助你的简历在招聘人员的筛选中更容易被发现。",
+                "props": {
+                  "width": "100%"
+                }
+              }
+            }
+          ],
+          "props": {
+            "width": "100%"
+          }
+        }
+      },
+      "customProps": {
+        "ModuleTitleCpt": "ModuleTitle_21",
+        "showModule": true,
+        "unfoldModule": true
+      }
+    },
+    {
+      "id": "2a96c4c9",
+      "componentName": "CampusExperience_13",
+      "commentType": "",
+      "icon": "",
+      "title": "校园经历",
+      "description": "表格风校园经历：时间/组织/职责 + 内容行",
+      "screenShot": {
+        "width": "100%",
+        "url": "",
+        "name": "CampusExperience_13.png"
+      },
+      "keywords": "校园经历",
+      "category": "campus_experience",
+      "props": {
+        "title": {
+          "chName": "校园经历",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "date": {
+          "chName": "经历时期",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "campusBriefly": {
+          "chName": "经历简要",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "campusDuty": {
+          "chName": "主要职责",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "campusContent": {
+          "chName": "经历内容",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        }
+      },
+      "css": {
+        "width": "100%",
+        "display": "flex",
+        "flexDirection": "column",
+        "justifyContent": "flex-start",
+        "alignItems": "stretch",
+        "background": "#ffffff",
+        "backgroundPath": "",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "fontFamily": "微软雅黑",
+        "color": "#1f2a26",
+        "letterSpacing": 0,
+        "opacity": 1,
+        "position": "relative",
+        "padding": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 8,
+          "left": 0
+        },
+        "borderWidth": {
+          "top": 1,
+          "right": 1,
+          "bottom": 1,
+          "left": 1
+        },
+        "borderRadius": {
+          "topLeft": 0,
+          "topRight": 0,
+          "bottomLeft": 0,
+          "bottomRight": 0
+        },
+        "borderColor": "#cfd6dc",
+        "borderStyle": "solid"
+      },
+      "customCss": [
+        {
+          "title": "表头整体样式",
+          "prop": "moduleTitle",
+          "css": {
+            "width": "100%",
+            "height": 36,
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "background": "#254665",
+            "padding": {
+              "top": 0,
+              "right": 14,
+              "bottom": 0,
+              "left": 14
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 1,
+              "left": 0
+            },
+            "borderColor": "#254665",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "表头文字样式",
+          "prop": "moduleTitleFont",
+          "css": {
+            "fontSize": 15,
+            "fontWeight": 700,
+            "letterSpacing": 1,
+            "color": "#ffffff",
+            "lineHeight": 1.4,
+            "fontFamily": "微软雅黑",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          }
+        },
+        {
+          "title": "标题行样式",
+          "prop": "rowStyle",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff",
+            "color": "#1f2a26",
+            "fontSize": 12.5
+          }
+        },
+        {
+          "title": "日期格样式",
+          "prop": "dateCell",
+          "css": {
+            "width": 126,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "名称格样式",
+          "prop": "mainCell",
+          "css": {
+            "flex": 1.2,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#1f2a26",
+            "fontSize": 12.5,
+            "fontWeight": 600
+          }
+        },
+        {
+          "title": "角色格样式",
+          "prop": "roleCell",
+          "css": {
+            "flex": 0.9,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 12,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#254665",
+            "fontSize": 12.5,
+            "fontWeight": 500,
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 1
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "内容行样式",
+          "prop": "bodyRow",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff"
+          }
+        },
+        {
+          "title": "内容标签格样式",
+          "prop": "bodyLabel",
+          "css": {
+            "width": 126,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "flex-start",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 12
+            },
+            "background": "#f3f6f8",
+            "color": "#254665",
+            "fontWeight": 600,
+            "fontSize": 12,
+            "lineHeight": 1.7,
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "内容区域样式",
+          "prop": "bodyContent",
+          "css": {
+            "flex": 1,
+            "minWidth": 0,
+            "padding": {
+              "top": 5,
+              "right": 12,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        },
+        {
+          "title": "内容条目样式",
+          "prop": "bulletLine",
+          "css": {
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 2,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        },
+        {
+          "title": "富文本内容样式",
+          "prop": "richContent",
+          "css": {
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        }
+      ],
+      "dataSource": {
+        "list": {
+          "type": "list",
+          "label": "校园经历",
+          "value": [
+            {
+              "date": {
+                "type": "datePicker",
+                "label": "经历时期",
+                "value": [
+                  "2015-5",
+                  "2019-6"
+                ],
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "campusBriefly": {
+                "type": "input",
+                "label": "经历简要",
+                "value": "电子商务大赛",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "campusDuty": {
+                "type": "input",
+                "label": "主要职责",
+                "value": "大赛队长",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "campusContent": {
+                "type": "textarea",
+                "label": "经历内容",
+                "value": "如负责大赛PPT的制作、以及赛后沟通等这项工作",
+                "props": {
+                  "width": "100%"
+                }
+              }
+            },
+            {
+              "date": {
+                "type": "datePicker",
+                "label": "经历时期",
+                "value": [
+                  "2015-5",
+                  "2019-6"
+                ],
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "campusBriefly": {
+                "type": "input",
+                "label": "经历简要",
+                "value": "象棋大赛",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "campusDuty": {
+                "type": "input",
+                "label": "主要职责",
+                "value": "组织人员",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "campusContent": {
+                "type": "textarea",
+                "label": "经历内容",
+                "value": "全程组织并参与校园象棋大赛，包括相关报道的编写",
+                "props": {
+                  "width": "100%"
+                }
+              }
+            }
+          ],
+          "props": {
+            "width": "100%"
+          }
+        }
+      },
+      "customProps": {
+        "ModuleTitleCpt": "ModuleTitle_21",
+        "showModule": true,
+        "unfoldModule": true
+      }
+    },
+    {
+      "id": "392035bc",
+      "componentName": "InternshipExperience_13",
+      "commentType": "",
+      "icon": "",
+      "title": "实习经验",
+      "description": "表格风实习经验：时间/公司/岗位 + 内容行",
+      "screenShot": {
+        "width": "100%",
+        "url": "",
+        "name": "InternshipExperience_13.png"
+      },
+      "keywords": "实习经验",
+      "category": "internship_experience",
+      "props": {
+        "title": {
+          "chName": "实习经验",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "date": {
+          "chName": "实习日期",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "contentTtile": {
+          "chName": "内容标题",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "companyName": {
+          "chName": "公司名称",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "posts": {
+          "chName": "担任职位",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "jobContent": {
+          "chName": "实习内容",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        }
+      },
+      "css": {
+        "width": "100%",
+        "display": "flex",
+        "flexDirection": "column",
+        "justifyContent": "flex-start",
+        "alignItems": "stretch",
+        "background": "#ffffff",
+        "backgroundPath": "",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "fontFamily": "微软雅黑",
+        "color": "#1f2a26",
+        "letterSpacing": 0,
+        "opacity": 1,
+        "position": "relative",
+        "padding": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 8,
+          "left": 0
+        },
+        "borderWidth": {
+          "top": 1,
+          "right": 1,
+          "bottom": 1,
+          "left": 1
+        },
+        "borderRadius": {
+          "topLeft": 0,
+          "topRight": 0,
+          "bottomLeft": 0,
+          "bottomRight": 0
+        },
+        "borderColor": "#cfd6dc",
+        "borderStyle": "solid"
+      },
+      "customCss": [
+        {
+          "title": "表头整体样式",
+          "prop": "moduleTitle",
+          "css": {
+            "width": "100%",
+            "height": 36,
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "background": "#254665",
+            "padding": {
+              "top": 0,
+              "right": 14,
+              "bottom": 0,
+              "left": 14
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 1,
+              "left": 0
+            },
+            "borderColor": "#254665",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "表头文字样式",
+          "prop": "moduleTitleFont",
+          "css": {
+            "fontSize": 15,
+            "fontWeight": 700,
+            "letterSpacing": 1,
+            "color": "#ffffff",
+            "lineHeight": 1.4,
+            "fontFamily": "微软雅黑",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          }
+        },
+        {
+          "title": "标题行样式",
+          "prop": "rowStyle",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff",
+            "color": "#1f2a26",
+            "fontSize": 12.5
+          }
+        },
+        {
+          "title": "日期格样式",
+          "prop": "dateCell",
+          "css": {
+            "width": 126,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "名称格样式",
+          "prop": "mainCell",
+          "css": {
+            "flex": 1.2,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#1f2a26",
+            "fontSize": 12.5,
+            "fontWeight": 600
+          }
+        },
+        {
+          "title": "角色格样式",
+          "prop": "roleCell",
+          "css": {
+            "flex": 0.9,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 12,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#254665",
+            "fontSize": 12.5,
+            "fontWeight": 500,
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 1
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "内容行样式",
+          "prop": "bodyRow",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff"
+          }
+        },
+        {
+          "title": "内容标签格样式",
+          "prop": "bodyLabel",
+          "css": {
+            "width": 126,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "flex-start",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 12
+            },
+            "background": "#f3f6f8",
+            "color": "#254665",
+            "fontWeight": 600,
+            "fontSize": 12,
+            "lineHeight": 1.7,
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "内容区域样式",
+          "prop": "bodyContent",
+          "css": {
+            "flex": 1,
+            "minWidth": 0,
+            "padding": {
+              "top": 5,
+              "right": 12,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        },
+        {
+          "title": "内容条目样式",
+          "prop": "bulletLine",
+          "css": {
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 2,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        },
+        {
+          "title": "富文本内容样式",
+          "prop": "richContent",
+          "css": {
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        }
+      ],
+      "dataSource": {
+        "list": {
+          "type": "list",
+          "label": "实习经验",
+          "value": [
+            {
+              "date": {
+                "type": "datePicker",
+                "label": "实习日期",
+                "value": [
+                  "2021-9",
+                  "2022-10"
+                ],
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "contentTtile": {
+                "type": "input",
+                "label": "内容标题",
+                "value": "实习内容",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "companyName": {
+                "type": "input",
+                "label": "公司名称",
+                "value": "猫步简历科技股份有限公司",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "posts": {
+                "type": "input",
+                "label": "担任职位",
+                "value": "前端开发工程师",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "jobContent": {
+                "type": "listLi",
+                "label": "实习内容",
+                "value": [
+                  {
+                    "content": {
+                      "type": "textarea",
+                      "label": "内容",
+                      "value": "公司名称、实习时间：在简历中列出实习的公司名称和实习时间。",
+                      "props": {
+                        "width": "95%"
+                      }
+                    }
+                  },
+                  {
+                    "content": {
+                      "type": "textarea",
+                      "label": "内容",
+                      "value": "实习职位：列出实习期间所担任的职位。",
+                      "props": {
+                        "width": "95%"
+                      }
+                    }
+                  },
+                  {
+                    "content": {
+                      "type": "textarea",
+                      "label": "内容",
+                      "value": "工作内容：详细描述实习期间所从事的工作内容，可以列出具体的工作任务和项目。",
+                      "props": {
+                        "width": "95%"
+                      }
+                    }
+                  },
+                  {
+                    "content": {
+                      "type": "textarea",
+                      "label": "内容",
+                      "value": "工作业绩：如果有相关的工作成果，可以在简历中列出，例如参与的项目、完成的任务等。",
+                      "props": {
+                        "width": "95%"
+                      }
+                    }
+                  }
+                ],
+                "props": {
+                  "width": "100%"
+                }
+              }
+            }
+          ],
+          "props": {
+            "width": "100%"
+          }
+        }
+      },
+      "customProps": {
+        "ModuleTitleCpt": "ModuleTitle_21",
+        "showModule": true,
+        "unfoldModule": true
+      }
+    },
+    {
+      "id": "83fdbf22",
+      "componentName": "WorkExperience_13",
+      "commentType": "",
+      "icon": "",
+      "title": "工作经验",
+      "description": "表格风工作经验：时间/公司/岗位 + 内容行",
+      "screenShot": {
+        "width": "100%",
+        "url": "",
+        "name": "WorkExperience_13.png"
+      },
+      "keywords": "工作经验",
+      "category": "work_experience",
+      "props": {
+        "title": {
+          "chName": "工作经验",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "date": {
+          "chName": "工作日期",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "contentTtile": {
+          "chName": "内容标题",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "companyName": {
+          "chName": "公司名称",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "posts": {
+          "chName": "担任职位",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "jobContent": {
+          "chName": "工作内容",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        }
+      },
+      "css": {
+        "width": "100%",
+        "display": "flex",
+        "flexDirection": "column",
+        "justifyContent": "flex-start",
+        "alignItems": "stretch",
+        "background": "#ffffff",
+        "backgroundPath": "",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "fontFamily": "微软雅黑",
+        "color": "#1f2a26",
+        "letterSpacing": 0,
+        "opacity": 1,
+        "position": "relative",
+        "padding": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 8,
+          "left": 0
+        },
+        "borderWidth": {
+          "top": 1,
+          "right": 1,
+          "bottom": 1,
+          "left": 1
+        },
+        "borderRadius": {
+          "topLeft": 0,
+          "topRight": 0,
+          "bottomLeft": 0,
+          "bottomRight": 0
+        },
+        "borderColor": "#cfd6dc",
+        "borderStyle": "solid"
+      },
+      "customCss": [
+        {
+          "title": "表头整体样式",
+          "prop": "moduleTitle",
+          "css": {
+            "width": "100%",
+            "height": 36,
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "background": "#254665",
+            "padding": {
+              "top": 0,
+              "right": 14,
+              "bottom": 0,
+              "left": 14
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 1,
+              "left": 0
+            },
+            "borderColor": "#254665",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "表头文字样式",
+          "prop": "moduleTitleFont",
+          "css": {
+            "fontSize": 15,
+            "fontWeight": 700,
+            "letterSpacing": 1,
+            "color": "#ffffff",
+            "lineHeight": 1.4,
+            "fontFamily": "微软雅黑",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          }
+        },
+        {
+          "title": "标题行样式",
+          "prop": "rowStyle",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff",
+            "color": "#1f2a26",
+            "fontSize": 12.5
+          }
+        },
+        {
+          "title": "日期格样式",
+          "prop": "dateCell",
+          "css": {
+            "width": 126,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "名称格样式",
+          "prop": "mainCell",
+          "css": {
+            "flex": 1.2,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#1f2a26",
+            "fontSize": 12.5,
+            "fontWeight": 600
+          }
+        },
+        {
+          "title": "角色格样式",
+          "prop": "roleCell",
+          "css": {
+            "flex": 0.9,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 12,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#254665",
+            "fontSize": 12.5,
+            "fontWeight": 500,
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 1
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "内容行样式",
+          "prop": "bodyRow",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff"
+          }
+        },
+        {
+          "title": "内容标签格样式",
+          "prop": "bodyLabel",
+          "css": {
+            "width": 126,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "flex-start",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 12
+            },
+            "background": "#f3f6f8",
+            "color": "#254665",
+            "fontWeight": 600,
+            "fontSize": 12,
+            "lineHeight": 1.7,
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "内容区域样式",
+          "prop": "bodyContent",
+          "css": {
+            "flex": 1,
+            "minWidth": 0,
+            "padding": {
+              "top": 5,
+              "right": 12,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        },
+        {
+          "title": "内容条目样式",
+          "prop": "bulletLine",
+          "css": {
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 2,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        },
+        {
+          "title": "富文本内容样式",
+          "prop": "richContent",
+          "css": {
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        }
+      ],
+      "dataSource": {
+        "list": {
+          "type": "list",
+          "label": "工作经验",
+          "value": [
+            {
+              "date": {
+                "type": "datePicker",
+                "label": "工作日期",
+                "value": [
+                  "2021-10",
+                  "2022-10"
+                ],
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "contentTtile": {
+                "type": "input",
+                "label": "内容标题",
+                "value": "工作内容",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "companyName": {
+                "type": "input",
+                "label": "公司名称",
+                "value": "猫步简历科技股份有限公司",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "posts": {
+                "type": "input",
+                "label": "担任职位",
+                "value": "前端开发工程师",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "jobContent": {
+                "type": "listLi",
+                "label": "工作内容",
+                "value": [
+                  {
+                    "content": {
+                      "type": "textarea",
+                      "label": "内容",
+                      "value": "主要负责相关功能模块的前端开发、部署运维等工作",
+                      "props": {
+                        "width": "95%"
+                      }
+                    }
+                  },
+                  {
+                    "content": {
+                      "type": "textarea",
+                      "label": "内容",
+                      "value": "主要负责相关功能模块的前端开发、部署运维等工作",
+                      "props": {
+                        "width": "95%"
+                      }
+                    }
+                  },
+                  {
+                    "content": {
+                      "type": "textarea",
+                      "label": "内容",
+                      "value": "主要负责相关功能模块的前端开发、部署运维等工作",
+                      "props": {
+                        "width": "95%"
+                      }
+                    }
+                  },
+                  {
+                    "content": {
+                      "type": "textarea",
+                      "label": "内容",
+                      "value": "主要负责相关功能模块的前端开发、部署运维等工作",
+                      "props": {
+                        "width": "95%"
+                      }
+                    }
+                  }
+                ],
+                "props": {
+                  "width": "100%"
+                }
+              }
+            }
+          ],
+          "props": {
+            "width": "100%"
+          }
+        }
+      },
+      "customProps": {
+        "ModuleTitleCpt": "ModuleTitle_21",
+        "showModule": true,
+        "unfoldModule": true
+      }
+    },
+    {
+      "id": "3a5fbed8",
+      "componentName": "ProjectExperience_13",
+      "commentType": "",
+      "icon": "",
+      "title": "项目经验",
+      "description": "表格风项目经验：时间/项目/角色 + 内容行",
+      "screenShot": {
+        "width": "100%",
+        "url": "",
+        "name": "ProjectExperience_13.png"
+      },
+      "keywords": "项目经验",
+      "category": "project_experience",
+      "props": {
+        "title": {
+          "chName": "项目经验",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "date": {
+          "chName": "项目日期",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "contentTtile": {
+          "chName": "内容标题",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "companyName": {
+          "chName": "项目名称",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "posts": {
+          "chName": "项目角色",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "jobContent": {
+          "chName": "项目内容",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        }
+      },
+      "css": {
+        "width": "100%",
+        "display": "flex",
+        "flexDirection": "column",
+        "justifyContent": "flex-start",
+        "alignItems": "stretch",
+        "background": "#ffffff",
+        "backgroundPath": "",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "fontFamily": "微软雅黑",
+        "color": "#1f2a26",
+        "letterSpacing": 0,
+        "opacity": 1,
+        "position": "relative",
+        "padding": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 8,
+          "left": 0
+        },
+        "borderWidth": {
+          "top": 1,
+          "right": 1,
+          "bottom": 1,
+          "left": 1
+        },
+        "borderRadius": {
+          "topLeft": 0,
+          "topRight": 0,
+          "bottomLeft": 0,
+          "bottomRight": 0
+        },
+        "borderColor": "#cfd6dc",
+        "borderStyle": "solid"
+      },
+      "customCss": [
+        {
+          "title": "表头整体样式",
+          "prop": "moduleTitle",
+          "css": {
+            "width": "100%",
+            "height": 36,
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "background": "#254665",
+            "padding": {
+              "top": 0,
+              "right": 14,
+              "bottom": 0,
+              "left": 14
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 1,
+              "left": 0
+            },
+            "borderColor": "#254665",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "表头文字样式",
+          "prop": "moduleTitleFont",
+          "css": {
+            "fontSize": 15,
+            "fontWeight": 700,
+            "letterSpacing": 1,
+            "color": "#ffffff",
+            "lineHeight": 1.4,
+            "fontFamily": "微软雅黑",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          }
+        },
+        {
+          "title": "标题行样式",
+          "prop": "rowStyle",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff",
+            "color": "#1f2a26",
+            "fontSize": 12.5
+          }
+        },
+        {
+          "title": "日期格样式",
+          "prop": "dateCell",
+          "css": {
+            "width": 126,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "名称格样式",
+          "prop": "mainCell",
+          "css": {
+            "flex": 1.2,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#1f2a26",
+            "fontSize": 12.5,
+            "fontWeight": 600
+          }
+        },
+        {
+          "title": "角色格样式",
+          "prop": "roleCell",
+          "css": {
+            "flex": 0.9,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 12,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#254665",
+            "fontSize": 12.5,
+            "fontWeight": 500,
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 1
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "内容行样式",
+          "prop": "bodyRow",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff"
+          }
+        },
+        {
+          "title": "内容标签格样式",
+          "prop": "bodyLabel",
+          "css": {
+            "width": 126,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "flex-start",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 12
+            },
+            "background": "#f3f6f8",
+            "color": "#254665",
+            "fontWeight": 600,
+            "fontSize": 12,
+            "lineHeight": 1.7,
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "内容区域样式",
+          "prop": "bodyContent",
+          "css": {
+            "flex": 1,
+            "minWidth": 0,
+            "padding": {
+              "top": 5,
+              "right": 12,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        },
+        {
+          "title": "内容条目样式",
+          "prop": "bulletLine",
+          "css": {
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 2,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        },
+        {
+          "title": "富文本内容样式",
+          "prop": "richContent",
+          "css": {
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        }
+      ],
+      "dataSource": {
+        "list": {
+          "type": "list",
+          "label": "项目经验",
+          "value": [
+            {
+              "date": {
+                "type": "datePicker",
+                "label": "项目日期",
+                "value": [
+                  "2021-10",
+                  "2022-10"
+                ],
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "contentTtile": {
+                "type": "input",
+                "label": "内容标题",
+                "value": "项目内容",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "companyName": {
+                "type": "input",
+                "label": "项目名称",
+                "value": "猫步简历开源项目",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "posts": {
+                "type": "input",
+                "label": "项目角色",
+                "value": "全栈开发工程师",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "jobContent": {
+                "type": "listLi",
+                "label": "项目内容",
+                "value": [
+                  {
+                    "content": {
+                      "type": "textarea",
+                      "label": "内容",
+                      "value": "主要负责相关功能模块的前端开发、部署运维等工作",
+                      "props": {
+                        "width": "95%"
+                      }
+                    }
+                  },
+                  {
+                    "content": {
+                      "type": "textarea",
+                      "label": "内容",
+                      "value": "主要负责相关功能模块的前端开发、部署运维等工作",
+                      "props": {
+                        "width": "95%"
+                      }
+                    }
+                  },
+                  {
+                    "content": {
+                      "type": "textarea",
+                      "label": "内容",
+                      "value": "主要负责相关功能模块的前端开发、部署运维等工作",
+                      "props": {
+                        "width": "95%"
+                      }
+                    }
+                  },
+                  {
+                    "content": {
+                      "type": "textarea",
+                      "label": "内容",
+                      "value": "主要负责相关功能模块的前端开发、部署运维等工作",
+                      "props": {
+                        "width": "95%"
+                      }
+                    }
+                  }
+                ],
+                "props": {
+                  "width": "100%"
+                }
+              }
+            }
+          ],
+          "props": {
+            "width": "100%"
+          }
+        }
+      },
+      "customProps": {
+        "ModuleTitleCpt": "ModuleTitle_21",
+        "showModule": true,
+        "unfoldModule": true
+      }
+    },
+    {
+      "id": "24b368a9",
+      "componentName": "Awards_14",
+      "commentType": "",
+      "icon": "",
+      "title": "荣誉奖项",
+      "description": "表格风荣誉奖项：日期/奖项/等级/说明四列表格",
+      "screenShot": {
+        "width": "100%",
+        "url": "",
+        "name": "Awards_14.png"
+      },
+      "keywords": "荣誉奖项",
+      "category": "awards",
+      "props": {
+        "title": {
+          "chName": "荣誉奖项",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "date": {
+          "chName": "获奖日期",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "awardsName": {
+          "chName": "奖项名称",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "awardsGrade": {
+          "chName": "奖项等级",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "awardsAbstract": {
+          "chName": "奖项简介",
+          "show": false,
+          "iconfont": "",
+          "config": true
+        }
+      },
+      "css": {
+        "width": "100%",
+        "display": "flex",
+        "flexDirection": "column",
+        "justifyContent": "flex-start",
+        "alignItems": "stretch",
+        "background": "#ffffff",
+        "backgroundPath": "",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "fontFamily": "微软雅黑",
+        "color": "#1f2a26",
+        "letterSpacing": 0,
+        "opacity": 1,
+        "position": "relative",
+        "padding": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 8,
+          "left": 0
+        },
+        "borderWidth": {
+          "top": 1,
+          "right": 1,
+          "bottom": 1,
+          "left": 1
+        },
+        "borderRadius": {
+          "topLeft": 0,
+          "topRight": 0,
+          "bottomLeft": 0,
+          "bottomRight": 0
+        },
+        "borderColor": "#cfd6dc",
+        "borderStyle": "solid"
+      },
+      "customCss": [
+        {
+          "title": "表头整体样式",
+          "prop": "moduleTitle",
+          "css": {
+            "width": "100%",
+            "height": 36,
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "background": "#254665",
+            "padding": {
+              "top": 0,
+              "right": 14,
+              "bottom": 0,
+              "left": 14
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 1,
+              "left": 0
+            },
+            "borderColor": "#254665",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "表头文字样式",
+          "prop": "moduleTitleFont",
+          "css": {
+            "fontSize": 15,
+            "fontWeight": 700,
+            "letterSpacing": 1,
+            "color": "#ffffff",
+            "lineHeight": 1.4,
+            "fontFamily": "微软雅黑",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          }
+        },
+        {
+          "title": "表头行样式",
+          "prop": "headerRow",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#f3f6f8",
+            "color": "#254665",
+            "fontSize": 12,
+            "fontWeight": 600
+          }
+        },
+        {
+          "title": "数据行样式",
+          "prop": "rowStyle",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff",
+            "color": "#1f2a26",
+            "fontSize": 12.5
+          }
+        },
+        {
+          "title": "日期格样式",
+          "prop": "dateCell",
+          "css": {
+            "width": 96,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "奖项格样式",
+          "prop": "nameCell",
+          "css": {
+            "flex": 1.3,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#1f2a26",
+            "fontSize": 12.5,
+            "fontWeight": 600
+          }
+        },
+        {
+          "title": "等级格样式",
+          "prop": "gradeCell",
+          "css": {
+            "width": 96,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#c26b4a",
+            "fontSize": 12,
+            "fontWeight": 600,
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 1
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "说明格样式",
+          "prop": "descCell",
+          "css": {
+            "flex": 1.5,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 12,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        }
+      ],
+      "dataSource": {
+        "list": {
+          "type": "list",
+          "label": "荣誉奖项",
+          "value": [
+            {
+              "date": {
+                "type": "date",
+                "label": "获奖日期",
+                "value": "2019-6",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "awardsName": {
+                "type": "input",
+                "label": "奖项名称",
+                "value": "校级象棋大赛",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "awardsGrade": {
+                "type": "input",
+                "label": "奖项等级",
+                "value": "校级三等奖",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "awardsAbstract": {
+                "type": "textarea",
+                "label": "奖项简介",
+                "value": "该比赛是全国性质的比赛，主要是锻炼学生的创新能力，以及学习沟通能力",
+                "props": {
+                  "width": "100%"
+                }
+              }
+            },
+            {
+              "date": {
+                "type": "date",
+                "label": "获奖日期",
+                "value": "2019-7",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "awardsName": {
+                "type": "input",
+                "label": "奖项名称",
+                "value": "国家奖学金",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "awardsGrade": {
+                "type": "input",
+                "label": "奖项等级",
+                "value": "一等奖学金",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "awardsAbstract": {
+                "type": "textarea",
+                "label": "奖项简介",
+                "value": "该比赛是全国性质的比赛，主要是锻炼学生的创新能力，以及学习沟通能力",
+                "props": {
+                  "width": "100%"
+                }
+              }
+            }
+          ],
+          "props": {
+            "width": "100%"
+          }
+        }
+      },
+      "customProps": {
+        "ModuleTitleCpt": "ModuleTitle_21",
+        "showModule": true,
+        "unfoldModule": true
+      }
+    },
+    {
+      "id": "24e27c71",
+      "componentName": "Hobbies_14",
+      "commentType": "",
+      "icon": "",
+      "title": "兴趣爱好",
+      "description": "表格风兴趣爱好：表头 + 独立内容行",
+      "screenShot": {
+        "width": "100%",
+        "url": "",
+        "name": "Hobbies_14.png"
+      },
+      "keywords": "兴趣爱好",
+      "category": "hobbies",
+      "props": {
+        "title": {
+          "chName": "兴趣爱好",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "content": {
+          "chName": "兴趣爱好",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        }
+      },
+      "css": {
+        "width": "100%",
+        "display": "flex",
+        "flexDirection": "column",
+        "justifyContent": "flex-start",
+        "alignItems": "stretch",
+        "background": "#ffffff",
+        "backgroundPath": "",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "fontFamily": "微软雅黑",
+        "color": "#1f2a26",
+        "letterSpacing": 0,
+        "opacity": 1,
+        "position": "relative",
+        "padding": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 8,
+          "left": 0
+        },
+        "borderWidth": {
+          "top": 1,
+          "right": 1,
+          "bottom": 1,
+          "left": 1
+        },
+        "borderRadius": {
+          "topLeft": 0,
+          "topRight": 0,
+          "bottomLeft": 0,
+          "bottomRight": 0
+        },
+        "borderColor": "#cfd6dc",
+        "borderStyle": "solid"
+      },
+      "customCss": [
+        {
+          "title": "表头整体样式",
+          "prop": "moduleTitle",
+          "css": {
+            "width": "100%",
+            "height": 36,
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "background": "#254665",
+            "padding": {
+              "top": 0,
+              "right": 14,
+              "bottom": 0,
+              "left": 14
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 1,
+              "left": 0
+            },
+            "borderColor": "#254665",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "表头文字样式",
+          "prop": "moduleTitleFont",
+          "css": {
+            "fontSize": 15,
+            "fontWeight": 700,
+            "letterSpacing": 1,
+            "color": "#ffffff",
+            "lineHeight": 1.4,
+            "fontFamily": "微软雅黑",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          }
+        },
+        {
+          "title": "内容行样式",
+          "prop": "rowStyle",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff"
+          }
+        },
+        {
+          "title": "内容格样式",
+          "prop": "contentCell",
+          "css": {
+            "flex": 1,
+            "minWidth": 0,
+            "padding": {
+              "top": 9,
+              "right": 14,
+              "bottom": 9,
+              "left": 14
+            },
+            "color": "#56645e",
+            "fontSize": 12.5,
+            "lineHeight": 1.8,
+            "wordBreak": "break-word"
+          }
+        }
+      ],
+      "dataSource": {
+        "content": {
+          "type": "textarea",
+          "label": "兴趣爱好",
+          "value": "我喜欢打篮球、看电影、阅读，我也喜欢很多极限运动等等",
+          "props": {
+            "width": "100%"
+          }
+        }
+      },
+      "customProps": {
+        "ModuleTitleCpt": "ModuleTitle_21",
+        "showModule": true,
+        "unfoldModule": true
+      }
+    },
+    {
+      "id": "64b9cb37",
+      "componentName": "SelfEvaluation_12",
+      "commentType": "",
+      "icon": "",
+      "title": "自我评价",
+      "description": "表格风自我评价：表头 + 独立内容行",
+      "screenShot": {
+        "width": "100%",
+        "url": "",
+        "name": "SelfEvaluation_12.png"
+      },
+      "keywords": "自我评价",
+      "category": "self_evaluation",
+      "props": {
+        "title": {
+          "chName": "自我评价",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "content": {
+          "chName": "自我评价",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        }
+      },
+      "css": {
+        "width": "100%",
+        "display": "flex",
+        "flexDirection": "column",
+        "justifyContent": "flex-start",
+        "alignItems": "stretch",
+        "background": "#ffffff",
+        "backgroundPath": "",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "fontFamily": "微软雅黑",
+        "color": "#1f2a26",
+        "letterSpacing": 0,
+        "opacity": 1,
+        "position": "relative",
+        "padding": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 8,
+          "left": 0
+        },
+        "borderWidth": {
+          "top": 1,
+          "right": 1,
+          "bottom": 1,
+          "left": 1
+        },
+        "borderRadius": {
+          "topLeft": 0,
+          "topRight": 0,
+          "bottomLeft": 0,
+          "bottomRight": 0
+        },
+        "borderColor": "#cfd6dc",
+        "borderStyle": "solid"
+      },
+      "customCss": [
+        {
+          "title": "表头整体样式",
+          "prop": "moduleTitle",
+          "css": {
+            "width": "100%",
+            "height": 36,
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "background": "#254665",
+            "padding": {
+              "top": 0,
+              "right": 14,
+              "bottom": 0,
+              "left": 14
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 1,
+              "left": 0
+            },
+            "borderColor": "#254665",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "表头文字样式",
+          "prop": "moduleTitleFont",
+          "css": {
+            "fontSize": 15,
+            "fontWeight": 700,
+            "letterSpacing": 1,
+            "color": "#ffffff",
+            "lineHeight": 1.4,
+            "fontFamily": "微软雅黑",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          }
+        },
+        {
+          "title": "内容行样式",
+          "prop": "rowStyle",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff"
+          }
+        },
+        {
+          "title": "内容格样式",
+          "prop": "contentCell",
+          "css": {
+            "flex": 1,
+            "minWidth": 0,
+            "padding": {
+              "top": 9,
+              "right": 14,
+              "bottom": 9,
+              "left": 14
+            },
+            "color": "#56645e",
+            "fontSize": 12.5,
+            "lineHeight": 1.8,
+            "wordBreak": "break-word"
+          }
+        }
+      ],
+      "dataSource": {
+        "content": {
+          "type": "textarea",
+          "label": "自我评价",
+          "value": "我个人擅长编写代码、与人沟通，为人和善、助人为乐等等",
+          "props": {
+            "width": "100%"
+          }
+        }
+      },
+      "customProps": {
+        "ModuleTitleCpt": "ModuleTitle_21",
+        "showModule": true,
+        "unfoldModule": true
+      }
+    },
+    {
+      "id": "75058972",
+      "componentName": "WorksDisplay_12",
+      "commentType": "",
+      "icon": "",
+      "title": "作品展示",
+      "description": "表格风作品展示：作品名称/链接/简介三列表格",
+      "screenShot": {
+        "width": "100%",
+        "url": "",
+        "name": "WorksDisplay_12.png"
+      },
+      "keywords": "作品展示",
+      "category": "works_display",
+      "props": {
+        "title": {
+          "chName": "作品展示",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "worksName": {
+          "chName": "作品名称",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "worksLink": {
+          "chName": "作品链接",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        },
+        "worksIntroduce": {
+          "chName": "作品简介",
+          "show": true,
+          "iconfont": "",
+          "config": true
+        }
+      },
+      "css": {
+        "width": "100%",
+        "display": "flex",
+        "flexDirection": "column",
+        "justifyContent": "flex-start",
+        "alignItems": "stretch",
+        "background": "#ffffff",
+        "backgroundPath": "",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "fontFamily": "微软雅黑",
+        "color": "#1f2a26",
+        "letterSpacing": 0,
+        "opacity": 1,
+        "position": "relative",
+        "padding": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "margin": {
+          "top": 0,
+          "right": 0,
+          "bottom": 8,
+          "left": 0
+        },
+        "borderWidth": {
+          "top": 1,
+          "right": 1,
+          "bottom": 1,
+          "left": 1
+        },
+        "borderRadius": {
+          "topLeft": 0,
+          "topRight": 0,
+          "bottomLeft": 0,
+          "bottomRight": 0
+        },
+        "borderColor": "#cfd6dc",
+        "borderStyle": "solid"
+      },
+      "customCss": [
+        {
+          "title": "表头整体样式",
+          "prop": "moduleTitle",
+          "css": {
+            "width": "100%",
+            "height": 36,
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flex-start",
+            "background": "#254665",
+            "padding": {
+              "top": 0,
+              "right": 14,
+              "bottom": 0,
+              "left": 14
+            },
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderWidth": {
+              "top": 0,
+              "right": 0,
+              "bottom": 1,
+              "left": 0
+            },
+            "borderColor": "#254665",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "表头文字样式",
+          "prop": "moduleTitleFont",
+          "css": {
+            "fontSize": 15,
+            "fontWeight": 700,
+            "letterSpacing": 1,
+            "color": "#ffffff",
+            "lineHeight": 1.4,
+            "fontFamily": "微软雅黑",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          }
+        },
+        {
+          "title": "表头行样式",
+          "prop": "headerRow",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#f3f6f8",
+            "color": "#254665",
+            "fontSize": 12,
+            "fontWeight": 600
+          }
+        },
+        {
+          "title": "数据行样式",
+          "prop": "rowStyle",
+          "css": {
+            "width": "100%",
+            "display": "flex",
+            "alignItems": "stretch",
+            "borderWidth": {
+              "top": 1,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid",
+            "background": "#ffffff",
+            "color": "#1f2a26",
+            "fontSize": 12.5
+          }
+        },
+        {
+          "title": "作品名称格样式",
+          "prop": "nameCell",
+          "css": {
+            "flex": 1.2,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#1f2a26",
+            "fontSize": 12.5,
+            "fontWeight": 600
+          }
+        },
+        {
+          "title": "链接格样式",
+          "prop": "linkCell",
+          "css": {
+            "width": 120,
+            "flexShrink": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 10,
+              "bottom": 6,
+              "left": 10
+            },
+            "color": "#c26b4a",
+            "fontSize": 11.5,
+            "wordBreak": "break-all",
+            "borderWidth": {
+              "top": 0,
+              "right": 1,
+              "bottom": 0,
+              "left": 1
+            },
+            "borderColor": "#cfd6dc",
+            "borderStyle": "solid"
+          }
+        },
+        {
+          "title": "简介格样式",
+          "prop": "descCell",
+          "css": {
+            "flex": 2,
+            "minWidth": 0,
+            "display": "flex",
+            "alignItems": "center",
+            "padding": {
+              "top": 6,
+              "right": 12,
+              "bottom": 6,
+              "left": 12
+            },
+            "color": "#56645e",
+            "fontSize": 12,
+            "lineHeight": 1.7
+          }
+        }
+      ],
+      "dataSource": {
+        "list": {
+          "type": "list",
+          "label": "作品展示",
+          "value": [
+            {
+              "worksName": {
+                "type": "input",
+                "label": "作品名称",
+                "value": "猫步简历",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "worksLink": {
+                "type": "input",
+                "label": "作品链接",
+                "value": "https://maobucv.com",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "worksIntroduce": {
+                "type": "textarea",
+                "label": "作品简介",
+                "value": "该项目是一个开源项目，主要用于简历制作等等",
+                "props": {
+                  "width": "100%"
+                }
+              }
+            },
+            {
+              "worksName": {
+                "type": "input",
+                "label": "作品名称",
+                "value": "猫步简历",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "worksLink": {
+                "type": "input",
+                "label": "作品链接",
+                "value": "https://maobucv.com",
+                "props": {
+                  "width": "49%"
+                }
+              },
+              "worksIntroduce": {
+                "type": "textarea",
+                "label": "作品简介",
+                "value": "该项目是一个开源项目，主要用于简历制作等等",
+                "props": {
+                  "width": "100%"
+                }
+              }
+            }
+          ],
+          "props": {
+            "width": "100%"
+          }
+        }
+      },
+      "customProps": {
+        "ModuleTitleCpt": "ModuleTitle_21",
+        "showModule": true,
+        "unfoldModule": true
+      }
+    }
+  ],
+  "props": {
+    "pageName": "BasePage",
+    "screenShot": "page_1.png",
+    "title": "表格风单栏简历模板"
+  },
+  "css": {
+    "width": 820,
+    "height": "100%",
+    "display": "flex",
+    "flexDirection": "column",
+    "justifyContent": "flex-start",
+    "background": "#fbf7ef",
+    "opacity": 1,
+    "fontFamily": "",
+    "themeColor": "#254665",
+    "backgroundPath": "",
+    "padding": {
+      "top": 18,
+      "right": 22,
+      "bottom": 22,
+      "left": 22
+    },
+    "modulePadding": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "moduleMargin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "customCss": [],
+  "config": {
+    "title": "猫步简历 - 项目管理",
+    "layout": {}
+  },
+  "meta": {},
+  "dataSource": {}
+}

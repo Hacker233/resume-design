@@ -15,6 +15,7 @@ import EduBackground_9 from './EduBackground_9';
 import EduBackground_10 from './EduBackground_10';
 import EduBackground_11 from './EduBackground_11';
 import EduBackground_12 from './EduBackground_12';
+import EduBackground_14 from './EduBackground_14';
 
 const edu_background = {
   id: 'eduBackground', // 模块id
@@ -37,7 +38,8 @@ const edu_background = {
     EduBackground_10,
     EduBackground_11,
     EduBackground_12,
-    EduBackground_13
+    EduBackground_13,
+    EduBackground_14
   ]
 };
 

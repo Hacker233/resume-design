@@ -16,6 +16,7 @@ import BaseInfo_11 from './BaseInfo_11';
 import BaseInfo_12 from './BaseInfo_12';
 import BaseInfo_13 from './BaseInfo_13';
 import BaseInfo_14 from './BaseInfo_14';
+import BaseInfo_15 from './BaseInfo_15';
 
 const base_info = {
   id: 'baseInfo', // 模块id
@@ -39,7 +40,8 @@ const base_info = {
     BaseInfo_11,
     BaseInfo_12,
     BaseInfo_13,
-    BaseInfo_14
+    BaseInfo_14,
+    BaseInfo_15
   ]
 };
 

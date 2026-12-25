@@ -13,6 +13,7 @@ import SelfEvaluation_7 from './SelfEvaluation_7';
 import SelfEvaluation_8 from './SelfEvaluation_8';
 import SelfEvaluation_9 from './SelfEvaluation_9';
 import SelfEvaluation_10 from './SelfEvaluation_10';
+import SelfEvaluation_12 from './SelfEvaluation_12';
 
 const self_evaluation = {
   id: 'self_evaluation', // 模块id
@@ -33,7 +34,8 @@ const self_evaluation = {
     SelfEvaluation_8,
     SelfEvaluation_9,
     SelfEvaluation_10,
-    SelfEvaluation_11
+    SelfEvaluation_11,
+    SelfEvaluation_12
   ]
 };
 
