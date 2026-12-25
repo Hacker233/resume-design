@@ -273,28 +273,6 @@
   //     ]
   //   },
   //   {
-  //     index: '10',
-  //     iconfont: 'icon-wenzhangliebiaoxiangqing',
-  //     title: '积木管理',
-  //     children: [
-  //       {
-  //         index: 'LegoUserTemplateList',
-  //         iconfont: 'icon-fuwuqi',
-  //         title: '用户创作列表'
-  //       },
-  //       {
-  //         index: 'LegoTemplateListManage',
-  //         iconfont: 'icon-wenzhangliebiao',
-  //         title: '模板列表'
-  //       },
-  //       {
-  //         index: 'LegoCategory',
-  //         iconfont: 'icon-ai-module',
-  //         title: '积木分类'
-  //       }
-  //     ]
-  //   },
-  //   {
   //     index: '11',
   //     iconfont: 'icon-a-ziyuan599',
   //     title: '资源分享',

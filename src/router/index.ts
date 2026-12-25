@@ -33,8 +33,6 @@ const OnlinePreview = () => import('@/views/onlinePreview/index.vue');
 const MyOnlineResume = () => import('@/views/person/onlineResume/index.vue');
 const WebCode = () => import('@/views/webCode/index.vue');
 const OrgSettled = () => import('@/views/orgSettled/index.vue');
-const LegoPrintPdfPreview = () =>
-  import('@/views/LegoDesigner/render/LegoPrintPdfPreview/index.vue');
 // 软件分享
 const SoftShare = () => import('@/views/softShare/index.vue');
 const SoftDetail = () => import('@/views/softDetail/index.vue');
@@ -94,10 +92,6 @@ const ArticleDetail = () => import('@/views/deployDoc/pages/articleDetails.vue')
 const IntegralList = () => import('@/views/admin/integralManage/IntegralList/index.vue');
 const IntegralPayConfig = () => import('@/views/admin/integralManage/IntegralPayConfig/index.vue');
 const AliPayTradeList = () => import('@/views/admin/integralManage/AliPayTradeList/index.vue');
-const LegoCategory = () => import('@/views/admin/legoManage/legoCategory/index.vue');
-const LegoTemplateListManage = () => import('@/views/admin/legoManage/legoTemplateList/index.vue');
-const LegoUserTemplateList = () =>
-  import('@/views/admin/legoManage/legoUserTemplateList/index.vue');
 const SoftShareManage = () => import('@/views/admin/SourceShare/softShare/index.vue');
 const SoftCategoryManage = () => import('@/views/admin/SourceShare/softCategory/index.vue');
 const WebsiteTypeManage = () => import('@/views/admin/SourceShare/websiteType/index.vue');
@@ -163,18 +157,6 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/legoDesigner',
     redirect: '/resume'
-  },
-  {
-    path: '/legoPrintPdfPreview',
-    name: 'LegoPrintPdfPreview',
-    meta: {
-      title: '积木制作打印预览页',
-      keepAlive: false,
-      isShowComNav: false,
-      requireLogin: false,
-      requireAdmin: false
-    },
-    component: LegoPrintPdfPreview
   },
   {
     path: '/legoTemplateList',
@@ -1149,42 +1131,6 @@ const routes: Array<RouteRecordRaw> = [
           requireAdmin: true
         },
         component: AliPayTradeList
-      },
-      {
-        path: 'legoCategory',
-        name: 'LegoCategory',
-        meta: {
-          title: '积木分类',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: LegoCategory
-      },
-      {
-        path: 'legoTemplateListManage',
-        name: 'LegoTemplateListManage',
-        meta: {
-          title: '积木列表',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: LegoTemplateListManage
-      },
-      {
-        path: 'legoUserTemplateList',
-        name: 'LegoUserTemplateList',
-        meta: {
-          title: '用户创作列表',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: LegoUserTemplateList
       },
       {
         path: 'softShareManage',

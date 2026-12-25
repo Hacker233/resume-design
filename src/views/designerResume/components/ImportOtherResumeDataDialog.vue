@@ -17,8 +17,8 @@
       </div>
 
       <template v-if="!loading">
-        <div v-if="legoCreateList.length" class="create-list-box">
-          <template v-for="(item, index) in legoCreateList" :key="index">
+        <div v-if="resumeList.length" class="create-list-box">
+          <template v-for="(item, index) in resumeList" :key="index">
             <resume-card :card-data="item" type="new" />
           </template>
         </div>
@@ -78,7 +78,7 @@
   };
 
   // 查询当前用户的其他已保存简历
-  const legoCreateList = ref<Array<any>>([]);
+  const resumeList = ref<Array<any>>([]);
   const page = ref<number>(1);
   const limit = ref<number>(6);
   const total = ref<number>(0);
@@ -92,7 +92,7 @@
       };
       const data = await getMyResumeListAsync(params);
       if (data.data.status === 200) {
-        legoCreateList.value = data.data.data.list
+        resumeList.value = data.data.data.list
           .filter((item: any) => resumeId.value !== item.template_id)
           .map((item: any) => ({
             ...item,
@@ -102,7 +102,7 @@
         currentPage.value = data.data.data.page.currentPage;
 
         // 添加空数据提示
-        if (legoCreateList.value.length === 0) {
+        if (resumeList.value.length === 0) {
           ElMessage.info('没有找到可导入的简历数据');
         }
       } else {

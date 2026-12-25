@@ -53,13 +53,10 @@
   - [设计器简介](#设计器简介)
   - [目录与数据流](#目录与数据流)
   - [模板与主题开发](#模板与主题开发)
-- [🧩 积木渲染与兼容能力](#-积木渲染与兼容能力)
-  - [保留模块](#保留模块)
-  - [后台管理与预览](#后台管理与预览)
-  - [兼容注意事项](#兼容注意事项)
 - [🗑️ 旧版设计器清理说明](#-旧版设计器清理说明)
   - [已下线入口与重定向](#已下线入口与重定向)
   - [已删除内容](#已删除内容)
+  - [积木功能彻底移除](#积木功能彻底移除)
   - [为什么保留旧共享渲染栈](#为什么保留旧共享渲染栈)
 - [🛠️ 后台管理](#-后台管理)
 - [🔍 SEO 与预渲染](#-seo-与预渲染)
@@ -81,8 +78,9 @@
 
 - **用户端保留一套在线简历设计器**：入口为 `/designResume/:id`，专注于简历模块配置、主题调整、实时预览与多格式导出。
 - **模板与预览链路完整保留**：模板列表 `/resume`、模板详情、在线预览、PDF / PNG 导出以及后台模板管理继续可用。
-- **旧版设计器入口已下线并重定向**：`/designer`、`/custom`、`/template`、`/legoDesigner`、`/legoTemplateList`、`/postWorkSuccess`、`/person/legoCreate` 等旧入口已下线并重定向到对应可用页面。
-- **历史数据继续兼容**：旧共享渲染栈、积木渲染组件、积木字体、后台积木管理以及 `/legoPrintPdfPreview` 均保留，已有模板、历史评论和积木作品仍可渲染、预览和管理。
+- **旧版设计器入口已下线并重定向**：`/designer`、`/custom`、`/template` 等旧入口已下线并重定向到对应可用页面；旧积木入口 `/legoDesigner`、`/legoTemplateList`、`/postWorkSuccess`、`/person/legoCreate` 同样仅保留重定向。
+- **积木创作功能已彻底移除**：用户端积木编辑器、后台积木管理页面、积木接口与导出链路、积木相关 store / API / 组件均已删除；当前设计器仍使用的图标、字体和简币工具已迁移到公共目录。
+- **旧简历渲染栈继续兼容**：旧共享渲染栈仍被历史模板渲染、预览与导出链路使用，继续保留。
 - **SEO 与部署能力完善**：`build:ssr` 会预渲染模板详情页与 `sitemap.html`，项目提供 Docker + Nginx + 阿里云 ACR 的一键部署与回滚脚本。
 
 项目已发布两个纯前端版本，这两个纯前端版本之后，项目将接入后台系统。如果单纯想要学习前端，可以直接下载发布的两个版本之一；如果想要学习设计器、后台管理或完整部署方案，直接拉取最新前端代码即可。
@@ -129,7 +127,6 @@
 - [x] 网站配置、友链管理、微信群管理、首页菜单与后台菜单配置
 - [x] 软件 / 网站 / 网盘资源分享管理
 - [x] AI 模型列表与 AI 调用日志
-- [x] 积木分类、积木模板与用户积木作品管理
 - [x] 组织管理员独立后台（`/orgAdmin`）
 
 ### 工程化与兼容
@@ -137,7 +134,7 @@
 - [x] **SEO 预渲染**：模板详情页与 `sitemap.html` 构建时静态预渲染
 - [x] **首屏与资源优化**：字体使用 WOFF2，模板静态页跳过 Vue 挂载，图片优化与按需加载
 - [x] **一键部署**：Docker 多阶段构建、阿里云 ACR 推送、服务器容器更新与健康检查
-- [x] **兼容保留**：旧共享渲染栈与积木渲染 / 后台管理链路继续可用
+- [x] **兼容保留**：旧共享渲染栈继续兼容历史模板预览与导出，积木创作功能已彻底移除
 - [x] **规范提交**：commitlint + husky + lint-staged + commitizen
 
 # 🎇 项目演示截图
@@ -170,7 +167,6 @@
 | `/resumePreview` | 新版设计器预览页 |
 | `/outResumePreview` | 外部 / 导出预览页 |
 | `/online/:id` | 在线简历预览页（兼容保留） |
-| `/legoPrintPdfPreview` | 积木制作打印预览页（兼容保留） |
 | `/word`、`/wordPreview/:id` | Word 模板列表与详情 |
 | `/ppt`、`/pptPreview/:id` | PPT 模板列表与详情 |
 | `/generateAiResume` | AI 智能简历生成 |
@@ -382,7 +378,7 @@ pnpm dev
 - 每个模板页均包含模板 ID、简历渲染区域、模块内容和友链，且不包含接口错误提示
 - `dist/index.html` 与 `dist/sitemap.html` 中的友链正常
 - 产物中包含 WOFF2 字体，且没有意外生成 `.map`、`.gz`、`.ttf` 等不需要的文件（按项目压缩配置确认）
-- 首页、`/resume`、`/designResume/:id`、`/sitemap`、`/legoPrintPdfPreview` 等关键页面可正常访问
+- 首页、`/resume`、`/designResume/:id`、`/sitemap` 等关键页面可正常访问
 
 # 🧱 项目结构说明
 
@@ -431,7 +427,6 @@ resume-design
 │       ├── resumeContent/      // 简历模板详情
 │       ├── designerResume/     // 当前在线简历设计器
 │       ├── createTemplate/     // 设计器公共组件、模板编辑与预览
-│       ├── LegoDesigner/       // 保留的积木渲染、widgets、schema、类型、字体
 │       ├── admin/              // 后台管理页面
 │       ├── orgAdmin/           // 组织管理员页面
 │       ├── person/             // 个人中心
@@ -499,44 +494,9 @@ resume-design
 - 面向旧共享渲染栈的物料组件和属性面板仍位于 `src/material/`、`src/options/`、`src/template/`、`src/schema/`；如果仅维护当前新版设计器，请优先查看 `src/views/createTemplate/designer/` 下的 schema、setters 和 components。
 - 修改导出逻辑时注意同时验证 PDF 与 PNG 的导出结果，尤其是多页、字体和图标资源。
 
-# 🧩 积木渲染与兼容能力
-
-积木创作编辑器已从用户端下线，但积木的渲染、预览、字体与后台管理能力仍然保留。维护时请勿直接删除整个 `src/views/LegoDesigner/` 目录。
-
-## 保留模块
-
-| 路径 | 说明 |
-| --- | --- |
-| `src/views/LegoDesigner/render/index.vue` | 积木渲染页面 `RenderPage`，供后台积木模板预览等复用 |
-| `src/views/LegoDesigner/render/PreviewImage/` | 后台预览弹窗中的图片预览封装 |
-| `src/views/LegoDesigner/render/LegoPrintPdfPreview/` | `/legoPrintPdfPreview` 页面，通过 `getLegoUserResumeByIdAsync` 加载积木 JSON 并渲染 |
-| `src/views/LegoDesigner/widgets/` | 积木渲染组件与 `WIDGET_MAP` 注册表；`widgets/icon/iconfont.ts` 仍供 `IconSelectPop` 使用 |
-| `src/views/LegoDesigner/types/` | 积木类型定义 |
-| `src/views/LegoDesigner/schema/index.ts` | 积木 JSON schema 定义 |
-| `src/views/LegoDesigner/hooks/useSelectWidgetItem.ts` | 积木组件内部使用的选择 hook |
-| `src/views/LegoDesigner/utils/common.ts` | 日期格式化方法与 `getIntegralPayNumber` 等共享方法 |
-| `src/views/LegoDesigner/assets/font/` | 全局引入的 `legoFont.css` 与 WOFF2 字体文件 |
-| `src/store/lego.ts` | 积木渲染相关 Pinia store（`useLegoJsonStore` 等） |
-| `src/http/api/lego.ts` | 保留 `getLegoUserResumeByIdAsync` 与后台积木管理接口 |
-| `src/views/admin/legoManage/` | 后台积木分类、积木模板、用户作品管理页面 |
-
-## 后台管理与预览
-
-- 后台积木管理入口仍保留在 `/admin/legoCategory`、`/admin/legoTemplateListManage`、`/admin/legoUserTemplateList`。
-- 后台积木模板列表使用 `RenderPage` 与 `PreviewImage` 作为预览能力。
-- `/legoPrintPdfPreview?id=<id>` 用于加载历史积木作品数据并渲染打印预览。
-- 历史评论类型 `legoTemplate` 仍保留在 `commentType` 中，`commentType.legoTemplate.path` 已调整为 `/resume`，评论列表可以继续展示历史数据。
-
-## 兼容注意事项
-
-- 不要删除 `src/views/LegoDesigner/assets/font/legoFont.css`：`src/main.ts` 全局引入了该文件。
-- 不要删除 `src/views/LegoDesigner/utils/common.ts` 中的 `legoFormatDate`、`legoFormatDateRange`、`getIntegralPayNumber`：积木日期组件与当前设计器 `NavBar` 仍在使用。
-- 不要删除 `widgets/icon/iconfont.ts`：当前设计器的 `IconSelectPop` 依赖它。
-- 调整积木相关代码前，建议全仓搜索 `LegoDesigner`、`legoDesigner`、`legoPrintPdfPreview`、`useLegoJsonStore` 等引用，确认不影响后台预览、历史数据渲染与打印预览。
-
 # 🗑️ 旧版设计器清理说明
 
-项目已完成三批旧设计器清理，目的是收敛用户端入口、移除冗余编辑器代码和专用资源，降低维护成本与构建体积，同时确保当前在线简历设计器、旧共享渲染栈、积木兼容能力和 SEO 预渲染不受影响。
+项目已完成旧设计器清理与积木创作功能彻底移除，目的是收敛用户端入口、移除冗余编辑器代码和专用资源，降低维护成本与构建体积，同时确保当前在线简历设计器、旧共享渲染栈和 SEO 预渲染不受影响。
 
 ## 已下线入口与重定向
 
@@ -554,16 +514,26 @@ resume-design
 
 - 旧 `/designer`、`/custom`、`/template` 页面及对应模板贡献页面（`myContribute`、`myResumeOld` 等）
 - 旧首页自定义模板组件 `CustomTemplate.vue` 与旧的全局 `TemplateCard` 组件
-- 积木编辑器主页面 `src/views/LegoDesigner/index.vue`
-- 积木编辑器专用目录：`src/views/LegoDesigner/components/`、`setters/`、`config/`、`postWordSuccess/`
-- 积木编辑器专用 hooks、截图与背景图资源、`utils/html2img.ts`、`utils/pdf.ts`、`schema/widgetConfig.ts`
+- 积木编辑器主页面、专用目录、专用 hooks、截图、背景图、字体源文件与旧工具
 - 用户端积木页面：`src/views/legoTemplateList/`、`src/views/person/legoCreate/`
+- 积木渲染页面、widgets、schema、types、hooks：整个 `src/views/LegoDesigner/`
+- 积木相关 store 与接口封装：`src/store/lego.ts`、`src/http/api/lego.ts`
+- 后台积木管理页面：`src/views/admin/legoManage/` 及 `/admin/legoCategory`、`/admin/legoTemplateListManage`、`/admin/legoUserTemplateList` 路由
+- 积木打印页 `/legoPrintPdfPreview` 及其路由
 - 首页未使用的积木介绍组件 `LegoDesignIntroduce.vue` 及 `lego-index` 图片
 - 旧设计器中已无引用的 API 封装与旧导出方法
 
+## 积木功能彻底移除
+
+- **前端**：已删除 `src/views/LegoDesigner/`、`src/views/admin/legoManage/`、`src/store/lego.ts`、`src/http/api/lego.ts`、`/legoPrintPdfPreview` 与后台积木管理路由；评论类型下拉项与 `commentType.legoTemplate` 字典项已移除，评论列表对历史未知类型做了兜底展示。
+- **后端**：已删除 `legoPrint`、`legoCategory`、`legoTemplate`、`legoUserResume` 模块及其控制器、服务、Schema 和接口，包括 `/huajian/legoPdf/*`、`/huajian/lego/*`、`/huajian/legoTemplate[/*]`、`/huajian/legoCategory/*` 与 `unauth` 中的积木公开接口；导出计费中的 `lego` 场景、积木计费类型 `5/6` 与导出任务中的积木校验一并清理。
+- **共享能力迁移**：当前设计器仍使用的字体已迁移到 `src/assets/font/designerFont.css` 与同目录 WOFF2 文件；`IconSelectPop` 改为引用 `src/views/createTemplate/designer/setters/utils/iconfont.ts`；`getIntegralPayNumber` 已迁移到 `src/utils/integral.ts`。
+- **历史数据**：后端启动时会自动清理历史数据库中的积木后台菜单与 `5/6` 计费配置；历史 `LegoUserResume`、`LegoTemplate`、`Legocategory` 集合及旧积木评论数据不会自动删除，如确认不再需要可手动清理数据库。
+- **旧地址兼容**：`/legoDesigner`、`/legoTemplateList`、`/postWorkSuccess`、`/person/legoCreate` 仅保留路由重定向到可用页面，不再加载任何积木功能。
+
 ## 为什么保留旧共享渲染栈
 
-`src/template/`、`src/material/`、`src/options/`、`src/schema/` 以及相关 store、工具仍被历史简历模板渲染、`/pdfPreview`、`/online/:id`、`/resumePreview`、`/outResumePreview` 等链路使用；`src/views/LegoDesigner/` 也被后台预览与 `/legoPrintPdfPreview` 使用。因此这些代码采取“下线用户端入口、保留底层渲染能力”的策略，而不是整目录删除。
+`src/template/`、`src/material/`、`src/options/`、`src/schema/` 以及相关 store、工具仍被历史简历模板渲染、`/pdfPreview`、`/online/:id`、`/resumePreview`、`/outResumePreview` 等链路使用，因此这些代码采取“下线用户端入口、保留底层渲染能力”的策略，而不是整目录删除。
 
 > 贡献者在提交新的清理改动前，请先确认目标代码没有被当前设计器、后台管理、预览导出或构建脚本引用，并至少运行一次 `pnpm build:spa` 与 `pnpm build:ssr`。
 
@@ -581,7 +551,6 @@ resume-design
 - **站点配置**：网站配置、友链管理、微信群管理、首页菜单、后台菜单、组织菜单
 - **资源分享**：软件分享、网站分享、网盘分享及其分类 / 类型管理
 - **AI 管理**：AI 模型列表、AI 调用日志
-- **积木管理**：积木分类、积木模板列表、用户积木作品列表
 
 组织管理员拥有独立后台 `/orgAdmin`，包含组织面板、用户列表、简历模板、支付订单、易支付记录等页面。
 
@@ -693,9 +662,9 @@ NODE_OPTIONS=--max_old_space_size=4096 pnpm build:ssr
 
 这些旧版设计器的用户端入口已经下线，但为了兼容历史链接，路由中保留了重定向。当前在线简历设计器入口为 `/designResume/:id`。
 
-### 5. 为什么 `src/views/LegoDesigner/` 目录还存在？
+### 5. 积木创作功能还在吗？
 
-积木编辑器 UI 已删除，但 `render/`、`widgets/`、`schema/index.ts`、`types/`、字体与共享工具仍被后台预览、`/legoPrintPdfPreview` 和当前设计器的图标选择器等使用，因此不能整目录删除。
+已彻底移除。`src/views/LegoDesigner/`、`src/views/admin/legoManage/`、前后端积木接口与导出链路均已删除；旧入口仅保留跳转到 `/resume` 或 `/person/myResume` 的重定向。当前设计器仍使用的字体、图标列表与简币查询工具已迁移到公共目录。
 
 ### 6. 如何连接自己的后端？
 

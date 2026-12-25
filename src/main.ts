@@ -12,7 +12,7 @@ import ColorPicker from 'colorpicker-v3';
 import 'colorpicker-v3/style.css';
 // 字体文件
 import '@/assets/font/font.css';
-import '@/views/LegoDesigner/assets/font/legoFont.css';
+import '@/assets/font/designerFont.css';
 
 // 滚动条
 import CScrollbar from 'c-scrollbar';

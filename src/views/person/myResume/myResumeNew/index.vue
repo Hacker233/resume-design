@@ -8,8 +8,8 @@
     </div>
     
     <div class="create-list-container" :class="{ 'loading': isLoading }">
-      <div v-if="legoCreateList.length" class="create-list-box">
-        <template v-for="(item, index) in legoCreateList" :key="index">
+      <div v-if="resumeList.length" class="create-list-box">
+        <template v-for="(item, index) in resumeList" :key="index">
           <resume-card
             :card-data="item"
             @to-design="toDesign"
@@ -62,7 +62,7 @@
   const router = useRouter();
 
   // 查询个人简历列表
-  const legoCreateList = ref<Array<any>>([]);
+  const resumeList = ref<Array<any>>([]);
   const page = ref<number>(1);
   const limit = ref<number>(6);
   const total = ref<number>(0);
@@ -75,8 +75,8 @@
     };
     const data = await getMyResumeListAsync(params);
     if (data.data.status === 200) {
-      legoCreateList.value = data.data.data.list;
-      legoCreateList.value.map((item: any) => {
+      resumeList.value = data.data.data.list;
+      resumeList.value.map((item: any) => {
         item.previewUrl = item.template_cover;
       });
       total.value = data.data.data.page.count;

@@ -19,10 +19,6 @@ export const commentType: any = {
     label: '文章',
     path: '/articleDetail'
   },
-  legoTemplate: {
-    label: '积木制作',
-    path: '/resume'
-  },
   website: {
     label: '网站分享',
     path: '/websiteDetail'

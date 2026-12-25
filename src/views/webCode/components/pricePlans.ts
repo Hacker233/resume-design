@@ -81,7 +81,7 @@ export const pricePlans: PricePlan[] = [
       { text: '是否与猫步简历官网一致', included: false, desc: '' }
     ],
     bottomText: '后端源码更新至2023年8月',
-    bottomDesc: '具备完善的后台功能，如积分、积木创作等等，简历设计器为旧版'
+    bottomDesc: '具备完善的后台功能，如积分、会员、AI 等等，简历设计器为旧版'
   },
   {
     title: '升级版',

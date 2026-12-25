@@ -45,7 +45,7 @@
       </el-table-column>
       <el-table-column prop="comment_type" label="评论所属">
         <template #default="scope">
-          <div>{{ commentType[scope.row.comment_type].label }}</div>
+          <div>{{ commentType[scope.row.comment_type]?.label || scope.row.comment_type }}</div>
         </template>
       </el-table-column>
       <el-table-column prop="like" label="点赞数" />
@@ -141,10 +141,6 @@
     {
       label: '软件分享',
       value: 'soft'
-    },
-    {
-      label: '积木创作',
-      value: 'legoTemplate'
     }
   ]);
 

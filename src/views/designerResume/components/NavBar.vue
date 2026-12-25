@@ -181,7 +181,7 @@
   import 'element-plus/es/components/message-box/style/index';
   import { storeToRefs } from 'pinia';
   import DownloadDialog from './DownloadDialog.vue';
-  import { getIntegralPayNumber } from '@/views/LegoDesigner/utils/common';
+  import { getIntegralPayNumber } from '@/utils/integral';
   import { debounce } from 'lodash';
   import { saveDraftAsync, getVersionHistoryAsync, rollbackVersionAsync, clearVersionHistoryAsync } from '@/http/api/createTemplate';
   import { formatListDate } from '@/utils/common';

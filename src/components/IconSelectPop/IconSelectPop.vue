@@ -23,7 +23,7 @@
   </el-popover>
 </template>
 <script lang="ts" setup>
-  import { iconfontList } from '@/views/LegoDesigner/widgets/icon/iconfont';
+  import { iconfontList } from '@/views/createTemplate/designer/setters/utils/iconfont';
 
   interface IIcon {
     modelValue?: any;
