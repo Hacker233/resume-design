@@ -37,3 +37,5 @@ components.d.ts
 *.njsproj
 *.sln
 *.sw?
+
+tools/template-studio/.generated-registry.json

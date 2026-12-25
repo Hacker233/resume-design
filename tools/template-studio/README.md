@@ -5,49 +5,233 @@
 ```text
 <outDir>/
 ├── template.json   # 可直接导入设计器 / 模板库
-├── meta.json       # 模板市场元信息
+├── meta.json       # 模板市场元信息（含预设、字体、模块列表、全新物料映射、变体序号、模板指纹、发布信息）
+├── materials.json  # 本次生成的全新专属物料清单与源码改动文件（开启新物料时生成）
 ├── preview.png     # 预览图（默认自动渲染）
 ├── cover.png       # 600 × 800 封面图（默认自动渲染）
 └── README.md       # 模板说明
 ```
 
-## 快速开始
+## 内置预设：6400 套主题
+
+由 **16 种版式原型 × 40 套主题配色 × 10 种字体风格**组成，预设 ID 格式为 `<版式>-<配色>-<字体>`。
+
+### 16 种版式原型
+
+| 版式 ID | 名称 | 分类 | 说明 |
+| --- | --- | --- | --- |
+| `songlan` | 暖白双栏 | 创意双栏 | 松岚暖白双栏结构，左侧深色信息栏 + 右侧暖白内容区 |
+| `songlan-material` | 物料单栏 | 松岚物料 | **使用「松岚暖白」系列 13 个新物料**：`ResumeTitle_4`、`BaseInfo_14`、`JobIntention_11`、`EduBackground_13`、`SkillSpecialties_17`、`CampusExperience_12`、`InternshipExperience_12`、`WorkExperience_12`、`ProjectExperience_12`、`Awards_13`、`Hobbies_13`、`SelfEvaluation_11`、`WorksDisplay_11`，并挂载 `ModuleTitle_20` 细线标题 |
+| `classic-ink` | 典雅单栏 | 经典单栏 | 双色典雅简洁版式，经典耐看 |
+| `classic-minimal` | 简约单栏 | 经典单栏 | 简约轻快、留白舒适 |
+| `header-card` | 名片头单栏 | 经典单栏 | 深色名片式抬头 + 单栏内容 |
+| `editorial-bar` | 编辑竖条单栏 | 创意单栏 | 左侧编辑竖条 + 单栏内容 |
+| `curve-label` | 曲线标签单栏 | 创意单栏 | 曲线标签装饰 + 单栏内容 |
+| `double-tone` | 双色标签单栏 | 创意单栏 | 双色标签标题 + 单栏内容 |
+| `deep-blue-cols` | 深蓝双栏 | 经典双栏 | 深蓝侧栏 + 右侧内容区，13 个模块 |
+| `watermark-classic` | 水印单栏 | 经典单栏 | 水印标题块 + 单栏内容 |
+| `gray-classic` | 灰调单栏 | 经典单栏 | 灰调块面标题 + 单栏内容 |
+| `tech-creative` | 科技创意单栏 | 创意单栏 | 科技感线条与模块化标题 |
+| `line-label` | 线条标签单栏 | 创意单栏 | 线条标签标题 + 单栏内容 |
+| `ink-wash` | 水墨国风单栏 | 创意单栏 | 水墨中国风标题 + 单栏内容 |
+| `gray-yellow-cols` | 灰黄双栏 | 时尚双栏 | 浅灰侧栏 + 高亮强调色标题，13 个模块 |
+| `pro-atmospheric` | 专业大气单栏 | 经典单栏 | 顶部色条 + 专业大气标题栏 |
+
+> 物料单栏的基准模板 `tools/template-studio/bases/songlan-material.json` 是从设计器里的真实物料 schema（`src/views/createTemplate/designer/schema`）和默认 `customCss` 自动组装出来的，可用 `node tools/template-studio/build-material-base.mjs` 重新生成。
+>
+> 其余版式基于现有模板的模块结构，生成时同样会重新生成模板 ID、模块 ID 并注入内容。**从当前版本开始，每次生成默认会基于基准模板克隆出一套全新的专属物料组件**（Vue + schema + customCss + 缩略图 + 自动注册，详见下方「全新专属物料组件」）；如果只想复用现有物料、不修改源码，可加 `--reuse-materials`。
+
+### 40 套主题配色
+
+前 20 套：`pine` 松岚暖白、`ink` 墨岩暖白、`violet` 午夜紫、`rose` 玫瑰沙暖、`ocean` 海盐蓝、`sage` 雾松青、`olive` 橄榄奶油、`mocha` 咖啡拿铁、`onyx` 黑金极简、`burgundy` 勃艮第红、`slate` 藏蓝银、`forest` 墨绿金、`plum` 葡萄紫、`caramel` 焦糖奶油、`celadon` 青瓷灰、`mulberry` 梅子粉、`deepsea` 深海青、`graphite` 石墨橙、`moss` 森林芥黄、`dusty` 雾蓝紫。
+
+新增 20 套：`terracotta` 赤陶暖棕、`jade` 翡翠绿、`sapphire` 蓝宝石、`coral` 珊瑚粉、`mustard` 芥末黄、`mint` 薄荷绿、`lavender` 薰衣草、`copper` 紫铜棕、`peacock` 孔雀蓝绿、`matcha` 抹茶绿、`indigo` 靛青蓝、`apricot` 杏桃暖、`eucalyptus` 尤加利、`wisteria` 紫藤、`steel` 钢青灰、`teal` 湖水青、`beech` 山毛榉、`lotus` 莲花粉、`cobalt` 钴蓝、`basalt` 玄武黑。
+
+### 10 种字体风格
+
+| 字体 ID | 名称 | 正文 / 标题字体 |
+| --- | --- | --- |
+| `default` | 原版字体 | 保留基准模板原有字体搭配 |
+| `songti` | 书宋典雅 | 方正书宋简体 / 方正黑体简体 |
+| `heiti` | 黑体商务 | 方正黑体简体 / 方正黑体简体 |
+| `kaiti` | 楷体文雅 | 方正楷体简体 / 方正黑体简体 |
+| `fangsong` | 仿宋公文 | 方正仿宋简体 / 方正黑体简体 |
+| `puhui` | 普惠现代 | 阿里巴巴普惠体 / 阿里巴巴普惠体 |
+| `yuanti` | 圆体亲和 | 圆体 / 蒙黑体 |
+| `biaozhun` | 标准雅致 | 标准体 / 方正书宋简体 |
+| `menghai` | 蒙黑硬朗 | 蒙黑体 / 蒙黑体 |
+| `shuhei` | 数黑潮酷 | 阿里妈妈数黑体 / 阿里妈妈东方大楷 |
+
+> 以上字体均已在 `src/assets/font/font.css` 或 `designerFont.css` 中通过 `@font-face` 引入，预览与 PDF / PNG 导出页面共用同一套字体资源；`--validate-presets` 会校验这 10 种字体组合下 6400 套预设仍互不重复。若在 `presets.mjs` 中新增字体风格，请同步确认该字体已在 `@font-face` 或服务端字体目录中可用。
+
+示例预设 ID：
+
+```text
+songlan-pine-default                    松岚暖白双栏（原版字体）
+songlan-violet-kaiti                    午夜紫双栏 · 楷体文雅
+songlan-material-pine-default           松岚暖白物料单栏（13 个新物料）
+songlan-material-pine-songti            松岚暖白物料单栏 · 书宋典雅
+classic-ink-slate-heiti                 藏蓝银典雅单栏 · 黑体商务
+header-card-burgundy-puhui            勃艮第红名片头单栏 · 普惠现代
+editorial-bar-mocha-fangsong            咖啡拿铁编辑竖条单栏 · 仿宋公文
+```
+
+兼容旧版 ID：
+
+- 旧的两段式 ID（如 `songlan-pine`、`classic-ink-slate`、`header-card-burgundy`）会自动映射到对应 `-default` 预设（原版字体），行为与升级前一致。
+- 旧版别名同样保留：
+
+| 旧 ID | 对应新预设 |
+| --- | --- |
+| `songlan` | `songlan-pine-default` |
+| `ink-editorial` | `songlan-ink-default` |
+| `midnight-violet` | `songlan-violet-default` |
+| `rose-sand` | `songlan-rose-default` |
+| `classic-ink` | `classic-ink-slate-default` |
+| `classic-forest` | `classic-minimal-forest-default` |
+| `classic-burgundy` | `header-card-burgundy-default` |
+| `editorial-coffee` | `editorial-bar-mocha-default` |
+
+## 快速开始（推荐：交互式向导）
+
+直接运行，无需记参数：
 
 ```bash
-# 查看全部可用预设
+npm run template:studio
+```
+
+向导会依次询问：
+
+1. **选择版式与风格**（16 种版式，含 13 个新物料的「物料单栏」）
+2. **选择主题配色**（40 套配色，输入编号 / 配色 ID / `r` 随机）
+3. **选择字体风格**（10 种字体，输入编号 / 字体 ID / `r` 随机）
+4. **选择内容来源**（默认示例内容，或本地 JSON 文件）
+5. **填写模板名称与目标岗位**（直接回车使用默认值）
+6. **可选自定义**模板风格 / 用途 / 行业 / 职位
+7. **输出设置**
+   - 是否为本次模板生成一套全新的专属物料组件（默认是；输入 `n` 可复用现有物料）
+   - 是否渲染 `preview.png` / `cover.png`
+   - 输出目录
+   - 是否上传到线上（MinIO 封面 + MongoDB 入库 + 同步 `ssr-data`）
+   - 选择发布且生成了新物料时，会再次提示：新物料需部署前端后线上才能渲染（默认不发布）
+   - 上传后是否执行 `npm run build:ssr`
+8. **确认生成**
+
+说明：
+
+- 所有选项直接回车即可使用默认值
+- 任意步骤输入 `q` 或按 `Ctrl+C` 可随时取消
+- 也可以用参数预填默认值，例如 `npm run template:studio -- --interactive --preset songlan-material-pine-songti`
+- 自动化 / 脚本场景仍可使用全量命令行参数
+
+### 命令行模式
+
+```bash
+# 查看 6400 套预设总览（版式 / 配色 / 字体）
 npm run template:studio -- --list
 
-# 使用默认示例内容生成
-npm run template:studio -- --preset songlan --out doc/templates/my-songlan
+# 过滤查看：某个版式 + 配色的 10 种字体预设
+npm run template:studio -- --list --archetype songlan-material --palette pine
 
-# 指定预设并渲染预览图（需本地 npm run dev 已启动）
-npm run template:studio -- --preset classic-ink --out doc/templates/my-classic
+# 搜索预设
+npm run template:studio -- --list --search 物料
 
-# 仅生成 JSON，不渲染截图
-npm run template:studio -- --preset midnight-violet --out doc/templates/my-violet --no-render
+# 批量校验：6400 套预设互不重复，且不与现有模板重复
+npm run template:studio -- --validate-presets
+
+# 使用预设生成（默认渲染 preview.png / cover.png，并生成一套全新专属物料组件）
+npm run template:studio -- --preset songlan-material-pine-songti --out doc/templates/my-material
+
+# 复用现有物料，不新增源码文件（仅生成模板 JSON）
+npm run template:studio -- --preset classic-ink-slate-heiti --out doc/templates/my-classic --reuse-materials --no-render
+
+# 生成并直接发布上线（复用现有物料）：上传 MinIO 封面 + 写入 MongoDB + 同步 ssr-data
+npm run template:studio -- --preset songlan-material-pine-songti --out doc/templates/my-material --reuse-materials --publish
+
+# 发布后再构建静态预渲染页与 sitemap
+npm run template:studio -- --preset songlan-material-pine-songti --out doc/templates/my-material --reuse-materials --publish --build-ssr
 ```
 
 默认访问 `http://localhost:8888` 渲染预览，可通过 `--base-url` 或环境变量 `TEMPLATE_STUDIO_URL` 修改。
 
-## 内置预设
+## 全新专属物料组件（默认开启）
 
-| 预设 ID | 名称 | 类型 | 设计说明 |
-| --- | --- | --- | --- |
-| `songlan` | 松岚暖白双栏 | 创意双栏 | 松柏深绿 × 暖白纸感 × 陶土橙 |
-| `ink-editorial` | 墨岩暖白双栏 | 创意双栏 | 炭黑 × 暖砂白 × 琥珀棕 |
-| `midnight-violet` | 午夜紫双栏 | 创意双栏 | 深靛蓝 × 雾紫 × 暖白 |
-| `rose-sand` | 玫瑰沙暖双栏 | 创意双栏 | 酒红棕 × 暖米白 × 焦糖橙 |
-| `classic-ink` | 经典墨蓝金单栏 | 经典单栏 | 双色典雅版式 + 墨蓝主色 + 暖金点缀 |
-| `classic-forest` | 经典森绿单栏 | 经典单栏 | 简约轻快版式 + 森绿主色 |
-| `classic-burgundy` | 经典酒红单栏 | 经典单栏 | 深色横幅抬头 + 酒红主色 |
-| `editorial-coffee` | 杂志咖啡单栏 | 经典单栏 | 浅色编辑风 + 咖啡棕主色 |
+每次生成模板时，默认会为本次模板克隆一套**全新专属物料组件**，并自动写入源码、注册到设计器：
+
+| 产物 | 路径 | 说明 |
+| --- | --- | --- |
+| Vue 组件 | `src/views/createTemplate/designer/modules/<VueFolder>/<新物料名>.vue` | 克隆自原物料，文件头带自动生成说明，组件名/内部引用替换为新名 |
+| 模块 schema | `src/views/createTemplate/designer/schema/modules/<分类>/<新物料名>.ts` | 使用当前模板的专属样式 `css`、`props` 与 `customProps`，`dataSource` 留空，添加时使用分类公共数据源 |
+| 默认 customCss | `src/views/createTemplate/designer/schema/customCss/<分类>/<新物料名>.ts` | 使用当前模板中该模块换色 / 换字体后的专属样式作为默认样式 |
+| 缩略图 | `src/views/createTemplate/designer/screenShot/<新物料名>.png` | 复制自原物料缩略图；`ModuleTitle` 缩略图位于 `src/assets/images/moduleTitle/` |
+| 分类注册 | `schema/modules/<分类>/index.ts` | 自动追加 import 与 `list` 末尾 |
+| 全局 customCss 注册 | `schema/customCss/index.ts` | 自动追加 import 与映射 |
+| Vue 组件注册 | `utils/registerModules.ts` | 自动追加 import 与 `moduleComponents` 映射 |
+| 主题色映射 | `dicts/themeColorProps.ts` | 自动复制原物料映射并替换 key |
+| 标题物料 | `modules/ModuleTitle/index.ts` | 如模板使用了 `ModuleTitleCpt`，会生成新的 `ModuleTitle_N.vue`、customCss、缩略图并追加到标题列表 |
+
+说明：
+
+- **命名自动递增**：按现有最大编号 +1，例如 `BaseInfo_15`、`WorkExperience_13`、`ModuleTitle_21`，不会覆盖已有物料。
+- **模板 JSON 使用新物料**：`componentsTree[].componentName` 和 `customProps.ModuleTitleCpt` 会替换为新物料名；`meta.json` 的 `new_materials` 与 `materials.json` 记录完整映射、文件列表与修改的注册文件。
+- **设计指纹不受影响**：模板指纹仍在重命名物料之前计算，重复检测基于版式 / 配色 / 字体 / 内容，不会因为每次克隆新物料名而绕过去重。
+- **不改动 `dataSource` 内容**：新 schema 的 `dataSource` 为 `{}`，设计器拖入新物料时按分类公共数据源初始化，不会把当前简历内容写死到物料默认值里。
+- **需要重新构建 / 部署前端**：新物料是前端源码的一部分，生成后需要执行 `npm run build:ssr`（或构建）并部署前端，线上模板详情页才能加载这些新组件。
+- **复用现有物料**：加 `--reuse-materials`（或 `--no-new-materials`）即可跳过物料脚手架，只生成模板 JSON。
+- **清理**：新物料文件与注册改动可用 `git status` 查看，`materials.json` 列出了本次新增与修改的文件，可据此手动或 `git checkout` 回退。
+
+## 自动发布上线（MinIO + MongoDB + ssr-data）
+
+使用 `--publish`（或在交互式向导中回答「是」）后会自动执行：
+
+1. **上传封面到 MinIO**
+   - 读取 `deploy/web.env` 中的 `DEPLOY_SERVER`，通过 SSH 连接线上服务器
+   - 读取服务器 `/www/wwwroot/resume-server/deploy/server.env`
+   - 将 `cover.png` 复制到 `$MINIO_DATA_DIR/resume/createTemplate/studio-<预设>-<短ID>-cover.png`
+   - 生成公开地址写入 `template_cover`，默认前缀 `https://maobucv.com:9000/resume/createTemplate/`，可用 `--cover-base-url` 覆盖
+2. **写入 MongoDB**
+   - 通过 `resume-mongodb` 容器的 `mongoimport` 写入 `templates` 集合
+   - 默认 `template_status = 1`（已通过）；可用 `--status 3` 写入待审核状态
+   - 模板 JSON、封面色号、创建/更新时间等字段与线上现有模板保持一致
+   - 写入后立即用 `ObjectId` 回查校验，失败会报错
+3. **同步前端快照**
+   - 将同一条模板记录追加到 `ssr-data/resume.templates.json`
+   - 记录 `meta.json` / `README.md` 中的 `template_id`、`template_cover`、`template_status`、`published_at`
+4. **可选静态构建**
+   - 加 `--build-ssr` 会自动执行 `npm run build:ssr`，更新 `/template` 静态页、`sitemap.xml` 与 `sitemap.html`
+   - 不加时需要手动执行 `npm run build:ssr`；前端静态页面还需按部署流程发布后才会在线上更新
+
+发布相关参数：
+
+- `--publish`：启用自动发布（与默认的新物料同用时需要 `--allow-unpublished-materials`，或加 `--reuse-materials` 复用现有物料）
+- `--status <1|3>`：入库状态，默认 `1`（已通过），`3` 为待审核
+- `--cover-base-url <url>`：封面 URL 前缀
+- `--cover-name <name>`：自定义封面文件名
+- `--build-ssr` / `--no-build-ssr`：发布后是否自动构建 SSR
+- `--new-materials` / `--reuse-materials`：是否生成全新专属物料组件（默认生成，`--reuse-materials` 跳过源码修改）
+- `--allow-unpublished-materials`：新物料未部署前端时仍强制发布（不推荐，线上模板在部署前无法正常渲染）
+
+> 发布依赖本机 SSH 免密登录线上服务器，以及本地 dev server 可用（用于渲染 `cover.png`）。
+
+## 唯一性保证（不允许生成重复模板）
+
+每次生成都会执行以下校验：
+
+1. **重新生成 ID**：模板根 ID（32 位）+ 所有模块 ID（8 位）每次生成都会重新创建，避免导入时冲突。
+2. **计算模板指纹**：对模板 JSON 做规范化（移除根 ID、模块 ID、模板市场标题和简历标题），内容包含版式、模块、配色、字体、内容与样式，再用 SHA-256 生成稳定指纹。
+3. **与现有模板比对**：指纹库包含：
+   - `ssr-data/resume.templates.json` 中的全部现有模板
+   - `doc/templates/**/template.json` 中的本地模板
+   - `tools/template-studio/.generated-registry.json` 中的历史生成记录（运行时自动生成，已加入 `.gitignore`）
+4. **重复时自动生成变体**：如果指纹重复，会自动对主题色做色相偏移（primary / accent / gold）重新生成，并再次校验，直到得到不重复的模板；`meta.json` 会记录 `variant` 变体序号和 `fingerprint`，标题追加 `· 变体N`。
+5. **批量预检**：`--validate-presets` 会一次性校验 **6400 套预设**全部唯一，且都不与现有 111 份模板重复。
 
 ## 自定义内容
 
 传入 JSON 文件覆盖默认示例内容，只需写需要修改的字段：
 
 ```bash
-npm run template:studio -- --preset classic-ink --content ./my-content.json --out doc/templates/my-resume
+npm run template:studio -- --preset songlan-material-pine-songti --content ./my-content.json --out doc/templates/my-resume
 ```
 
 ```json
@@ -117,59 +301,53 @@ npm run template:studio -- --preset classic-ink --content ./my-content.json --ou
 
 其他参数：
 
+- `--interactive` / `-i`：强制进入交互式向导，可结合其他参数作为默认值
 - `--title`：模板市场显示名称
 - `--role`：简历标题中的目标岗位
 - `--style` / `--use` / `--industry` / `--post`：模板风格、用途、行业、职位
 - `--no-render`：不渲染截图
 - `--base-url`：渲染服务地址
+- `--new-materials` / `--reuse-materials`：是否生成全新专属物料组件（默认生成，`--reuse-materials` 不修改源码）
+- `--publish`：自动上传 MinIO + 写入 MongoDB + 同步 `ssr-data`（默认新物料时需先部署前端，或加 `--allow-unpublished-materials`）
+- `--allow-unpublished-materials`：新物料未部署前端时强制发布（不推荐）
+- `--build-ssr`：发布后自动执行 `npm run build:ssr`
+- `--list` / `--validate-presets`
 
 ## 创建一份新模板的完整流程（总结）
 
 1. **确定定位与素材**
    - 明确目标人群（如技术 / 产品 / 设计 / 校招）和风格（经典单栏 / 创意双栏）
-   - 从「模块选择」中挑选已有物料，或按设计语言新增物料（Vue 组件 + schema + 默认 customCss + 缩略图 + 注册）
+   - 从「模块选择」中挑选已有物料，或按设计语言新增物料（Vue 组件 + schema + 默认 `customCss` + 缩略图 + 注册）
+   - 若新增了「松岚暖白」系列物料，可执行 `node tools/template-studio/build-material-base.mjs` 重新生成物料基准模板
 2. **搭建模板 JSON**
    - 基于 `HJNewSchema`：`props.pageName` 选择页面布局（`BasePage` / `LeftRightPage` / `Page_1`），`componentsTree` 中每个模块带 `css / customCss / props / dataSource / customProps`
    - 主题由页面 `css`、各模块 `css` 以及 `customCss` 中的配色与字体共同决定
-3. **生成本地模板包**
+3. **生成本地模板包（同时生成全新专属物料）**
    - 使用 `npm run template:studio -- --preset <预设> --out <目录> [--content 内容.json]`
-   - 自动产出 `template.json`、`meta.json`、`README.md`，并在 dev server 可用时渲染 `preview.png` 与 `cover.png`
-4. **后台上传 / 入库并审核**
-   - 封面图上传 MinIO（如 `resume/createTemplate/`）
-   - 模板 JSON 写入 MongoDB `templates` 集合（或通过管理端创建模板 / `templateAdd` 提交）
+   - 或直接运行 `npm run template:studio` 走交互式向导
+   - 默认会自动生成全新专属物料组件（Vue + schema + customCss + 缩略图 + 注册）并写入源码；如只想复用现有物料可加 `--reuse-materials`
+   - 自动产出 `template.json`、`meta.json`、`materials.json`、`README.md`，并在 dev server 可用时渲染 `preview.png` 与 `cover.png`
+4. **发布上线**
+   - 若生成了全新物料，需先执行 `npm run build:ssr` 并部署前端，再发布模板（否则线上前端没有新物料组件）
+   - 复用现有物料或新物料已部署前端后，在命令后加 `--publish` 自动上传 MinIO 封面 + 写入 MongoDB + 同步 `ssr-data/resume.templates.json`（新物料强制提前发布可加 `--allow-unpublished-materials`）
+   - 也可手动后台上传封面、写入 MongoDB / 通过管理端 `templateAdd` 提交
    - 审核通过后设置 `template_status = 1`，公开模板列表才可查询到
 5. **同步前端静态快照**
-   - 将模板记录追加到 `ssr-data/resume.templates.json`
-   - 执行 `npm run build:ssr`，生成新的 `/template/template-N.html` 静态页、`sitemap.xml` 与 `sitemap.html`
+   - 执行 `npm run build:ssr`（或发布时加 `--build-ssr`），生成新的 `/template/template-N.html` 静态页、`sitemap.xml` 与 `sitemap.html`
+   - 按前端部署流程发布后生效
 6. **验证**
    - 检查 `/resume` 列表、模板详情页、设计器加载与导出 PDF
    - 检查移动端与桌面端布局，打印/PDF 使用桌面样式
 
 ## 扩展预设
 
-在 `tools/template-studio/presets.mjs` 中新增一项即可：
+- **新增配色主题**：在 `tools/template-studio/presets.mjs` 的 `palettes` 数组中追加一项（`id / name / primary / primaryDark / accent / gold / paper / ink / body`），即可自动扩展 `16 种版式 × N 套配色 × 10 种字体`。
+- **新增字体风格**：在 `typographyStyles` 中追加一项（`id / name / description / bodyFont / headingFont`）；注意正文或标题字体至少有一个与现有风格不同，避免生成重复指纹。
+- **新增版式原型**：在 `archetypes` 中追加一项，指定 `baseId`（必须在 `ssr-data/resume.templates.json` 中存在）或 `baseFile`（`tools/template-studio/bases/` 下的本地基准模板），并补充 `buildArchetypeColorMap` 映射规则。
 
 ```js
-export const presets = {
+const palettes = [
   // ...
-  'my-preset': {
-    id: 'my-preset',
-    name: '我的预设',
-    category: '创意双栏',
-    description: '设计说明',
-    baseId: '6b2e60420135320e7d3c2d09', // 基准模板 ID（必须在 ssr-data 快照中）
-    templateTitle: '我的预设简历模板',
-    templateStyle: '简洁',
-    templateUse: '社招简历',
-    templateIndustry: '互联网通信',
-    templatePost: '产品经理',
-    coverBg: '#fbf7ef',
-    colorMap: {
-      '#12382f': '#1f2937',
-      '#c26b4a': '#0ea5e9'
-    }
-  }
-};
+  { id: 'my-color', name: '我的配色', primary: '#1f2937', primaryDark: '#111827', accent: '#0ea5e9', gold: '#bae6fd', paper: '#f8fafc', ink: '#1e293b', body: '#526071' }
+];
 ```
-
-`baseId` 决定版式与物料组合，`colorMap` 将基准模板中的颜色映射为新主题配色；生成器会在此基础之上注入内容字段、生成元信息与预览图。

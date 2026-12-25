@@ -11,6 +11,7 @@
   src: url('./手书体.woff2') format('woff2');
 }
 @font-face {
+  font-family: '微软雅黑';
   src: url('./微软雅黑.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;

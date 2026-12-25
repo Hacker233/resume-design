@@ -6,22 +6,47 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { presets, defaultContent } from './presets.mjs';
+import readline from 'node:readline/promises';
+import { stdin as input, stdout as output } from 'node:process';
+import {
+  presets,
+  presetAliases,
+  resolvePresetId,
+  createVariantPalette,
+  buildColorMap,
+  archetypeList,
+  paletteList,
+  typographyList,
+  defaultContent
+} from './presets.mjs';
+import { scaffoldNewMaterials } from './scaffold-materials.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '../..');
 
 function usage() {
-  console.log(`模板预设生成器 Template Studio
+  const total = Object.keys(presets).length;
+  console.log(`模板预设生成器 Template Studio（${total} 套预设主题 · 自动去重 · 可发布上线）
 
-用法:
+最简用法（交互式向导，推荐）:
+  npm run template:studio
+  npm run template:studio -- --interactive
+
+  不带任何参数时会依次引导选择版式、配色、字体风格、内容来源、模板名称、输出目录、
+  是否渲染预览图、是否上传 MinIO / MongoDB，所有步骤按回车即可使用默认值，输入 q 可随时取消。
+
+命令行用法（适合脚本 / 自动化）:
   npm run template:studio -- --list
+  npm run template:studio -- --list --archetype songlan-material --palette pine
+  npm run template:studio -- --validate-presets
   npm run template:studio -- --preset <id> --out <目录> [选项]
 
 选项:
-  --preset <id>        预设 ID（默认 songlan，可用 --list 查看全部）
+  --interactive, -i    强制进入交互式向导（可结合下方参数作为默认值）
+  --preset <id>        预设 ID，格式 <版式>-<配色>-<字体>；兼容旧版 <版式>-<配色> 与旧别名
   --out <dir>          输出目录，默认 doc/templates/generated/<preset>-<时间>
   --content <file>     自定义内容 JSON 文件（字段可只写需要覆盖的部分）
   --title <text>       模板市场显示名称（默认读取预设 templateTitle）
@@ -32,15 +57,25 @@ function usage() {
   --post <text>        职位（默认读取预设）
   --no-render          只生成 JSON，不渲染 preview.png / cover.png
   --base-url <url>     渲染时访问的前端地址，默认 http://localhost:8888
-  --list               列出所有预设
+  --publish            生成后上传 cover.png 到 MinIO、写入 MongoDB 并同步 ssr-data
+  --build-ssr          发布后自动执行 npm run build:ssr 更新静态预渲染页
+  --status <1|3>       --publish 入库状态：1 已通过（默认）/ 3 待审核
+  --new-materials      为本次模板生成全新专属物料组件（默认开启）：Vue + schema + customCss + 缩略图 + 注册
+  --reuse-materials    不生成新物料，复用现有物料组件（/ --no-new-materials）
+  --allow-unpublished-materials  新物料尚未部署前端时仍强制 --publish（不推荐）
+  --list               查看预设总览；可加 --archetype / --palette / --typography / --search 过滤
+  --validate-presets   校验全部预设是否互不重复且不与现有模板重复
   -h, --help           显示帮助
 
 说明:
-  - 生成结果是标准模板包：template.json / meta.json / README.md，渲染成功后附带 preview.png / cover.png
-  - 自定义内容支持字段：name、abstract、age、address、degree、workService、phoneNumber、email、
-    targetRole、jobIntention、education、work、projects、internships、campus、skills、awards、
-    hobbies、selfEvaluation、works
-  - template.json 可直接导入设计器或模板库；正式上线需上传 cover.png 到 MinIO 并走模板审核流程
+  - 每次生成都会重新生成模板 ID 与模块 ID
+  - 默认会为本次模板生成一套全新的专属物料组件（写入 src/views/createTemplate/designer/ 并自动注册）；
+    物料名称按分类自动递增（如 BaseInfo_15、WorkExperience_13、ModuleTitle_21），模板 JSON 会引用这些新物料
+  - 生成新物料后需要重新构建 / 部署前端，线上模板详情页才能加载新物料；因此 --publish 与新物料同用时默认拒绝，
+    可先用 --reuse-materials 发布，或部署前端后加 --allow-unpublished-materials
+  - 生成前会计算模板设计指纹，与现有模板 / 已生成模板 / 历史记录比对
+  - 如果检测到重复，会自动进行主题色偏移生成「变体」并再次校验，确保不重复
+  - 生成结果是标准模板包：template.json / meta.json / README.md / materials.json，渲染成功后附带 preview.png / cover.png
 `);
 }
 
@@ -52,6 +87,14 @@ function parseArgs(argv) {
     if (arg === '--help' || arg === '-h') { opts.help = true; continue; }
     if (arg === '--no-render') { opts.noRender = true; continue; }
     if (arg === '--render') { opts.render = true; continue; }
+    if (arg === '--interactive' || arg === '-i') { opts.interactive = true; continue; }
+    if (arg === '--publish') { opts.publish = true; continue; }
+    if (arg === '--build-ssr') { opts.buildSsr = true; continue; }
+    if (arg === '--no-build-ssr') { opts.buildSsr = false; continue; }
+    if (arg === '--new-materials') { opts.newMaterials = true; opts.reuseMaterials = false; continue; }
+    if (arg === '--reuse-materials' || arg === '--no-new-materials') { opts.reuseMaterials = true; opts.newMaterials = false; continue; }
+    if (arg === '--allow-unpublished-materials') { opts.allowUnpublishedMaterials = true; continue; }
+    if (arg === '--validate-presets') { opts.validatePresets = true; continue; }
     if (arg.startsWith('--')) {
       const key = arg.slice(2);
       const value = argv[i + 1];
@@ -133,35 +176,44 @@ function setListField(field, values, itemMapper) {
 }
 
 function applyItemKeys(target, source) {
+  const fieldAliases = {
+    companyName: ['companyName', 'campusBriefly', 'projectName', 'schoolName'],
+    posts: ['posts', 'campusDuty', 'role'],
+    jobContent: ['jobContent', 'campusContent']
+  };
   for (const [key, value] of Object.entries(source || {})) {
     if (value === undefined || value === null) continue;
     const fieldKey = key === 'items' || key === 'responsibilities' ? 'jobContent' : key;
-    if (fieldKey === 'jobContent' && target.jobContent) {
-      const sampleItem = Array.isArray(target.jobContent.value) && target.jobContent.value[0]
-        ? clone(target.jobContent.value[0])
-        : { content: { type: 'textarea', label: '内容', value: '', props: { width: '95%' } } };
+    if (fieldKey === 'jobContent') {
+      const targetKey = (fieldAliases.jobContent || []).find((k) => target[k]);
+      if (!targetKey) continue;
+      const field = target[targetKey];
       const lines = Array.isArray(value) ? value : [value];
-      target.jobContent.value = lines.map((line) => {
-        const item = clone(sampleItem);
-        const text = typeof line === 'string' ? line : line?.content ?? line?.value ?? '';
-        if (item.content) item.content.value = text;
-        else item.value = text;
-        return item;
-      });
+      const texts = lines.map((line) => (typeof line === 'string' ? line : line?.content ?? line?.value ?? ''));
+      if (field.type === 'listLi') {
+        const sampleItem = Array.isArray(field.value) && field.value[0]
+          ? clone(field.value[0])
+          : { content: { type: 'textarea', label: '内容', value: '', props: { width: '95%' } } };
+        field.value = texts.map((text) => {
+          const item = clone(sampleItem);
+          if (item.content) item.content.value = text;
+          else item.value = text;
+          return item;
+        });
+      } else if (field.type === 'editor') {
+        field.value = `<ul>${texts.map((text) => `<li>${text}</li>`).join('')}</ul>`;
+      } else {
+        field.value = texts.join('\n');
+      }
       continue;
     }
-    const field = target[fieldKey];
+    const targetKey = fieldAliases[fieldKey]
+      ? fieldAliases[fieldKey].find((k) => target[k])
+      : fieldKey;
+    if (!targetKey) continue;
+    const field = target[targetKey];
     if (!field || typeof field !== 'object' || !('value' in field)) continue;
-    if (field.type === 'listLi' && Array.isArray(value)) {
-      const sampleItem = Array.isArray(field.value) && field.value[0] ? clone(field.value[0]) : null;
-      field.value = value.map((line) => {
-        const item = sampleItem ? clone(sampleItem) : { content: { type: 'textarea', label: '内容', value: '', props: { width: '95%' } } };
-        const text = typeof line === 'string' ? line : line?.content ?? line?.value ?? '';
-        if (item.content) item.content.value = text;
-        else item.value = text;
-        return item;
-      });
-    } else if (Array.isArray(value) && field.type === 'datePicker') {
+    if (Array.isArray(value) && field.type === 'datePicker') {
       field.value = value;
     } else if (field.value && typeof field.value === 'object' && !Array.isArray(field.value) && typeof value === 'object') {
       field.value = { ...field.value, ...value };
@@ -251,11 +303,265 @@ function injectContent(template, content) {
   return template;
 }
 
-function findBaseTemplate(baseId) {
-  const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'ssr-data/resume.templates.json'), 'utf8'));
-  const found = data.find((item) => (item._id?.$oid || item._id) === baseId);
-  if (!found) throw new Error(`未在 ssr-data/resume.templates.json 中找到基准模板: ${baseId}`);
-  return clone(found.template_json);
+const baseTemplateCache = new Map();
+
+function loadBaseTemplate(preset) {
+  const cacheKey = preset.baseFile ? `file:${preset.baseFile}` : `id:${preset.baseId}`;
+  if (baseTemplateCache.has(cacheKey)) return clone(baseTemplateCache.get(cacheKey));
+  let base;
+  if (preset.baseFile) {
+    const file = path.join(__dirname, 'bases', preset.baseFile);
+    if (!fs.existsSync(file)) {
+      throw new Error(`未找到本地基准模板: ${path.relative(ROOT, file)}，请先执行 node tools/template-studio/build-material-base.mjs`);
+    }
+    base = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } else {
+    const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'ssr-data/resume.templates.json'), 'utf8'));
+    const found = data.find((item) => (item._id?.$oid || item._id) === preset.baseId);
+    if (!found) throw new Error(`未在 ssr-data/resume.templates.json 中找到基准模板: ${preset.baseId}`);
+    base = found.template_json;
+  }
+  baseTemplateCache.set(cacheKey, base);
+  return clone(base);
+}
+
+/* ----------------------------- 唯一性校验 ----------------------------- */
+const REGISTRY_FILE = path.join(__dirname, '.generated-registry.json');
+const HEADING_STYLE_PROP_RE = /(title|name|resumeTitle|moduleTitle|companyName|schoolName|posts|projectName)/i;
+
+function pairwiseRandomId() {
+  return crypto.randomUUID().replace(/-/g, '');
+}
+
+function moduleRandomId() {
+  return crypto.randomBytes(4).toString('hex');
+}
+
+function applyTypography(template, typography) {
+  if (!typography || typography.id === 'default' || !typography.bodyFont) return template;
+  const bodyFont = typography.bodyFont;
+  const headingFont = typography.headingFont || bodyFont;
+  const paintFont = (value, font) => {
+    if (Array.isArray(value)) {
+      value.forEach((item) => paintFont(item, font));
+      return;
+    }
+    if (!value || typeof value !== 'object') return;
+    if (typeof value.fontFamily === 'string' && value.fontFamily.trim()) value.fontFamily = font;
+    for (const key of Object.keys(value)) {
+      if (value[key] && typeof value[key] === 'object') paintFont(value[key], font);
+    }
+  };
+
+  if (template.css) paintFont(template.css, bodyFont);
+  for (const entry of template.customCss || []) {
+    const isHeading = HEADING_STYLE_PROP_RE.test(`${entry.prop || ''} ${entry.title || ''}`);
+    paintFont(entry, isHeading ? headingFont : bodyFont);
+  }
+  for (const module of template.componentsTree || []) {
+    const isTitleModule = /^ResumeTitle/.test(module.componentName || '');
+    if (module.css) paintFont(module.css, isTitleModule ? headingFont : bodyFont);
+    for (const entry of module.customCss || []) {
+      const isHeading = isTitleModule || HEADING_STYLE_PROP_RE.test(`${entry.prop || ''} ${entry.title || ''}`);
+      paintFont(entry, isHeading ? headingFont : bodyFont);
+    }
+  }
+  return template;
+}
+
+function buildTemplateFromPreset(preset, content, paletteOverride = null) {
+  const template = loadBaseTemplate(preset);
+  const palette = paletteOverride || preset.palette;
+  const colorMap = paletteOverride ? buildColorMap(preset.archetypeId, palette) : preset.colorMap;
+  if (colorMap) recolor(template, createColorMap(colorMap));
+  injectContent(template, content);
+  applyTypography(template, preset.typography);
+  template.id = pairwiseRandomId();
+  for (const module of template.componentsTree || []) {
+    module.id = moduleRandomId();
+  }
+  return { template, palette, typography: preset.typography };
+}
+
+function stableStringify(value) {
+  if (Array.isArray(value)) return `[${value.map((item) => stableStringify(item)).join(',')}]`;
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function normalizeForFingerprint(template) {
+  const copy = clone(template);
+  delete copy.id;
+  if (copy.props) {
+    delete copy.props.title;
+    delete copy.props.screenShot;
+  }
+  if (copy.config) delete copy.config.title;
+  for (const module of copy.componentsTree || []) delete module.id;
+  return copy;
+}
+
+function fingerprintTemplate(template) {
+  return crypto
+    .createHash('sha256')
+    .update(stableStringify(normalizeForFingerprint(template)))
+    .digest('hex');
+}
+
+function listTemplateJsonFiles(dir, result = []) {
+  if (!fs.existsSync(dir)) return result;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name === '.temp' || entry.name === '.git') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) listTemplateJsonFiles(full, result);
+    else if (entry.isFile() && entry.name === 'template.json') result.push(full);
+  }
+  return result;
+}
+
+function readRegistry() {
+  try {
+    if (fs.existsSync(REGISTRY_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(REGISTRY_FILE, 'utf8'));
+      return Array.isArray(parsed) ? parsed : [];
+    }
+  } catch (error) {
+    console.warn(`读取生成历史失败（忽略）：${error.message}`);
+  }
+  return [];
+}
+
+function writeRegistry(records) {
+  try {
+    fs.writeFileSync(REGISTRY_FILE, JSON.stringify(records.slice(-2000), null, 2), 'utf8');
+  } catch (error) {
+    console.warn(`写入生成历史失败（忽略）：${error.message}`);
+  }
+}
+
+function collectExistingFingerprints({ includeRegistry = true } = {}) {
+  const map = new Map();
+  const snapshotPath = path.join(ROOT, 'ssr-data/resume.templates.json');
+  if (fs.existsSync(snapshotPath)) {
+    const templates = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
+    for (const item of templates) {
+      if (!item.template_json) continue;
+      map.set(fingerprintTemplate(item.template_json), `现有模板：${item.template_title || item._id}`);
+    }
+  }
+  for (const file of listTemplateJsonFiles(path.join(ROOT, 'doc/templates'))) {
+    try {
+      const template = JSON.parse(fs.readFileSync(file, 'utf8'));
+      map.set(fingerprintTemplate(template), `本地模板：${path.relative(ROOT, file)}`);
+    } catch (error) {
+      // 忽略非法 JSON 文件
+    }
+  }
+  if (includeRegistry) {
+    for (const record of readRegistry()) {
+      if (record.fingerprint) map.set(record.fingerprint, `历史生成：${record.template_title || record.preset}`);
+    }
+  }
+  return map;
+}
+
+function validateAllPresets() {
+  const existing = collectExistingFingerprints({ includeRegistry: false });
+  const seen = new Map();
+  const duplicates = [];
+  let count = 0;
+  for (const preset of Object.values(presets)) {
+    const { template } = buildTemplateFromPreset(preset, defaultContent);
+    const fingerprint = fingerprintTemplate(template);
+    count += 1;
+    if (existing.has(fingerprint)) {
+      duplicates.push(`${preset.id} 与${existing.get(fingerprint)}重复`);
+    } else if (seen.has(fingerprint)) {
+      duplicates.push(`${preset.id} 与预设 ${seen.get(fingerprint)} 重复`);
+    } else {
+      seen.set(fingerprint, preset.id);
+    }
+  }
+  if (Object.keys(presets).length < 1000) {
+    duplicates.push(`预设数量不足 1000：当前 ${Object.keys(presets).length}`);
+  }
+  if (duplicates.length) {
+    console.error(`预设校验失败（${duplicates.length} 项）：`);
+    for (const line of duplicates) console.error(`  - ${line}`);
+    return false;
+  }
+  console.log(`预设校验通过：${count} 套主题全部唯一，且均不与现有 ${existing.size} 份模板重复。`);
+  return true;
+}
+
+function printPresetList(opts = {}) {
+  const total = Object.keys(presets).length;
+  const filters = {
+    archetype: String(opts.archetype || opts.type || '').trim().toLowerCase(),
+    palette: String(opts.palette || '').trim().toLowerCase(),
+    typography: String(opts.typography || opts.font || '').trim().toLowerCase(),
+    search: String(opts.search || '').trim().toLowerCase()
+  };
+  const hasFilter = Object.values(filters).some(Boolean);
+
+  if (!hasFilter) {
+    console.log(`可用模板预设：共 ${total} 种 = ${archetypeList.length} 种版式 × ${paletteList.length} 套配色 × ${typographyList.length} 种字体风格\n`);
+    console.log('【版式原型】');
+    archetypeList.forEach((item, index) => {
+      console.log(`  ${String(index + 1).padStart(2, '0')}. ${item.id.padEnd(18)} ${item.label.padEnd(8)} [${item.category}] ${item.description}`);
+    });
+    console.log('\n【主题配色】');
+    for (let i = 0; i < paletteList.length; i += 4) {
+      console.log(
+        '  ' +
+          paletteList
+            .slice(i, i + 4)
+            .map((item) => `${item.id.padEnd(10)} ${item.name}`)
+            .join('  ')
+      );
+    }
+    console.log('\n【字体风格】');
+    typographyList.forEach((item) => {
+      console.log(`  ${item.id.padEnd(10)} ${item.name.padEnd(6)} ${item.description}`);
+    });
+    console.log('\n【预设 ID 格式】<版式>-<配色>-<字体>，例如：');
+    console.log('  songlan-pine-default');
+    console.log('  songlan-material-pine-songti');
+    console.log('  classic-ink-slate-heiti');
+    console.log('  header-card-burgundy-kaiti');
+    console.log('\n旧版两段式 ID（如 songlan-pine）与旧别名会自动映射到 -default（原版字体）。');
+    console.log('查看筛选结果示例：npm run template:studio -- --list --archetype songlan-material --palette pine');
+    console.log('按版式 / 配色 / 字体过滤，或用 --search <关键词> 搜索名称与说明。');
+    return;
+  }
+
+  const matched = Object.values(presets).filter((preset) => {
+    if (filters.archetype && preset.archetypeId !== filters.archetype) return false;
+    if (filters.palette && preset.paletteId !== filters.palette) return false;
+    if (filters.typography && preset.typographyId !== filters.typography) return false;
+    if (filters.search) {
+      const haystack = `${preset.id} ${preset.name} ${preset.description}`.toLowerCase();
+      if (!haystack.includes(filters.search)) return false;
+    }
+    return true;
+  });
+  console.log(`匹配到 ${matched.length} 套预设：\n`);
+  const maxPrint = 240;
+  for (const preset of matched.slice(0, maxPrint)) {
+    console.log(`  ${preset.id.padEnd(42)} ${preset.name}`);
+    console.log(`  ${''.padEnd(42)} ${preset.description}`);
+  }
+  if (matched.length > maxPrint) {
+    console.log(`\n... 其余 ${matched.length - maxPrint} 套请缩小过滤条件（--archetype / --palette / --typography / --search）。`);
+  }
+  if (matched.length === 0) {
+    console.log('未找到匹配预设，可先执行 npm run template:studio -- --list 查看可用的版式 / 配色 / 字体 ID。');
+  }
 }
 
 function slugifyName(name) {
@@ -343,11 +649,271 @@ async function renderPreview({ template, pageCountBg, outDir, baseUrl }) {
   }
 }
 
-function writePackage({ template, preset, content, opts, outDir }) {
+/* ----------------------------- 交互式向导 ----------------------------- */
+class InteractiveCancel extends Error {}
+
+async function chooseInteractiveOption(ask, { title, items, defaultIndex = 0, render, allowRandom = false }) {
+  console.log(`\n${title}`);
+  items.forEach((item, index) => {
+    console.log(`  ${String(index + 1).padStart(2, '0')}. ${render(item, index)}`);
+  });
+  for (;;) {
+    const answer = await ask(
+      `请选择 [1-${items.length}]${allowRandom ? ' 或 r 随机' : ''}，回车默认 ${defaultIndex + 1}，q 取消: `
+    );
+    if (!answer) return items[defaultIndex];
+    if (/^r$/i.test(answer) && allowRandom) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+    if (/^\d+$/.test(answer)) {
+      const index = Number(answer) - 1;
+      if (index >= 0 && index < items.length) return items[index];
+    }
+    const lower = answer.toLowerCase();
+    const exact = items.find(
+      (item) => String(item.id || '').toLowerCase() === lower || String(item.name || '').toLowerCase() === lower
+    );
+    if (exact) return exact;
+    const partial = items.find(
+      (item) =>
+        String(item.id || '').toLowerCase().includes(lower) ||
+        String(item.name || '').toLowerCase().includes(lower)
+    );
+    if (partial) return partial;
+    console.log('输入无效，请输入编号、ID 或名称。');
+  }
+}
+
+async function runInteractiveWizard(opts) {
+  const rl = readline.createInterface({ input, output });
+  const lineQueue = [];
+  const waiters = [];
+  let inputClosed = false;
+  rl.on('line', (line) => {
+    if (waiters.length) waiters.shift()(line);
+    else lineQueue.push(line);
+  });
+  rl.on('close', () => {
+    inputClosed = true;
+    while (waiters.length) waiters.shift()('');
+  });
+  rl.on('SIGINT', () => {
+    if (waiters.length) waiters.shift()('q');
+    else lineQueue.push('q');
+  });
+  const ask = async (question) => {
+    output.write(question);
+    const raw = await new Promise((resolve) => {
+      if (lineQueue.length) resolve(lineQueue.shift());
+      else if (inputClosed) resolve('');
+      else waiters.push(resolve);
+    });
+    const answer = String(raw || '').trim();
+    if (/^q$/i.test(answer)) throw new InteractiveCancel();
+    return answer;
+  };
+  const askDefault = async (label, defaultValue) => {
+    const answer = await ask(`${label} [${defaultValue}]: `);
+    return answer || defaultValue;
+  };
+  const askYesNo = async (label, defaultYes = true) => {
+    for (;;) {
+      const answer = await ask(`${label} ${defaultYes ? '[Y/n]' : '[y/N]'}: `);
+      if (!answer) return defaultYes;
+      if (/^(y|yes|是)$/i.test(answer)) return true;
+      if (/^(n|no|否)$/i.test(answer)) return false;
+      console.log('请输入 y 或 n。');
+    }
+  };
+
+  try {
+    console.log('\n==============================================');
+    console.log('  Template Studio · 模板预设生成向导');
+    console.log('==============================================');
+    console.log('提示：直接回车使用默认值，任意步骤输入 q 可取消。');
+
+    const startPreset = opts.preset ? presets[resolvePresetId(opts.preset)] : null;
+    const archetypeDefaultIndex = startPreset
+      ? Math.max(0, archetypeList.findIndex((item) => item.id === startPreset.archetypeId))
+      : 0;
+    const paletteDefaultIndex = startPreset
+      ? Math.max(0, paletteList.findIndex((item) => item.id === startPreset.paletteId))
+      : 0;
+    const typographyDefaultIndex = startPreset
+      ? Math.max(0, typographyList.findIndex((item) => item.id === startPreset.typographyId))
+      : 0;
+
+    const archetype = await chooseInteractiveOption(ask, {
+      title: '第 1 步 / 选择版式与风格',
+      items: archetypeList,
+      defaultIndex: archetypeDefaultIndex,
+      render: (item) => `${item.label.padEnd(8)} [${item.category}]  ${item.description}`
+    });
+
+    const palette = await chooseInteractiveOption(ask, {
+      title: '第 2 步 / 选择主题配色（可输入编号 / 配色 ID / r 随机）',
+      items: paletteList,
+      defaultIndex: paletteDefaultIndex,
+      allowRandom: true,
+      render: (item) => `${item.name.padEnd(6)} ${item.id.padEnd(10)} 主色 ${item.primary}  点缀 ${item.accent}  底色 ${item.paper}`
+    });
+
+    const typography = await chooseInteractiveOption(ask, {
+      title: '第 3 步 / 选择字体风格（可输入编号 / 字体 ID / r 随机）',
+      items: typographyList,
+      defaultIndex: typographyDefaultIndex,
+      allowRandom: true,
+      render: (item) => `${item.name.padEnd(6)} ${item.id.padEnd(10)} ${item.description}`
+    });
+
+    const presetId = `${archetype.id}-${palette.id}-${typography.id}`;
+    const preset = presets[presetId];
+
+    console.log('\n第 4 步 / 选择简历内容来源');
+    console.log('  1. 使用默认示例内容（猫步简历 · 产品经理）');
+    console.log('  2. 读取本地 JSON 文件（字段可只写需要覆盖的部分）');
+    let content = deepMerge(defaultContent, {});
+    let contentFile = opts.content || '';
+    const defaultUseFile = Boolean(opts.content);
+    let useFile = defaultUseFile;
+    for (;;) {
+      const answer = await ask(`请选择 [1/2]，回车默认 ${defaultUseFile ? 2 : 1}: `);
+      if (!answer) break;
+      if (answer === '1') { useFile = false; break; }
+      if (answer === '2') { useFile = true; break; }
+      console.log('请输入 1 或 2。');
+    }
+    if (useFile) {
+      let loaded = false;
+      while (!loaded) {
+        const inputPath = (await askDefault('内容 JSON 文件路径', contentFile || '')).replace(/^["']|["']$/g, '');
+        const absPath = path.resolve(process.cwd(), inputPath);
+        if (!fs.existsSync(absPath)) {
+          console.log(`文件不存在: ${absPath}`);
+          continue;
+        }
+        try {
+          const raw = fs.readFileSync(absPath, 'utf8').replace(/^\uFEFF/, '');
+          content = deepMerge(defaultContent, JSON.parse(raw));
+          contentFile = inputPath;
+          loaded = true;
+        } catch (error) {
+          console.log(`JSON 解析失败: ${error.message}`);
+        }
+      }
+    }
+
+    console.log('\n第 5 步 / 模板信息（直接回车使用默认值）');
+    const titleDefault = opts.title || preset.templateTitle;
+    const roleDefault = opts.role || content.targetRole || preset.templatePost;
+    const templateTitle = await askDefault('模板市场显示名称', titleDefault);
+    const role = await askDefault('简历标题中的目标岗位', roleDefault);
+
+    let style = opts.style || preset.templateStyle;
+    let use = opts.use || preset.templateUse;
+    let industry = opts.industry || preset.templateIndustry;
+    let post = opts.post || preset.templatePost;
+    if (await askYesNo('是否自定义模板风格 / 用途 / 行业 / 职位？', false)) {
+      style = await askDefault('模板风格（经典 / 简洁 / 时尚 / 创意）', style);
+      use = await askDefault('模板用途（社招简历 / 校招简历 / 实习简历等）', use);
+      industry = await askDefault('所属行业', industry);
+      post = await askDefault('职位', post);
+    }
+
+    console.log('\n第 6 步 / 输出设置');
+    const defaultNewMaterials = opts.reuseMaterials ? false : opts.newMaterials !== false;
+    const newMaterials = await askYesNo(
+      '是否为本次模板生成一套全新的专属物料组件（Vue + schema + customCss + 缩略图 + 注册）？',
+      defaultNewMaterials
+    );
+    let render = await askYesNo('生成后是否自动渲染 preview.png / cover.png？', !opts.noRender);
+    const outDefault = opts.out || path.join('doc', 'templates', 'generated', `${presetId}-${timestamp()}`);
+    const outDirInput = await askDefault('输出目录', outDefault);
+    const outDir = path.resolve(process.cwd(), outDirInput.replace(/^["']|["']$/g, ''));
+
+    let publish = opts.publish || false;
+    if (!opts.publish) {
+      publish = await askYesNo('是否上传到线上（MinIO 封面 + MongoDB 入库 + 同步 ssr-data）？', false);
+    }
+    let allowUnpublishedMaterials = false;
+    if (publish && newMaterials) {
+      const proceed = await askYesNo(
+        '注意：新物料组件需要重新构建并部署前端后线上才能渲染，是否仍直接发布？',
+        false
+      );
+      if (!proceed) {
+        publish = false;
+        console.log('已改为不发布：先生成本地模板与物料组件，部署前端后再发布。');
+      } else {
+        allowUnpublishedMaterials = true;
+      }
+    }
+    if (publish && !render) {
+      console.log('发布需要 cover.png，已自动开启预览图渲染。');
+      render = true;
+    }
+    let buildSsr = opts.buildSsr;
+    if (publish && buildSsr === undefined) {
+      buildSsr = await askYesNo('是否执行 npm run build:ssr 更新静态预渲染页（耗时较长）？', false);
+    }
+
+    console.log('\n==============================================');
+    console.log('  即将生成模板');
+    console.log('==============================================');
+    console.log(`  版式：      ${archetype.label}（${archetype.category}）`);
+    console.log(`  配色：      ${palette.name}（${palette.id}）`);
+    console.log(`  字体风格：  ${typography.name}（${typography.id}）${typography.description ? ` · ${typography.description}` : ''}`);
+    console.log(`  预设 ID：   ${presetId}`);
+    console.log(`  模板名称：  ${templateTitle}`);
+    console.log(`  简历标题：  ${content.name || '猫步简历'} - ${role}`);
+    console.log(`  元信息：    ${style} / ${use} / ${industry} / ${post}`);
+    console.log(`  内容来源：  ${useFile ? contentFile : '默认示例内容'}`);
+    console.log(`  专属物料：  ${newMaterials ? '是（生成全新物料组件并写入源码）' : '否（复用现有物料）'}`);
+    console.log(`  输出目录：  ${path.relative(process.cwd(), outDir) || outDir}`);
+    console.log(`  渲染图片：  ${render ? '是' : '否'}`);
+    console.log(`  上传线上：  ${publish ? '是（MinIO + MongoDB + ssr-data）' : '否'}`);
+    if (publish) console.log(`  静态构建：  ${buildSsr ? '是（npm run build:ssr）' : '否'}`);
+    console.log('==============================================');
+
+    const confirmed = await askYesNo('确认生成？', true);
+    if (!confirmed) {
+      console.log('已取消生成。');
+      return null;
+    }
+
+    return {
+      presetId,
+      content,
+      contentFile: useFile ? contentFile : '',
+      title: templateTitle,
+      role,
+      style,
+      use,
+      industry,
+      post,
+      outDir,
+      noRender: !render,
+      publish,
+      buildSsr,
+      newMaterials,
+      allowUnpublishedMaterials
+    };
+  } catch (error) {
+    if (error instanceof InteractiveCancel) {
+      console.log('\n已取消生成。');
+      return null;
+    }
+    throw error;
+  } finally {
+    rl.close();
+  }
+}
+
+function writePackage({ template, preset, content, opts, outDir, variant = 1, fingerprint, materialSet = null }) {
   fs.mkdirSync(outDir, { recursive: true });
-  const templateTitle = opts.title || preset.templateTitle || `${preset.name}简历模板`;
+  const baseTitle = opts.title || preset.templateTitle || `${preset.name}简历模板`;
+  const templateTitle = variant > 1 ? `${baseTitle} · 变体${variant}` : baseTitle;
   const role = opts.role || content.targetRole || preset.templatePost || '个人简历';
-  template.id = template.id || crypto.randomUUID().replace(/-/g, '');
   template.version = template.version || '1.0.0';
   template.config = { ...(template.config || {}), title: `${content.name || '猫步简历'} - ${role}` };
   template.props = { ...(template.props || {}), title: templateTitle };
@@ -360,22 +926,51 @@ function writePackage({ template, preset, content, opts, outDir }) {
     template_post: opts.post || preset.templatePost,
     preset: preset.id,
     preset_name: preset.name,
+    archetype: preset.archetypeId,
+    palette: preset.paletteId,
+    typography: preset.typographyId,
+    base_template: preset.baseId,
+    module_count: (template.componentsTree || []).length,
+    modules: (template.componentsTree || []).map((item) => item.componentName),
+    new_materials: materialSet
+      ? {
+          generated: true,
+          module_count: (materialSet.modules || []).length,
+          title_count: (materialSet.titles || []).length,
+          module_map: materialSet.module_map,
+          title_map: materialSet.title_map,
+          modules: materialSet.modules,
+          titles: materialSet.titles,
+          files: materialSet.files,
+          modified_files: materialSet.modified_files
+        }
+      : { generated: false },
+    variant,
+    fingerprint,
     generated_at: new Date().toISOString()
   };
 
   fs.writeFileSync(path.join(outDir, 'template.json'), JSON.stringify(template, null, 2), 'utf8');
   fs.writeFileSync(path.join(outDir, 'meta.json'), JSON.stringify(meta, null, 2), 'utf8');
+  if (materialSet) {
+    fs.writeFileSync(path.join(outDir, 'materials.json'), JSON.stringify(materialSet, null, 2), 'utf8');
+  }
 
   const readme = `# ${templateTitle}
 
-由 Template Studio 预设「${preset.name}」生成。
+由 Template Studio 预设「${preset.id}」生成。
 
 - **预设分类**：${preset.category}
 - **设计说明**：${preset.description}
-- **基准模板 ID**：${preset.baseId}
+- **基准模板**：${preset.baseId}
+- **字体风格**：${preset.typography?.name || '原版字体'}（${preset.typographyId || 'default'}）${preset.typography?.description ? ` · ${preset.typography.description}` : ''}
+- **变体序号**：${variant}
+- **模板指纹**：\`${fingerprint}\`
 - **生成时间**：${meta.generated_at}
 - **简历标题**：${template.config.title}
 - **模板风格 / 用途 / 行业 / 职位**：${meta.template_style} / ${meta.template_use} / ${meta.template_industry} / ${meta.template_post}
+- **模块数量 / 物料**：${meta.module_count} 个 · ${meta.modules.join('、')}
+- **专属物料**：${materialSet ? `已生成 ${(materialSet.modules || []).length} 个模块物料 + ${(materialSet.titles || []).length} 个标题物料（详见 materials.json）` : '复用现有物料组件'}
 
 ## 文件
 
@@ -383,63 +978,345 @@ function writePackage({ template, preset, content, opts, outDir }) {
 | --- | --- |
 | \`template.json\` | 完整 HJNewSchema 模板 JSON，可直接导入设计器 / 模板库 |
 | \`meta.json\` | 模板元信息 |
+| \`materials.json\` | 新生成的专属物料清单与源码改动文件（开启新物料时生成） |
 | \`preview.png\` | 预览图（开启渲染时生成） |
 | \`cover.png\` | 600 × 800 封面图（开启渲染时生成） |
 
-## 发布提示
+## 发布
 
-1. 将 \`cover.png\` 上传到 MinIO（例如 \`resume/createTemplate/\`），把返回地址写入模板的 \`template_cover\`。
-2. 通过后台创建模板 / 直接写入 MongoDB \`templates\` 集合并完成审核。
-3. 如需静态预渲染与 sitemap，请把模板同步到前端 \`ssr-data/resume.templates.json\` 后执行 \`npm run build:ssr\`。
+- 交互式向导或命令行加 \`--publish\` 可自动上传封面到 MinIO、写入 MongoDB \`templates\` 集合并同步 \`ssr-data/resume.templates.json\`。
+- 加 \`--build-ssr\` 可在发布后自动执行 \`npm run build:ssr\` 更新静态预渲染页与 sitemap。
+- 未使用 \`--publish\` 时，可按上面的说明手动发布。
 `;
   fs.writeFileSync(path.join(outDir, 'README.md'), readme, 'utf8');
+  return { meta, templateTitle };
+}
+
+/* ----------------------------- 线上发布 ----------------------------- */
+function readDeployEnv() {
+  const file = path.join(ROOT, 'deploy/web.env');
+  if (!fs.existsSync(file)) {
+    throw new Error('未找到 deploy/web.env，无法读取线上服务器配置（DEPLOY_SERVER）');
+  }
+  const env = {};
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Za-z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (!match) continue;
+    env[match[1]] = match[2].trim().replace(/^['"]|['"]$/g, '');
+  }
+  return env;
+}
+
+function runSsh(server, remoteCommand, input) {
+  const isBinary = Buffer.isBuffer(input);
+  const result = spawnSync(
+    'ssh',
+    ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', server, remoteCommand],
+    {
+      input,
+      encoding: isBinary ? undefined : 'utf8',
+      timeout: 180000,
+      maxBuffer: 32 * 1024 * 1024
+    }
+  );
+  if (result.error) throw result.error;
+  const stdout = result.stdout ? result.stdout.toString() : '';
+  const stderr = result.stderr ? result.stderr.toString() : '';
+  if (result.status !== 0) {
+    throw new Error(`SSH 远程命令执行失败（${result.status}）：${(stderr || stdout).trim().slice(0, 600)}`);
+  }
+  return stdout;
+}
+
+function syncSnapshot(record) {
+  const snapshotPath = path.join(ROOT, 'ssr-data/resume.templates.json');
+  if (!fs.existsSync(snapshotPath)) throw new Error('未找到 ssr-data/resume.templates.json');
+  const raw = fs.readFileSync(snapshotPath, 'utf8').replace(/^\uFEFF/, '');
+  const trimmed = raw.trimEnd();
+  if (!trimmed.endsWith(']')) throw new Error('ssr-data/resume.templates.json 格式异常');
+  const lastIndex = trimmed.lastIndexOf(']');
+  const before = trimmed.slice(0, lastIndex).trimEnd();
+  const after = trimmed.slice(lastIndex);
+  const block = JSON.stringify(record, null, 2)
+    .split('\n')
+    .map((line) => `  ${line}`)
+    .join('\n');
+  const next = `${before},\n${block}\n${after}\n`;
+  // 校验写入后可正常解析
+  const parsed = JSON.parse(next);
+  fs.writeFileSync(snapshotPath, next, 'utf8');
+  return { snapshotPath, count: parsed.length };
+}
+
+function publishTemplate({ template, meta, outDir, opts }) {
+  const coverPath = path.join(outDir, 'cover.png');
+  if (!fs.existsSync(coverPath)) {
+    throw new Error('未找到 cover.png，无法发布；请确保预览图渲染成功（需要本地 dev server）');
+  }
+  const deployEnv = readDeployEnv();
+  const server = deployEnv.DEPLOY_SERVER;
+  if (!server) throw new Error('deploy/web.env 缺少 DEPLOY_SERVER');
+
+  const status = Number(opts.status || 1);
+  if (![1, 3].includes(status)) throw new Error('--status 仅支持 1（已通过）或 3（待审核）');
+  const objectId = crypto.randomBytes(12).toString('hex');
+  const coverName = opts.coverName
+    ? path.basename(String(opts.coverName))
+    : `studio-${meta.preset}-${objectId.slice(0, 8)}-cover.png`;
+  const coverBaseUrl = String(
+    opts['cover-base-url'] || process.env.TEMPLATE_STUDIO_COVER_BASE || 'https://maobucv.com:9000/resume/createTemplate/'
+  ).replace(/\/?$/, '/');
+  const coverUrl = `${coverBaseUrl}${coverName}`;
+  const publishedAt = new Date().toISOString();
+
+  const doc = {
+    _id: { $oid: objectId },
+    template_title: meta.template_title,
+    template_style: meta.template_style || '',
+    template_use: meta.template_use || '',
+    template_industry: meta.template_industry || '',
+    template_post: meta.template_post || '',
+    template_cover: coverUrl,
+    template_views: 0,
+    template_status: status,
+    template_json: template,
+    createDate: { $date: publishedAt },
+    updateDate: { $date: publishedAt },
+    __v: 0
+  };
+
+  const remoteDir = `/tmp/template-studio-${objectId}`;
+  console.log('\n▶ 正在上传封面到 MinIO 并写入 MongoDB ...');
+  runSsh(server, `mkdir -p ${remoteDir} && chmod 700 ${remoteDir}`);
+  runSsh(server, `cat > ${remoteDir}/doc.json`, JSON.stringify(doc));
+  runSsh(server, `cat > ${remoteDir}/cover.png`, fs.readFileSync(coverPath));
+
+  const remoteScript = `set -euo pipefail
+set -a
+. /www/wwwroot/resume-server/deploy/server.env
+set +a
+REMOTE_DIR="${remoteDir}"
+DOC_TMP="/tmp/studio-doc-${objectId}.json"
+cleanup() {
+  rm -rf "$REMOTE_DIR" || true
+  docker exec resume-mongodb rm -f "$DOC_TMP" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+MINIO_DIR="\${MINIO_DATA_DIR:-/www/wwwroot/resume-server/minio/data}/resume/createTemplate"
+mkdir -p "$MINIO_DIR"
+cp "$REMOTE_DIR/cover.png" "$MINIO_DIR/${coverName}"
+chmod 644 "$MINIO_DIR/${coverName}"
+docker cp "$REMOTE_DIR/doc.json" "resume-mongodb:\${DOC_TMP}"
+docker exec resume-mongodb mongoimport --host 127.0.0.1 -u "$DB_USER" -p "$DB_PASS" --authenticationDatabase "\${DB_AUTH_SOURCE:-admin}" -d "$DB_NAME" -c templates --file "\${DOC_TMP}"
+docker exec resume-mongodb mongo --quiet --host 127.0.0.1 -u "$DB_USER" -p "$DB_PASS" --authenticationDatabase "\${DB_AUTH_SOURCE:-admin}" "$DB_NAME" --eval "var d=db.templates.findOne({_id:ObjectId('${objectId}')}); print(d ? 'VERIFIED:'+d.template_title : 'MISSING');"
+`;
+  const publishOutput = runSsh(server, 'bash -s', remoteScript);
+  if (!publishOutput.includes('VERIFIED:')) {
+    throw new Error(`MongoDB 入库校验失败: ${publishOutput.trim().slice(0, 300)}`);
+  }
+
+  const snapshot = syncSnapshot(doc);
+
+  meta.template_id = objectId;
+  meta.template_cover = coverUrl;
+  meta.template_status = status;
+  meta.published_at = publishedAt;
+  fs.writeFileSync(path.join(outDir, 'meta.json'), JSON.stringify(meta, null, 2), 'utf8');
+
+  const readmePath = path.join(outDir, 'README.md');
+  if (fs.existsSync(readmePath)) {
+    const readme = fs.readFileSync(readmePath, 'utf8').replace(/\s*$/, '\n');
+    const extra = `\n## 发布信息\n\n- **MongoDB _id**：\`${objectId}\`\n- **模板状态**：\`${status}\`（1 已通过 / 3 待审核）\n- **MinIO 封面**：${coverUrl}\n- **发布时间**：${publishedAt}\n- **已同步快照**：\`ssr-data/resume.templates.json\`（共 ${snapshot.count} 条）\n`;
+    if (!readme.includes('## 发布信息')) fs.writeFileSync(readmePath, readme + extra, 'utf8');
+  }
+
+  return { objectId, coverName, coverUrl, status, publishedAt, snapshotCount: snapshot.count };
+}
+
+function runBuildSsr() {
+  console.log('\n▶ 正在执行 npm run build:ssr 更新静态预渲染页与 sitemap ...');
+  const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const result = spawnSync(npmCommand, ['run', 'build:ssr'], {
+    cwd: ROOT,
+    stdio: 'inherit',
+    timeout: 600000
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`npm run build:ssr 失败（退出码 ${result.status}）`);
+  console.log('✔ npm run build:ssr 完成');
 }
 
 async function main() {
-  const opts = parseArgs(process.argv.slice(2));
+  const rawArgs = process.argv.slice(2);
+  const opts = parseArgs(rawArgs);
   if (opts.help) return usage();
 
   if (opts.list) {
-    console.log('可用模板预设：\n');
-    for (const preset of Object.values(presets)) {
-      console.log(`  ${preset.id.padEnd(18)} ${preset.name}  [${preset.category}]`);
-      console.log(`  ${''.padEnd(18)} ${preset.description}\n`);
-    }
+    printPresetList(opts);
     return;
   }
 
-  const presetId = opts.preset || 'songlan';
+  if (opts.validatePresets) {
+    const ok = validateAllPresets();
+    if (!ok) process.exitCode = 1;
+    return;
+  }
+
+  const shouldInteractive = opts.interactive || rawArgs.length === 0;
+  if (shouldInteractive) {
+    if (rawArgs.length === 0 && !input.isTTY) {
+      // 非交互环境（管道 / CI）直接给出帮助，避免等待输入挂起
+      usage();
+      return;
+    }
+    const wizard = await runInteractiveWizard(opts);
+    if (!wizard) return;
+    opts.preset = wizard.presetId;
+    opts.title = wizard.title;
+    opts.role = wizard.role;
+    opts.style = wizard.style;
+    opts.use = wizard.use;
+    opts.industry = wizard.industry;
+    opts.post = wizard.post;
+    opts.out = wizard.outDir;
+    opts.noRender = wizard.noRender;
+    opts.publish = wizard.publish;
+    opts.newMaterials = wizard.newMaterials;
+    opts.reuseMaterials = !wizard.newMaterials;
+    if (wizard.allowUnpublishedMaterials) opts.allowUnpublishedMaterials = true;
+    if (wizard.buildSsr !== undefined) opts.buildSsr = wizard.buildSsr;
+    opts._content = wizard.content;
+  }
+
+  if (opts.publish && opts.noRender) {
+    throw new Error('--publish 需要 cover.png，不能同时使用 --no-render');
+  }
+
+  const shouldScaffold = !opts.reuseMaterials && opts.newMaterials !== false;
+  if (opts.publish && shouldScaffold && !opts.allowUnpublishedMaterials) {
+    throw new Error(
+      '本次会生成全新的专属物料组件（默认开启），线上前端尚未包含这些物料，直接发布后模板在线上无法正常渲染。\n' +
+        '请改用 --reuse-materials 复用现有物料发布；或先生成并构建部署前端，部署后再发布；' +
+        '确需强制发布请加 --allow-unpublished-materials。'
+    );
+  }
+
+  const rawPresetId = opts.preset || 'songlan';
+  const presetId = resolvePresetId(rawPresetId);
   const preset = presets[presetId];
-  if (!preset) throw new Error(`未知预设: ${presetId}，请执行 --list 查看可用预设`);
+  if (!preset) {
+    throw new Error(`未知预设: ${rawPresetId}，请执行 --list 查看可用预设（共 ${Object.keys(presets).length} 种）`);
+  }
 
   let contentFile = null;
-  if (opts.content) {
+  if (!opts._content && opts.content) {
     contentFile = path.resolve(process.cwd(), opts.content);
     if (!fs.existsSync(contentFile)) throw new Error(`内容文件不存在: ${contentFile}`);
   }
   const fileContent = contentFile
     ? JSON.parse(fs.readFileSync(contentFile, 'utf8').replace(/^\uFEFF/, ''))
     : {};
-  const content = deepMerge(defaultContent, fileContent);
+  const content = opts._content || deepMerge(defaultContent, fileContent);
 
-  const template = findBaseTemplate(preset.baseId);
-  if (preset.colorMap) recolor(template, createColorMap(preset.colorMap));
-  injectContent(template, content);
+  const existing = collectExistingFingerprints();
+  let built = buildTemplateFromPreset(preset, content);
+  let fingerprint = fingerprintTemplate(built.template);
+  let variant = 1;
+  const collision = existing.get(fingerprint);
+
+  if (collision) {
+    console.warn(`检测到与${collision}重复，正在自动生成不重复的变体配色...`);
+    let found = false;
+    for (let attempt = 1; attempt <= 80; attempt += 1) {
+      const variantPalette = createVariantPalette(preset.palette, attempt);
+      const candidate = buildTemplateFromPreset(preset, content, variantPalette);
+      const candidateFingerprint = fingerprintTemplate(candidate.template);
+      if (!existing.has(candidateFingerprint)) {
+        built = candidate;
+        fingerprint = candidateFingerprint;
+        variant = attempt + 1;
+        found = true;
+        break;
+      }
+    }
+    if (!found) throw new Error('无法生成不重复的模板，请调整内容或切换其他预设');
+    console.log(`已自动采用变体 #${variant}（主题色已轻微偏移，确保与现有模板不同）`);
+  }
 
   const outDir = opts.out
     ? path.resolve(process.cwd(), opts.out)
     : path.join(ROOT, 'doc', 'templates', 'generated', `${presetId}-${timestamp()}`);
 
-  writePackage({ template, preset, content, opts, outDir });
-  console.log(`已生成模板包: ${path.relative(process.cwd(), outDir) || outDir}`);
-  console.log(`模板名称: ${opts.title || preset.templateTitle}`);
-  console.log(`简历标题: ${template.config.title}`);
+  let materialSet = null;
+  if (shouldScaffold) {
+    materialSet = scaffoldNewMaterials(built.template, { preset });
+    console.log(
+      `已生成专属物料组件: ${materialSet.modules.length} 个模块物料 + ${materialSet.titles.length} 个标题物料` +
+        `（新增 ${materialSet.files.length} 个文件，更新 ${materialSet.modified_files.length} 个注册/映射文件）`
+    );
+  }
 
+  const { meta, templateTitle } = writePackage({
+    template: built.template,
+    preset,
+    content,
+    opts,
+    outDir,
+    variant,
+    fingerprint,
+    materialSet
+  });
+
+  console.log(`已生成模板包: ${path.relative(process.cwd(), outDir) || outDir}`);
+  console.log(`模板名称: ${templateTitle}`);
+  console.log(`主题预设: ${preset.id}（${preset.name}）`);
+  console.log(`字体风格: ${preset.typography?.name || '原版字体'}（${preset.typographyId}）`);
+  console.log(`模块物料: ${meta.module_count} 个 -> ${meta.modules.join(', ')}`);
+  console.log(`变体序号: ${variant}`);
+  console.log(`模板指纹: ${fingerprint.slice(0, 16)}...（已通过唯一性校验）`);
+  console.log(`简历标题: ${built.template.config.title}`);
+
+  let renderOk = false;
   const shouldRender = !opts.noRender;
   if (shouldRender) {
+    if (materialSet) await new Promise((resolve) => setTimeout(resolve, 900));
     const baseUrl = (opts['base-url'] || process.env.TEMPLATE_STUDIO_URL || 'http://localhost:8888').replace(/\/+$/, '');
-    await renderPreview({ template, pageCountBg: preset.coverBg, outDir, baseUrl });
+    renderOk = await renderPreview({ template: built.template, pageCountBg: built.palette.paper, outDir, baseUrl });
   }
+
+  let publishResult = null;
+  if (opts.publish) {
+    if (!renderOk) {
+      throw new Error('发布失败：预览图未渲染成功，请先启动前端 dev server 后重试');
+    }
+    publishResult = publishTemplate({ template: built.template, meta, outDir, opts });
+    console.log(`已上传 MinIO 封面: ${publishResult.coverUrl}`);
+    console.log(`已写入 MongoDB: _id=${publishResult.objectId}（状态 ${publishResult.status}）`);
+    console.log(`已同步 ssr-data/resume.templates.json（共 ${publishResult.snapshotCount} 条）`);
+    if (opts.buildSsr) runBuildSsr();
+    else console.log('提示：尚未重新构建静态页，可执行 npm run build:ssr 更新 /template 页面与 sitemap。');
+  }
+
+  const registry = readRegistry();
+  registry.push({
+    fingerprint,
+    preset: preset.id,
+    template_title: templateTitle,
+    generated_at: meta.generated_at,
+    out: path.relative(ROOT, outDir),
+    new_materials: materialSet
+      ? [...(materialSet.material_names || []), ...(materialSet.title_names || [])]
+      : [],
+    ...(publishResult
+      ? {
+          template_id: publishResult.objectId,
+          template_cover: publishResult.coverUrl,
+          template_status: publishResult.status,
+          published_at: publishResult.publishedAt
+        }
+      : {})
+  });
+  writeRegistry(registry);
 }
 
 main().catch((error) => {

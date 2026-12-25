@@ -519,7 +519,7 @@ resume-design
 - 模板创建 / 编辑能力集中在 `src/views/createTemplate/designer/`，管理员可通过 `/createTemplate` 以及后台 `CreateTemplateManage` 相关页面维护新版模板和模板风格。
 - 面向旧共享渲染栈的物料组件和属性面板仍位于 `src/material/`、`src/options/`、`src/template/`、`src/schema/`；如果仅维护当前新版设计器，请优先查看 `src/views/createTemplate/designer/` 下的 schema、setters 和 components。
 - 修改导出逻辑时注意同时验证 PDF 与 PNG 的导出结果，尤其是多页、字体和图标资源。
-- 快速生成新模板：`npm run template:studio -- --list` 查看预设，`npm run template:studio -- --preset songlan --out doc/templates/my-template` 生成完整模板包；支持自定义内容 JSON 与自动渲染封面 / 预览图，详见 [tools/template-studio/README.md](./tools/template-studio/README.md)。
+- 快速生成新模板：直接运行 `npm run template:studio` 进入交互式向导（选择版式、配色、字体风格、内容来源、名称、是否生成全新专属物料、输出目录、是否渲染，以及是否上传 MinIO / MongoDB / 同步 ssr-data，回车用默认值，q 取消）；每次生成默认会为模板克隆一套全新专属物料组件（Vue 组件 + schema + customCss + 缩略图 + 自动注册，写入 `src/views/createTemplate/designer/`，详见 `materials.json`），加 `--reuse-materials` 可复用现有物料只生成模板 JSON。也可用命令行模式 `npm run template:studio -- --list` 查看 6400 套预设（16 种版式 × 40 套配色 × 10 种字体风格，含 13 个新物料的 `songlan-material` 版式），`npm run template:studio -- --preset songlan-material-pine-songti --out doc/templates/my-template` 生成完整模板包；支持自定义内容 JSON、自动渲染封面 / 预览图、模板指纹去重（重复自动生成变体）、`--publish` 自动上传封面到 MinIO + 写入 MongoDB + 同步 `ssr-data`（新物料需先部署前端，或加 `--allow-unpublished-materials`），详见 [tools/template-studio/README.md](./tools/template-studio/README.md)。
 
 # 📱 移动端适配
 
