@@ -1,6 +1,6 @@
 # Template Studio · 模板预设生成器
 
-用于快速生成不同风格的新简历模板：选择预设主题 + 传入内容 JSON，即可自动产出完整模板包：
+用于快速生成不同风格的新简历模板：选择预设主题，或从行业职业内容库（31 个行业 / 76 个职业 / 5 档工作年限）按职业与年限生成对应内容，也可传入自定义内容 JSON，即可自动产出完整模板包：
 
 ```text
 <outDir>/
@@ -130,9 +130,12 @@ npm run template:studio
 1. **选择版式与风格**（30 种版式，含表格风、13 个新物料的「物料单栏」及经典 / 创意 / 时尚单双栏）
 2. **选择主题配色**（40 套配色，输入编号 / 配色 ID / `r` 随机）
 3. **选择字体风格**（10 种字体，输入编号 / 字体 ID / `r` 随机）
-4. **选择内容来源**（默认示例内容，或本地 JSON 文件）
-5. **填写模板名称与目标岗位**（直接回车使用默认值）
-6. **可选自定义**模板风格 / 用途 / 行业 / 职位
+4. **选择内容来源**
+   - `1` 从行业 / 职业内容库选择（默认）：按「行业 → 职业 → 工作年限」三级选择，自动生成该职业对应的工作经历、项目、技能、奖项与自我评价
+   - `2` 使用默认示例内容（猫步简历 · 产品经理）
+   - `3` 读取本地 JSON 文件（字段可只写需要覆盖的部分）
+5. **填写模板名称与目标岗位**（直接回车使用默认值；内容库来源会自动带出对应职业）
+6. **可选自定义**模板风格 / 用途 / 行业 / 职位（内容库来源会自动带出所属行业、职业与社招 / 校招用途）
 7. **输出设置**
    - 是否为本次模板生成一套全新的专属物料组件（默认是；输入 `n` 可复用现有物料）
    - 是否渲染 `preview.png` / `cover.png`
@@ -154,6 +157,16 @@ npm run template:studio
 ```bash
 # 查看 12000 套预设总览（版式 / 配色 / 字体）
 npm run template:studio -- --list
+
+# 查看行业职业内容库（31 个行业 / 76 个职业 / 5 档工作年限，共 380 种内容组合）
+npm run template:studio -- --list-contents
+
+# 按职业 + 工作年限生成对应内容（工作年限 1 为应届 / 1 年以内，可填 1-45）
+npm run template:studio -- --preset classic-ink-slate-heiti --content-role frontend --content-years 4 --reuse-materials --no-render
+npm run template:studio -- --preset songlan --content-role lawyer --content-years 7 --reuse-materials --no-render
+
+# 只指定行业时默认取该行业第一个职业；--content 会叠加在内容库内容之上
+npm run template:studio -- --preset songlan --content-industry law --content-years 2 --reuse-materials --no-render
 
 # 过滤查看：某个版式 + 配色的 10 种字体预设
 npm run template:studio -- --list --archetype songlan-material --palette pine
@@ -194,14 +207,14 @@ npm run template:studio -- --preset songlan-material-pine-songti --out doc/templ
 新增持续自检脚本，可在每次修改生成器、物料或模板后运行：
 
 ```bash
-npm run template:studio:verify            # 静态自检（9 项）
-npm run template:studio:verify:runtime    # 静态 + 浏览器运行时自检（13 项，需 dev server）
+npm run template:studio:verify            # 静态自检（10 项）
+npm run template:studio:verify:runtime    # 静态 + 浏览器运行时自检（14 项，需 dev server）
 # 或
 npm run template:studio -- --verify
 npm run template:studio -- --verify-runtime
 ```
 
-### 静态自检项（9 项）
+### 静态自检项（10 项）
 
 1. **预设数量与结构**：校验 `30 × 40 × 10 = 12000` 套预设组合完整；
 2. **预设唯一性**：校验全部预设互不重复，且不与 `ssr-data` 现有模板 / `doc/templates` 重复；
@@ -211,16 +224,17 @@ npm run template:studio -- --verify-runtime
 6. **缩略图尺寸**：使用 `sharp` 检查 14 张缩略图尺寸，避免占位图 / 过小图片混入；
 7. **显隐开关（字段级契约）**：通过 `tools/template-studio/material-contracts.mjs` 为 13 个表格模块逐字段校验（Vue 组件 + 其引用的子组件源码中必须读取 `module.props.<字段>.show` / `propShow('<字段>')`），而不是只检查代码里出现过 `show`；
 8. **字体支持**：检查 10 种字体风格涉及的正文 / 标题字体均已注册在 `@font-face`；
-9. **npm 脚本配置**：检查 `template:studio`、`template:studio:verify`、`template:studio:verify:runtime` 存在。
+9. **npm 脚本配置**：检查 `template:studio`、`template:studio:verify`、`template:studio:verify:runtime` 存在；
+10. **行业职业内容库**：校验 `content-library.mjs` 覆盖全部行业（每个行业至少 1 个职业）、职业 ID 唯一且字段完整；对每个职业按 5 档工作年限生成内容，校验示例人物姓名均为「猫步简历」、工作 / 项目 / 技能 / 教育 / 自我评价完整，且同一职业不同年限的岗位职级、职责描述、薪资与奖项有明显差异。
 
 ### 浏览器运行时自检项（追加 4 项）
 
 需要本地前端 dev server 运行在 `http://localhost:8888`（可用 `--base-url` 修改）：
 
-10. **表格风渲染与显隐开关**：真实渲染表格风模板并检查 13 个模块均出现；随后把全部字段的 `show` 置为 `false` 重新渲染，断言所有表格物料 DOM 文本为空（动态验证显隐开关真正生效）；
-11. **全部 30 种版式渲染**：逐一渲染 30 种版式的默认模板，断言无 `pageerror`、无 `vite-error-overlay`、内容非空；
-12. **10 种字体风格加载**：逐一渲染 10 种字体风格，校验 `document.fonts` 中对应正文 / 标题字体均加载成功；
-13. **PDF 导出冒烟**：对表格风模板执行 `page.pdf()`，校验生成有效 PDF 且大小正常。
+11. **表格风渲染与显隐开关**：真实渲染表格风模板并检查 13 个模块均出现；随后把全部字段的 `show` 置为 `false` 重新渲染，断言所有表格物料 DOM 文本为空（动态验证显隐开关真正生效）；
+12. **全部 30 种版式渲染**：逐一渲染 30 种版式的默认模板，断言无 `pageerror`、无 `vite-error-overlay`、内容非空；
+13. **10 种字体风格加载**：逐一渲染 10 种字体风格，校验 `document.fonts` 中对应正文 / 标题字体均加载成功；
+14. **PDF 导出冒烟**：对表格风模板执行 `page.pdf()`，校验生成有效 PDF 且大小正常。
 
 > 显隐回归的双重防护：除自检脚本外，使用 `table-grid` 版式生成模板（包括默认克隆全新专属物料）时，生成器会在写入文件前后分别执行 `assertTableTemplateVisibility`——任意表格物料缺失字段级显隐处理都会直接中止生成，并提示缺失字段，不会产出有问题的模板或新物料。
 >
@@ -299,6 +313,27 @@ npm run template:studio -- --verify-runtime
    - `tools/template-studio/.generated-registry.json` 中的历史生成记录（运行时自动生成，已加入 `.gitignore`）
 4. **重复时自动生成变体**：如果指纹重复，会自动对主题色做色相偏移（primary / accent / gold）重新生成，并再次校验，直到得到不重复的模板；`meta.json` 会记录 `variant` 变体序号和 `fingerprint`，标题追加 `· 变体N`。
 5. **批量预检**：`--validate-presets` 会一次性校验 **12000 套预设**全部唯一，且都不与现有 111 份模板重复。
+
+## 行业职业内容库（第 4 步内容来源）
+
+`tools/template-studio/content-library.mjs` 内置覆盖各行各业的示例内容库，避免创建模板时内容来源单一：
+
+- **31 个行业**：互联网通信、人工智能、金融银行、财会审计、人力资源、市场营销、广告传媒、教育培训、医疗健康、制造业、设计创意、建筑地产、贸易物流、电商零售、行政客服、文化艺术、管理咨询、法律法务、公共事业、销售商务、客户服务、采购供应链、餐饮酒店、房地产、能源化工、电子半导体、汽车制造、医药生物、农林牧渔、体育健身、翻译本地化
+- **76 个职业**：产品经理、前端 / 后端 / 测试 / 运维、算法、数据分析、金融分析、银行客户经理、保险顾问、风控、会计、审计、税务、人力资源、招聘、市场 / 品牌、新媒体、内容运营、文案、教师、培训讲师、医生、护士、药师、康复治疗师、机械 / 工艺 / 安全 / 硬件 / 嵌入式 / 汽车 / 质量工程师、平面 / UI / 交互 / 室内 / 建筑 / 服装设计师、外贸、物流、报关、电商 / 跨境电商 / 直播运营、行政、编辑记者、摄影师、视频剪辑、管理咨询、实施顾问、律师、法务、公务员、社工、销售、大客户、客服、采购、供应链计划、酒店、厨师、房地产策划、造价、物业、临床研究、农艺、兽医、健身教练、翻译、本地化等
+- **5 档工作年限**：应届 / 1 年以内、1-3 年、3-5 年、5-10 年、10 年以上（也可直接输入 1-45 的自定义年数），对应不同的职级称呼、职责深度、技能熟练度、薪资区间、奖项与自我评价
+- **清晰的内容边界**：每个职业都有专属的技能、工作经历、项目经验、专业课程与行业爱好，不再所有模板共用同一份「产品经理」内容；示例人物姓名统一为「猫步简历」
+- **自动同步模板元信息**：选择内容库来源生成时，`meta.json` 的 `template_industry` / `template_post` / `template_use` 会自动匹配所选行业、职业与校招 / 社招用途；`meta.json` 的 `content_source` 记录内容来源（`library` / `file` / `default`）、行业、职业与年限
+
+```bash
+# 查看完整内容库
+npm run template:studio -- --list-contents
+
+# 交互式向导：第 4 步选 1，再按提示选择行业 → 职业 → 工作年限
+npm run template:studio
+
+# 命令行：指定职业与工作年限
+npm run template:studio -- --preset table-grid-pine-default --content-role nurse --content-years 4 --reuse-materials --no-render
+```
 
 ## 自定义内容
 

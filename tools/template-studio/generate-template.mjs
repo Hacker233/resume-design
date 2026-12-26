@@ -24,6 +24,17 @@ import {
 import { scaffoldNewMaterials } from './scaffold-materials.mjs';
 import { validateTableTemplateVisibility } from './material-contracts.mjs';
 import { assertTemplateIntegrity, validateTemplateIntegrity } from './template-integrity.mjs';
+import {
+  industries,
+  contentRoles,
+  experienceOptions,
+  buildContentFromLibrary,
+  findContentRole,
+  findIndustry,
+  normalizeYears,
+  yearsLabel,
+  resolveExperienceOption
+} from './content-library.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -37,11 +48,12 @@ function usage() {
   npm run template:studio
   npm run template:studio -- --interactive
 
-  不带任何参数时会依次引导选择版式、配色、字体风格、内容来源、模板名称、输出目录、
-  是否渲染预览图、是否上传 MinIO / MongoDB，所有步骤按回车即可使用默认值，输入 q 可随时取消。
+  不带任何参数时会依次引导选择版式、配色、字体风格、内容来源（行业/职业/工作年限内容库、默认内容或 JSON）、
+  模板名称、输出目录、是否渲染预览图、是否上传 MinIO / MongoDB，所有步骤按回车即可使用默认值，输入 q 可随时取消。
 
 命令行用法（适合脚本 / 自动化）:
   npm run template:studio -- --list
+  npm run template:studio -- --list-contents
   npm run template:studio -- --list --archetype songlan-material --palette pine
   npm run template:studio -- --validate-presets
   npm run template:studio -- --preset <id> --out <目录> [选项]
@@ -50,7 +62,11 @@ function usage() {
   --interactive, -i    强制进入交互式向导（可结合下方参数作为默认值）
   --preset <id>        预设 ID，格式 <版式>-<配色>-<字体>；兼容旧版 <版式>-<配色> 与旧别名
   --out <dir>          输出目录，默认 doc/templates/generated/<preset>-<时间>
-  --content <file>     自定义内容 JSON 文件（字段可只写需要覆盖的部分）
+  --content <file>     自定义内容 JSON 文件（字段可只写需要覆盖的部分；可与内容库/默认内容合并覆盖）
+  --content-role <id>  从行业职业内容库选择职业（如 product / frontend / accountant，可用 --list-contents 查看）
+  --content-years <n>  工作年限（如 1 / 2 / 4 / 7 / 12，默认 4；1 对应应届 / 1 年以内）
+  --content-industry <id> 内容库行业 ID/名称（未指定职业时取该行业第一个职业）
+  --list-contents      列出全部行业 / 职业 / 工作年限档位内容库
   --title <text>       模板市场显示名称（默认读取预设 templateTitle）
   --role <text>        简历标题中的目标岗位（默认 content.targetRole）
   --style <text>       模板风格（默认读取预设）
@@ -102,7 +118,29 @@ function parseArgs(argv) {
     if (arg === '--verify') { opts.verify = true; continue; }
     if (arg === '--verify-runtime') { opts.verify = true; opts.runtime = true; continue; }
     if (arg === '--runtime') { opts.runtime = true; continue; }
+    if (arg === '--list-contents') { opts.listContents = true; continue; }
     if (arg === '--validate-presets') { opts.validatePresets = true; continue; }
+    if (arg === '--content-role') {
+      const value = argv[i + 1];
+      if (value === undefined || value.startsWith('--')) throw new Error('参数 --content-role 缺少值');
+      opts.contentRole = value;
+      i += 1;
+      continue;
+    }
+    if (arg === '--content-years') {
+      const value = argv[i + 1];
+      if (value === undefined || value.startsWith('--')) throw new Error('参数 --content-years 缺少值');
+      opts.contentYears = value;
+      i += 1;
+      continue;
+    }
+    if (arg === '--content-industry') {
+      const value = argv[i + 1];
+      if (value === undefined || value.startsWith('--')) throw new Error('参数 --content-industry 缺少值');
+      opts.contentIndustry = value;
+      i += 1;
+      continue;
+    }
     if (arg.startsWith('--')) {
       const key = arg.slice(2);
       const value = argv[i + 1];
@@ -572,6 +610,27 @@ function printPresetList(opts = {}) {
   }
 }
 
+function printContentList() {
+  const total = contentRoles.length * experienceOptions.length;
+  console.log(`行业职业内容库：${industries.length} 个行业 / ${contentRoles.length} 个职业 / ${experienceOptions.length} 档工作年限（共 ${total} 种内容组合）\n`);
+  for (const industry of industries) {
+    console.log(`【${industry.name}】${industry.id}`);
+    for (const role of industry.roles) {
+      console.log(`  ${role.id.padEnd(16)} ${role.title} · ${role.city} · ${role.major}`);
+    }
+    console.log('');
+  }
+  console.log('工作年限：');
+  for (const item of experienceOptions) {
+    console.log(`  ${item.id.padEnd(8)} ${item.label.padEnd(15)} ${item.description}（years=${item.years}）`);
+  }
+  console.log('\n用法示例：');
+  console.log('  npm run template:studio -- --preset table-grid-pine-default --content-role frontend --content-years 4 --reuse-materials');
+  console.log('  npm run template:studio -- --preset classic-ink-slate-default --content-role accountant --content-years 7 --reuse-materials');
+  console.log('  npm run template:studio -- --preset songlan --content-industry law --content-years 2 --reuse-materials --no-render');
+  console.log('交互式向导第 4 步可直接按「行业 → 职业 → 工作年限」选择内容（也可按编号 / ID / 职业名称输入）。');
+}
+
 function slugifyName(name) {
   return String(name || 'template')
     .replace(/[^a-zA-Z0-9\u4e00-\u9fa5]+/g, '-')
@@ -698,13 +757,17 @@ async function chooseInteractiveOption(ask, { title, items, defaultIndex = 0, re
     }
     const lower = answer.toLowerCase();
     const exact = items.find(
-      (item) => String(item.id || '').toLowerCase() === lower || String(item.name || '').toLowerCase() === lower
+      (item) =>
+        String(item.id || '').toLowerCase() === lower ||
+        String(item.name || '').toLowerCase() === lower ||
+        String(item.title || '').toLowerCase() === lower
     );
     if (exact) return exact;
     const partial = items.find(
       (item) =>
         String(item.id || '').toLowerCase().includes(lower) ||
-        String(item.name || '').toLowerCase().includes(lower)
+        String(item.name || '').toLowerCase().includes(lower) ||
+        String(item.title || '').toLowerCase().includes(lower)
     );
     if (partial) return partial;
     console.log('输入无效，请输入编号、ID 或名称。');
@@ -827,20 +890,104 @@ async function runInteractiveWizard(opts) {
     const preset = presets[presetId];
 
     console.log('\n第 4 步 / 选择简历内容来源');
-    console.log('  1. 使用默认示例内容（猫步简历 · 产品经理）');
-    console.log('  2. 读取本地 JSON 文件（字段可只写需要覆盖的部分）');
+    console.log('  1. 从行业 / 职业内容库选择（按行业、职位、工作年限生成对应内容，推荐）');
+    console.log('  2. 使用默认示例内容（猫步简历 · 产品经理）');
+    console.log('  3. 读取本地 JSON 文件（字段可只写需要覆盖的部分）');
     let content = deepMerge(defaultContent, {});
     let contentFile = opts.content || '';
-    const defaultUseFile = Boolean(opts.content);
-    let useFile = defaultUseFile;
+    let contentSource = { type: 'default', label: '默认示例内容' };
+    let useFile = false;
+    const hasLibraryPrefill = Boolean(opts.contentRole || opts.contentIndustry || opts.contentYears);
+    const defaultSource = hasLibraryPrefill ? '1' : opts.content ? '3' : '1';
+    let sourceChoice = defaultSource;
     for (;;) {
-      const answer = await ask(`请选择 [1/2]，回车默认 ${defaultUseFile ? 2 : 1}: `);
-      if (!answer) break;
-      if (answer === '1') { useFile = false; break; }
-      if (answer === '2') { useFile = true; break; }
-      console.log('请输入 1 或 2。');
+      const answer = await ask(`请选择 [1/3]，回车默认 ${defaultSource}: `);
+      if (!answer) {
+        sourceChoice = defaultSource;
+        break;
+      }
+      if (answer === '1' || answer === '2' || answer === '3') {
+        sourceChoice = answer;
+        break;
+      }
+      console.log('请输入 1、2 或 3。');
     }
-    if (useFile) {
+    if (sourceChoice === '1') {
+      const startRole = opts.contentRole ? findContentRole(opts.contentRole) : null;
+      const prefIndustry = opts.contentIndustry ? findIndustry(opts.contentIndustry) : null;
+      const startIndustry = prefIndustry || (startRole ? findIndustry(startRole.industryId) : null);
+      const industryDefaultIndex = startIndustry
+        ? Math.max(0, industries.findIndex((item) => item.id === startIndustry.id))
+        : 0;
+      const industry = await chooseInteractiveOption(ask, {
+        title: '第 4.1 步 / 选择行业（可输入编号 / 行业 ID / 行业名称）',
+        items: industries,
+        defaultIndex: industryDefaultIndex,
+        render: (item) =>
+          `${item.name.padEnd(6)} ${item.id.padEnd(12)} ${item.roles.length} 个职业：${item.roles
+            .map((role) => role.title)
+            .join(' / ')}`
+      });
+      const roleDefaultIndex =
+        startRole && startRole.industryId === industry.id
+          ? Math.max(0, industry.roles.findIndex((item) => item.id === startRole.id))
+          : 0;
+      const role = await chooseInteractiveOption(ask, {
+        title: `第 4.2 步 / 选择职业（${industry.name}）`,
+        items: industry.roles,
+        defaultIndex: roleDefaultIndex,
+        render: (item) => `${item.title.padEnd(10)} ${item.id.padEnd(16)} ${item.city} · ${item.major}`
+      });
+      console.log('\n第 4.3 步 / 选择工作年限（可直接输入年数，如 6）');
+      experienceOptions.forEach((item, index) => {
+        console.log(`  ${index + 1}. ${item.label.padEnd(15)} ${item.description}`);
+      });
+      const prefYears = opts.contentYears ? resolveExperienceOption(opts.contentYears) : null;
+      const yearDefaultIndex = prefYears
+        ? Math.max(0, experienceOptions.findIndex((item) => item.years === prefYears.years))
+        : 2;
+      let selectedYears = experienceOptions[yearDefaultIndex];
+      for (;;) {
+        const answer = await ask(
+          `请选择 [1-${experienceOptions.length}] 或直接输入年数 [回车默认 ${experienceOptions[yearDefaultIndex].label}]: `
+        );
+        if (!answer) {
+          selectedYears = experienceOptions[yearDefaultIndex];
+          break;
+        }
+        if (/^\d+$/.test(answer)) {
+          const num = Number(answer);
+          if (num >= 1 && num <= experienceOptions.length) {
+            selectedYears = experienceOptions[num - 1];
+            break;
+          }
+          if (num > 0 && num <= 45) {
+            selectedYears = resolveExperienceOption(num);
+            break;
+          }
+        }
+        const found = experienceOptions.find((item) => item.id === answer.toLowerCase());
+        if (found) {
+          selectedYears = found;
+          break;
+        }
+        console.log('输入无效，请输入 1-5 编号、工作年数（1-45）或 q 取消。');
+      }
+      content = buildContentFromLibrary({ roleId: role.id, years: selectedYears.years });
+      contentSource = {
+        type: 'library',
+        industry: industry.name,
+        industry_id: industry.id,
+        role_id: role.id,
+        role_title: role.title,
+        years: selectedYears.years,
+        years_label: selectedYears.label || yearsLabel(selectedYears.years)
+      };
+    } else if (sourceChoice === '2') {
+      content = deepMerge(defaultContent, {});
+      contentSource = { type: 'default', label: '默认示例内容' };
+    } else {
+      useFile = true;
       let loaded = false;
       while (!loaded) {
         const inputPath = (await askDefault('内容 JSON 文件路径', contentFile || '')).replace(/^["']|["']$/g, '');
@@ -853,6 +1000,7 @@ async function runInteractiveWizard(opts) {
           const raw = fs.readFileSync(absPath, 'utf8').replace(/^\uFEFF/, '');
           content = deepMerge(defaultContent, JSON.parse(raw));
           contentFile = inputPath;
+          contentSource = { type: 'file', file: inputPath };
           loaded = true;
         } catch (error) {
           console.log(`JSON 解析失败: ${error.message}`);
@@ -866,10 +1014,16 @@ async function runInteractiveWizard(opts) {
     const templateTitle = await askDefault('模板市场显示名称', titleDefault);
     const role = await askDefault('简历标题中的目标岗位', roleDefault);
 
+    const libraryMetaIndustry =
+      contentSource.type === 'library' ? contentSource.industry : '';
+    const libraryMetaPost =
+      contentSource.type === 'library' ? contentSource.role_title : '';
+    const libraryMetaUse =
+      contentSource.type === 'library' ? (contentSource.years <= 1 ? '校招简历' : '社招简历') : '';
     let style = opts.style || preset.templateStyle;
-    let use = opts.use || preset.templateUse;
-    let industry = opts.industry || preset.templateIndustry;
-    let post = opts.post || preset.templatePost;
+    let use = opts.use || libraryMetaUse || preset.templateUse;
+    let industry = opts.industry || libraryMetaIndustry || preset.templateIndustry;
+    let post = opts.post || libraryMetaPost || preset.templatePost;
     if (await askYesNo('是否自定义模板风格 / 用途 / 行业 / 职位？', false)) {
       style = await askDefault('模板风格（经典 / 简洁 / 时尚 / 创意）', style);
       use = await askDefault('模板用途（社招简历 / 校招简历 / 实习简历等）', use);
@@ -924,7 +1078,13 @@ async function runInteractiveWizard(opts) {
     console.log(`  模板名称：  ${templateTitle}`);
     console.log(`  简历标题：  ${content.name || '猫步简历'} - ${role}`);
     console.log(`  元信息：    ${style} / ${use} / ${industry} / ${post}`);
-    console.log(`  内容来源：  ${useFile ? contentFile : '默认示例内容'}`);
+    const contentSourceText =
+      contentSource.type === 'library'
+        ? `内容库：${contentSource.industry} / ${contentSource.role_title} · ${contentSource.years_label || yearsLabel(contentSource.years)}`
+        : contentSource.type === 'file'
+          ? `JSON 文件：${contentSource.file}`
+          : '默认示例内容';
+    console.log(`  内容来源：  ${contentSourceText}`);
     console.log(`  专属物料：  ${newMaterials ? '是（生成全新物料组件并写入源码）' : '否（复用现有物料）'}`);
     console.log(`  输出目录：  ${path.relative(process.cwd(), outDir) || outDir}`);
     console.log(`  渲染图片：  ${render ? '是' : '否'}`);
@@ -942,6 +1102,7 @@ async function runInteractiveWizard(opts) {
       presetId,
       content,
       contentFile: useFile ? contentFile : '',
+      contentSource,
       title: templateTitle,
       role,
       style,
@@ -1004,6 +1165,7 @@ function writePackage({ template, preset, content, opts, outDir, variant = 1, fi
       : { generated: false },
     variant,
     fingerprint,
+    ...(opts._contentSource || opts.content ? { content_source: opts._contentSource || { type: 'file', file: opts.content } } : {}),
     generated_at: new Date().toISOString()
   };
 
@@ -1651,6 +1813,61 @@ async function runVerify(options = {}) {
       : 'template:studio / template:studio:verify / template:studio:verify:runtime 已配置';
   });
 
+  await check('行业职业内容库', () => {
+    const problems = [];
+    if (industries.length < 30) problems.push(`行业覆盖不足: ${industries.length}`);
+    if (contentRoles.length < 70) problems.push(`职业覆盖不足: ${contentRoles.length}`);
+    for (const industry of industries) {
+      if (!industry.roles.length) problems.push(`行业无职业: ${industry.id}`);
+    }
+    const ids = new Set();
+    for (const role of contentRoles) {
+      if (ids.has(role.id)) problems.push(`职业 ID 重复: ${role.id}`);
+      ids.add(role.id);
+      if (!industries.some((item) => item.id === role.industryId)) {
+        problems.push(`职业行业不存在: ${role.id} -> ${role.industryId}`);
+      }
+      for (const key of ['title', 'city', 'major', 'abstract', 'skills', 'work', 'projects', 'courses']) {
+        if (!role[key] || (Array.isArray(role[key]) && !role[key].length)) {
+          problems.push(`职业缺少字段: ${role.id}.${key}`);
+        }
+      }
+      const tiers = [1, 2, 4, 7, 12].map((years) => {
+        try {
+          return buildContentFromLibrary({ roleId: role.id, years });
+        } catch (error) {
+          problems.push(`生成失败: ${role.id}(${years}年) ${error.message}`);
+          return null;
+        }
+      });
+      const valid = tiers.filter(Boolean);
+      for (const content of valid) {
+        if (content.name !== '猫步简历') problems.push(`${role.id} 姓名字段非猫步简历`);
+        if (content.targetRole !== role.title) problems.push(`${role.id} 目标岗位不一致`);
+        if (!content.jobIntention?.intendedPositions) problems.push(`${role.id} 缺少求职意向`);
+        if (!content.work?.length || !content.work[0].items?.length) problems.push(`${role.id} 缺少工作内容`);
+        if (!content.projects?.length || !content.projects[0].items?.length) problems.push(`${role.id} 缺少项目内容`);
+        if (!content.education?.length || !content.skills?.length) problems.push(`${role.id} 缺少教育或技能`);
+        if (!content.selfEvaluation?.trim()) problems.push(`${role.id} 缺少自我评价`);
+      }
+      const fingerprints = new Set(
+        valid.map((content) =>
+          JSON.stringify({
+            salary: content.jobIntention?.expectSalary,
+            workPosts: content.work.map((item) => item.posts),
+            workItems: content.work.map((item) => item.items),
+            awards: content.awards.map((item) => item.awardsName),
+            selfEvaluation: content.selfEvaluation
+          })
+        )
+      );
+      if (fingerprints.size !== valid.length) problems.push(`${role.id} 不同工作年限内容未区分`);
+    }
+    return problems.length
+      ? { fail: problems.slice(0, 6).join('; ') }
+      : `${industries.length} 个行业 / ${contentRoles.length} 个职业 / ${experienceOptions.length} 档工作年限（${contentRoles.length * experienceOptions.length} 种组合），字段与年限分层差异校验通过`;
+  });
+
   if (options.runtime) {
     console.log('\n--- 浏览器运行时自检（需要本地 dev server）---');
     await runRuntimeChecks(options.baseUrl || 'http://localhost:8888', check);
@@ -1671,6 +1888,11 @@ async function main() {
   const rawArgs = process.argv.slice(2);
   const opts = parseArgs(rawArgs);
   if (opts.help) return usage();
+
+  if (opts.listContents) {
+    printContentList();
+    return;
+  }
 
   if (opts.list) {
     printPresetList(opts);
@@ -1725,6 +1947,7 @@ async function main() {
     if (wizard.allowUnpublishedMaterials) opts.allowUnpublishedMaterials = true;
     if (wizard.buildSsr !== undefined) opts.buildSsr = wizard.buildSsr;
     opts._content = wizard.content;
+    opts._contentSource = wizard.contentSource;
   }
 
   if (opts.publish && opts.noRender) {
@@ -1755,7 +1978,64 @@ async function main() {
   const fileContent = contentFile
     ? JSON.parse(fs.readFileSync(contentFile, 'utf8').replace(/^\uFEFF/, ''))
     : {};
-  const content = opts._content || deepMerge(defaultContent, fileContent);
+  let libraryContent = null;
+  let contentSource = opts._contentSource || null;
+  if (!opts._content && (opts.contentRole || opts.contentIndustry || opts.contentYears)) {
+    let role = opts.contentRole ? findContentRole(opts.contentRole) : null;
+    if (!role && opts.contentIndustry) {
+      const industry = findIndustry(opts.contentIndustry);
+      if (!industry) {
+        throw new Error(
+          `未知行业: ${opts.contentIndustry}。可用行业: ${industries.map((item) => `${item.id}(${item.name})`).join(', ')}`
+        );
+      }
+      role = industry.roles[0];
+    }
+    if (!role) {
+      if (!opts.contentRole && !opts.contentIndustry) {
+        throw new Error(
+          `使用 --content-years 时需同时指定 --content-role 或 --content-industry（可用 --list-contents 查看全部行业与职业）`
+        );
+      }
+      throw new Error(
+        `未知职业: ${opts.contentRole}。可用职业: ${contentRoles.map((item) => `${item.id}(${item.title})`).join(', ')}`
+      );
+    }
+    const years = normalizeYears(opts.contentYears);
+    libraryContent = buildContentFromLibrary({ roleId: role.id, years });
+    const industry = findIndustry(role.industryId);
+    contentSource = {
+      type: 'library',
+      industry: industry?.name || role.industryId,
+      industry_id: role.industryId,
+      role_id: role.id,
+      role_title: role.title,
+      years,
+      years_label: yearsLabel(years),
+      ...(contentFile ? { file: path.relative(ROOT, contentFile).replace(/\\/g, '/') } : {})
+    };
+  }
+  const content =
+    opts._content || deepMerge(deepMerge(defaultContent, libraryContent || {}), fileContent);
+  if (!contentSource) {
+    contentSource = contentFile
+      ? { type: 'file', file: path.relative(ROOT, contentFile).replace(/\\/g, '/') }
+      : { type: 'default', label: '默认示例内容' };
+  }
+  opts._contentSource = contentSource;
+  if (contentSource.type === 'library') {
+    if (!opts.industry) opts.industry = contentSource.industry;
+    if (!opts.post) opts.post = contentSource.role_title;
+    if (!opts.use) opts.use = contentSource.years <= 1 ? '校招简历' : '社招简历';
+  }
+  if (contentSource.type === 'library') {
+    console.log(
+      `内容来源: 内容库 ${contentSource.industry} / ${contentSource.role_title} · ${contentSource.years_label}` +
+        (contentSource.file ? `（并叠加自定义 JSON: ${contentSource.file}）` : '')
+    );
+  } else if (contentSource.type === 'file') {
+    console.log(`内容来源: JSON 文件 ${contentSource.file}`);
+  }
 
   const existing = collectExistingFingerprints();
   let built = buildTemplateFromPreset(preset, content);

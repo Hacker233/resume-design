@@ -1,5 +1,14 @@
 # 更新日志
 
+## [2.6.7] - 2026.12.26
+### 新增
+* Template Studio 第 4 步「选择简历内容来源」升级为行业职业内容库：新增 `tools/template-studio/content-library.mjs`，覆盖 **31 个行业 / 76 个职业 / 5 档工作年限（共 380 种内容组合，另支持 1-45 年自定义年数）**，按「行业 → 职业 → 工作年限」生成对应的求职意向、工作经历、项目经验、技能熟练度、教育背景、奖项、自我评价与行业爱好；示例人物姓名统一为「猫步简历」
+* 工作年限分层内容差异：应届 / 1 年以内、1-3 年、3-5 年、5-10 年、10 年以上分别对应不同职级称呼、职责描述、技能熟练度、薪资区间、奖项与自我评价，不再只改日期
+* 内容库来源自动匹配模板元信息：生成模板的 `template_industry` / `template_post` / `template_use` 自动取所选行业、职业与校招 / 社招用途，`meta.json` 新增 `content_source` 记录来源
+* 命令行新增 `--list-contents`、`--content-role <职业>`、`--content-years <n>`、`--content-industry <行业>`；交互式向导第 4 步提供「行业 → 职业 → 工作年限」三级选择（支持编号 / ID / 名称 / 年数输入），`--content` JSON 可叠加在内容库内容之上
+* 静态自检新增第 10 项「行业职业内容库」：校验行业与职业覆盖、职业 ID 唯一、字段完整性、示例姓名统一为「猫步简历」、每个职业 5 档年限内容均有明显差异；`npm run template:studio:verify` 现为 10 项，`npm run template:studio:verify:runtime` 现为 14 项
+* 文档同步：更新 `README.md`、`tools/template-studio/README.md` 与 `tools/template-studio/generate-template.mjs` 帮助说明
+
 ## [2.6.6] - 2026.12.25
 ### 新增
 * 新增「松岚暖白」系列物料，覆盖 13 个模块分类并追加到各分类列表末尾，均补充 `screenShot/*.png` 缩略图并挂载 `ModuleTitle_20` 标题样式：
