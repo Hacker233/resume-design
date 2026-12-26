@@ -41,6 +41,15 @@
               <ArrowRight />
             </el-button>
           </div>
+          <button
+            type="button"
+            class="attendance-close-btn"
+            aria-label="关闭签到弹窗"
+            title="关闭"
+            @click.stop="handleClose"
+          >
+            <el-icon><Close /></el-icon>
+          </button>
         </div>
         <!-- 日历主体 -->
         <el-calendar ref="calendar" v-model="currentDate" :disabled-date="disableFutureDates">
@@ -168,8 +177,9 @@
         <!-- 签到规则（Popover显示） -->
         <div class="sign-rules-popover">
           <el-popover
-            placement="right"
-            :width="300"
+            :placement="isMobile ? 'top' : 'right'"
+            :width="isMobile ? 290 : 300"
+            :teleported="true"
             trigger="click"
             popper-class="attendance-rules-popover"
           >
@@ -229,12 +239,13 @@
 </template>
 
 <script lang="ts" setup>
-  import { computed, ref, watch } from 'vue';
+  import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
   import { addIntegralLogAsync, getMonthAttendanceListAsync } from '@/http/api/integral';
   import { getVXQunListUnauthAsync } from '@/http/api/website';
   import appStore from '@/store';
+  import { isMobileViewport } from '@/utils/responsive';
   import { CalendarDateType, CalendarInstance } from 'element-plus';
-  import { ArrowLeft, ArrowRight, Star, Timer, InfoFilled, ArrowDown } from '@element-plus/icons-vue';
+  import { ArrowLeft, ArrowRight, Star, Timer, InfoFilled, Close } from '@element-plus/icons-vue';
   import moment from 'moment';
 
   const emit = defineEmits(['close', 'success']);
@@ -245,6 +256,19 @@
 
   const props = withDefaults(defineProps<TDialog>(), {
     dialogAttendanceVisible: false
+  });
+
+  // 手机端将签到规则 Popover 改为向上弹出，避免向右溢出视口
+  const isMobile = ref(false);
+  const updateViewportFlag = () => {
+    isMobile.value = isMobileViewport();
+  };
+  onMounted(() => {
+    updateViewportFlag();
+    window.addEventListener('resize', updateViewportFlag);
+  });
+  onBeforeUnmount(() => {
+    window.removeEventListener('resize', updateViewportFlag);
   });
 
   const currentDate = ref(new Date());
@@ -288,15 +312,18 @@
 
   const fetchAttendanceData = async () => {
     isLoading.value = true;
-    console.log('获取签到数据', moment(currentDate.value).format('YYYY-MM'));
     const { token } = appStore.useTokenStore;
-    if (token) {
+    if (!token) {
+      attendanceData.value = [];
+      isLoading.value = false;
+      return;
+    }
+    try {
+      console.log('获取签到数据', moment(currentDate.value).format('YYYY-MM'));
       const params = {
         currentDate: moment(currentDate.value).format('YYYY-MM')
       };
       const data = await getMonthAttendanceListAsync(params);
-      isLoading.value = false;
-
       if (data.data.status === 200) {
         attendanceData.value = data.data.data.calendar;
         fortuneCookie.value = data.data.data.luckyText;
@@ -307,6 +334,8 @@
       } else {
         ElMessage.error(data.data.message);
       }
+    } finally {
+      isLoading.value = false;
     }
   };
 
@@ -674,6 +703,36 @@
       .today-btn {
         background: rgba(255, 255, 255, 0.3);
         font-weight: 500;
+      }
+    }
+
+    // 关闭按钮：桌面端保持原有无关闭按钮样式，手机 / 平板端显示，避免弹窗占满屏幕后无法关闭
+    .attendance-close-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.35);
+      }
+
+      &:active {
+        transform: scale(0.94);
+      }
+
+      .el-icon {
+        font-size: 16px;
       }
     }
   }
@@ -1369,15 +1428,360 @@
     padding-right: 6px;
   }
   
-  // 响应式设计
+  // 平板 769px ~ 1024px：保持左右布局，但整体宽度自适应视口，避免 900px 定宽溢出
+  @media screen and (min-width: 769px) and (max-width: 1024px) {
+    .attendance-dialog-content-box {
+      width: 100%;
+      max-width: 900px;
+      height: 614px;
+      max-height: calc(100vh - 32px);
+      max-height: calc(100dvh - 32px);
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .calendar-header {
+      padding: 12px 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: 56px;
+
+      .calendar-title {
+        font-size: 16px;
+      }
+
+      .calendar-actions {
+        gap: 6px;
+
+        .calendar-btn {
+          padding: 4px 9px;
+          min-height: 30px;
+          font-size: 12px;
+          margin-left: 0 !important;
+        }
+      }
+
+      .attendance-close-btn {
+        display: inline-flex;
+      }
+    }
+
+    .attendance-area {
+      width: 260px;
+      gap: 10px;
+    }
+
+    .sign-section .sign-btn {
+      height: 54px;
+      font-size: 17px;
+    }
+
+    .fortune-cookie {
+      padding: 14px;
+
+      .fortune-header {
+        margin-bottom: 10px;
+      }
+
+      .fortune-text {
+        padding: 10px;
+        font-size: 13px;
+      }
+    }
+
+    .streak-info {
+      padding: 12px;
+
+      .streak-value {
+        font-size: 20px;
+      }
+    }
+
+    .sign-rules-popover .rules-trigger {
+      padding: 10px 12px;
+    }
+
+    .logo-qrcode {
+      padding: 12px;
+
+      .left .logo {
+        height: 40px;
+      }
+
+      .logo-box .wx-qun {
+        width: 52px;
+        height: 52px;
+      }
+    }
+
+    .el-calendar {
+      :deep(.el-calendar__body) {
+        padding: 8px 10px !important;
+      }
+
+      :deep(.el-calendar__body .el-calendar-table) {
+        tbody tr {
+          height: 76px !important;
+        }
+      }
+
+      :deep(.el-calendar-day) {
+        height: auto;
+        padding: 3px 2px !important;
+      }
+    }
+
+    .date-cell {
+      height: 68px;
+    }
+  }
+
+  // 手机 <= 768px：上下堆叠，日历与签到区域完整展示，弹窗内部可滚动
   @media screen and (max-width: 768px) {
     .attendance-dialog-content-box {
       flex-direction: column;
-      padding: 16px;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      min-height: 0;
+      padding: 12px;
+      gap: 12px;
     }
-    
+
+    .calendar-section {
+      flex: none;
+      width: 100%;
+    }
+
+    .calendar-header {
+      padding: 12px;
+      gap: 8px;
+      min-height: 0;
+      flex-wrap: wrap;
+
+      .calendar-title {
+        font-size: 16px;
+        line-height: 1.3;
+      }
+
+      .calendar-actions {
+        flex: 1;
+        justify-content: flex-end;
+        gap: 6px;
+        flex-wrap: wrap;
+
+        .calendar-btn {
+          padding: 4px 8px;
+          min-height: 30px;
+          font-size: 12px;
+          letter-spacing: 0;
+          margin-left: 0 !important;
+        }
+      }
+
+      .attendance-close-btn {
+        display: inline-flex;
+        width: 30px;
+        height: 30px;
+      }
+    }
+
+    .el-calendar {
+      flex: none;
+      height: auto;
+
+      :deep(.el-calendar__body) {
+        flex: none;
+        padding: 6px 4px !important;
+
+        .el-calendar-table {
+          thead th {
+            padding: 4px 0;
+            font-size: 12px;
+          }
+
+          tbody tr {
+            height: 52px;
+          }
+
+          td {
+            padding: 1px 0;
+          }
+        }
+      }
+
+      :deep(.el-calendar-day) {
+        height: auto;
+        padding: 2px 1px !important;
+      }
+    }
+
+    .date-cell {
+      height: 48px;
+      min-height: 48px;
+      padding: 2px 1px;
+      margin: 0 1px;
+      border-radius: 6px;
+
+      .text {
+        font-size: 13px;
+        line-height: 1.2;
+        margin-bottom: 1px;
+      }
+
+      .signed-status,
+      .unsigned-status,
+      .future-reward {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        flex-wrap: nowrap;
+      }
+
+      .status-text {
+        display: none;
+      }
+
+      .sign-icon,
+      img {
+        width: 12px;
+        height: 12px;
+        margin-bottom: 0;
+      }
+
+      .signed-status .reward-text,
+      .future-reward .reward-text {
+        font-size: 9px;
+        line-height: 1;
+      }
+
+      &:hover {
+        transform: none;
+        box-shadow: none;
+
+        .text {
+          font-size: 13px;
+        }
+      }
+    }
+
     .attendance-area {
       width: 100%;
+      gap: 10px;
+    }
+
+    .sign-section .sign-btn {
+      height: 48px;
+      border-radius: 12px;
+      font-size: 16px;
+
+      img {
+        width: 18px;
+        height: 18px;
+        margin-right: 6px;
+      }
+    }
+
+    .fortune-cookie {
+      flex: none;
+      padding: 12px;
+      border-radius: 12px;
+
+      .fortune-header {
+        margin-bottom: 8px;
+      }
+
+      .fortune-text {
+        min-height: 44px;
+        padding: 10px;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+    }
+
+    .streak-info {
+      padding: 12px;
+      border-radius: 12px;
+
+      .streak-header {
+        margin-bottom: 6px;
+        padding-bottom: 4px;
+      }
+
+      .streak-value {
+        font-size: 20px;
+        margin-bottom: 2px;
+      }
+    }
+
+    .sign-rules-popover .rules-trigger {
+      padding: 10px 12px;
+    }
+
+    .logo-qrcode {
+      padding: 12px;
+      border-radius: 12px;
+
+      .left {
+        gap: 4px;
+
+        .logo {
+          height: 38px;
+        }
+
+        p {
+          font-size: 12px;
+        }
+      }
+
+      .logo-box .wx-qun {
+        width: 52px;
+        height: 52px;
+      }
+    }
+
+    :global(.attendance-rules-popover) {
+      max-width: calc(100vw - 24px) !important;
+    }
+
+    :global(.attendance-rules-popover .rule-item) {
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    :global(.attendance-rules-popover .rule-text strong:nth-child(1)) {
+      min-width: 48px;
+    }
+  }
+
+  // 超窄屏（<=360px）：压缩日历头部按钮，保证关闭按钮始终可见
+  @media screen and (max-width: 360px) {
+    .calendar-header {
+      padding: 10px 8px;
+      gap: 6px;
+
+      .calendar-title {
+        font-size: 15px;
+      }
+
+      .calendar-actions {
+        gap: 4px;
+
+        .calendar-btn {
+          padding: 4px 6px;
+          font-size: 11px;
+
+          .el-icon {
+            display: none;
+          }
+        }
+      }
+
+      .attendance-close-btn {
+        width: 28px;
+        height: 28px;
+      }
     }
   }
 </style>
@@ -1395,6 +1799,26 @@
     .el-dialog__wrapper {
       background: rgba(0, 0, 0, 0.5);
       backdrop-filter: blur(8px);
+    }
+  }
+
+  // 手机 / 平板：弹窗宽度不超出视口，内容过高时在弹窗内部滚动
+  @media screen and (max-width: 1024px) {
+    html body .attendance-dialog.el-dialog {
+      width: min(900px, calc(100vw - 16px)) !important;
+      max-width: calc(100vw - 16px) !important;
+      margin: 8px auto !important;
+      border-radius: 16px !important;
+    }
+
+    html body .attendance-dialog.el-dialog .el-dialog__body {
+      padding: 0 !important;
+      max-height: calc(100vh - 16px);
+      max-height: calc(100dvh - 16px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 16px;
+      background: transparent;
     }
   }
 </style>

@@ -71,7 +71,8 @@ body {
     left: 50%;
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     transform: translateX(-50%);
-    z-index: 3000;
+    /* 低于弹窗 / 抽屉遮罩层级，避免悬浮在弹窗内容上遮挡操作 */
+    z-index: 1500;
     max-width: 90vw;
     padding: 8px 16px;
     border-radius: 999px;
