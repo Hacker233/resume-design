@@ -661,6 +661,18 @@ npm run deploy
 | `npm run deploy:clean` | 清理旧镜像 / 容器，支持 `--deep` 深度清理 |
 
 部署构建默认使用 `build:ssr`（`WEB_BUILD_MODE=ssr`），也可以通过部署配置或构建参数切换为 `spa`。Docker 构建阶段会安装 Chromium 用于模板页预渲染；简历使用的韩文兜底字体 `Noto Sans KR` 随前端静态资源打包，导出 PDF 时不依赖服务器系统韩文字体。
+ 
+### Vercel 部署
+
+仓库根目录已提供 `vercel.json`：
+
+- 使用 `pnpm@10.30.3`（`package.json` 的 `packageManager` 字段，配合 `pnpm-lock.yaml`）安装依赖；
+- 构建命令使用 `pnpm build:spa`，不执行需要无头浏览器和远程接口的 SSR 预渲染；
+- `scripts/postinstall.cjs` 在 `VERCEL` 环境下跳过 `husky install` 与 Puppeteer Chrome 下载；
+- 配置 SPA 路由重写到 `index.html`，保证 `/resume`、`/designerResume/:id` 等前端路由可直接访问；
+- `vite.config.ts` 在检测到 `VERCEL` 环境时会自动跳过 SSR 预渲染（即使控制台把构建命令改回 `pnpm build` / `pnpm build:ssr` 也会正常输出 SPA 产物）。
+
+如果 Vercel 控制台手动覆盖了 Build Command，请改为 `pnpm build:spa` 或清空恢复默认；否则 Vercel 构建可能因 Puppeteer / 远程接口失败。
 
 ## 敏感文件与 .gitignore
 

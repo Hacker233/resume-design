@@ -131,6 +131,12 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
           console.log('process.env.VITE_BUILD_MODE', process.env.VITE_BUILD_MODE);
           const buildMode = process.env.VITE_BUILD_MODE;
           if (buildMode !== 'ssr') return;
+          // Vercel 构建环境没有安装无头浏览器依赖，且不需要 SSR 预渲染：
+          // 直接输出 SPA 构建产物，避免 build:ssr 在 Vercel 上因 Puppeteer / 远程接口失败。
+          if (process.env.VERCEL) {
+            console.log('Vercel build detected: skip SSR prerender, output SPA build only.');
+            return;
+          }
 
           const app = express();
           const staticDir = path.resolve(__dirname, VITE_OUTPUT_DIR);
