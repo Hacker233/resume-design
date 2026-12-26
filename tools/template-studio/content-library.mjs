@@ -1522,12 +1522,475 @@ export function resolveExperienceOption(input) {
   };
 }
 
-function salaryForYears(years) {
-  if (years <= 1) return '6K-9K';
-  if (years <= 3) return '10K-16K';
-  if (years <= 5) return '15K-24K';
-  if (years <= 10) return '24K-38K';
-  return '40K-70K';
+const CITY_SCHOOLS = {
+  杭州: ['浙江大学', '浙江工业大学', '杭州电子科技大学', '浙江工商大学', '杭州师范大学', '浙江传媒学院', '中国美术学院'],
+  上海: ['复旦大学', '上海交通大学', '同济大学', '华东师范大学', '上海财经大学', '上海外国语大学', '华东政法大学', '上海大学', '上海海事大学', '上海体育大学'],
+  北京: ['中国人民大学', '北京师范大学', '北京邮电大学', '中国政法大学', '中央财经大学', '对外经济贸易大学', '中国传媒大学', '北京外国语大学', '首都经济贸易大学', '北京工商大学', '北京物资学院'],
+  深圳: ['深圳大学', '华南理工大学', '中山大学', '暨南大学', '哈尔滨工业大学（深圳）'],
+  广州: ['中山大学', '华南理工大学', '暨南大学', '广东外语外贸大学', '广州美术学院', '华南农业大学', '广州体育学院', '南方医科大学'],
+  成都: ['四川大学', '电子科技大学', '西南财经大学', '西南交通大学', '四川师范大学', '四川农业大学', '成都中医药大学', '四川旅游学院'],
+  苏州: ['苏州大学', '苏州科技大学', '西交利物浦大学'],
+  宁波: ['宁波大学', '浙江万里学院'],
+  武汉: ['武汉大学', '华中科技大学', '武汉理工大学', '中南财经政法大学'],
+  南京: ['南京大学', '东南大学', '南京航空航天大学', '南京理工大学', '南京农业大学', '南京师范大学']
+};
+
+const SCHOOL_PREFERENCES = [
+  { test: /法学|法律/, schools: ['中国政法大学', '华东政法大学', '西南政法大学'] },
+  { test: /教师|讲师|教育|学前|小学/, schools: ['北京师范大学', '华东师范大学', '杭州师范大学', '浙江师范大学', '四川师范大学', '华南师范大学'] },
+  { test: /护理|临床|医学|药学|康复|中医/, schools: ['四川大学', '上海交通大学', '复旦大学', '首都医科大学', '中国药科大学', '成都中医药大学', '南方医科大学'] },
+  { test: /会计|财务|金融|保险|税收|审计|经济|贸易/, schools: ['上海财经大学', '中央财经大学', '西南财经大学', '对外经济贸易大学', '中山大学', '厦门大学', '东北财经大学'] },
+  { test: /计算机|软件|人工智能|电子|通信|信息|数据|统计|自动化|车辆/, schools: ['浙江大学', '上海交通大学', '电子科技大学', '北京邮电大学', '华南理工大学', '深圳大学', '苏州大学', '杭州电子科技大学', '同济大学'] },
+  { test: /设计|美术|摄影|广告|服装|视觉|环境设计|工业设计|动画/, schools: ['中国美术学院', '广州美术学院', '四川美术学院', '深圳大学', '同济大学', '江南大学'] },
+  { test: /建筑|土木|工程|造价|房地产|城乡/, schools: ['同济大学', '西南交通大学', '华南理工大学', '四川大学', '苏州大学', '重庆大学'] },
+  { test: /农学|动物|兽医|园艺|植物|农业/, schools: ['中国农业大学', '四川农业大学', '华南农业大学', '南京农业大学'] },
+  { test: /翻译|英语|新闻|传播|汉语言|中文|编辑|新媒体/, schools: ['北京外国语大学', '上海外国语大学', '中国传媒大学', '广东外语外贸大学', '暨南大学', '复旦大学'] },
+  { test: /体育|运动/, schools: ['北京体育大学', '上海体育大学', '广州体育学院'] },
+  { test: /酒店|旅游|烹饪|餐饮/, schools: ['中山大学', '浙江工商大学', '四川旅游学院', '上海师范大学'] },
+  { test: /物流|供应链|报关|交通运输/, schools: ['上海海事大学', '宁波大学', '苏州大学', '北京物资学院'] },
+  { test: /市场营销|品牌|电商|商务|营销/, schools: ['中国传媒大学', '复旦大学', '暨南大学', '浙江工商大学', '上海财经大学'] },
+  { test: /管理|行政|人力|公共|社会|政治|工商|运营/, schools: ['中国人民大学', '华东师范大学', '浙江大学', '上海财经大学', '浙江工商大学', '中山大学', '四川大学', '暨南大学'] }
+];
+
+function stableHash(input) {
+  let hash = 0;
+  for (const ch of String(input)) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+  return hash;
+}
+
+function pickSchool(role, offset = 0) {
+  if (role.school) return role.school;
+  const cityList = CITY_SCHOOLS[role.city] || [];
+  const preferences = SCHOOL_PREFERENCES.filter(
+    (item) => item.test.test(role.major) || item.test.test(role.title)
+  ).flatMap((item) => item.schools);
+  const inCity = preferences.filter((school) => cityList.includes(school));
+  if (inCity.length) return inCity[(offset + stableHash(role.id)) % inCity.length];
+  if (preferences.length) return preferences[(offset + stableHash(role.id)) % preferences.length];
+  if (cityList.length) return cityList[(offset + stableHash(role.id)) % cityList.length];
+  return '浙江大学';
+}
+
+const ROLE_DEGREE = {
+  doctor: '全日制硕士',
+  algorithm: '全日制硕士',
+  'clinical-research': '全日制硕士',
+  'management-consultant': '全日制硕士',
+  'financial-analyst': '全日制硕士',
+  'risk-manager': '全日制硕士',
+  architect: '全日制硕士',
+  'legal-counsel': '全日制硕士',
+  translator: '全日制硕士',
+  chef: '全日制大专',
+  'fitness-coach': '全日制大专',
+  'customs-declarant': '全日制大专',
+  'property-manager': '全日制大专',
+  'live-stream-operator': '全日制大专'
+};
+
+function degreeInfoFor(role) {
+  const label = ROLE_DEGREE[role.id] || role.degree || '全日制本科';
+  if (label.includes('硕士')) {
+    return { label: '全日制硕士', level: '硕士', years: 3, hasBachelor: true, extraAge: 2 };
+  }
+  if (label.includes('大专')) {
+    return { label: '全日制大专', level: '大专', years: 3, hasBachelor: false, extraAge: -1 };
+  }
+  return { label: role.degree || '全日制本科', level: '本科', years: 4, hasBachelor: false, extraAge: 0 };
+}
+
+const CITY_SALARY_FACTOR = {
+  北京: 1.22,
+  上海: 1.22,
+  深圳: 1.2,
+  杭州: 1.12,
+  广州: 1.08,
+  苏州: 0.96,
+  成都: 0.95,
+  宁波: 0.95,
+  南京: 1.0,
+  武汉: 0.97,
+  西安: 0.9,
+  重庆: 0.9,
+  天津: 0.95,
+  厦门: 0.98
+};
+
+const INDUSTRY_SALARY_FACTOR = {
+  internet: 1.05,
+  ai: 1.15,
+  finance: 1.1,
+  consulting: 1.08,
+  law: 1.0,
+  electronics: 1.05,
+  automotive: 0.98,
+  energy: 0.95,
+  manufacturing: 0.92,
+  design: 0.92,
+  media: 0.9,
+  marketing: 0.92,
+  sales: 0.95,
+  hr: 0.85,
+  accounting: 0.88,
+  admin: 0.82,
+  service: 0.78,
+  hospitality: 0.72,
+  education: 0.78,
+  public: 0.72,
+  healthcare: 0.82,
+  architecture: 0.92,
+  realestate: 0.9,
+  logistics: 0.85,
+  ecommerce: 0.92,
+  procurement: 0.87,
+  pharma: 0.95,
+  agriculture: 0.75,
+  sports: 0.82,
+  translation: 0.88,
+  culture: 0.82
+};
+
+const ROLE_SALARY_FACTOR = {
+  algorithm: 1.5,
+  'risk-manager': 1.3,
+  'financial-analyst': 1.25,
+  'management-consultant': 1.3,
+  product: 1.08,
+  frontend: 1.05,
+  backend: 1.08,
+  devops: 1.05,
+  'hardware-engineer': 1.08,
+  'embedded-engineer': 1.08,
+  'cross-border-ecommerce': 1.05,
+  'live-stream-operator': 1.05,
+  'insurance-advisor': 1.05,
+  doctor: 1.08,
+  architect: 1.1
+};
+
+function salaryMonthsFor(industryId, level) {
+  if (industryId === 'public' || industryId === 'education') return 12;
+  if (['internet', 'ai', 'finance', 'consulting'].includes(industryId)) {
+    return ['senior', 'expert'].includes(level) ? 15 : 14;
+  }
+  if (industryId === 'electronics') return ['senior', 'expert'].includes(level) ? 14 : 13;
+  return 13;
+}
+
+function salaryFor(role, years, level) {
+  const bands = {
+    entry: [5, 8],
+    junior: [8, 12.5],
+    mid: [11.5, 19],
+    senior: [18, 28],
+    expert: [28, 48]
+  };
+  const [lowBase, highBase] = bands[level] || bands.mid;
+  const factor =
+    (CITY_SALARY_FACTOR[role.city] || 0.9) *
+    (INDUSTRY_SALARY_FACTOR[role.industryId] || 1) *
+    (ROLE_SALARY_FACTOR[role.id] || 1);
+  const low = Math.max(3, Math.round(lowBase * factor));
+  const high = Math.max(low + 2, Math.round(highBase * factor));
+  const months = salaryMonthsFor(role.industryId, level);
+  return `${low}K-${high}K·${months}薪`;
+}
+
+const INDUSTRY_META = {
+  internet: { industry: '互联网/企业服务', type: '民营', sizes: ['500-999人', '100-499人'] },
+  ai: { industry: '人工智能', type: '民营', sizes: ['100-499人', '50-99人'] },
+  finance: { industry: '银行/金融', type: '股份制/上市公司', sizes: ['1000-9999人', '500-999人'] },
+  accounting: { industry: '财务/审计/咨询', type: '民营', sizes: ['500-999人', '100-499人'] },
+  hr: { industry: '人力资源服务', type: '民营', sizes: ['500-999人', '100-499人'] },
+  marketing: { industry: '广告/营销/市场', type: '民营', sizes: ['100-499人', '50-99人'] },
+  media: { industry: '文化/传媒/广告', type: '民营', sizes: ['100-499人', '50-99人'] },
+  education: { industry: '教育培训/学校', type: '事业单位/民办', sizes: ['500-999人', '100-499人'] },
+  healthcare: { industry: '医疗健康', type: '公立医院/医疗机构', sizes: ['1000-9999人', '500-999人'] },
+  manufacturing: { industry: '机械制造/工业自动化', type: '民营', sizes: ['1000-9999人', '500-999人'] },
+  design: { industry: '设计/创意', type: '民营', sizes: ['50-99人', '20-99人'] },
+  architecture: { industry: '建筑/工程/设计', type: '民营', sizes: ['500-999人', '100-499人'] },
+  logistics: { industry: '贸易/物流/供应链', type: '民营', sizes: ['500-999人', '100-499人'] },
+  ecommerce: { industry: '电商/零售', type: '民营', sizes: ['500-999人', '100-499人'] },
+  admin: { industry: '企业服务/行政', type: '民营', sizes: ['500-999人', '100-499人'] },
+  culture: { industry: '文化/出版/传媒', type: '民营', sizes: ['100-499人', '50-99人'] },
+  consulting: { industry: '管理咨询/专业服务', type: '民营', sizes: ['500-999人', '100-499人'] },
+  law: { industry: '法律服务', type: '律所', sizes: ['100-499人', '50-99人'] },
+  public: { industry: '政府/公共事业', type: '机关/事业单位', sizes: ['100-499人', '100-499人'] },
+  sales: { industry: '企业服务/销售', type: '民营', sizes: ['500-999人', '100-499人'] },
+  service: { industry: '客户服务/电商', type: '民营', sizes: ['500-999人', '100-499人'] },
+  procurement: { industry: '供应链/采购', type: '民营', sizes: ['500-999人', '100-499人'] },
+  hospitality: { industry: '酒店/餐饮', type: '民营', sizes: ['500-999人', '100-499人'] },
+  realestate: { industry: '房地产/建筑', type: '上市公司', sizes: ['1000-9999人', '500-999人'] },
+  energy: { industry: '化工/能源', type: '上市公司', sizes: ['1000-9999人', '500-999人'] },
+  electronics: { industry: '电子/半导体', type: '上市公司', sizes: ['1000-9999人', '500-999人'] },
+  automotive: { industry: '汽车/新能源', type: '上市公司', sizes: ['1000-9999人', '500-999人'] },
+  pharma: { industry: '医药/生物', type: '上市公司', sizes: ['1000-9999人', '500-999人'] },
+  agriculture: { industry: '农业/食品', type: '民营', sizes: ['500-999人', '100-499人'] },
+  sports: { industry: '体育/健身', type: '民营', sizes: ['100-499人', '50-99人'] },
+  translation: { industry: '翻译/本地化', type: '民营', sizes: ['100-499人', '50-99人'] }
+};
+
+const ROLE_DEPARTMENT = {
+  product: '产品部',
+  frontend: '前端研发部',
+  backend: '服务端研发部',
+  algorithm: '算法研究院',
+  'data-analyst': '数据分析部',
+  operations: '用户增长部',
+  'qa-engineer': '质量保障部',
+  devops: '基础架构部',
+  'financial-analyst': '研究所',
+  'bank-relationship-manager': '公司金融部',
+  'insurance-advisor': '保险规划部',
+  'risk-manager': '风险管理部',
+  accountant: '财务部',
+  auditor: '审计业务部',
+  'tax-consultant': '税务咨询部',
+  hr: '人力资源部',
+  recruiter: '招聘中心',
+  marketing: '市场部',
+  newmedia: '新媒体运营部',
+  'brand-manager': '品牌部',
+  'content-ops': '内容运营部',
+  copywriter: '创意文案部',
+  'video-editor': '视频制作部',
+  photographer: '视觉中心',
+  teacher: '语文教研组',
+  'kindergarten-teacher': '保教部',
+  'primary-teacher': '数学教研组',
+  'training-instructor': '培训学院',
+  nurse: '护理部',
+  pharmacist: '药学部',
+  doctor: '内科',
+  'rehabilitation-therapist': '康复医学科',
+  mechanical: '机械设计部',
+  graphic: '品牌设计部',
+  ux: '用户体验中心',
+  'ui-designer': '设计中心',
+  'fashion-designer': '女装设计部',
+  'interior': '空间设计部',
+  architect: '建筑设计部',
+  'civil-engineer': '工程管理部',
+  'foreign-trade': '国际业务部',
+  logistics: '运营管理部',
+  'customs-declarant': '关务部',
+  'ecommerce-ops': '电商运营部',
+  'cross-border-ecommerce': '跨境电商部',
+  'live-stream-operator': '直播运营部',
+  admin: '行政部',
+  editor: '编辑部',
+  'management-consultant': '战略咨询部',
+  'implementation-consultant': '实施交付部',
+  lawyer: '诉讼业务部',
+  'legal-counsel': '法务部',
+  'civil-servant': '综合办公室',
+  'social-worker': '社区服务部',
+  'sales-representative': '销售部',
+  'key-account-manager': '大客户部',
+  'customer-service': '客户服务部',
+  buyer: '采购部',
+  'supply-chain-planner': '供应链计划部',
+  'hotel-manager': '运营管理部',
+  chef: '中餐厨房',
+  'real-estate-planner': '营销策划部',
+  'cost-engineer': '造价咨询部',
+  'property-manager': '物业服务中心',
+  'process-engineer': '工艺技术部',
+  'safety-engineer': '安全环保部',
+  'hardware-engineer': '硬件研发部',
+  'embedded-engineer': '嵌入式研发部',
+  'automotive-engineer': '整车结构部',
+  'quality-engineer': '质量管理部',
+  'clinical-research': '临床研究部',
+  agronomist: '农技推广部',
+  veterinarian: '临床诊疗部',
+  'fitness-coach': '私教部',
+  translator: '笔译部',
+  'localization-specialist': '本地化项目部'
+};
+
+const cert = (short, name, desc) => ({ short, name, desc });
+
+const ROLE_CERTS = {
+  teacher: [cert('教师资格证', '高级中学教师资格证', '已取得高级中学语文教师资格证，普通话二级甲等')],
+  'kindergarten-teacher': [cert('幼儿园教师资格证', '幼儿园教师资格证', '已取得幼儿园教师资格证，普通话二级甲等')],
+  'primary-teacher': [cert('小学教师资格证', '小学教师资格证', '已取得小学数学教师资格证，普通话二级甲等')],
+  nurse: [cert('护士执业资格证', '护士执业资格证书', '已通过护士执业资格考试并完成执业注册')],
+  doctor: [cert('执业医师资格证', '临床执业医师资格证', '已取得临床执业医师资格证并完成住院医师规范化培训')],
+  pharmacist: [cert('执业药师', '执业药师职业资格证书', '已通过执业药师资格考试（药学方向）')],
+  'rehabilitation-therapist': [cert('康复治疗师证', '康复治疗师资格证书', '已取得康复治疗师（初级）资格')],
+  lawyer: [cert('法律职业资格 A 证', '国家统一法律职业资格证书（A 证）', '已通过国家统一法律职业资格考试（A 证）')],
+  'legal-counsel': [cert('法律职业资格 A 证', '国家统一法律职业资格证书（A 证）', '已通过国家统一法律职业资格考试（A 证）')],
+  accountant: [cert('初级会计职称', '初级会计专业技术资格证书', '已取得初级会计职称证书')],
+  auditor: [cert('CPA / 初级会计', '注册会计师（CPA）专业阶段部分科目 + 初级会计职称', '已通过 CPA 会计、审计、税法等科目，持有初级会计职称')],
+  'tax-consultant': [cert('税务师', '税务师职业资格证书', '已通过税务师考试并取得证书')],
+  hr: [cert('人力资源管理师', '企业人力资源管理师（三级）', '已取得企业人力资源管理师（三级）证书')],
+  'bank-relationship-manager': [cert('银行/基金从业', '银行从业资格证 + 基金从业资格证', '持有银行从业资格证（个人理财）与基金从业资格证')],
+  'insurance-advisor': [cert('基金从业', '基金从业资格证 + 保险销售从业人员执业证', '具备合规展业资质，熟悉人身险与财产险产品')],
+  'financial-analyst': [cert('CFA 一级 / 证券从业', 'CFA 一级通过 + 证券从业资格证', '已通过 CFA 一级考试，持有证券投资咨询从业资格')],
+  'risk-manager': [cert('FRM 一级', 'FRM 一级通过 + 银行从业资格证', '熟悉信用风险与市场风险计量，通过 FRM 一级')],
+  architect: [cert('二级注册建筑师', '二级注册建筑师执业资格证书', '已取得二级注册建筑师执业资格')],
+  'civil-engineer': [cert('二级建造师', '二级建造师执业资格证书（建筑工程）', '已取得二级建造师执业资格证书')],
+  'cost-engineer': [cert('二级造价工程师', '二级造价工程师职业资格证书', '已取得二级造价工程师（土建）资格证书')],
+  'safety-engineer': [cert('注册安全工程师', '中级注册安全工程师', '已取得中级注册安全工程师职业资格证书')],
+  'process-engineer': [cert('注册化工工程师', '注册化工工程师执业资格', '已通过注册化工工程师基础与专业考试')],
+  'quality-engineer': [cert('六西格玛绿带', '六西格玛绿带 + IATF 16949 内审员', '熟练运用 APQP/PPAP/SPC/8D 等质量工具')],
+  'customs-declarant': [cert('报关水平测试证书', '报关水平测试合格证书', '熟悉海关申报、商品归类与单一窗口操作')],
+  'fitness-coach': [cert('健身教练资格证', '国家健身教练职业资格证 + CBBA 私教认证', '具备体态评估、力量训练与运动损伤预防能力')],
+  chef: [cert('中式烹调师技师', '中式烹调师（高级/技师）职业资格证', '精通川菜/粤菜热菜出品与厨房成本控制')],
+  translator: [cert('CATTI 二级笔译', 'CATTI 英语二级笔译 + 英语专业八级（TEM-8）', '具备英汉笔译、审校与术语管理能力')],
+  'localization-specialist': [cert('TEM-8 / CATTI', '英语专业八级（TEM-8）+ CATTI 三级笔译', '熟悉本地化流程与 CAT/TMS 工具')],
+  'social-worker': [cert('助理社工师', '助理社会工作师职业资格证书', '已取得助理社会工作师职业资格')],
+  'civil-servant': [cert('普通话二乙 / 计算机二级', '普通话水平测试二级乙等 + 计算机二级', '具备公文写作与办公自动化能力')],
+  'hotel-manager': [cert('酒店管理师', '酒店管理师（中级）+ 食品安全管理员证', '熟悉前厅、客房与餐饮运营管理')],
+  'property-manager': [cert('物业项目经理证', '物业项目经理岗位证书', '熟悉物业管理法规、设施设备与客户服务')],
+  'real-estate-planner': [cert('房地产策划师', '房地产策划师职业资格证书', '熟悉项目定位、营销策划与案场管理')],
+  'foreign-trade': [cert('国际商务单证员', '国际商务单证员 + BEC 商务英语中级', '熟悉外贸函电、单证、报关与结算流程')],
+  'cross-border-ecommerce': [cert('跨境电商运营师', '跨境电商运营师（高级）', '熟悉亚马逊、Shopee 等平台规则与广告投放')],
+  'ecommerce-ops': [cert('电子商务师', '电子商务师（三级）', '熟悉平台运营、活动策划与数据分析')],
+  'live-stream-operator': [cert('互联网营销师', '互联网营销师（直播销售员）', '熟悉直播脚本、场控与流量投放')],
+  marketing: [cert('市场营销师', '市场营销师（三级）', '熟悉市场调研、活动策划与品牌传播')],
+  newmedia: [cert('新媒体运营师', '新媒体运营师（高级）', '熟悉多平台内容运营与数据分析')],
+  graphic: [cert('Adobe 认证设计师', 'Adobe 认证视觉设计师（ACP）', '熟练使用 PS/AI/ID 完成品牌与印刷物料设计')],
+  'ui-designer': [cert('设计系统认证', 'Adobe XD / Figma 高级设计认证', '熟悉设计系统、组件规范与设计交付')],
+  ux: [cert('UX 设计认证', 'Google UX Design 认证', '熟悉用户研究、信息架构与可用性测试')],
+  'video-editor': [cert('影视后期制作师', '影视后期制作师（高级）', '熟练使用 Premiere / AE / DaVinci Resolve')],
+  photographer: [cert('商业摄影师', '商业摄影师职业资格证书', '熟悉商业布光、产品拍摄与后期修图')],
+  editor: [cert('出版专业资格', '出版专业技术人员职业资格（中级）+ 记者证', '熟悉采写编辑、校对与内容审核规范')],
+  copywriter: [cert('广告文案策划师', '广告文案策划师（高级）', '熟悉品牌文案、TVC 脚本与整合传播创意')],
+  'content-ops': [cert('内容运营师', '内容运营师（高级）', '熟悉内容策划、栏目运营与创作者生态')],
+  interior: [cert('室内设计师', '室内设计师（中级）职业资格证', '熟练使用 AutoCAD / SketchUp 完成方案与施工图')],
+  'fashion-designer': [cert('服装设计师', '服装设计师职业资格（中级）', '熟悉系列企划、款式设计与面辅料搭配')],
+  'management-consultant': [cert('PMP', 'PMP 项目管理专业人士认证', '具备结构化分析、访谈调研与项目交付能力')],
+  'implementation-consultant': [cert('PMP / 软考', 'PMP + 系统集成项目管理工程师（软考中级）', '熟悉需求调研、系统配置与上线交付流程')],
+  'key-account-manager': [cert('大客户销售认证', 'SPIN 顾问式销售认证 / 大客户管理认证', '擅长复杂项目销售与客户高层关系经营')],
+  'sales-representative': [cert('销售岗位认证', '销售经理岗位认证 / CRM 应用认证', '熟悉客户开拓、需求挖掘与商务谈判')],
+  'customer-service': [cert('客户服务管理师', '客户服务管理师（中级）', '熟悉客诉处理、服务质检与团队管理')],
+  buyer: [cert('采购师', '采购师职业资格（中级）+ CIPS 认证', '熟悉询比价、供应商评估与成本谈判')],
+  'supply-chain-planner': [cert('供应链管理师', '供应链管理师（中级）', '熟悉需求预测、库存计划与产销协同')],
+  'clinical-research': [cert('GCP 证书', 'GCP 药物临床试验质量管理规范培训证书', '熟悉临床试验方案执行、监查与数据核查')],
+  agronomist: [cert('农艺师', '农艺师（中级）职称 + 植保员证', '熟悉作物栽培、病虫害防治与田间试验')],
+  veterinarian: [cert('执业兽医资格证', '执业兽医资格证书', '已取得执业兽医资格证，熟悉宠物临床诊疗')],
+  operations: [cert('用户增长运营师', '用户增长运营师（高级）', '熟悉增长策略、活动运营与数据分析')],
+  devops: [cert('CKA / 软考', 'CKA 容器认证 + 系统架构设计师（软考高级）', '熟悉 Kubernetes、CI/CD 与 SRE 稳定性建设')],
+  'qa-engineer': [cert('ISTQB / 软考', 'ISTQB 测试认证 + 软件评测师（软考中级）', '熟悉自动化测试、性能测试与质量体系建设')],
+  'hardware-engineer': [cert('硬件工程师认证', '硬件工程师（中级）+ Altium 认证', '熟悉原理图、PCB 设计与硬件调试')],
+  'embedded-engineer': [cert('嵌入式系统设计师', '嵌入式系统设计师（软考中级）', '熟悉 C/C++、RTOS 与嵌入式驱动开发')],
+  'automotive-engineer': [cert('汽车工程师认证', '汽车工程师（中级）+ CATIA 认证', '熟悉整车开发流程与结构设计')],
+  mechanical: [cert('机械工程师职称', '机械工程师（中级）+ SolidWorks 认证', '熟悉机械结构设计、工艺优化与设备调试')]
+};
+
+const INDUSTRY_COMPETITION_AWARD = {
+  internet: '全国大学生程序设计竞赛（ACM/蓝桥杯）省级二等奖',
+  ai: '全国大学生数学建模竞赛省级二等奖',
+  finance: '全国大学生金融精英挑战赛省级二等奖',
+  accounting: '全国大学生沙盘模拟经营大赛省级二等奖',
+  hr: '全国大学生人力资源管理知识技能竞赛省级二等奖',
+  marketing: '全国大学生市场调查与分析大赛省级二等奖',
+  media: '全国大学生广告艺术大赛省级二等奖',
+  education: '师范生教学技能竞赛校级一等奖',
+  healthcare: '医学院校临床技能竞赛校级二等奖',
+  manufacturing: '全国大学生机械创新设计大赛省级三等奖',
+  design: '全国大学生广告艺术大赛省级二等奖',
+  architecture: '全国大学生建筑设计竞赛省级三等奖',
+  logistics: '全国大学生物流设计大赛省级三等奖',
+  ecommerce: '全国大学生电子商务“创新、创意及创业”挑战赛省级二等奖',
+  admin: '校级创新创业大赛二等奖',
+  culture: '全国大学生新闻采写大赛省级二等奖',
+  consulting: '全国大学生管理案例大赛省级二等奖',
+  law: '全国大学生模拟法庭竞赛省级二等奖',
+  public: '全国大学生公共管理案例大赛省级二等奖',
+  sales: '全国大学生市场调查与分析大赛省级二等奖',
+  service: '校级服务创新大赛二等奖',
+  procurement: '全国大学生物流设计大赛省级三等奖',
+  hospitality: '全国职业院校技能大赛（餐饮/酒店服务）省级二等奖',
+  realestate: '全国大学生房地产策划大赛省级二等奖',
+  energy: '全国大学生化工设计竞赛省级三等奖',
+  electronics: '全国大学生电子设计竞赛省级二等奖',
+  automotive: '全国大学生方程式汽车大赛省级三等奖',
+  pharma: '全国大学生基础医学创新论坛校级二等奖',
+  agriculture: '全国大学生农业创新创业大赛省级三等奖',
+  sports: '省级大学生运动会 / 健身教练技能大赛二等奖',
+  translation: '全国大学生英语竞赛（NECCS）二等奖'
+};
+
+function languageFor(role) {
+  if (role.id === 'translator') {
+    return {
+      name: '英语',
+      level: 'TEM-8',
+      short: '英语专业八级（TEM-8）',
+      desc: '英语专业八级（TEM-8），可胜任英汉笔译、审校与跨文化沟通'
+    };
+  }
+  if (role.id === 'localization-specialist') {
+    return {
+      name: '英语',
+      level: 'TEM-8',
+      short: '英语专业八级（TEM-8）',
+      desc: '英语专业八级（TEM-8），熟悉多语言本地化流程与翻译质量管理'
+    };
+  }
+  if (['foreign-trade', 'cross-border-ecommerce'].includes(role.id)) {
+    return {
+      name: '英语',
+      level: 'CET-6 / BEC',
+      short: '英语 CET-6 / BEC 中级',
+      desc: '大学英语六级（BEC 中级），可独立完成英文函电、报价谈判与客户沟通'
+    };
+  }
+  if (['chef', 'fitness-coach', 'property-manager'].includes(role.id)) {
+    return {
+      name: '普通话',
+      level: '二级乙等',
+      short: '普通话二级乙等',
+      desc: '普通话二级乙等，沟通表达清晰，具备良好的服务意识与团队协作能力'
+    };
+  }
+  if (role.id === 'live-stream-operator') {
+    return {
+      name: '普通话',
+      level: '二级甲等',
+      short: '普通话二级甲等',
+      desc: '普通话二级甲等，表达清晰流畅，具备良好的镜头沟通与临场应变能力'
+    };
+  }
+  if (role.id === 'customs-declarant') {
+    return {
+      name: '英语',
+      level: 'CET-4',
+      short: '英语 CET-4',
+      desc: '大学英语四级，可阅读英文单证与基础外贸函电'
+    };
+  }
+  const score = 520 + (stableHash(role.id) % 16) * 4;
+  return {
+    name: '英语',
+    level: 'CET-6',
+    score,
+    short: `英语 CET-6（${score} 分）`,
+    desc: `大学英语六级（${score} 分），可流利阅读英文专业资料并完成英文邮件沟通`
+  };
+}
+
+function skillIntroduceFor(skillName, proficiency, role, projectName) {
+  const verb = proficiency === '精通' ? '精通' : proficiency === '掌握' ? '掌握' : '熟练使用';
+  if (/沟通|协调|谈判|客户|服务|关系|合作|销售/.test(skillName)) {
+    return `${verb}${skillName}，能够在跨团队与客户场景中高效推进协作、处理异议并达成共识。`;
+  }
+  if (/管理|项目|统筹|计划|推进|运营/.test(skillName)) {
+    return `${verb}${skillName}，用于目标拆解、进度跟踪与风险管理，保障项目按期高质量交付。`;
+  }
+  if (/数据|分析|SQL|Excel|Python|Tableau|BI|统计|建模|指标/.test(skillName)) {
+    return `${verb}${skillName}，用于业务指标监控、数据复盘与决策支持，能够输出可落地的分析结论。`;
+  }
+  if (/设计|Figma|Sketch|AutoCAD|SolidWorks|Photoshop|Illustrator|Premiere|After Effects|Lightroom|SketchUp|CATIA|Revit|Altium|CAD|排版|手绘|原型/.test(skillName)) {
+    return `${verb}${skillName}，可独立完成方案设计、视觉表达与交付落地，并兼顾规范与效率。`;
+  }
+  if (/英语|语言|翻译|本地化|写作|文案|脚本/.test(skillName)) {
+    return `${verb}${skillName}，可用于专业资料阅读、内容撰写与跨文化沟通，输出规范一致的成果。`;
+  }
+  return `${verb}${skillName}，已在${projectName}等项目中落地应用，能够独立完成从方案设计到结果复盘的全流程。`;
 }
 
 export function buildContentFromLibrary({ roleId, years: inputYears } = {}) {
@@ -1538,30 +2001,51 @@ export function buildContentFromLibrary({ roleId, years: inputYears } = {}) {
   const years = normalizeYears(inputYears);
   const industry = industriesById[role.industryId];
   const industryName = industry?.name || '行业';
+  const industryMeta = INDUSTRY_META[role.industryId] || {
+    industry: industryName,
+    type: '民营',
+    sizes: ['500-999人', '100-499人']
+  };
   const nowYear = new Date().getFullYear();
   const entry = years <= 1;
-  const gradYear = entry ? nowYear - 1 : nowYear - years;
-  const educationStart = gradYear - 4;
   const level = entry ? 'entry' : years <= 3 ? 'junior' : years <= 5 ? 'mid' : years <= 10 ? 'senior' : 'expert';
   const levelLabel =
     level === 'entry' ? '应届 / 1 年以内' : level === 'junior' ? '1-3 年' : level === 'mid' ? '3-5 年' : level === 'senior' ? '5-10 年' : '10 年以上';
+  const degreeInfo = degreeInfoFor(role);
+  const gradYear = entry ? nowYear - 1 : nowYear - years;
+  const undergradStart = degreeInfo.hasBachelor ? gradYear - 7 : gradYear - degreeInfo.years;
+  const department = ROLE_DEPARTMENT[role.id] || `${role.title}相关业务部门`;
+  const p1 = role.projects[0];
+  const p2 = role.projects[1] || role.projects[0];
+  const certs = ROLE_CERTS[role.id] || [];
+  const language = languageFor(role);
+  const expectedSalary = salaryFor(role, years, level);
 
   // 按工作年限补充不同层级的职责描述，让同一职业在不同年限下内容明显不同
   const extraWorkBullets = {
     entry: [],
     junior: [
-      `能够独立承担${role.title}常规模块工作，按计划完成需求分析、执行落地与结果复盘。`
+      '能够独立承担岗位日常核心工作，按计划完成执行、协作与结果复盘，任务按时交付率保持 95% 以上。'
     ],
     mid: [
-      `独立负责${role.title}相关项目的全流程推进，协调产品、研发与业务团队保障进度与交付质量。`
+      '独立负责业务模块或项目全流程推进，协调相关团队保障进度与交付质量，项目按期交付率提升至 98%。'
     ],
     senior: [
-      `主导${role.title}关键方案设计与复杂问题攻关，推动流程标准化并带教 2-3 名初级成员。`
+      '主导关键任务方案设计与复杂问题处理，推动流程标准化并带教 2-3 名初级成员，团队整体效率提升 20% 以上。'
     ],
     expert: [
-      `负责${role.title}团队目标制定与人才梯队建设，带领 5-10 人团队完成年度重点项目并支撑业务长期规划。`
+      '负责团队目标制定与人才梯队建设，带领 5-10 人团队完成年度重点项目，年度目标达成率 110%。'
     ]
   };
+
+  const workMeta = (index) => ({
+    department,
+    companyIndustry: industryMeta.industry,
+    companySize: industryMeta.sizes?.[index] || '100-499人',
+    companyType: industryMeta.type || '民营',
+    teamSize: index === 0 ? (level === 'expert' ? '10-20 人' : level === 'senior' ? '5-8 人' : '3-5 人') : '3-5 人',
+    skills: role.skills.slice(0, 4)
+  });
 
   const work = [];
   const latest = role.work[0];
@@ -1570,9 +2054,10 @@ export function buildContentFromLibrary({ roleId, years: inputYears } = {}) {
     work.push({
       date: [`${gradYear}-07`, '至今'],
       companyName: latest.company,
-      posts: `${role.title}（初级）`,
+      posts: `${role.title}（${department}）`,
       contentTtile: '核心职责',
-      items: latest.bullets.slice(0, 2)
+      items: latest.bullets.slice(0, 2),
+      ...workMeta(0)
     });
   } else {
     const splitYear = Math.max(gradYear + 1, nowYear - Math.floor(years / 2));
@@ -1580,37 +2065,36 @@ export function buildContentFromLibrary({ roleId, years: inputYears } = {}) {
     work.push({
       date: [`${splitYear}-04`, '至今'],
       companyName: latest.company,
-      posts: level === 'senior' || level === 'expert' ? `${role.title}（资深）` : latest.posts || role.title,
+      posts: `${latest.posts || role.title}（${department}）`,
       contentTtile: '核心职责',
-      items: latestItems
+      items: latestItems,
+      ...workMeta(0)
     });
     work.push({
       date: [`${gradYear}-07`, `${splitYear}-03`],
       companyName: earlier.company,
-      posts: earlier.posts || role.title,
+      posts: `${earlier.posts || role.title}（${department}）`,
       contentTtile: '核心职责',
-      items: earlier.bullets
+      items: earlier.bullets,
+      ...workMeta(1)
     });
   }
 
-  const p1 = role.projects[0];
-  const p2 = role.projects[1] || role.projects[0];
   const projectDateOffset = entry ? 1 : 0;
+  const buildProject = (source, index, date) => ({
+    date,
+    companyName: source.name,
+    posts: source.role || role.title,
+    contentTtile: '项目内容',
+    items: source.bullets,
+    projectRole: source.role || role.title,
+    projectBackground: `围绕${source.name}开展需求分析、方案设计与落地验证，支撑${role.title}核心目标达成。`,
+    keywords: role.skills.slice(0, 3),
+    link: `https://example.com/${role.id}/project-${index + 1}`
+  });
   const projects = [
-    {
-      date: [`${nowYear - 1 - projectDateOffset}-06`, `${nowYear - projectDateOffset}-03`],
-      companyName: p1.name,
-      posts: p1.role || role.title,
-      contentTtile: '项目内容',
-      items: p1.bullets
-    },
-    {
-      date: [`${nowYear - 2 - projectDateOffset}-03`, `${nowYear - 1 - projectDateOffset}-02`],
-      companyName: p2.name,
-      posts: p2.role || role.title,
-      contentTtile: '项目内容',
-      items: p2.bullets
-    }
+    buildProject(p1, 0, [`${nowYear - 1 - projectDateOffset}-06`, `${nowYear - projectDateOffset}-03`]),
+    buildProject(p2, 1, [`${nowYear - 2 - projectDateOffset}-03`, `${nowYear - 1 - projectDateOffset}-02`])
   ];
 
   const internshipSource = role.internship || {};
@@ -1620,8 +2104,8 @@ export function buildContentFromLibrary({ roleId, years: inputYears } = {}) {
     posts: internshipSource.posts || `${role.title}实习生`,
     contentTtile: '实习内容',
     items: internshipSource.bullets || [
-      `参与${role.title}相关项目的执行与资料整理，完成数据核对与阶段性汇报。`,
-      `熟悉${industryName}业务流程与协作方式，获得团队认可。`
+      `参与${p1.name}相关项目的执行与资料整理，完成数据核对与阶段性汇报。`,
+      `熟悉${industryName}业务流程与协作方式，获得导师与团队认可。`
     ]
   };
   const internships = [firstInternship];
@@ -1641,7 +2125,7 @@ export function buildContentFromLibrary({ roleId, years: inputYears } = {}) {
   const campusSource = role.campus || {};
   const campus = [
     {
-      date: [`${educationStart}-09`, `${gradYear - 2}-06`],
+      date: [`${undergradStart}-09`, `${undergradStart + 2}-06`],
       companyName: campusSource.company || '校学生会 / 专业社团',
       posts: campusSource.posts || '学生干部',
       contentTtile: '主要职责',
@@ -1653,7 +2137,7 @@ export function buildContentFromLibrary({ roleId, years: inputYears } = {}) {
   ];
   if (entry) {
     campus.push({
-      date: [`${educationStart + 1}-09`, `${educationStart + 2}-06`],
+      date: [`${undergradStart + 1}-09`, `${undergradStart + 3}-06`],
       companyName: '学院志愿服务队',
       posts: '志愿者 / 活动负责人',
       contentTtile: '主要职责',
@@ -1669,13 +2153,26 @@ export function buildContentFromLibrary({ roleId, years: inputYears } = {}) {
     else if (level === 'mid') proficiency = index < 2 ? '精通' : '熟练';
     else if (level === 'senior') proficiency = index < 3 ? '精通' : '熟练';
     else proficiency = index < 4 ? '精通' : '熟练';
-    return { skillName, proficiency };
+    return {
+      skillName,
+      proficiency,
+      introduce: skillIntroduceFor(skillName, proficiency, role, p1.name)
+    };
   });
+  const certLabels = certs.map((item) => item.short);
+  const credentialSkill = {
+    skillName: certLabels.length ? certLabels.slice(0, 2).join(' / ') : language.short,
+    proficiency: certs.length ? '已取得' : '熟练',
+    introduce: `${certs.length ? `${certs.map((item) => `${item.name}，${item.desc}`).join('；')}。` : ''}${language.desc}。`
+  };
+  skills.push(credentialSkill);
 
+  const competitionAwardName = INDUSTRY_COMPETITION_AWARD[role.industryId] || '校级专业竞赛二等奖';
   const awardsByLevel = {
     entry: [
       { date: `${gradYear}-06`, awardsName: '校级优秀毕业生', awardsGrade: '校级', awardsAbstract: '综合成绩与在校表现优秀，获评校级优秀毕业生。' },
-      { date: `${gradYear - 2}-12`, awardsName: '校级一等奖学金', awardsGrade: '校级', awardsAbstract: '专业成绩排名前列，连续获得校级奖学金。' }
+      { date: `${gradYear - 2}-12`, awardsName: '校级一等奖学金', awardsGrade: '校级', awardsAbstract: '专业成绩排名前列，连续获得校级奖学金。' },
+      { date: `${gradYear - 1}-12`, awardsName: competitionAwardName, awardsGrade: '省级 / 校级', awardsAbstract: `围绕${role.title}专业能力参加竞赛并获奖，具备良好的实践与创新能力。` }
     ],
     junior: [
       { date: `${nowYear - 1}-12`, awardsName: '年度新锐员工', awardsGrade: '公司级', awardsAbstract: `快速融入${role.title}岗位，独立完成模块交付并获得团队认可。` },
@@ -1696,37 +2193,106 @@ export function buildContentFromLibrary({ roleId, years: inputYears } = {}) {
   };
   const awards = awardsByLevel[level];
 
-  const works = projects.map((project) => ({
+  const works = projects.map((project, index) => ({
     worksName: project.companyName,
-    worksLink: '',
+    worksLink: `https://example.com/${role.id}/works-${index + 1}`,
     worksIntroduce: project.items[0]
   }));
 
+  const highestSchool = pickSchool(role, 0);
+  const bachelorSchool = pickSchool(role, 1);
+  const education = [];
+  if (degreeInfo.hasBachelor) {
+    education.push({
+      date: [`${gradYear - 3}-09`, `${gradYear}-06`],
+      schoolName: highestSchool,
+      specialized: role.major,
+      degree: degreeInfo.label,
+      majorCourse: `研究方向：${String(role.abstract || '').replace(/。$/, '')}；主修课程：${role.courses || '专业核心课程'}；GPA 3.8/4.0（专业前 10%）。`
+    });
+    education.push({
+      date: [`${gradYear - 7}-09`, `${gradYear - 3}-06`],
+      schoolName: bachelorSchool,
+      specialized: role.major,
+      degree: '全日制本科',
+      majorCourse: `主修课程：${role.courses || '专业核心课程'}；GPA 3.6/4.0；获校级一等奖学金、优秀毕业生。`
+    });
+  } else {
+    education.push({
+      date: [`${undergradStart}-09`, `${gradYear}-06`],
+      schoolName: highestSchool,
+      specialized: role.major,
+      degree: degreeInfo.label,
+      majorCourse: degreeInfo.label.includes('大专')
+        ? `主修课程：${role.courses || '专业核心课程'}；实训成绩优异，获校级技能竞赛奖项。`
+        : `主修课程：${role.courses || '专业核心课程'}；GPA 3.7/4.0（专业前 15%）；毕业设计：${p1.name}相关课题设计与实现。`
+    });
+  }
+
+  const baseAbstract = String(role.abstract || '').replace(/。$/, '');
   const levelAbstract =
     level === 'entry'
-      ? `应届毕业生，${role.abstract}`
+      ? `应届${degreeInfo.label.replace('全日制', '')}，${baseAbstract}；参与${p1.name}等项目实践，求职方向${role.title}。`
       : level === 'junior'
-        ? `${role.title}，${role.abstract}`
+        ? `约 ${years} 年${role.title}经验，${baseAbstract}；参与${p1.name}等项目交付，注重执行与结果落地。`
         : level === 'mid'
-          ? `具备 ${years} 年经验的${role.title}，${role.abstract}`
+          ? `约 ${years} 年${role.title}经验，${baseAbstract}；可独立负责项目全流程，擅长数据复盘与跨团队协作。`
           : level === 'senior'
-            ? `资深${role.title}，${role.abstract}`
-            : `资深${role.title} / 团队负责人，${role.abstract}`;
+            ? `约 ${years} 年${role.title}经验，${baseAbstract}；主导过${p1.name}等重点项目，具备方案设计与团队带教能力。`
+            : `${years} 年以上${role.title}经验，${baseAbstract}；具备团队管理与复杂项目交付能力，持续推动业务目标达成。`;
 
   const levelIntro = {
-    entry: `应届毕业生（${levelLabel}）`,
+    entry: '应届毕业生（校招 / 1 年以内）',
     junior: `拥有约 ${years} 年${role.title}经验（${levelLabel}）`,
     mid: `拥有约 ${years} 年${role.title}经验（${levelLabel}），能够独立负责完整项目`,
     senior: `拥有约 ${years} 年${role.title}经验（${levelLabel}），具备复杂项目主导与团队协作能力`,
     expert: `拥有 ${years} 年以上${role.title}经验（${levelLabel}），具备团队管理与专业方案输出能力`
   }[level];
 
+  const softByLevel = {
+    entry: '学习能力强，能快速融入团队并主动承担任务',
+    junior: '执行与沟通能力良好，能独立负责模块并按时高质量交付',
+    mid: '具备完整项目推进与跨团队协作能力，习惯用数据复盘并持续优化',
+    senior: '具备复杂问题拆解、方案决策与团队带教能力，关注业务结果与风险控制',
+    expert: '具备团队管理、体系搭建与战略落地能力，能够推动跨部门协作和人才培养'
+  }[level];
+  const selfSummary = String(role.selfEvaluation || role.abstract || '').replace(/[。；;\s]+$/, '');
+  const selfEvaluation = `${levelIntro}，${selfSummary}。${softByLevel}；${
+    certs.length ? `持有${certs.map((item) => item.short).join('、')}，` : ''
+  }${language.desc.replace(/[。\s]+$/, '')}。`;
+
+  const jobStatusByLevel = {
+    entry: '应届生 · 随时到岗',
+    junior: '离职 · 随时到岗',
+    mid: '在职 · 1 个月内到岗',
+    senior: '在职 · 考虑机会',
+    expert: '在职 · 考虑机会'
+  };
+  const availableDateByLevel = {
+    entry: '随时到岗',
+    junior: '随时到岗',
+    mid: '1 个月内',
+    senior: '1 个月内',
+    expert: '1 个月内'
+  };
+  const keywords = [
+    ...new Set([
+      role.title,
+      industryName,
+      industryMeta.industry,
+      ...role.skills,
+      ...certLabels,
+      language.name,
+      ...language.short.split(/[\s（(]/).filter(Boolean)
+    ])
+  ];
+
   return {
     name: '猫步简历',
     abstract: levelAbstract,
-    age: entry ? 22 : Math.min(45, 21 + years),
+    age: entry ? 22 + degreeInfo.extraAge : Math.min(50, 22 + degreeInfo.extraAge + years),
     address: role.city,
-    degree: role.degree || '全日制本科',
+    degree: degreeInfo.label,
     workService: String(years),
     phoneNumber: '138-0000-1234',
     email: 'hello@maobucv.com',
@@ -1734,19 +2300,22 @@ export function buildContentFromLibrary({ roleId, years: inputYears } = {}) {
     jobIntention: {
       intendedPositions: role.title,
       intendedCity: role.city,
-      expectSalary: salaryForYears(years),
-      jobStatus: '随时到岗',
-      jobSearchType: '全职'
+      expectSalary: expectedSalary,
+      jobStatus: jobStatusByLevel[level],
+      jobSearchType: '全职',
+      expectedIndustry: industryMeta.industry,
+      currentStatus:
+        level === 'entry'
+          ? '应届生'
+          : level === 'junior'
+            ? '离职-随时到岗'
+            : level === 'mid'
+              ? '在职-1个月内到岗'
+              : '在职-考虑机会',
+      availableDate: availableDateByLevel[level],
+      jobPreferences: role.skills.slice(0, 3)
     },
-    education: [
-      {
-        date: [`${educationStart}-09`, `${gradYear}-06`],
-        schoolName: role.school || '浙江大学',
-        specialized: role.major,
-        degree: role.degree || '全日制本科',
-        majorCourse: `主修课程：${role.courses || '专业核心课程、数据分析与行业实践'}；GPA 3.7/4.0，专业成绩前 20%。`
-      }
-    ],
+    education,
     work,
     projects,
     internships,
@@ -1754,8 +2323,49 @@ export function buildContentFromLibrary({ roleId, years: inputYears } = {}) {
     skills,
     awards,
     hobbies: role.hobbies || HOBBIES_BY_INDUSTRY[role.industryId] || '阅读、运动、摄影与行业交流。',
-    selfEvaluation: `${levelIntro}，${role.selfEvaluation || role.abstract} 具备良好的跨团队沟通、项目推进与复盘能力，能够快速理解业务并持续优化工作方法。`,
-    works
+    selfEvaluation,
+    works,
+    certificates: certs,
+    languages: [
+      {
+        name: language.name,
+        level: language.level,
+        ...(language.score ? { score: language.score } : {}),
+        desc: language.desc
+      }
+    ],
+    keywords,
+    jobProfile: {
+      roleId: role.id,
+      roleTitle: role.title,
+      industryId: role.industryId,
+      industryName,
+      city: role.city,
+      degree: degreeInfo.label,
+      school: highestSchool,
+      major: role.major,
+      years,
+      level,
+      department,
+      companyIndustry: industryMeta.industry,
+      companySize: industryMeta.sizes?.[0] || '100-499人',
+      companyType: industryMeta.type || '民营',
+      expectedSalary,
+      expectedIndustry: industryMeta.industry,
+      jobStatus: jobStatusByLevel[level],
+      availableDate: availableDateByLevel[level],
+      certificates: certs,
+      languages: [
+        {
+          name: language.name,
+          level: language.level,
+          ...(language.score ? { score: language.score } : {}),
+          desc: language.desc
+        }
+      ],
+      keywords,
+      portfolio: `https://example.com/${role.id}`
+    }
   };
 }
 

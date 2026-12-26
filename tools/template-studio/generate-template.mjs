@@ -808,7 +808,7 @@ async function runInteractiveWizard(opts) {
   };
   const askYesNo = async (label, defaultYes = true) => {
     for (;;) {
-      const answer = await ask(`${label} ${defaultYes ? '[Y/n]' : '[y/N]'}: `);
+      const answer = await ask(`${label}（回车=${defaultYes ? '是' : '否'}，${defaultYes ? 'n' : 'y'}=${defaultYes ? '否' : '是'}）: `);
       if (!answer) return defaultYes;
       if (/^(y|yes|是)$/i.test(answer)) return true;
       if (/^(n|no|否)$/i.test(answer)) return false;
@@ -1031,42 +1031,25 @@ async function runInteractiveWizard(opts) {
       post = await askDefault('职位', post);
     }
 
-    console.log('\n第 6 步 / 输出设置');
+    console.log('\n第 6 步 / 输出设置（直接回车使用推荐默认值）');
+    console.log('  先生成全部本地内容（物料 / 模板 JSON / 预览图），全部完成后再询问是否上传到线上。');
+    console.log('');
+    console.log('  【1. 专属物料】');
+    console.log('  是：为本次模板生成全新 Vue / schema / customCss / 缩略图并自动注册（每次模板独立，需重新构建部署前端）。');
+    console.log('  否：复用现有物料，仅生成模板 JSON，适合快速预览或立即发布。');
     const defaultNewMaterials = opts.reuseMaterials ? false : opts.newMaterials !== false;
-    const newMaterials = await askYesNo(
-      '是否为本次模板生成一套全新的专属物料组件（Vue + schema + customCss + 缩略图 + 注册）？',
-      defaultNewMaterials
-    );
-    let render = await askYesNo('生成后是否自动渲染 preview.png / cover.png？', !opts.noRender);
+    const newMaterials = await askYesNo('是否生成全新专属物料组件？', defaultNewMaterials);
+    console.log('');
+    console.log('  【2. 预览图】');
+    console.log('  渲染 preview.png（完整预览）与 cover.png（600×800 封面）；后续上传线上时需要使用封面图。');
+    const render = await askYesNo('生成后是否自动渲染 preview.png / cover.png？', !opts.noRender);
+    console.log('');
+    console.log('  【3. 输出目录】');
     const outDefault = opts.out || path.join('doc', 'templates', 'generated', `${presetId}-${timestamp()}`);
-    const outDirInput = await askDefault('输出目录', outDefault);
+    const outDirInput = await askDefault('输出目录（回车使用默认路径，也可输入自定义路径）', outDefault);
     const outDir = path.resolve(process.cwd(), outDirInput.replace(/^["']|["']$/g, ''));
-
-    let publish = opts.publish || false;
-    if (!opts.publish) {
-      publish = await askYesNo('是否上传到线上（MinIO 封面 + MongoDB 入库 + 同步 ssr-data）？', false);
-    }
-    let allowUnpublishedMaterials = false;
-    if (publish && newMaterials) {
-      const proceed = await askYesNo(
-        '注意：新物料组件需要重新构建并部署前端后线上才能渲染，是否仍直接发布？',
-        false
-      );
-      if (!proceed) {
-        publish = false;
-        console.log('已改为不发布：先生成本地模板与物料组件，部署前端后再发布。');
-      } else {
-        allowUnpublishedMaterials = true;
-      }
-    }
-    if (publish && !render) {
-      console.log('发布需要 cover.png，已自动开启预览图渲染。');
-      render = true;
-    }
-    let buildSsr = opts.buildSsr;
-    if (publish && buildSsr === undefined) {
-      buildSsr = await askYesNo('是否执行 npm run build:ssr 更新静态预渲染页（耗时较长）？', false);
-    }
+    console.log('');
+    console.log('  说明：上传线上将在模板全部生成完成后单独询问，不会在生成前提前发布。');
 
     console.log('\n==============================================');
     console.log('  即将生成模板');
@@ -1085,14 +1068,13 @@ async function runInteractiveWizard(opts) {
           ? `JSON 文件：${contentSource.file}`
           : '默认示例内容';
     console.log(`  内容来源：  ${contentSourceText}`);
-    console.log(`  专属物料：  ${newMaterials ? '是（生成全新物料组件并写入源码）' : '否（复用现有物料）'}`);
+    console.log(`  专属物料：  ${newMaterials ? '是（生成全新物料组件并写入源码，需重新构建部署前端）' : '否（复用现有物料，仅生成模板 JSON）'}`);
     console.log(`  输出目录：  ${path.relative(process.cwd(), outDir) || outDir}`);
-    console.log(`  渲染图片：  ${render ? '是' : '否'}`);
-    console.log(`  上传线上：  ${publish ? '是（MinIO + MongoDB + ssr-data）' : '否'}`);
-    if (publish) console.log(`  静态构建：  ${buildSsr ? '是（npm run build:ssr）' : '否'}`);
+    console.log(`  渲染图片：  ${render ? '是（preview.png / cover.png）' : '否'}`);
+    console.log(`  上传线上：  生成完成后询问（默认${opts.publish ? '上传' : '先保留本地'}，可再选择是否上传）`);
     console.log('==============================================');
 
-    const confirmed = await askYesNo('确认生成？', true);
+    const confirmed = await askYesNo('确认按以上设置生成？', true);
     if (!confirmed) {
       console.log('已取消生成。');
       return null;
@@ -1111,10 +1093,11 @@ async function runInteractiveWizard(opts) {
       post,
       outDir,
       noRender: !render,
-      publish,
-      buildSsr,
+      publish: opts.publish || false,
+      buildSsr: opts.buildSsr,
       newMaterials,
-      allowUnpublishedMaterials
+      allowUnpublishedMaterials: false,
+      askAfterGenerate: true
     };
   } catch (error) {
     if (error instanceof InteractiveCancel) {
@@ -1122,6 +1105,126 @@ async function runInteractiveWizard(opts) {
       return null;
     }
     throw error;
+  } finally {
+    rl.close();
+  }
+}
+
+async function askPostGenerateDecision({
+  newMaterials,
+  renderOk,
+  templateTitle,
+  outDir,
+  defaultPublish = false,
+  defaultBuildSsr
+}) {
+  const rl = readline.createInterface({ input, output });
+  const pending = [];
+  let closed = false;
+  rl.on('close', () => {
+    closed = true;
+    while (pending.length) pending.shift()('');
+  });
+  rl.on('SIGINT', () => {
+    console.log('\n已取消后续确认，默认保留本地结果。');
+    rl.close();
+  });
+  const ask = (question) => {
+    if (closed) return Promise.resolve('');
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        const index = pending.indexOf(finish);
+        if (index >= 0) pending.splice(index, 1);
+        resolve(String(value || '').trim());
+      };
+      pending.push(finish);
+      try {
+        rl.question(question, (answer) => finish(answer));
+      } catch {
+        finish('');
+      }
+    });
+  };
+  const askYesNo = async (label, defaultYes = true) => {
+    for (;;) {
+      const answer = await ask(
+        `${label}（回车=${defaultYes ? '是' : '否'}，${defaultYes ? 'n' : 'y'}=${defaultYes ? '否' : '是'}）: `
+      );
+      if (!answer) return defaultYes;
+      if (/^(y|yes|是)$/i.test(answer)) return true;
+      if (/^(n|no|否)$/i.test(answer)) return false;
+      console.log('请输入 y 或 n。');
+    }
+  };
+  try {
+    console.log('\n==============================================');
+    console.log('  模板已生成完成（本地）');
+    console.log('==============================================');
+    console.log(`  模板名称：  ${templateTitle}`);
+    console.log(`  输出目录：  ${path.relative(process.cwd(), outDir) || outDir}`);
+    console.log(`  预览图片：  ${renderOk ? 'preview.png / cover.png 已生成' : '未渲染（仅模板 JSON）'}`);
+    console.log(`  专属物料：  ${newMaterials ? '已生成全新物料组件（需重新构建并部署前端）' : '复用现有物料'}`);
+    console.log('==============================================');
+    let publish = await askYesNo(
+      '是否现在上传到线上？（MinIO 封面 + MongoDB 入库 + 同步 ssr-data）',
+      Boolean(defaultPublish)
+    );
+    let allowUnpublishedMaterials = false;
+    if (publish && newMaterials) {
+      console.log('');
+      console.log('  提示：本次生成的专属物料尚未构建部署到线上前端，现在发布会暂时无法在线上正常渲染。');
+      console.log('  请选择（直接回车默认 1）：');
+      console.log('    1. 仅保留本地结果，部署前端后再发布（推荐）');
+      console.log('    2. 仍然直接发布到线上（需自行确保线上前端已包含这些新物料）');
+      let publishChoice = '1';
+      for (;;) {
+        const answer = await ask('请选择 [1/2]（回车默认 1）: ');
+        if (!answer || answer === '1') {
+          publishChoice = '1';
+          break;
+        }
+        if (answer === '2') {
+          publishChoice = '2';
+          break;
+        }
+        if (/^(n|no|否)$/i.test(answer)) {
+          publishChoice = '1';
+          break;
+        }
+        if (/^(y|yes|是)$/i.test(answer)) {
+          publishChoice = '2';
+          break;
+        }
+        console.log('请输入 1 或 2。');
+      }
+      if (publishChoice === '1') {
+        publish = false;
+        console.log('已选择仅保留本地结果：部署前端后再上传线上。');
+      } else {
+        allowUnpublishedMaterials = true;
+      }
+    }
+    if (publish && !renderOk) {
+      console.log('  发布需要 cover.png，当前未渲染预览图。');
+      const doRender = await askYesNo('是否先补充渲染 preview.png / cover.png 再上传？', true);
+      if (!doRender) {
+        publish = false;
+        console.log('已取消上传：未渲染封面图，本地模板已保留。');
+      }
+    }
+    let buildSsr = defaultBuildSsr;
+    if (publish) {
+      if (defaultBuildSsr === undefined) {
+        console.log('  发布成功后执行 npm run build:ssr 可更新模板静态预渲染页与 sitemap（耗时较长，可稍后手动执行）。');
+        buildSsr = await askYesNo('发布成功后是否立即执行 npm run build:ssr？', false);
+      } else {
+        buildSsr = Boolean(defaultBuildSsr);
+      }
+    }
+    return { publish, allowUnpublishedMaterials, buildSsr };
   } finally {
     rl.close();
   }
@@ -1166,6 +1269,7 @@ function writePackage({ template, preset, content, opts, outDir, variant = 1, fi
     variant,
     fingerprint,
     ...(opts._contentSource || opts.content ? { content_source: opts._contentSource || { type: 'file', file: opts.content } } : {}),
+    ...(content?.jobProfile ? { content_profile: content.jobProfile } : {}),
     generated_at: new Date().toISOString()
   };
 
@@ -1354,12 +1458,23 @@ docker exec resume-mongodb mongo --quiet --host 127.0.0.1 -u "$DB_USER" -p "$DB_
 
 function runBuildSsr() {
   console.log('\n▶ 正在执行 npm run build:ssr 更新静态预渲染页与 sitemap ...');
-  const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  const result = spawnSync(npmCommand, ['run', 'build:ssr'], {
-    cwd: ROOT,
-    stdio: 'inherit',
-    timeout: 600000
-  });
+  const npmExecPath = process.env.npm_execpath;
+  let result;
+  if (npmExecPath && /\.(?:cjs|mjs|js)$/i.test(npmExecPath) && fs.existsSync(npmExecPath)) {
+    // 通过当前 Node 执行 npm/pnpm CLI，避免 Windows 直接 spawn npm.cmd 触发 EINVAL
+    result = spawnSync(process.execPath, [npmExecPath, 'run', 'build:ssr'], {
+      cwd: ROOT,
+      stdio: 'inherit',
+      timeout: 600000
+    });
+  } else {
+    result = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'build:ssr'], {
+      cwd: ROOT,
+      stdio: 'inherit',
+      timeout: 600000,
+      shell: process.platform === 'win32'
+    });
+  }
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`npm run build:ssr 失败（退出码 ${result.status}）`);
   console.log('✔ npm run build:ssr 完成');
@@ -1821,6 +1936,10 @@ async function runVerify(options = {}) {
       if (!industry.roles.length) problems.push(`行业无职业: ${industry.id}`);
     }
     const ids = new Set();
+    const schoolSet = new Set();
+    const salarySet = new Set();
+    let certRoleCount = 0;
+    let credentialCount = 0;
     for (const role of contentRoles) {
       if (ids.has(role.id)) problems.push(`职业 ID 重复: ${role.id}`);
       ids.add(role.id);
@@ -1841,13 +1960,57 @@ async function runVerify(options = {}) {
         }
       });
       const valid = tiers.filter(Boolean);
+      if (valid.some((content) => content.certificates?.length)) certRoleCount += 1;
       for (const content of valid) {
         if (content.name !== '猫步简历') problems.push(`${role.id} 姓名字段非猫步简历`);
         if (content.targetRole !== role.title) problems.push(`${role.id} 目标岗位不一致`);
-        if (!content.jobIntention?.intendedPositions) problems.push(`${role.id} 缺少求职意向`);
+        if (!content.jobIntention?.intendedPositions || !content.jobIntention?.expectedIndustry) {
+          problems.push(`${role.id} 缺少求职意向或期望行业`);
+        }
+        if (!/薪$/.test(content.jobIntention?.expectSalary || '')) {
+          problems.push(`${role.id} 缺少城市/行业薪资区间`);
+        }
+        if (!content.jobIntention?.jobStatus || !content.jobIntention?.availableDate) {
+          problems.push(`${role.id} 缺少求职状态或到岗时间`);
+        }
+        salarySet.add(content.jobIntention?.expectSalary);
         if (!content.work?.length || !content.work[0].items?.length) problems.push(`${role.id} 缺少工作内容`);
+        if (
+          !content.work?.every(
+            (item) => item.department && item.companyIndustry && item.companySize && item.companyType
+          )
+        ) {
+          problems.push(`${role.id} 缺少部门/公司行业/规模信息`);
+        }
+        if (!content.work?.[0].posts?.includes('（')) problems.push(`${role.id} 工作职位未带部门`);
         if (!content.projects?.length || !content.projects[0].items?.length) problems.push(`${role.id} 缺少项目内容`);
-        if (!content.education?.length || !content.skills?.length) problems.push(`${role.id} 缺少教育或技能`);
+        if (!content.projects.every((item) => item.projectRole && item.projectBackground && item.link)) {
+          problems.push(`${role.id} 缺少项目角色/背景/链接`);
+        }
+        if (!content.education?.length) problems.push(`${role.id} 缺少教育经历`);
+        for (const edu of content.education || []) {
+          if (!edu.schoolName || !edu.degree || !edu.majorCourse?.includes('主修课程')) {
+            problems.push(`${role.id} 教育经历字段不完整`);
+          }
+          schoolSet.add(edu.schoolName);
+        }
+        if (!content.skills?.length || content.skills.length < 6 || content.skills.length > 7) {
+          problems.push(`${role.id} 技能数量异常: ${content.skills?.length}`);
+        }
+        if (!content.skills?.every((item) => item.skillName && item.proficiency && item.introduce)) {
+          problems.push(`${role.id} 技能缺少描述`);
+        }
+        if (content.skills?.at(-1)?.skillName) credentialCount += 1;
+        if (!Array.isArray(content.certificates) || !Array.isArray(content.languages) || !content.languages.length) {
+          problems.push(`${role.id} 缺少证书或语言能力`);
+        }
+        if (!content.keywords?.length) problems.push(`${role.id} 缺少关键词`);
+        if (!content.works?.length || !content.works.every((item) => item.worksLink)) {
+          problems.push(`${role.id} 缺少作品链接`);
+        }
+        if (!content.jobProfile?.roleId || !content.jobProfile?.portfolio) {
+          problems.push(`${role.id} 缺少完整职业画像`);
+        }
         if (!content.selfEvaluation?.trim()) problems.push(`${role.id} 缺少自我评价`);
       }
       const fingerprints = new Set(
@@ -1863,9 +2026,15 @@ async function runVerify(options = {}) {
       );
       if (fingerprints.size !== valid.length) problems.push(`${role.id} 不同工作年限内容未区分`);
     }
+    if (schoolSet.size < 10) problems.push(`学校多样性不足: ${schoolSet.size}`);
+    if (salarySet.size < 20) problems.push(`薪资区间多样性不足: ${salarySet.size}`);
+    if (certRoleCount < 30) problems.push(`持证职业覆盖不足: ${certRoleCount}`);
+    if (credentialCount < contentRoles.length * 5) {
+      problems.push(`证书/语言技能条目不完整: ${credentialCount}`);
+    }
     return problems.length
       ? { fail: problems.slice(0, 6).join('; ') }
-      : `${industries.length} 个行业 / ${contentRoles.length} 个职业 / ${experienceOptions.length} 档工作年限（${contentRoles.length * experienceOptions.length} 种组合），字段与年限分层差异校验通过`;
+      : `${industries.length} 个行业 / ${contentRoles.length} 个职业 / ${experienceOptions.length} 档工作年限（${contentRoles.length * experienceOptions.length} 种组合），${schoolSet.size} 所院校、${salarySet.size} 档城市薪资、${certRoleCount} 个持证职业，字段与年限分层校验通过`;
   });
 
   if (options.runtime) {
@@ -1948,14 +2117,15 @@ async function main() {
     if (wizard.buildSsr !== undefined) opts.buildSsr = wizard.buildSsr;
     opts._content = wizard.content;
     opts._contentSource = wizard.contentSource;
+    opts._deferPublishPrompt = Boolean(wizard.askAfterGenerate);
   }
 
-  if (opts.publish && opts.noRender) {
+  if (!opts._deferPublishPrompt && opts.publish && opts.noRender) {
     throw new Error('--publish 需要 cover.png，不能同时使用 --no-render');
   }
 
   const shouldScaffold = !opts.reuseMaterials && opts.newMaterials !== false;
-  if (opts.publish && shouldScaffold && !opts.allowUnpublishedMaterials) {
+  if (!opts._deferPublishPrompt && opts.publish && shouldScaffold && !opts.allowUnpublishedMaterials) {
     throw new Error(
       '本次会生成全新的专属物料组件（默认开启），线上前端尚未包含这些物料，直接发布后模板在线上无法正常渲染。\n' +
         '请改用 --reuse-materials 复用现有物料发布；或先生成并构建部署前端，部署后再发布；' +
@@ -2098,28 +2268,16 @@ async function main() {
   console.log(`简历标题: ${built.template.config.title}`);
 
   let renderOk = false;
+  const baseUrl = (opts['base-url'] || process.env.TEMPLATE_STUDIO_URL || 'http://localhost:8888').replace(/\/+$/, '');
   const shouldRender = !opts.noRender;
   if (shouldRender) {
     if (materialSet) await new Promise((resolve) => setTimeout(resolve, 900));
-    const baseUrl = (opts['base-url'] || process.env.TEMPLATE_STUDIO_URL || 'http://localhost:8888').replace(/\/+$/, '');
     renderOk = await renderPreview({ template: built.template, pageCountBg: built.palette.paper, outDir, baseUrl });
   }
 
-  let publishResult = null;
-  if (opts.publish) {
-    if (!renderOk) {
-      throw new Error('发布失败：预览图未渲染成功，请先启动前端 dev server 后重试');
-    }
-    publishResult = publishTemplate({ template: built.template, meta, outDir, opts });
-    console.log(`已上传 MinIO 封面: ${publishResult.coverUrl}`);
-    console.log(`已写入 MongoDB: _id=${publishResult.objectId}（状态 ${publishResult.status}）`);
-    console.log(`已同步 ssr-data/resume.templates.json（共 ${publishResult.snapshotCount} 条）`);
-    if (opts.buildSsr) runBuildSsr();
-    else console.log('提示：尚未重新构建静态页，可执行 npm run build:ssr 更新 /template 页面与 sitemap。');
-  }
-
+  // 先生成本地结果并写入生成历史：即使后续线上确认/上传失败，本地模板与记录仍然保留
   const registry = readRegistry();
-  registry.push({
+  const registryEntry = {
     fingerprint,
     preset: preset.id,
     template_title: templateTitle,
@@ -2127,17 +2285,83 @@ async function main() {
     out: path.relative(ROOT, outDir),
     new_materials: materialSet
       ? [...(materialSet.material_names || []), ...(materialSet.title_names || [])]
-      : [],
-    ...(publishResult
-      ? {
-          template_id: publishResult.objectId,
-          template_cover: publishResult.coverUrl,
-          template_status: publishResult.status,
-          published_at: publishResult.publishedAt
-        }
-      : {})
-  });
+      : []
+  };
+  registry.push(registryEntry);
   writeRegistry(registry);
+
+  let publish = Boolean(opts.publish);
+  let allowUnpublishedMaterials = Boolean(opts.allowUnpublishedMaterials);
+  let buildSsr = opts.buildSsr;
+  if (opts._deferPublishPrompt) {
+    const decision = await askPostGenerateDecision({
+      newMaterials: shouldScaffold,
+      renderOk,
+      templateTitle,
+      outDir,
+      defaultPublish: publish,
+      defaultBuildSsr: opts.buildSsr
+    });
+    publish = decision.publish;
+    allowUnpublishedMaterials = decision.allowUnpublishedMaterials || allowUnpublishedMaterials;
+    buildSsr = buildSsr === undefined ? decision.buildSsr : Boolean(buildSsr);
+    if (publish && !renderOk) {
+      console.log('\n▶ 正在补充渲染 preview.png / cover.png ...');
+      if (materialSet) await new Promise((resolve) => setTimeout(resolve, 900));
+      renderOk = await renderPreview({ template: built.template, pageCountBg: built.palette.paper, outDir, baseUrl });
+      if (!renderOk) {
+        console.error('预览图补充渲染失败，已取消上传线上；本地模板已保留。');
+        publish = false;
+        if (!process.exitCode) process.exitCode = 1;
+      }
+    }
+  }
+
+  let publishResult = null;
+  let publishError = null;
+  if (publish) {
+    try {
+      if (!renderOk) {
+        throw new Error('预览图未渲染成功，请先启动前端 dev server 后重试');
+      }
+      if (shouldScaffold && !allowUnpublishedMaterials) {
+        throw new Error('新生成的专属物料尚未部署到线上前端，禁止直接发布；请部署前端后再发布');
+      }
+      publishResult = publishTemplate({ template: built.template, meta, outDir, opts });
+      console.log(`已上传 MinIO 封面: ${publishResult.coverUrl}`);
+      console.log(`已写入 MongoDB: _id=${publishResult.objectId}（状态 ${publishResult.status}）`);
+      console.log(`已同步 ssr-data/resume.templates.json（共 ${publishResult.snapshotCount} 条）`);
+    } catch (error) {
+      publishError = error;
+      console.error(`\n模板已生成本地，但上传线上失败：${error.message}`);
+      console.error(`本地模板包已保留：${path.relative(process.cwd(), outDir) || outDir}`);
+      if (!process.exitCode) process.exitCode = 1;
+    }
+  }
+
+  if (publishResult) {
+    registryEntry.template_id = publishResult.objectId;
+    registryEntry.template_cover = publishResult.coverUrl;
+    registryEntry.template_status = publishResult.status;
+    registryEntry.published_at = publishResult.publishedAt;
+    writeRegistry(registry);
+  }
+
+  if (publishResult) {
+    if (buildSsr) {
+      try {
+        runBuildSsr();
+      } catch (error) {
+        console.error(`\n模板已生成并发布上线，但静态预渲染失败：${error.message}`);
+        console.error('线上模板与 ssr-data 已更新；请手动执行 npm run build:ssr 更新 /template 静态页与 sitemap。');
+        if (!process.exitCode) process.exitCode = 1;
+      }
+    } else {
+      console.log('提示：尚未重新构建静态页，可执行 npm run build:ssr 更新 /template 页面与 sitemap。');
+    }
+  } else if (!publishError && opts._deferPublishPrompt) {
+    console.log('已保留本地模板包（未上传线上）；部署前端或需要上线时可重新发布。');
+  }
 }
 
 main().catch((error) => {
