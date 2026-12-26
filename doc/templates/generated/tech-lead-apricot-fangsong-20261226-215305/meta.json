@@ -1,0 +1,318 @@
+{
+  "template_title": "杏桃暖高级前端单栏（仿宋公文）简历模板",
+  "template_style": "创意",
+  "template_use": "社招简历",
+  "template_industry": "采购供应链",
+  "template_post": "供应链计划专员",
+  "preset": "tech-lead-apricot-fangsong",
+  "preset_name": "杏桃暖高级前端单栏·仿宋公文",
+  "archetype": "tech-lead",
+  "palette": "apricot",
+  "typography": "fangsong",
+  "base_template": "68593fb4a9111428a8357fdb",
+  "module_count": 12,
+  "modules": [
+    "BaseInfo_16",
+    "JobIntention_13",
+    "EduBackground_15",
+    "SkillSpecialties_19",
+    "InternshipExperience_14",
+    "CampusExperience_14",
+    "WorkExperience_14",
+    "ProjectExperience_14",
+    "Awards_15",
+    "Hobbies_15",
+    "SelfEvaluation_13",
+    "WorksDisplay_13"
+  ],
+  "new_materials": {
+    "generated": true,
+    "module_count": 12,
+    "title_count": 1,
+    "module_map": {
+      "BaseInfo_1": "BaseInfo_16",
+      "JobIntention_1": "JobIntention_13",
+      "EduBackground_1": "EduBackground_15",
+      "SkillSpecialties_1": "SkillSpecialties_19",
+      "InternshipExperience_1": "InternshipExperience_14",
+      "CampusExperience_1": "CampusExperience_14",
+      "WorkExperience_1": "WorkExperience_14",
+      "ProjectExperience_1": "ProjectExperience_14",
+      "Awards_1": "Awards_15",
+      "Hobbies_1": "Hobbies_15",
+      "SelfEvaluation_1": "SelfEvaluation_13",
+      "WorksDisplay_1": "WorksDisplay_13"
+    },
+    "title_map": {
+      "ModuleTitle_16": "ModuleTitle_22"
+    },
+    "modules": [
+      {
+        "source": "BaseInfo_1",
+        "name": "BaseInfo_16",
+        "category": "base_info",
+        "vue": "src/views/createTemplate/designer/modules/BaseInfo/BaseInfo_16.vue",
+        "schema": "src/views/createTemplate/designer/schema/modules/base_info/BaseInfo_16.ts",
+        "customCss": "src/views/createTemplate/designer/schema/customCss/base_info/BaseInfo_16.ts",
+        "thumbnail": "src/views/createTemplate/designer/screenShot/BaseInfo_16.png"
+      },
+      {
+        "source": "JobIntention_1",
+        "name": "JobIntention_13",
+        "category": "job_intention",
+        "vue": "src/views/createTemplate/designer/modules/JobIntention/JobIntention_13.vue",
+        "schema": "src/views/createTemplate/designer/schema/modules/job_intention/JobIntention_13.ts",
+        "customCss": "src/views/createTemplate/designer/schema/customCss/job_intention/JobIntention_13.ts",
+        "thumbnail": "src/views/createTemplate/designer/screenShot/JobIntention_13.png"
+      },
+      {
+        "source": "EduBackground_1",
+        "name": "EduBackground_15",
+        "category": "edu_background",
+        "vue": "src/views/createTemplate/designer/modules/EduBackground/EduBackground_15.vue",
+        "schema": "src/views/createTemplate/designer/schema/modules/edu_background/EduBackground_15.ts",
+        "customCss": "src/views/createTemplate/designer/schema/customCss/edu_background/EduBackground_15.ts",
+        "thumbnail": "src/views/createTemplate/designer/screenShot/EduBackground_15.png"
+      },
+      {
+        "source": "SkillSpecialties_1",
+        "name": "SkillSpecialties_19",
+        "category": "skill_specialties",
+        "vue": "src/views/createTemplate/designer/modules/SkillSpecialties/SkillSpecialties_19.vue",
+        "schema": "src/views/createTemplate/designer/schema/modules/skill_specialties/SkillSpecialties_19.ts",
+        "customCss": "src/views/createTemplate/designer/schema/customCss/skill_specialties/SkillSpecialties_19.ts",
+        "thumbnail": "src/views/createTemplate/designer/screenShot/SkillSpecialties_19.png"
+      },
+      {
+        "source": "InternshipExperience_1",
+        "name": "InternshipExperience_14",
+        "category": "internship_experience",
+        "vue": "src/views/createTemplate/designer/modules/InternshipExperience/InternshipExperience_14.vue",
+        "schema": "src/views/createTemplate/designer/schema/modules/intership_experience/InternshipExperience_14.ts",
+        "customCss": "src/views/createTemplate/designer/schema/customCss/internship_experience/InternshipExperience_14.ts",
+        "thumbnail": "src/views/createTemplate/designer/screenShot/InternshipExperience_14.png"
+      },
+      {
+        "source": "CampusExperience_1",
+        "name": "CampusExperience_14",
+        "category": "campus_experience",
+        "vue": "src/views/createTemplate/designer/modules/CampusExperience/CampusExperience_14.vue",
+        "schema": "src/views/createTemplate/designer/schema/modules/campus_experience/CampusExperience_14.ts",
+        "customCss": "src/views/createTemplate/designer/schema/customCss/campus_experience/CampusExperience_14.ts",
+        "thumbnail": "src/views/createTemplate/designer/screenShot/CampusExperience_14.png"
+      },
+      {
+        "source": "WorkExperience_1",
+        "name": "WorkExperience_14",
+        "category": "work_experience",
+        "vue": "src/views/createTemplate/designer/modules/WorkExperience/WorkExperience_14.vue",
+        "schema": "src/views/createTemplate/designer/schema/modules/work_experience/WorkExperience_14.ts",
+        "customCss": "src/views/createTemplate/designer/schema/customCss/work_experience/WorkExperience_14.ts",
+        "thumbnail": "src/views/createTemplate/designer/screenShot/WorkExperience_14.png"
+      },
+      {
+        "source": "ProjectExperience_1",
+        "name": "ProjectExperience_14",
+        "category": "project_experience",
+        "vue": "src/views/createTemplate/designer/modules/ProjectExperience/ProjectExperience_14.vue",
+        "schema": "src/views/createTemplate/designer/schema/modules/project_experience/ProjectExperience_14.ts",
+        "customCss": "src/views/createTemplate/designer/schema/customCss/project_experience/ProjectExperience_14.ts",
+        "thumbnail": "src/views/createTemplate/designer/screenShot/ProjectExperience_14.png"
+      },
+      {
+        "source": "Awards_1",
+        "name": "Awards_15",
+        "category": "awards",
+        "vue": "src/views/createTemplate/designer/modules/Awards/Awards_15.vue",
+        "schema": "src/views/createTemplate/designer/schema/modules/awards/Awards_15.ts",
+        "customCss": "src/views/createTemplate/designer/schema/customCss/awards/Awards_15.ts",
+        "thumbnail": "src/views/createTemplate/designer/screenShot/Awards_15.png"
+      },
+      {
+        "source": "Hobbies_1",
+        "name": "Hobbies_15",
+        "category": "hobbies",
+        "vue": "src/views/createTemplate/designer/modules/Hobbies/Hobbies_15.vue",
+        "schema": "src/views/createTemplate/designer/schema/modules/hobbies/Hobbies_15.ts",
+        "customCss": "src/views/createTemplate/designer/schema/customCss/hobbies/Hobbies_15.ts",
+        "thumbnail": "src/views/createTemplate/designer/screenShot/Hobbies_15.png"
+      },
+      {
+        "source": "SelfEvaluation_1",
+        "name": "SelfEvaluation_13",
+        "category": "self_evaluation",
+        "vue": "src/views/createTemplate/designer/modules/SelfEvaluation/SelfEvaluation_13.vue",
+        "schema": "src/views/createTemplate/designer/schema/modules/self_evaluation/SelfEvaluation_13.ts",
+        "customCss": "src/views/createTemplate/designer/schema/customCss/self_evaluation/SelfEvaluation_13.ts",
+        "thumbnail": "src/views/createTemplate/designer/screenShot/SelfEvaluation_13.png"
+      },
+      {
+        "source": "WorksDisplay_1",
+        "name": "WorksDisplay_13",
+        "category": "works_display",
+        "vue": "src/views/createTemplate/designer/modules/WorksDisplay/WorksDisplay_13.vue",
+        "schema": "src/views/createTemplate/designer/schema/modules/works_display/WorksDisplay_13.ts",
+        "customCss": "src/views/createTemplate/designer/schema/customCss/works_display/WorksDisplay_13.ts",
+        "thumbnail": "src/views/createTemplate/designer/screenShot/WorksDisplay_13.png"
+      }
+    ],
+    "titles": [
+      {
+        "source": "ModuleTitle_16",
+        "name": "ModuleTitle_22",
+        "vue": "src/views/createTemplate/designer/modules/ModuleTitle/ModuleTitle_22.vue",
+        "customCss": "src/views/createTemplate/designer/schema/customCss/module_title/Module_Title_22.ts",
+        "registrations": [
+          "src/views/createTemplate/designer/modules/ModuleTitle/index.ts",
+          "src/views/createTemplate/designer/dicts/themeColorProps.ts",
+          "src/views/createTemplate/designer/schema/customCss/index.ts"
+        ],
+        "thumbnail": "src/assets/images/moduleTitle/ModuleTitle_22.png"
+      }
+    ],
+    "files": [
+      "src/views/createTemplate/designer/modules/ModuleTitle/ModuleTitle_22.vue",
+      "src/views/createTemplate/designer/schema/customCss/module_title/Module_Title_22.ts",
+      "src/assets/images/moduleTitle/ModuleTitle_22.png",
+      "src/views/createTemplate/designer/modules/BaseInfo/BaseInfo_16.vue",
+      "src/views/createTemplate/designer/schema/modules/base_info/BaseInfo_16.ts",
+      "src/views/createTemplate/designer/schema/customCss/base_info/BaseInfo_16.ts",
+      "src/views/createTemplate/designer/screenShot/BaseInfo_16.png",
+      "src/views/createTemplate/designer/modules/JobIntention/JobIntention_13.vue",
+      "src/views/createTemplate/designer/schema/modules/job_intention/JobIntention_13.ts",
+      "src/views/createTemplate/designer/schema/customCss/job_intention/JobIntention_13.ts",
+      "src/views/createTemplate/designer/screenShot/JobIntention_13.png",
+      "src/views/createTemplate/designer/modules/EduBackground/EduBackground_15.vue",
+      "src/views/createTemplate/designer/schema/modules/edu_background/EduBackground_15.ts",
+      "src/views/createTemplate/designer/schema/customCss/edu_background/EduBackground_15.ts",
+      "src/views/createTemplate/designer/screenShot/EduBackground_15.png",
+      "src/views/createTemplate/designer/modules/SkillSpecialties/SkillSpecialties_19.vue",
+      "src/views/createTemplate/designer/schema/modules/skill_specialties/SkillSpecialties_19.ts",
+      "src/views/createTemplate/designer/schema/customCss/skill_specialties/SkillSpecialties_19.ts",
+      "src/views/createTemplate/designer/screenShot/SkillSpecialties_19.png",
+      "src/views/createTemplate/designer/modules/InternshipExperience/InternshipExperience_14.vue",
+      "src/views/createTemplate/designer/schema/modules/intership_experience/InternshipExperience_14.ts",
+      "src/views/createTemplate/designer/schema/customCss/internship_experience/InternshipExperience_14.ts",
+      "src/views/createTemplate/designer/screenShot/InternshipExperience_14.png",
+      "src/views/createTemplate/designer/modules/CampusExperience/CampusExperience_14.vue",
+      "src/views/createTemplate/designer/schema/modules/campus_experience/CampusExperience_14.ts",
+      "src/views/createTemplate/designer/schema/customCss/campus_experience/CampusExperience_14.ts",
+      "src/views/createTemplate/designer/screenShot/CampusExperience_14.png",
+      "src/views/createTemplate/designer/modules/WorkExperience/WorkExperience_14.vue",
+      "src/views/createTemplate/designer/schema/modules/work_experience/WorkExperience_14.ts",
+      "src/views/createTemplate/designer/schema/customCss/work_experience/WorkExperience_14.ts",
+      "src/views/createTemplate/designer/screenShot/WorkExperience_14.png",
+      "src/views/createTemplate/designer/modules/ProjectExperience/ProjectExperience_14.vue",
+      "src/views/createTemplate/designer/schema/modules/project_experience/ProjectExperience_14.ts",
+      "src/views/createTemplate/designer/schema/customCss/project_experience/ProjectExperience_14.ts",
+      "src/views/createTemplate/designer/screenShot/ProjectExperience_14.png",
+      "src/views/createTemplate/designer/modules/Awards/Awards_15.vue",
+      "src/views/createTemplate/designer/schema/modules/awards/Awards_15.ts",
+      "src/views/createTemplate/designer/schema/customCss/awards/Awards_15.ts",
+      "src/views/createTemplate/designer/screenShot/Awards_15.png",
+      "src/views/createTemplate/designer/modules/Hobbies/Hobbies_15.vue",
+      "src/views/createTemplate/designer/schema/modules/hobbies/Hobbies_15.ts",
+      "src/views/createTemplate/designer/schema/customCss/hobbies/Hobbies_15.ts",
+      "src/views/createTemplate/designer/screenShot/Hobbies_15.png",
+      "src/views/createTemplate/designer/modules/SelfEvaluation/SelfEvaluation_13.vue",
+      "src/views/createTemplate/designer/schema/modules/self_evaluation/SelfEvaluation_13.ts",
+      "src/views/createTemplate/designer/schema/customCss/self_evaluation/SelfEvaluation_13.ts",
+      "src/views/createTemplate/designer/screenShot/SelfEvaluation_13.png",
+      "src/views/createTemplate/designer/modules/WorksDisplay/WorksDisplay_13.vue",
+      "src/views/createTemplate/designer/schema/modules/works_display/WorksDisplay_13.ts",
+      "src/views/createTemplate/designer/schema/customCss/works_display/WorksDisplay_13.ts",
+      "src/views/createTemplate/designer/screenShot/WorksDisplay_13.png"
+    ],
+    "modified_files": [
+      "src/views/createTemplate/designer/modules/ModuleTitle/index.ts",
+      "src/views/createTemplate/designer/dicts/themeColorProps.ts",
+      "src/views/createTemplate/designer/schema/customCss/index.ts",
+      "src/views/createTemplate/designer/schema/modules/base_info/index.ts",
+      "src/views/createTemplate/designer/utils/registerModules.ts",
+      "src/views/createTemplate/designer/schema/modules/job_intention/index.ts",
+      "src/views/createTemplate/designer/schema/modules/edu_background/index.ts",
+      "src/views/createTemplate/designer/schema/modules/skill_specialties/index.ts",
+      "src/views/createTemplate/designer/schema/modules/intership_experience/index.ts",
+      "src/views/createTemplate/designer/schema/modules/campus_experience/index.ts",
+      "src/views/createTemplate/designer/schema/modules/work_experience/index.ts",
+      "src/views/createTemplate/designer/schema/modules/project_experience/index.ts",
+      "src/views/createTemplate/designer/schema/modules/awards/index.ts",
+      "src/views/createTemplate/designer/schema/modules/hobbies/index.ts",
+      "src/views/createTemplate/designer/schema/modules/self_evaluation/index.ts",
+      "src/views/createTemplate/designer/schema/modules/works_display/index.ts"
+    ]
+  },
+  "variant": 1,
+  "fingerprint": "b080f3bdade8ee227b85a07f473b48a84752a5c8485a8fcbaffcd951b44adbcb",
+  "layout_variant": {
+    "page": "BasePage",
+    "variant": "campus-internship-swapped"
+  },
+  "style_fingerprint": "e4e41e1b1e5a45719ca2c801b2021ef6616510d369b82c585c11ee30a171567c",
+  "content_source": {
+    "type": "library",
+    "industry": "采购供应链",
+    "industry_id": "procurement",
+    "role_id": "supply-chain-planner",
+    "role_title": "供应链计划专员",
+    "years": 7,
+    "years_label": "5-10 年"
+  },
+  "content_profile": {
+    "roleId": "supply-chain-planner",
+    "roleTitle": "供应链计划专员",
+    "industryId": "procurement",
+    "industryName": "采购供应链",
+    "city": "上海",
+    "degree": "全日制本科",
+    "school": "上海财经大学",
+    "major": "物流管理",
+    "years": 7,
+    "level": "senior",
+    "department": "供应链计划部",
+    "companyIndustry": "供应链/采购",
+    "companySize": "500-999人",
+    "companyType": "民营",
+    "expectedSalary": "19K-30K·13薪",
+    "expectedIndustry": "供应链/采购",
+    "jobStatus": "在职 · 考虑机会",
+    "availableDate": "1 个月内",
+    "certificates": [
+      {
+        "short": "供应链管理师",
+        "name": "供应链管理师（中级）",
+        "desc": "熟悉需求预测、库存计划与产销协同"
+      }
+    ],
+    "languages": [
+      {
+        "name": "英语",
+        "level": "CET-6",
+        "score": 552,
+        "desc": "大学英语六级（552 分），可流利阅读英文专业资料并完成英文邮件沟通"
+      }
+    ],
+    "keywords": [
+      "供应链计划专员",
+      "采购供应链",
+      "供应链/采购",
+      "需求预测",
+      "库存管理与优化",
+      "主生产计划",
+      "产销协同",
+      "ERP / Excel 分析",
+      "异常协调",
+      "供应链管理师",
+      "英语",
+      "CET-6",
+      "552",
+      "分）"
+    ],
+    "portfolio": "https://example.com/supply-chain-planner"
+  },
+  "generated_at": "2026-12-26T13:53:09.401Z",
+  "template_id": "61c2b2622cd5f94dc6aed766",
+  "template_cover": "https://maobucv.com:9000/resume/createTemplate/studio-tech-lead-apricot-fangsong-61c2b262-cover.png",
+  "template_status": 1,
+  "published_at": "2026-12-26T14:03:43.727Z"
+}

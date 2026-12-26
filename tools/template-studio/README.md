@@ -7,8 +7,9 @@
 ├── template.json   # 可直接导入设计器 / 模板库
 ├── meta.json       # 模板市场元信息（含预设、字体、模块列表、全新物料映射、变体序号、模板指纹、发布信息）
 ├── materials.json  # 本次生成的全新专属物料清单与源码改动文件（开启新物料时生成）
-├── preview.png     # 预览图（默认自动渲染）
-├── cover.png       # 600 × 800 封面图（默认自动渲染）
+├── preview.png     # 完整长图预览（默认自动渲染）
+├── cover.png       # 600 × 800 封面图（默认自动渲染，截取简历顶部 3:4 区域）
+├── preview.html    # 本地预览报告（默认自动渲染，浏览器打开可同时查看预览、封面与模块信息）
 └── README.md       # 模板说明
 ```
 
@@ -120,10 +121,11 @@ npm run template:studio
 
 向导打开后会先选择操作：
 
-1. **生成新模板**（默认，回车即可）
+1. **生成新模板**（默认，回车即可；只生成本地，不会上传线上）
 2. **静态自检**（等于 `npm run template:studio:verify`）
 3. **完整自检**（静态 + 浏览器运行时检查，等于 `npm run template:studio:verify:runtime`，需要本地 dev server）
 4. **查看预设列表 / 搜索**（等于 `--list`）
+5. **发布本地已生成模板包**（用于本地验证 `preview.html` 完成后上线，支持选择最近生成的模板包）
 
 选择「生成新模板」后会依次询问：
 
@@ -140,15 +142,27 @@ npm run template:studio
    - `1. 专属物料`：是否生成全新 Vue / schema / customCss / 缩略图并自动注册；**回车默认是**，输入 `n` 改为复用现有物料（仅生成模板 JSON）
    - `2. 预览图`：是否渲染 `preview.png` / `cover.png`；**回车默认是**（传 `--no-render` 时默认否）
    - `3. 输出目录`：**回车使用默认目录**（`doc/templates/generated/<预设>-<时间>`），也可输入自定义路径
-   - **不会在生成前询问上传线上**：先生成全部本地内容，完成后再单独询问
+   - **本步只生成本地模板包**：不会提前上传 MinIO / 写入 MongoDB / 同步 ssr-data
 8. **确认生成**：生成前展示完整摘要，**回车默认确认**；输入 `n` 取消
-9. **生成完成后的上线确认（仅交互式向导）**：模板 JSON、专属物料、预览图 / 封面全部生成完成后，展示本地结果并再询问是否上传线上
-   - 是否现在上传到线上（MinIO 封面 + MongoDB 入库 + 同步 `ssr-data`）：**回车默认否**（仅保留本地）
-   - 若本次包含全新物料且选择上传：给出 `1 / 2` 编号选择，**回车默认 1「仅保留本地结果，部署前端后再发布（推荐）」**，输入 `2` 才允许直接发布
-   - 若选择上传但当前未渲染预览图：询问是否先补充渲染 `preview.png` / `cover.png`（默认是）
-   - 上传成功后是否立即执行 `npm run build:ssr`：**回车默认否**（可稍后手动执行）
-   - 上传失败或 `build:ssr` 失败不会把本地已生成结果视为“生成失败”：本地文件与生成历史保留，并分别给出明确的失败提示
-   - 命令行非交互模式仍按 `--publish` / `--build-ssr` 参数执行，不额外提问
+9. **本地生成结果与验证**：模板 JSON、专属物料、缩略图、`preview.png` / `cover.png`、`preview.html` 全部生成完成后，只保留本地并打印验证与发布指引：
+   - 本地预览：`<outDir>/preview.html`
+   - 验证完成后上线：
+     - 方式一：重新运行 `npm run template:studio`，选择菜单 `5. 发布本地已生成模板包（验证后上线）`
+     - 方式二：`npm run template:studio -- --publish-existing <outDir|latest>`
+10. **验证后上线（菜单 5 / `--publish-existing`）**
+   - 列出最近的本地生成模板包，展示模板名称、预设、输出目录、预览图、封面、专属物料与发布状态
+   - 已发布过的模板包会阻止重复发布；缺少 `cover.png` 会拒绝发布并提示重新生成
+   - 若模板包含全新专属物料：给出 1–4 编号选择（直接回车默认 1）
+     - `1` 先发布模板，再自动构建并部署前端（`npm run deploy:local`，内部已包含 `build:ssr`，无需额外本地打包），推荐
+     - `2` 已手动构建部署前端，跳过部署继续发布模板
+     - `3` 不部署，直接发布模板到线上（不推荐，新物料部署前线上无法正常渲染）
+     - `4` 取消发布，稍后手动处理（本地模板保持不变，`q` 也可取消）
+     - 选择 `1` 后仍会再次确认是否发布并开始部署（**回车默认否**，需输入 `y` 才会执行发布与部署；部署耗时数分钟）
+   - 非部署模式仅需确认上传线上（默认否），不再单独询问或执行本地 `build:ssr`；如需更新 `/template` 静态页、sitemap 或让新物料生效，随后执行 `npm run deploy:local`（构建与部署一次完成）
+   - 发布成功后上传 MinIO 封面、写入 MongoDB、同步 `ssr-data/resume.templates.json`、更新 `meta.json` / `README.md` 与生成历史；若选择自动部署，随后执行 `npm run deploy:local`，一次构建即生成新增模板静态页并部署前端
+   - 若发布成功但前端部署失败：模板与 ssr-data 已写入线上，会明确提示失败并保留本地结果，可修复后手动执行 `npm run deploy:local`
+   - 所有 `q` / EOF / Ctrl+C 取消都会安全中止，不会误触发发布或部署
+   - 命令行非交互模式仍可使用 `--publish` / `--publish-existing` / `--deploy-frontend` / `--build-ssr`（`--build-ssr` 仅用于特殊场景的单独本地构建，一般无需使用）
 
 说明：
 
@@ -198,7 +212,27 @@ npm run template:studio -- --preset songlan-material-pine-songti --out doc/templ
 # 复用现有物料，不新增源码文件（仅生成模板 JSON）
 npm run template:studio -- --preset classic-ink-slate-heiti --out doc/templates/my-classic --reuse-materials --no-render
 
-# 生成并直接发布上线（复用现有物料）：上传 MinIO 封面 + 写入 MongoDB + 同步 ssr-data
+# 推荐两阶段流程：先本地生成，打开 preview.html 验证后再上线
+npm run template:studio -- --preset songlan-material-pine-songti --out doc/templates/my-material
+npm run template:studio -- --publish-existing doc/templates/my-material
+# 也可以发布最近一次生成的模板包
+npm run template:studio -- --publish-existing latest
+
+# 新物料随模板一起构建部署并发布（先发布模板，再执行 npm run deploy:local 构建部署前端）
+npm run template:studio -- --publish-existing latest --deploy-frontend
+
+# 新物料已手动构建部署前端后发布（默认不再单独本地构建）
+npm run template:studio -- --publish-existing latest --allow-unpublished-materials
+
+# 仅特殊场景需要单独本地构建静态页时（部署时一般无需使用）
+npm run template:studio -- --publish-existing latest --allow-unpublished-materials --build-ssr
+
+# 重新渲染已有模板包的 preview.png / cover.png / preview.html（2x 截图，封面更清晰）
+npm run template:studio -- --refresh-preview doc/templates/my-material
+# 已发布模板重新渲染后，将 cover.png 覆盖上传到原 MinIO 路径（不改 MongoDB / ssr-data）
+npm run template:studio -- --refresh-preview latest --upload-cover
+
+# 一步生成并直接发布上线（复用现有物料）：上传 MinIO 封面 + 写入 MongoDB + 同步 ssr-data
 npm run template:studio -- --preset songlan-material-pine-songti --out doc/templates/my-material --reuse-materials --publish
 
 # 发布后再构建静态预渲染页与 sitemap
@@ -256,7 +290,7 @@ npm run template:studio -- --verify-runtime
 | Vue 组件 | `src/views/createTemplate/designer/modules/<VueFolder>/<新物料名>.vue` | 克隆自原物料，文件头带自动生成说明，组件名/内部引用替换为新名 |
 | 模块 schema | `src/views/createTemplate/designer/schema/modules/<分类>/<新物料名>.ts` | 使用当前模板的专属样式 `css`、`props` 与 `customProps`，`dataSource` 留空，添加时使用分类公共数据源 |
 | 默认 customCss | `src/views/createTemplate/designer/schema/customCss/<分类>/<新物料名>.ts` | 使用当前模板中该模块换色 / 换字体后的专属样式作为默认样式 |
-| 缩略图 | `src/views/createTemplate/designer/screenShot/<新物料名>.png` | 复制自原物料缩略图；`ModuleTitle` 缩略图位于 `src/assets/images/moduleTitle/` |
+| 缩略图 | `src/views/createTemplate/designer/screenShot/<新物料名>.png` | 生成后先用当前模板的实际样式与内容重新渲染（不是原物料默认图）；`ModuleTitle` 缩略图位于 `src/assets/images/moduleTitle/` |
 | 分类注册 | `schema/modules/<分类>/index.ts` | 自动追加 import 与 `list` 末尾 |
 | 全局 customCss 注册 | `schema/customCss/index.ts` | 自动追加 import 与映射 |
 | Vue 组件注册 | `utils/registerModules.ts` | 自动追加 import 与 `moduleComponents` 映射 |
@@ -267,6 +301,10 @@ npm run template:studio -- --verify-runtime
 
 - **命名自动递增**：按现有最大编号 +1，例如 `BaseInfo_15`、`WorkExperience_13`、`ModuleTitle_21`，不会覆盖已有物料。
 - **模板 JSON 使用新物料**：`componentsTree[].componentName` 和 `customProps.ModuleTitleCpt` 会替换为新物料名；`meta.json` 的 `new_materials` 与 `materials.json` 记录完整映射、文件列表与修改的注册文件。
+- **缩略图真实渲染**：新物料生成后会在预览图渲染成功时，使用本地 dev server 按当前模板的样式、`customCss` 与内容单独渲染每张新物料缩略图（`BaseInfo_N`、`WorkExperience_N`、`ModuleTitle_N` 等），不再是复制来源物料的旧占位图；标题物料缩略图会选取引用该标题的模块（优先求职意向 / 奖项 / 兴趣爱好）渲染。若 dev server 不可用，会临时保留来源缩略图并提示。
+- **重新渲染已有模板的新物料缩略图**：可执行 `npm run template:studio -- --refresh-thumbnails <outDir>`，只会更新新物料缩略图图片，不会重新生成或修改 `template.json`、`meta.json`，也不会触发线上发布。
+- **重新渲染已有模板的预览图 / 封面**：可执行 `npm run template:studio -- --refresh-preview <outDir>`，按 2x 设备像素比重新截图生成 `preview.png`、`cover.png`（600×800）与 `preview.html`；加 `--upload-cover` 可将新封面覆盖上传到已发布模板的原 MinIO 路径。
+- **模板专属物料说明**：新物料 schema 的 `dataSource` 为 `{}`（设计器拖入时按分类公共数据源初始化）；缩略图仅用于素材面板展示；模板 JSON 中的 `dataSource` 仍保存当前模板的示例内容。
 - **设计指纹不受影响**：模板指纹仍在重命名物料之前计算，重复检测基于版式 / 配色 / 字体 / 内容，不会因为每次克隆新物料名而绕过去重。
 - **不改动 `dataSource` 内容**：新 schema 的 `dataSource` 为 `{}`，设计器拖入新物料时按分类公共数据源初始化，不会把当前简历内容写死到物料默认值里。
 - **需要重新构建 / 部署前端**：新物料是前端源码的一部分，生成后需要执行 `npm run build:ssr`（或构建）并部署前端，线上模板详情页才能加载这些新组件。
@@ -290,34 +328,58 @@ npm run template:studio -- --verify-runtime
 3. **同步前端快照**
    - 将同一条模板记录追加到 `ssr-data/resume.templates.json`
    - 记录 `meta.json` / `README.md` 中的 `template_id`、`template_cover`、`template_status`、`published_at`
-4. **可选静态构建**
-   - 加 `--build-ssr` 会自动执行 `npm run build:ssr`，更新 `/template` 静态页、`sitemap.xml` 与 `sitemap.html`
-   - 不加时需要手动执行 `npm run build:ssr`；前端静态页面还需按部署流程发布后才会在线上更新
+4. **可选静态构建（一般无需单独执行）**
+   - 正常上线推荐 `--publish-existing ... --deploy-frontend`（或菜单 5 选择 `1`）：先发布模板，再由 `npm run deploy:local` 在部署流程中统一执行 `build:ssr`，更新 `/template` 静态页、`sitemap.xml` 与 `sitemap.html` 并发布前端，无需在发布时单独本地构建
+   - 仅在特殊场景需要单独本地构建时才加 `--build-ssr`；未构建部署前端时静态页不会在线上更新
 
 发布相关参数：
 
-- `--publish`：启用自动发布（与默认的新物料同用时需要 `--allow-unpublished-materials`，或加 `--reuse-materials` 复用现有物料）
+- `--publish-existing <outDir|latest>`：**推荐的上线方式**，发布本地已生成并验证过的模板包（不少于二次确认，展示摘要、检查已发布/封面/新物料部署状态）；`latest` 自动选择最新生成的模板包；不修改本地模板 JSON，完成后更新 `meta.json` / `README.md` 发布信息
+- `--deploy-frontend`：与 `--publish-existing` 联用，先发布模板，再自动执行 `npm run deploy:local`（内部执行 `pnpm build:ssr` → 校验 dist → 打包推送镜像 → 远程部署前端），一次构建同时生成新模板静态页并部署新物料；部署失败会明确提示并保留本地结果
+- `--refresh-preview <outDir|latest>` / `--upload-cover`：重新渲染已有模板包的预览图与封面（2x 截图），可选覆盖上传到已发布模板的原 MinIO 封面路径
+- `--publish`：生成时直接发布（与默认的新物料同用时需要 `--allow-unpublished-materials`，或加 `--reuse-materials` 复用现有物料）
 - `--status <1|3>`：入库状态，默认 `1`（已通过），`3` 为待审核
 - `--cover-base-url <url>`：封面 URL 前缀
 - `--cover-name <name>`：自定义封面文件名
-- `--build-ssr` / `--no-build-ssr`：发布后是否自动构建 SSR
+- `--build-ssr` / `--no-build-ssr`：仅特殊场景需要单独本地执行 `build:ssr` 时使用；使用 `--deploy-frontend` 时无需此参数（部署命令已包含构建）
 - `--new-materials` / `--reuse-materials`：是否生成全新专属物料组件（默认生成，`--reuse-materials` 跳过源码修改）
 - `--allow-unpublished-materials`：新物料未部署前端时仍强制发布（不推荐，线上模板在部署前无法正常渲染）
 
 > 发布依赖本机 SSH 免密登录线上服务器，以及本地 dev server 可用（用于渲染 `cover.png`）。
+
+## 本地查看与验证（未上传 MinIO 前）
+
+生成完成但还没有选择上传线上时，所有内容都保存在本地输出目录，可直接验证：
+
+- **双击 / 浏览器打开 `<outDir>/preview.html`**：本地预览报告，同时展示 `preview.png` 完整预览、`cover.png` 600×800 封面和模块信息；纯本地文件，不会触发上传 MinIO / MongoDB。
+- 也可以直接打开 `<outDir>/preview.png`（完整长图）或 `<outDir>/cover.png`（上传线上时使用的封面图）。
+- 查看 `<outDir>/meta.json`（预设、配色、字体、内容来源、`content_profile`、`style_fingerprint`、`similar_structure_templates` 等）与 `<outDir>/template.json`（完整模板 JSON）。
+- 生成器完成渲染后会在终端输出 `本地预览：<outDir>/preview.html`；交互式向导完成后也会打印该路径。
+- 如需检查生成器整体状态，执行 `npm run template:studio:verify`。
+- 确认预览满意后再上线：
+  - 交互式：重新运行 `npm run template:studio`，选择 `5. 发布本地已生成模板包（验证后上线）`
+  - 命令行：`npm run template:studio -- --publish-existing <outDir|latest>`（新物料需先构建部署前端：交互式菜单 5 可选择自动执行 `npm run deploy:local` 后上线，或命令行加 `--deploy-frontend`；确认已手动部署后可加 `--allow-unpublished-materials`）
+  - 未部署前端的新物料默认不会直接发布；已经发布过的模板包也会拒绝重复发布
 
 ## 唯一性保证（不允许生成重复模板）
 
 每次生成都会执行以下校验：
 
 1. **重新生成 ID**：模板根 ID（32 位）+ 所有模块 ID（8 位）每次生成都会重新创建，避免导入时冲突。
-2. **计算模板指纹**：对模板 JSON 做规范化（移除根 ID、模块 ID、模板市场标题和简历标题），内容包含版式、模块、配色、字体、内容与样式，再用 SHA-256 生成稳定指纹。
+2. **计算模板指纹与视觉样式指纹**：
+   - 模板指纹：移除根 ID、模块 ID、模板市场标题和简历标题后对完整模板（版式 / 模块 / 配色 / 字体 / 内容 / 样式）做 SHA-256；
+   - 视觉样式指纹（`style_fingerprint`）：进一步忽略 `dataSource` 内容和模块快照，只保留结构、样式、配色和字体，避免出现「内容不同但排版视觉完全一样」的重复模板。
 3. **与现有模板比对**：指纹库包含：
    - `ssr-data/resume.templates.json` 中的全部现有模板
    - `doc/templates/**/template.json` 中的本地模板
    - `tools/template-studio/.generated-registry.json` 中的历史生成记录（运行时自动生成，已加入 `.gitignore`）
-4. **重复时自动生成变体**：如果指纹重复，会自动对主题色做色相偏移（primary / accent / gold）重新生成，并再次校验，直到得到不重复的模板；`meta.json` 会记录 `variant` 变体序号和 `fingerprint`，标题追加 `· 变体N`。
-5. **批量预检**：`--validate-presets` 会一次性校验 **12000 套预设**全部唯一，且都不与现有 111 份模板重复。
+4. **重复时自动生成变体**：如果完整指纹或视觉样式指纹重复，会自动对主题色做色相偏移（primary / accent / gold）重新生成，并再次校验，直到得到不重复的模板；`meta.json` 会记录 `variant` 变体序号、`fingerprint` 与 `style_fingerprint`，标题追加 `· 变体N`。
+5. **版式差异化（避免只是换色换字体）**：每个预设会按版式原型索引 + 配色索引 + 字体索引确定性应用版式变化，并在 `meta.json` 记录 `layout_variant`，终端显示「版式变化」：
+   - **双栏模板（LeftRightPage）**：自动调整侧栏左右位置（左侧栏 / 右侧栏镜像）与侧栏宽度（256 / 282 / 300 / 318px）及主内容宽度，不再与现有模板同为 270px 左侧栏
+   - **单栏模板（BasePage / Page_1）**：自动调整模块顺序，如「技能模块移至项目 / 工作经历之后」「技能模块移至教育背景之前」「校园经历与实习经验顺序互换」
+   - 同类预设相同维度组合下版式变化稳定可复现；模板指纹与视觉样式指纹都会包含版式变化
+6. **版式相似提示**：按完整版式签名（页面类型、侧栏方向 / 宽度 / 内容宽度 / 边距、页面边距、模块顺序 / 分类 / 左右布局）与现有模板 / 本地模板对比；若仍完全相同，生成时输出「版式相似提示」并在 `meta.json` 记录 `similar_structure_templates`（数量与示例）。
+7. **批量预检**：`--validate-presets` 会一次性校验 **12000 套预设**全部唯一，且都不与现有 111 份模板重复。
 
 ## 行业职业内容库（第 4 步内容来源）
 
@@ -433,7 +495,8 @@ npm run template:studio -- --preset songlan-material-pine-songti --content ./my-
 - `--allow-unpublished-materials`：新物料未部署前端时强制发布（不推荐）
 - `--verify`：执行静态自检（等价 `npm run template:studio:verify`）
 - `--verify-runtime` / `--runtime`：执行静态 + 浏览器运行时自检（等价 `npm run template:studio:verify:runtime`，需 dev server）
-- `--build-ssr`：发布后自动执行 `npm run build:ssr`
+- `--refresh-thumbnails <outDir>` / `--refresh-preview <outDir>`：重新渲染已有模板的新物料缩略图 / 预览图与封面（`--upload-cover` 可覆盖上传已发布封面）
+- `--build-ssr`：仅特殊场景单独执行 `npm run build:ssr`；正常上线请使用 `--publish-existing ... --deploy-frontend`，由 `deploy:local` 一次构建并部署
 - `--list` / `--validate-presets`
 
 ## 创建一份新模板的完整流程（总结）

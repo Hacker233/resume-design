@@ -43,28 +43,18 @@
     console.log('import.meta.env.', import.meta.env);
 
     selectedModuleId.value = ''; // 重置选中模块
-    const pageName = templates.find((template: any) => template.id === item._id).page;
+    const matchedTemplate = templates.find((template: any) => String(template.id) === String(item._id));
+    const pageName = matchedTemplate?.page;
     console.log('pageName', pageName);
 
-    if (import.meta.env.MODE === 'development') {
+    const buildMode = import.meta.env.VITE_BUILD_MODE || 'spa';
+    if (import.meta.env.MODE !== 'development' && buildMode !== 'spa' && pageName) {
+      window.open(`/template/${pageName}`, '_blank');
+    } else {
+      // 新发布模板在静态模板数据重新生成前可能还没有 pageName，统一回退到 SPA 模板详情路由
       router.push({
         path: `/resumedetail/${item._id}`
       });
-    } else {
-      if (pageName) {
-        const mode = ref(import.meta.env.VITE_BUILD_MODE || 'spa');
-        if (mode.value === 'spa') {
-          router.push({
-            path: `/resumedetail/${item._id}`
-          });
-        } else {
-          window.open(`/template/${pageName}`, '_blank');
-        }
-      } else {
-        router.push({
-          path: `/resumedetail/${item._id}`
-        });
-      }
     }
   };
 

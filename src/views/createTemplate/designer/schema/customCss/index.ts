@@ -223,6 +223,19 @@ import Awards_14 from './awards/Awards_14';
 import WorksDisplay_12 from './works_display/WorksDisplay_12';
 import Hobbies_14 from './hobbies/Hobbies_14';
 import SelfEvaluation_12 from './self_evaluation/SelfEvaluation_12';
+import ModuleTitle_22 from './module_title/Module_Title_22';
+import BaseInfo_16 from './base_info/BaseInfo_16';
+import JobIntention_13 from './job_intention/JobIntention_13';
+import EduBackground_15 from './edu_background/EduBackground_15';
+import SkillSpecialties_19 from './skill_specialties/SkillSpecialties_19';
+import InternshipExperience_14 from './internship_experience/InternshipExperience_14';
+import CampusExperience_14 from './campus_experience/CampusExperience_14';
+import WorkExperience_14 from './work_experience/WorkExperience_14';
+import ProjectExperience_14 from './project_experience/ProjectExperience_14';
+import Awards_15 from './awards/Awards_15';
+import Hobbies_15 from './hobbies/Hobbies_15';
+import SelfEvaluation_13 from './self_evaluation/SelfEvaluation_13';
+import WorksDisplay_13 from './works_display/WorksDisplay_13';
 
 const customCss: any = {
   BaseInfo_1,
@@ -434,6 +447,19 @@ const customCss: any = {
   Awards_14,
   WorksDisplay_12,
   Hobbies_14,
-  SelfEvaluation_12
+  SelfEvaluation_12,
+  ModuleTitle_22,
+  BaseInfo_16,
+  JobIntention_13,
+  EduBackground_15,
+  SkillSpecialties_19,
+  InternshipExperience_14,
+  CampusExperience_14,
+  WorkExperience_14,
+  ProjectExperience_14,
+  Awards_15,
+  Hobbies_15,
+  SelfEvaluation_13,
+  WorksDisplay_13,
 };
 export default customCss;

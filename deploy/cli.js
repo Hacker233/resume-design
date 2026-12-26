@@ -72,6 +72,24 @@ function readEnv() {
   return map;
 }
 function isPlaceholder(value) { return !value || /改成|你的/.test(value); }
+function copyDirRecursive(src, dest) {
+  const stat = fs.lstatSync(src);
+  if (stat.isDirectory()) {
+    fs.mkdirSync(dest, { recursive: true });
+    for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+      copyDirRecursive(path.join(src, entry.name), path.join(dest, entry.name));
+    }
+    return;
+  }
+  if (stat.isSymbolicLink()) {
+    fs.symlinkSync(fs.readlinkSync(src), dest);
+    return;
+  }
+  if (stat.isFile()) {
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(src, dest);
+  }
+}
 function isYesAnswer(value) { return ['y', 'yes', '1', 'true', 'on'].includes(String(value || '').trim().toLowerCase()); }
 function isNoAnswer(value) { return ['n', 'no', '0', 'false', 'off'].includes(String(value || '').trim().toLowerCase()); }
 function normalizeServer(value) {
@@ -227,7 +245,7 @@ function buildLocalDistPush(opts = {}) {
   const platform = (opts.platform && opts.platform !== true ? opts.platform : (env.BUILD_PLATFORM || 'linux/amd64')).trim() || 'linux/amd64';
   const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'resume-web-dist-'));
   try {
-    fs.cpSync(path.join(ROOT, 'dist'), path.join(staging, 'dist'), { recursive: true });
+    copyDirRecursive(path.join(ROOT, 'dist'), path.join(staging, 'dist'));
     fs.copyFileSync(dockerfile, path.join(staging, 'Dockerfile'));
     const image = `${acr.repo}:${tag}`;
     const latest = `${acr.repo}:latest`;
@@ -725,7 +743,7 @@ function createSourceArchive() {
   for (const dir of ['src', 'public', 'build', 'types', 'ssr-data']) {
     const src = path.join(ROOT, dir);
     if (!fs.existsSync(src)) throw new Error(`缺少构建所需目录: ${src}`);
-    fs.cpSync(src, path.join(staging, dir), { recursive: true });
+    copyDirRecursive(src, path.join(staging, dir));
   }
   fs.mkdirSync(path.join(staging, 'deploy'), { recursive: true });
   fs.copyFileSync(path.join(DEPLOY_DIR, 'Dockerfile'), path.join(staging, 'deploy', 'Dockerfile'));

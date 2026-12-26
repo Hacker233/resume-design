@@ -14,6 +14,7 @@ import JobIntention_9 from './JobIntention_9';
 import JobIntention_10 from './JobIntention_10';
 import { cloneDeep } from 'lodash';
 import JobIntention_12 from './JobIntention_12';
+import JobIntention_13 from './JobIntention_13';
 
 const job_intention = {
   id: 'jobIntention', // 模块id
@@ -35,7 +36,8 @@ const job_intention = {
     JobIntention_9,
     JobIntention_10,
     JobIntention_11,
-    JobIntention_12
+    JobIntention_12,
+    JobIntention_13
   ]
 };
 

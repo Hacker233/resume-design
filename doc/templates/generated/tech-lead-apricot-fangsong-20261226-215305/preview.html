@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>杏桃暖高级前端单栏（仿宋公文）简历模板 - 本地预览</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f3f5f8; color: #1f2d3d; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+  .hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 24px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; }
+  .eyebrow { margin: 0 0 4px; font-size: 12px; opacity: .82; letter-spacing: .08em; }
+  .hero h1 { margin: 0; font-size: 20px; line-height: 1.35; }
+  .hero .sub { margin: 4px 0 0; font-size: 13px; opacity: .88; }
+  .badge { padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3); font-size: 12px; white-space: nowrap; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; max-width: 1400px; margin: 0 auto; padding: 18px; }
+  .side { display: flex; flex-direction: column; gap: 14px; }
+  .panel { background: #fff; border: 1px solid #e5eaf1; border-radius: 12px; padding: 14px; box-shadow: 0 4px 16px rgba(15, 23, 42, .05); }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .panel h2 { margin: 0 0 10px; font-size: 14px; color: #334155; }
+  .panel-head h2 { margin: 0; }
+  .panel a { color: #4f46e5; font-size: 12px; text-decoration: none; }
+  .preview-frame { max-height: calc(100vh - 150px); overflow: auto; border-radius: 8px; background: #eef1f5; padding: 8px; }
+  .preview-frame img { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 4px 18px rgba(15, 23, 42, .12); }
+  .cover { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 18px rgba(15, 23, 42, .14); }
+  dl { margin: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 6px 10px; font-size: 12px; }
+  dt { color: #7b8794; }
+  dd { margin: 0; color: #1f2d3d; word-break: break-word; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag { padding: 3px 7px; border-radius: 999px; background: #eef2ff; color: #4f46e5; font-size: 11px; }
+  .tip p { margin: 0 0 8px; font-size: 12px; line-height: 1.65; color: #526071; }
+  .tip p:last-child { margin-bottom: 0; }
+  @media screen and (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; padding: 12px; }
+    .preview-frame { max-height: none; }
+    .side { order: -1; }
+    .cover { max-width: 260px; margin: 0 auto; }
+  }
+  @media print { .hero, .tip { display: none !important; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div>
+    <p class="eyebrow">Template Studio · 本地预览</p>
+    <h1>杏桃暖高级前端单栏（仿宋公文）简历模板</h1>
+    <p class="sub">简历标题：猫步简历 - 供应链计划专员</p>
+  </div>
+  <span class="badge">仅本地查看 · 尚未上传 MinIO</span>
+</header>
+<main class="layout">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>完整预览 preview.png</h2>
+      <a href="preview.png" target="_blank" rel="noreferrer">打开原图</a>
+    </div>
+    <div class="preview-frame"><img src="preview.png" alt="完整预览" /></div>
+  </section>
+  <aside class="side">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>封面 cover.png（600 × 800）</h2>
+        <a href="cover.png" target="_blank" rel="noreferrer">打开原图</a>
+      </div>
+      <img class="cover" src="cover.png" alt="封面图" />
+    </section>
+    <section class="panel">
+      <h2>模板信息</h2>
+      <dl>
+        <dt>模板名称</dt><dd>杏桃暖高级前端单栏（仿宋公文）简历模板</dd>
+        <dt>模块数量</dt><dd>12 个</dd>
+      </dl>
+      <div class="tags"><span class="tag">BaseInfo_16</span><span class="tag">JobIntention_13</span><span class="tag">EduBackground_15</span><span class="tag">SkillSpecialties_19</span><span class="tag">InternshipExperience_14</span><span class="tag">CampusExperience_14</span><span class="tag">WorkExperience_14</span><span class="tag">ProjectExperience_14</span><span class="tag">Awards_15</span><span class="tag">Hobbies_15</span><span class="tag">SelfEvaluation_13</span><span class="tag">WorksDisplay_13</span></div>
+    </section>
+    <section class="panel tip">
+      <h2>验证与发布</h2>
+      <p>此页面仅用于本地查看，不会自动上传 MinIO 或写入 MongoDB。</p>
+      <p>确认排版和封面无误后，可重新运行向导并在生成完成后的询问中选择上传线上；或使用 <code>--publish</code> 直接发布。</p>
+    </section>
+  </aside>
+</main>
+</body>
+</html>

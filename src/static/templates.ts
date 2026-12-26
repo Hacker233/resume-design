@@ -1220,6 +1220,17 @@ const templates = [
       "imageUrl": "https://maobucv.com:9000/resume/createTemplate/songlan-product-manager-cover.png",
       "canonicalUrl": "https://maobucv.com/template/template-111.html"
     }
+  },
+  {
+    "id": "61c2b2622cd5f94dc6aed766",
+    "page": "template-112.html",
+    "title": "杏桃暖高级前端单栏（仿宋公文）简历模板",
+    "seo": {
+      "description": "杏桃暖高级前端单栏（仿宋公文）简历模板 - 猫步简历提供的创意简历模板，适合采购供应链行业，适用于供应链计划专员岗位，助力您的求职之路",
+      "keywords": "杏桃暖高级前端单栏（仿宋公文）简历模板,创意简历模板,采购供应链简历,供应链计划专员,猫步简历",
+      "imageUrl": "https://maobucv.com:9000/resume/createTemplate/studio-tech-lead-apricot-fangsong-61c2b262-cover.png",
+      "canonicalUrl": "https://maobucv.com/template/template-112.html"
+    }
   }
 ];
 

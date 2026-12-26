@@ -19,6 +19,7 @@ import ModuleTitle_18 from './ModuleTitle_18.vue';
 import ModuleTitle_19 from './ModuleTitle_19.vue';
 import ModuleTitle_20 from './ModuleTitle_20.vue';
 import ModuleTitle_21 from './ModuleTitle_21.vue';
+import ModuleTitle_22 from './ModuleTitle_22.vue';
 
 const ModuleTitleCpt: any = {
   ModuleTitle_1,
@@ -41,7 +42,8 @@ const ModuleTitleCpt: any = {
   ModuleTitle_18,
   ModuleTitle_19,
   ModuleTitle_20,
-  ModuleTitle_21
+  ModuleTitle_21,
+  ModuleTitle_22,
 };
 
 // 模块标题对应快照
@@ -150,6 +152,11 @@ export const ModuleTitleScreenShotList = [
     cptName: 'ModuleTitle_21',
     img: 'ModuleTitle_21.png',
     iconfont: false
+  },
+  {
+    cptName: 'ModuleTitle_22',
+    img: 'ModuleTitle_22.png',
+    iconfont: true
   }
 ];
 

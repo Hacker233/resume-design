@@ -797,6 +797,57 @@ const themeColorProps: any = {
       roleCell: ['color'],
       bodyLabel: ['color']
     }
+  },
+  ModuleTitle_22: {
+    moduleTitleFont: ['background', 'backgroundColor']
+  },
+  BaseInfo_16: {
+    css: [],
+    customCss: {}
+  },
+  JobIntention_13: {
+    css: [],
+    customCss: {}
+  },
+  EduBackground_15: {
+    css: [],
+    customCss: {}
+  },
+  SkillSpecialties_19: {
+    css: [],
+    customCss: {}
+  },
+  InternshipExperience_14: {
+    css: [],
+    customCss: {}
+  },
+  CampusExperience_14: {
+    css: [],
+    customCss: {}
+  },
+  WorkExperience_14: {
+    css: [],
+    customCss: {}
+  },
+  ProjectExperience_14: {
+    css: [],
+    customCss: {}
+  },
+  Awards_15: {
+    css: [],
+    customCss: {}
+  },
+  Hobbies_15: {
+    css: [],
+    customCss: {}
+  },
+  SelfEvaluation_13: {
+    css: [],
+    customCss: {}
+  },
+  WorksDisplay_13: {
+    css: [],
+    customCss: {}
   }
 };
 
