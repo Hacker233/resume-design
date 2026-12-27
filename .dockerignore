@@ -17,5 +17,4 @@ deploy/web.env
 deploy/server-assets
 deploy/README.md
 deploy/docs
-tools
 nav

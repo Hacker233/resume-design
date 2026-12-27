@@ -22,6 +22,7 @@
   - 全站页脚（含静态预渲染页脚）新增岗位简历范文、简历模板专题、AI 简历诊断入口；`robots.txt` 屏蔽后台与个人中心页面；404 页面增加返回首页、简历范文、模板专题、AI 诊断等快捷入口并设置 `noindex,follow`
   - SEO 页面模板封面图统一懒加载并声明宽高，减少布局抖动
   - 首页首屏新增的范文 / 模板专题快捷入口改为浅绿胶囊标签样式，去除悬浮下划线，320px 等超窄屏下按整块标签换行，避免分隔点悬空
+* 修复 Docker 镜像/服务器源码构建报 `Cannot find module '/app/tools/seo/generate-seo-data.mjs'` 的问题：`.dockerignore` 不再排除 `tools/`，`deploy/cli.js` 远程源码打包同步包含 `tools/`，确保 `generate-templates` 能访问 SEO 生成脚本与行业职业内容库
 
 ## [2.6.8] - 2026.12.26
 ### 新增

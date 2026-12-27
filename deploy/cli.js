@@ -740,7 +740,7 @@ function createSourceArchive() {
     const src = path.join(ROOT, file);
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(staging, file));
   }
-  for (const dir of ['src', 'public', 'build', 'types', 'ssr-data']) {
+  for (const dir of ['src', 'public', 'build', 'tools', 'types', 'ssr-data']) {
     const src = path.join(ROOT, dir);
     if (!fs.existsSync(src)) throw new Error(`缺少构建所需目录: ${src}`);
     copyDirRecursive(src, path.join(staging, dir));
