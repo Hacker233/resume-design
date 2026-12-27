@@ -10,6 +10,7 @@ declare module 'vue' {
   export interface GlobalComponents {
     AdminLayout: typeof import('./components/AdminLayout/AdminLayout.vue')['default']
     AiLoading: typeof import('./components/AiLoading/AiLoading.vue')['default']
+    AiModelPicker: typeof import('./components/AiModelPicker/index.vue')['default']
     AiModelSelect: typeof import('./components/AiModelSelect/AiModelSelect.vue')['default']
     ApplyLinksDialog: typeof import('./components/ApplyLinksDialog/ApplyLinksDialog.vue')['default']
     AttendanceDialog: typeof import('./components/AttendanceDialog/AttendanceDialog.vue')['default']

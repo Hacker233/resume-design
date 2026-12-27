@@ -4,137 +4,113 @@
     title="AI简历诊断"
     width="820px"
     append-to-body
-    class="custom-dialog ai-optimize-dialog"
+    class="ai-optimize-dialog"
     @open="handleOpen"
     @close="cancle"
   >
     <div class="ai-content-optimize-dialog">
-      <!-- 当前简币数量 -->
-      <div class="content-box">
-        <div class="title-section">
-          <h1 class="title">
-            <span v-if="!userInfo.isAllFree">您当前简币数量</span>
-            <span v-else>请选择AI模型</span>
-          </h1>
-          <el-button 
-            v-if="!userInfo.isAllFree" 
-            size="small" 
-            type="info" 
-            plain 
-            @click="openGetDialog"
-            class="get-bi-btn"
-          >
-            获取简币
-          </el-button>
-        </div>
-        <div v-if="!userInfo.isAllFree" class="content">
-          <div class="jb-card">
-            <div class="jb-icon">
-              <img width="32" src="@/assets/images/jianB.png" alt="简币" />
-            </div>
-            <div class="jb-info">
-              <div class="jb-label">当前余额</div>
-              <div class="jb-num">{{ formattedIntegral }}</div>
-            </div>
+      <!-- 顶部资产栏 -->
+      <div class="ai-optimize-topbar">
+        <div v-if="!userInfo.isAllFree" class="balance-card">
+          <div class="balance-info">
+            <span class="balance-label">当前简币</span>
+            <span class="balance-value">
+              <img width="20" src="@/assets/images/jianB.png" alt="简币" />
+              {{ formattedIntegral }}
+            </span>
           </div>
+          <button type="button" class="get-coin-btn" @click="openGetDialog">获取简币</button>
         </div>
+        <div v-else class="balance-card free-mode-card">
+          <span class="free-mode-badge">全站免费</span>
+          <span class="free-mode-text">当前账号可直接免费使用全部 AI 模型</span>
+        </div>
+        <div class="cost-hint">{{ costHint }}</div>
       </div>
 
-      <!-- 模型选择器 -->
-      <div class="model-selector">
-        <!-- 加载中状态 -->
-        <div v-if="isLoading" class="model-loading">
-          <el-skeleton :rows="2" animated />
+      <!-- 模型选择 -->
+      <div class="model-section">
+        <div class="section-head">
+          <div>
+            <h3 class="section-title">选择 AI 模型</h3>
+            <p class="section-subtitle">不同模型能力和速度不同，可随时切换</p>
+          </div>
+          <span v-if="selectedModelObj" class="selected-model-pill">
+            已选：{{ selectedModelObj.model_name }}
+          </span>
         </div>
-        <!-- 模型列表 -->
-        <el-radio-group v-else v-model="selectedModel" @change="handleModelChange">
-          <template v-if="modelList.length > 0">
-            <!-- 该用户是否全站免费 -->
-            <template v-if="userInfo.isAllFree">
-              <el-radio
-                v-for="(item, index) in modelList"
-                :key="index"
-                :label="item.model_name"
-                size="large"
-                border
-              >
-                <span class="model-name">{{ item.model_name }}</span>
-              </el-radio>
-            </template>
-            <template v-else>
-              <el-tooltip
-                v-for="(item, index) in modelList"
-                :key="index"
-                effect="dark"
-                :content="item.model_is_free ? '限会员使用' : `每次消耗 ${Math.abs(payValue)} 简币`"
-                placement="top"
-              >
-                <el-radio
-                  v-if="item.model_is_free"
-                  :label="item.model_name"
-                  size="large"
-                  border
-                  :disabled="!isMember"
-                >
-                  <span class="model-name">{{ item.model_name }}</span>
-                  <span class="free-tag">免费</span>
-                  <!-- 皇冠 -->
-                  <img
-                    class="vip-icon"
-                    src="@/assets/images/membership.svg"
-                    alt="会员"
-                    title="会员"
-                    width="20"
-                  />
-                </el-radio>
-                <el-radio v-else :label="item.model_name" size="large" border>
-                  <span class="model-name">{{ item.model_name }}</span>
-                  <span class="tips">
-                    {{ Math.abs(payValue) }}
-                    <img
-                      width="22"
-                      src="@/assets/images/jianB.png"
-                      alt="简币"
-                      title="简币 - 您的专属虚拟货币"
-                    />
-                  </span>
-                </el-radio>
-              </el-tooltip>
-            </template>
+
+        <AiModelPicker
+          v-model="selectedModel"
+          :models="modelList"
+          :pay-value="payValue"
+          :is-all-free="Boolean(userInfo.isAllFree)"
+          :is-member="isMember"
+          :loading="isLoading"
+          :empty-text="errorMessage || '暂无可用模型'"
+        >
+          <template #empty-action>
+            <el-button size="small" plain @click="handleOpen">重新加载</el-button>
           </template>
-          <template v-else>
-            <div class="no-model-data">暂无可用模型</div>
-          </template>
-        </el-radio-group>
+        </AiModelPicker>
       </div>
 
       <!-- 操作按钮组 -->
       <div class="action-buttons">
         <!-- 历史记录 -->
-        <div class="history-optimize-list" @click="handleOpenLogs" @mouseenter="isHistoryHover = true" @mouseleave="isHistoryHover = false">
-          <svg-icon icon-name="icon-jingji" color="#999999" hover-color="#ffffff" :parent-hover="isHistoryHover" size="16px"></svg-icon>
+        <div
+          class="history-optimize-list"
+          @click="handleOpenLogs"
+          @mouseenter="isHistoryHover = true"
+          @mouseleave="isHistoryHover = false"
+        >
+          <svg-icon
+            icon-name="icon-jingji"
+            color="#909399"
+            hover-color="#4e97fb"
+            :parent-hover="isHistoryHover"
+            size="16px"
+          ></svg-icon>
           <span>历史诊断记录</span>
         </div>
-        
+
         <!-- 诊断示例 -->
-        <div class="example-report-btn" @click="openExampleReport" @mouseenter="isExampleHover = true" @mouseleave="isExampleHover = false">
-          <svg-icon icon-name="icon-moban1" color="#999999" hover-color="#ffffff" :parent-hover="isExampleHover" size="16px"></svg-icon>
+        <div
+          class="example-report-btn"
+          @click="openExampleReport"
+          @mouseenter="isExampleHover = true"
+          @mouseleave="isExampleHover = false"
+        >
+          <svg-icon
+            icon-name="icon-moban1"
+            color="#909399"
+            hover-color="#4e97fb"
+            :parent-hover="isExampleHover"
+            size="16px"
+          ></svg-icon>
           <span>诊断示例</span>
         </div>
       </div>
     </div>
 
     <template #footer>
-      <span class="dialog-footer">
-        <el-button size="default" @click="cancle">取消</el-button>
-        <el-button size="default" type="primary" :loading="isSubmitting" @click="submit">
-          开始诊断
-        </el-button>
-      </span>
+      <div class="dialog-footer">
+        <span class="footer-tip">{{ footerTip }}</span>
+        <div class="footer-actions">
+          <el-button size="default" @click="cancle">取消</el-button>
+          <el-button
+            size="default"
+            type="primary"
+            :loading="isSubmitting"
+            :disabled="!selectedModel || isLoading"
+            @click="submit"
+          >
+            开始诊断
+          </el-button>
+        </div>
+      </div>
     </template>
   </el-dialog>
-
-
 
   <!-- 获取简币弹窗 -->
   <pay-integral-dialog
@@ -151,11 +127,9 @@
     :dialog-ai-optimize-visible-logs="dialogAiOptimizeVisibleLogs"
     @cancle="handleCloseLogs"
   />
-  
+
   <!-- 诊断示例弹窗 -->
-  <example-report-modal
-    v-model:visible="exampleReportVisible"
-  />
+  <example-report-modal v-model:visible="exampleReportVisible" />
 </template>
 
 <script lang="ts" setup>
@@ -172,9 +146,9 @@
   import appStore from '@/store';
   import jianBImage from '@/assets/images/jianB.png';
   import AiOptimizeDialogLogs from './AiOptimizeDialogLogs.vue';
-import ExampleReportModal from '@/components/ExampleReportModal/index.vue';
-import { storeToRefs } from 'pinia';
-import { useMembershipAccess } from '@/hooks/useMembershipAccess';
+  import ExampleReportModal from '@/components/ExampleReportModal/index.vue';
+  import { storeToRefs } from 'pinia';
+  import { useMembershipAccess } from '@/hooks/useMembershipAccess';
 
   const emit = defineEmits(['cancle', 'updateSuccess']);
 
@@ -192,7 +166,7 @@ import { useMembershipAccess } from '@/hooks/useMembershipAccess';
 
   // 响应式数据
   const selectedModel = ref<string>('');
-  const modelList = ref<any>([]);
+  const modelList = ref<any[]>([]);
   const payValue = ref<number>(0);
   const isLoading = ref<boolean>(false);
   const errorMessage = ref<string>('');
@@ -203,57 +177,69 @@ import { useMembershipAccess } from '@/hooks/useMembershipAccess';
   const exampleReportVisible = ref<boolean>(false);
   const isExampleHover = ref<boolean>(false);
 
-  // 模型切换
-  const handleModelChange = (value: string) => {
-    console.log('value:', value); // 打印 value 的值
-    selectedModel.value = value;
-  };
+  // 判断是否是会员（统一权限层）
+  const { isActiveMember: isMember } = useMembershipAccess();
 
   // 计算属性
   const formattedIntegral = computed(() => {
     return formatNumberWithCommas(appStore.useUserInfoStore.userIntegralInfo.integralTotal);
   });
+  const payAbs = computed(() => Math.abs(Number(payValue.value) || 0));
+  const selectedModelObj = computed(
+    () => modelList.value.find((item: any) => item.model_name === selectedModel.value) || null
+  );
+  const costHint = computed(() => {
+    if (userInfo.value?.isAllFree) return '全站免费模式，所有模型免费使用';
+    if (isMember.value) return '会员可免费使用「会员免费」模型，其他模型按次消耗简币';
+    return '付费模型按次消耗简币，「会员免费」模型需开通会员';
+  });
+  const footerTip = computed(() => {
+    if (!selectedModelObj.value) return '请选择 AI 模型开始诊断';
+    if (userInfo.value?.isAllFree) return '全站免费模式，本次不消耗简币';
+    if (selectedModelObj.value.model_is_free) return '当前模型会员免费使用';
+    return `本次预计消耗 ${payAbs.value} 简币`;
+  });
+
+  const isModelDisabled = (item: any) => {
+    if (userInfo.value?.isAllFree) return false;
+    return Boolean(item?.model_is_free) && !isMember.value;
+  };
+
+  const selectDefaultModel = () => {
+    if (!modelList.value.length) {
+      selectedModel.value = '';
+      return;
+    }
+    const current = modelList.value.find((item: any) => item.model_name === selectedModel.value);
+    if (current && !isModelDisabled(current)) return;
+    const firstEnabled = modelList.value.find((item: any) => !isModelDisabled(item));
+    selectedModel.value = firstEnabled?.model_name || '';
+  };
 
   // 弹窗打开
   const handleOpen = async () => {
+    errorMessage.value = '';
+    isLoading.value = true;
+    selectedModel.value = '';
     try {
-      console.log('开始加载模型列表和简币消耗');
-      // 设置加载状态
-      isLoading.value = true;
-      // 先调用获取简币消耗的方法
-      await getOptimizeResumeUploadIntegral();
-      // 再调用获取模型列表的方法
-      await getOptimizeResumeModelList();
-      console.log('模型列表加载完成:', modelList.value);
-    } catch (error) {
-      console.error('加载失败:', error);
-      errorMessage.value = '加载失败，请稍后重试';
+      await Promise.all([getOptimizeResumeUploadIntegral(), getOptimizeResumeModelList()]);
+      selectDefaultModel();
     } finally {
-      // 无论成功失败，都设置加载状态为false
       isLoading.value = false;
     }
   };
 
-  // 判断是否是会员（统一权限层）
-  const { isActiveMember: isMember } = useMembershipAccess();
-
   // 查询上传文件进行AI优化需要的简币数量
   const getOptimizeResumeUploadIntegral = async () => {
-    const response = normalizeApiResponse(await getOptimizeResumeUploadIntegralAsync());
-    if (response.status === 200) {
-      payValue.value = Number(response.data) || 0;
-    } else {
-      ElMessage.error(response.message || '获取简币数量失败');
-    }
-  };
-
-  // 查询AI简历优化需要的简币数量
-  const getOptimizeResumeCoin = async () => {
-    const response = normalizeApiResponse(await getOptimizeResumeIntegralAsync());
-    if (response.status === 200) {
-      payValue.value = Number(response.data) || 0;
-    } else {
-      ElMessage.error(response.message || '获取简币数量失败');
+    try {
+      const response = normalizeApiResponse(await getOptimizeResumeUploadIntegralAsync());
+      if (response.status === 200) {
+        payValue.value = Number(response.data) || 0;
+      } else {
+        ElMessage.error(response.message || '获取简币数量失败');
+      }
+    } catch (error: any) {
+      ElMessage.error(error?.response?.data?.message || error?.message || '获取简币数量失败');
     }
   };
 
@@ -262,90 +248,85 @@ import { useMembershipAccess } from '@/hooks/useMembershipAccess';
     try {
       const response = normalizeApiResponse(await getDiagnoseResumeModelListAsync());
       if (response.status === 200) {
-        modelList.value = Array.isArray(response.data) ? response.data : [];
+        modelList.value = Array.isArray(response.data)
+          ? response.data.filter(Boolean)
+          : [];
       } else {
-        ElMessage.error(response.message || '获取模型列表失败');
+        modelList.value = [];
+        errorMessage.value = response.message || '获取模型列表失败';
+        ElMessage.error(errorMessage.value);
       }
-    } catch (error) {
-      throw new Error('获取模型列表失败');
+    } catch (error: any) {
+      modelList.value = [];
+      errorMessage.value =
+        error?.response?.data?.message || error?.message || '获取模型列表失败';
+      ElMessage.error(errorMessage.value);
     }
   };
 
   // 提交
   const { userIntegralInfo } = storeToRefs(appStore.useUserInfoStore);
   const submit = async () => {
+    if (isSubmitting.value) return;
+    const modelObj = selectedModelObj.value;
+    if (!selectedModel.value || !modelObj) {
+      ElMessage.error('请先选择可用的 AI 模型');
+      return;
+    }
+    if (isModelDisabled(modelObj)) {
+      ElMessage.warning('该模型为会员专享，开通会员后可免费使用');
+      return;
+    }
+
     isSubmitting.value = true;
-    console.log('selectedModel:', selectedModel.value);
-    if (!selectedModel.value) {
-      ElMessage.error('请先选择AI模型');
-      isSubmitting.value = false;
-      return;
-    }
+    try {
+      // 全站免费用户直接调用接口
+      if (userInfo.value.isAllFree) {
+        emit('updateSuccess', {
+          selectedModel: selectedModel.value,
+          payValue: payValue.value,
+          modelObj
+        });
+        return;
+      }
 
-    const modelObj = modelList.value.find((item: any) => item.model_name === selectedModel.value);
-    if (!modelObj) {
-      ElMessage.error('所选AI模型不可用，请刷新后重试');
-      isSubmitting.value = false;
-      return;
-    }
+      // 付费模型：先校验简币余额
+      if (!modelObj.model_is_free) {
+        if (userIntegralInfo.value.integralTotal < payAbs.value) {
+          ElMessage.warning('简币不足');
+          return;
+        }
+      }
 
-    // 全站免费用户直接调用接口
-    if (userInfo.value.isAllFree) {
+      if (!modelObj.model_is_free) {
+        try {
+          await ElMessageBox.confirm(
+            `<div style="display: flex; align-items: center;">本次操作将消耗 ${formatNumberWithCommas(
+              payAbs.value
+            )} <img style="margin-left: 5px;" width="22" src="${jianBImage}" alt="简币" />，是否继续？</div>`,
+            '提示',
+            {
+              confirmButtonText: '确定',
+              cancelButtonText: '取消',
+              type: 'warning',
+              dangerouslyUseHTMLString: true
+            }
+          );
+        } catch (error) {
+          // 用户点击了取消
+          return;
+        }
+      }
+
       emit('updateSuccess', {
         selectedModel: selectedModel.value,
         payValue: payValue.value,
         modelObj
       });
+    } finally {
       isSubmitting.value = false;
-      return;
     }
-
-    // 不是会员，选择了付费模型
-    if (!isMember.value && !modelObj.model_is_free) {
-      // 判断简币数量
-      if (userIntegralInfo.value.integralTotal < Math.abs(payValue.value)) {
-        ElMessage.warning('简币不足');
-        isSubmitting.value = false;
-        return;
-      }
-    }
-
-    if (!modelObj.model_is_free) {
-      try {
-        await ElMessageBox.confirm(
-          `<div style="display: flex; align-items: center;">本次操作将消耗 ${formatNumberWithCommas(
-            payValue.value
-          )} <img style="margin-left: 5px;" width="22" src="${jianBImage}" alt="简币" />，是否继续？</div>`,
-          '提示',
-          {
-            confirmButtonText: '确定',
-            cancelButtonText: '取消',
-            type: 'warning',
-            dangerouslyUseHTMLString: true
-          }
-        );
-      } catch (error) {
-        // 用户点击了取消
-        isSubmitting.value = false;
-        return;
-      }
-    } else {
-      if (!isMember.value) {
-        ElMessage.warning('免费模型仅支持会员用户');
-        isSubmitting.value = false;
-        return;
-      }
-    }
-
-    emit('updateSuccess', {
-      selectedModel: selectedModel.value,
-      payValue: payValue.value,
-      modelObj
-    });
-    isSubmitting.value = false;
   };
-
-
 
   // 取消
   const cancle = () => {
@@ -386,756 +367,355 @@ import { useMembershipAccess } from '@/hooks/useMembershipAccess';
 </script>
 
 <style lang="scss">
-  .custom-dialog {
-    border-radius: 24px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 8px 20px rgba(0, 0, 0, 0.1);
-    background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+  .el-dialog.ai-optimize-dialog {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 32px);
+    margin: 4vh auto !important;
+    border-radius: 18px;
     overflow: hidden;
-    animation: dialogSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
 
-    @keyframes dialogSlideIn {
-      from {
-        opacity: 0;
-        transform: translateY(-20px) scale(0.95);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    & .el-dialog__header {
+    .el-dialog__header {
+      flex-shrink: 0;
+      padding: 18px 24px;
+      margin-right: 0;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      padding: 20px 28px 20px 28px;
-      color: #ffffff;
-      font-size: 22px;
-      font-weight: 700;
       border-bottom: none;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      position: relative;
-      letter-spacing: 0.5px;
+    }
 
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 28px;
-        right: 28px;
-        height: 2px;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    .el-dialog__title {
+      color: #fff !important;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .el-dialog__headerbtn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      transition: background-color 0.2s, transform 0.2s;
+      top: 50%;
+      right: 18px;
+      transform: translateY(-50%);
+
+      .el-dialog__close {
+        color: #fff;
       }
 
-      .el-dialog__title {
-        color: #ffffff;
-        font-size: 22px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        flex: 1;
-      }
-
-      .el-dialog__headerbtn {
-        color: #ffffff;
-        font-size: 20px;
-        transition: all 0.3s ease;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.1);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: none;
-        cursor: pointer;
-        position: absolute;
-        top: 13px;
-        right: 28px;
-
-        &:hover {
-          background: rgba(255, 255, 255, 0.25);
-          transform: rotate(90deg) scale(1.1);
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-        }
-
-        &:active {
-          transform: rotate(90deg) scale(0.95);
-        }
+      &:hover {
+        background: rgba(255, 255, 255, 0.26);
+        transform: translateY(-50%) rotate(90deg);
       }
     }
 
-    & .el-dialog__body {
-      padding: 32px;
-      background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+    .el-dialog__body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 18px 24px 16px;
+      background: #fff;
     }
 
-    & .el-dialog__footer {
-      background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
-      padding: 24px 32px;
-      border-top: 2px solid rgba(102, 126, 234, 0.1);
-      display: flex;
-      justify-content: flex-end;
-      gap: 16px;
+    .el-dialog__footer {
+      flex-shrink: 0;
+      padding: 14px 24px;
+      background: #fff;
+      border-top: 1px solid #eef2f7;
     }
   }
 
   .ai-content-optimize-dialog {
     display: flex;
     flex-direction: column;
-    gap: 28px;
-    position: relative;
+    gap: 14px;
+    font-size: 13px;
+    color: #303133;
+  }
 
-    .content-box {
-      width: 100%;
+  .ai-optimize-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid #edf1f7;
+    background: #f7f9fc;
 
-      .title-section {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-
-        .title {
-          font-size: 20px;
-          font-weight: 700;
-          color: #2d3748;
-          margin: 0;
-          position: relative;
-          padding-left: 20px;
-
-          &::before {
-            content: '';
-            position: absolute;
-            height: 16px;
-            width: 5px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            border-radius: 3px;
-            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
-          }
-        }
-
-        .get-bi-btn {
-          border-radius: 20px;
-          font-size: 14px;
-          font-weight: 600;
-          padding: 8px 20px;
-          border: 2px solid #667eea;
-          color: #667eea;
-          background: transparent;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
-
-          &:hover {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
-            transform: translateY(-2px);
-          }
-
-          &:active {
-            transform: translateY(0);
-          }
-        }
-      }
-
-      .content {
-        .jb-card {
-          display: flex;
-          align-items: center;
-          background: linear-gradient(135deg, #f5f9ff 0%, #e6f0ff 100%);
-          border-radius: 16px;
-          padding: 24px;
-          box-shadow: 0 8px 24px rgba(102, 126, 234, 0.12), 0 2px 8px rgba(0, 0, 0, 0.05);
-          border: 2px solid rgba(102, 126, 234, 0.1);
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-
-          &:hover {
-            box-shadow: 0 12px 32px rgba(102, 126, 234, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08);
-            transform: translateY(-3px);
-            border-color: rgba(102, 126, 234, 0.2);
-          }
-
-          .jb-icon {
-            margin-right: 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 12px;
-            padding: 12px;
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-
-            img {
-              animation: coinPulse 2s ease-in-out infinite;
-            }
-          }
-
-          .jb-info {
-            .jb-label {
-              font-size: 14px;
-              color: #718096;
-              margin-bottom: 8px;
-              font-weight: 500;
-            }
-
-            .jb-num {
-              font-size: 32px;
-              font-weight: 800;
-              background: linear-gradient(135deg, #ff6b35 0%, #ff8e53 100%);
-              background-clip: text;
-              -webkit-text-fill-color: transparent;
-              letter-spacing: 2px;
-              text-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
-            }
-          }
-        }
-      }
-    }
-
-    .model-selector {
-      width: 100%;
-      margin-bottom: 24px;
-
-      .el-radio-group {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-        width: 100%;
-      }
-
-      .el-select {
-        width: 100%;
-      }
-
-      .model-tips {
-        font-size: 13px;
-        color: #718096;
-        margin-top: 12px;
-        margin-left: 12px;
-        line-height: 1.6;
-      }
-    }
-
-    .action-buttons {
+    .balance-card {
       display: flex;
-      gap: 16px;
-      justify-content: center;
-      margin-top: 16px;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
     }
+
+    .balance-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .balance-label {
+      font-size: 11px;
+      color: #909399;
+    }
+
+    .balance-value {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fb8444;
+      letter-spacing: 0.5px;
+    }
+
+    .get-coin-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 13px;
+      background: linear-gradient(135deg, #70f5c4, #2cbd99);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      white-space: nowrap;
+
+      &:hover {
+        opacity: 0.85;
+      }
+    }
+
+    .free-mode-card {
+      gap: 8px;
+    }
+
+    .free-mode-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e8f5e9;
+      color: #2e7d32;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .free-mode-text {
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    .cost-hint {
+      font-size: 12px;
+      color: #909399;
+      line-height: 1.5;
+    }
+  }
+
+  .el-dialog.ai-optimize-dialog .model-section {
+    margin-bottom: 2px;
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: #303133;
+      line-height: 1.4;
+    }
+
+    .section-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #909399;
+      line-height: 1.4;
+    }
+
+    .selected-model-pill {
+      flex-shrink: 0;
+      max-width: 48%;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #eef5ff;
+      color: #3b82f6;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .el-dialog.ai-optimize-dialog .action-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 2px;
 
     .history-optimize-list,
     .example-report-btn {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
+      min-width: 136px;
+      padding: 9px 18px;
+      border: 1px solid #e4e7ed;
+      border-radius: 10px;
+      background: #fff;
+      color: #4b5563;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      padding: 12px 24px;
-      width: auto;
-      min-width: 140px;
-      background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
-      border: 2px solid rgba(102, 126, 234, 0.15);
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      color: #667eea;
       user-select: none;
-      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
-      gap: 8px;
+      transition: border-color 0.2s, color 0.2s, background-color 0.2s;
 
       &:hover {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.25);
-        transform: translateY(-2px);
-        border-color: transparent;
-      }
-
-      &:active {
-        transform: translateY(0);
-      }
-
-      svg {
-        flex-shrink: 0;
-        transition: color 0.3s ease;
+        border-color: #a9c9ff;
+        background: #f8fbff;
+        color: #3b82f6;
       }
 
       span {
         white-space: nowrap;
       }
     }
-
-    .el-radio {
-      display: flex;
-      align-items: center;
-      border-radius: 14px;
-      padding: 14px 16px;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      border: 2px solid #e2e8f0;
-      background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-      position: relative;
-      width: 100%;
-      min-height: 50px;
-
-      &:hover {
-        background: linear-gradient(135deg, #f8f9ff 0%, #e8f4ff 100%);
-        border-color: #667eea;
-        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.15);
-        transform: translateY(-3px);
-      }
-
-      &.is-checked {
-        background: linear-gradient(135deg, #e8f4ff 0%, #d6e9ff 100%);
-        border-color: #667eea;
-        box-shadow: 0 6px 24px rgba(102, 126, 234, 0.25);
-
-        .el-radio__label {
-          color: #667eea;
-        }
-      }
-
-      &.is-disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-
-        &:hover {
-          transform: none;
-          box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-        }
-      }
-
-      .el-radio__label {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        font-size: 15px;
-        font-weight: 700;
-        color: #4a5568;
-        letter-spacing: 0.3px;
-        line-height: 1.4;
-
-        .free-tag {
-          margin-left: 12px;
-          padding: 5px 10px;
-          background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
-          color: #2e7d32;
-          border-radius: 20px;
-          font-size: 11px;
-          font-weight: 800;
-          box-shadow: 0 3px 8px rgba(46, 125, 50, 0.25);
-          text-transform: uppercase;
-          letter-spacing: 0.5px;
-        }
-
-        .tips {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin-left: 12px;
-          font-size: 14px;
-          color: #667eea;
-          font-weight: 800;
-          background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
-          padding: 5px 8px;
-          border-radius: 10px;
-          border: 1px solid rgba(102, 126, 234, 0.15);
-          box-shadow: 0 2px 6px rgba(102, 126, 234, 0.1);
-
-          img {
-            margin-left: 6px;
-            width: 16px;
-            height: 16px;
-            transition: transform 0.3s ease;
-          }
-
-          &:hover img {
-            transform: scale(1.1);
-          }
-        }
-      }
-
-      .vip-icon {
-        position: absolute;
-        top: -12px;
-        right: -6px;
-        filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
-        animation: vipFloat 3s ease-in-out infinite;
-        z-index: 10;
-        width: 22px;
-        height: 22px;
-      }
-
-      @keyframes vipFloat {
-        0%, 100% {
-          transform: translateY(0);
-        }
-        50% {
-          transform: translateY(-4px);
-        }
-      }
-    }
   }
 
-  @keyframes rotate {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes coinPulse {
-    0% {
-      transform: scale(1) rotate(0deg);
-    }
-    25% {
-      transform: scale(1.08) rotate(5deg);
-    }
-    50% {
-      transform: scale(1.12) rotate(0deg);
-    }
-    75% {
-      transform: scale(1.08) rotate(-5deg);
-    }
-    100% {
-      transform: scale(1) rotate(0deg);
-    }
-  }
-
-  .dialog-footer {
-    display: flex;
-    justify-content: flex-end;
-
-    .el-button {
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 15px;
-      padding: 12px 28px;
-      height: 44px;
-      line-height: 1;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      letter-spacing: 0.5px;
-
-      &:hover {
-        transform: translateY(-2px);
-      }
-
-      &:active {
-        transform: translateY(0);
-      }
-
-      &.el-button--default {
-        border: 2px solid #e2e8f0;
-        color: #4a5568;
-        background: #ffffff;
-
-        &:hover {
-          border-color: #667eea;
-          color: #667eea;
-          background: #f8f9ff;
-          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
-        }
-      }
-
-      &.el-button--primary {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border: none;
-        color: #ffffff;
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-
-        &:hover {
-          background: linear-gradient(135deg, #5a6fd6 0%, #6a4190 100%);
-          box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-        }
-
-        &:active {
-          transform: translateY(0);
-        }
-
-        &.is-loading {
-          opacity: 0.8;
-          cursor: not-allowed;
-        }
-      }
-    }
-  }
-
-  // 模型加载状态
-  .model-loading {
-    padding: 20px 0;
-    min-height: 80px;
+  .el-dialog.ai-optimize-dialog .dialog-footer {
     display: flex;
     align-items: center;
-    justify-content: center;
-  }
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
 
-  // 无模型数据状态
-  .no-model-data {
-    padding: 20px;
-    text-align: center;
-    color: #909399;
-    font-size: 14px;
-  }
+    .footer-tip {
+      min-width: 0;
+      color: #909399;
+      font-size: 12px;
+      line-height: 1.5;
+    }
 
-  .custom-dialog .ai-content-optimize-dialog .el-radio .model-name {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-align: left;
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+
+      .el-button {
+        min-width: 88px;
+        margin-left: 0 !important;
+        border-radius: 8px;
+      }
+    }
   }
 
   @media screen and (max-width: 768px) {
-    .ai-optimize-dialog {
-      display: flex;
-      flex-direction: column;
-      width: 92vw !important;
-      max-width: 92vw !important;
-      max-height: 88dvh;
-      overflow: hidden;
-      border-radius: 18px;
+    .el-dialog.ai-optimize-dialog {
+      width: calc(100vw - 16px) !important;
+      max-width: calc(100vw - 16px);
+      max-height: calc(100dvh - 16px);
+      margin: 8px auto !important;
+      border-radius: 16px;
 
       .el-dialog__header {
-        flex-shrink: 0;
-        padding: 14px 16px !important;
-        min-height: 52px;
-        box-sizing: border-box;
+        padding: 13px 16px;
       }
 
       .el-dialog__title {
-        font-size: 18px !important;
-        line-height: 1.4;
+        font-size: 16px;
       }
 
       .el-dialog__headerbtn {
-        top: 50% !important;
-        right: 14px !important;
-        width: 28px !important;
-        height: 28px !important;
-        transform: translateY(-50%);
-
-        &:hover {
-          transform: translateY(-50%) rotate(90deg) scale(1.05);
-        }
-
-        &:active {
-          transform: translateY(-50%) rotate(90deg) scale(0.95);
-        }
+        right: 10px;
       }
 
       .el-dialog__body {
-        flex: 1;
-        min-height: 0;
-        max-height: none;
-        padding: 14px 14px 10px !important;
-        overflow-y: auto;
-        overflow-x: hidden;
-        -webkit-overflow-scrolling: touch;
+        padding: 12px 14px;
       }
 
       .el-dialog__footer {
-        flex-shrink: 0;
-        padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
       }
     }
 
-    .custom-dialog .ai-content-optimize-dialog {
-      gap: 16px;
-      width: 100%;
-      min-width: 0;
+    .ai-optimize-topbar {
+      padding: 9px 11px;
+      gap: 6px 10px;
 
-      .content-box {
-        .title-section {
-          gap: 10px;
-          margin-bottom: 12px;
-
-          .title {
-            min-width: 0;
-            padding-left: 12px;
-            font-size: 16px;
-            line-height: 1.4;
-
-            &::before {
-              width: 4px;
-              height: 14px;
-            }
-          }
-
-          .get-bi-btn {
-            flex-shrink: 0;
-            height: 32px;
-            padding: 0 12px;
-            font-size: 13px;
-          }
-        }
-
-        .content .jb-card {
-          padding: 12px 14px;
-          border-radius: 12px;
-          box-shadow: 0 4px 14px rgba(102, 126, 234, 0.1);
-
-          &:hover {
-            transform: none;
-            box-shadow: 0 4px 14px rgba(102, 126, 234, 0.1);
-          }
-
-          .jb-icon {
-            margin-right: 12px;
-            padding: 8px;
-            border-radius: 10px;
-
-            img {
-              width: 24px;
-              height: 24px;
-            }
-          }
-
-          .jb-info {
-            .jb-label {
-              margin-bottom: 4px;
-              font-size: 12px;
-            }
-
-            .jb-num {
-              font-size: 26px;
-              letter-spacing: 1px;
-            }
-          }
-        }
+      .balance-value {
+        font-size: 18px;
       }
 
-      .model-selector {
+      .cost-hint {
         width: 100%;
-        min-width: 0;
-        margin-bottom: 4px;
+        font-size: 11px;
+      }
+    }
 
-        .el-radio-group {
-          display: flex !important;
-          flex-direction: column;
-          gap: 10px;
-          width: 100%;
-        }
-
-        .el-radio {
-          width: 100% !important;
-          min-height: 48px;
-          margin: 0 !important;
-          padding: 10px 12px;
-          box-sizing: border-box;
-          border-radius: 12px;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-
-          &:hover {
-            transform: none;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-          }
-
-          &.is-checked {
-            box-shadow: 0 4px 14px rgba(102, 126, 234, 0.2);
-          }
-
-          .el-radio__input {
-            flex-shrink: 0;
-            margin-right: 8px;
-            height: auto;
-          }
-
-          .el-radio__label {
-            flex: 1;
-            min-width: 0;
-            width: auto;
-            gap: 8px;
-            font-size: 14px;
-            letter-spacing: 0;
-            line-height: 1.4;
-            text-align: left;
-          }
-
-          .model-name {
-            flex: 1;
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            text-align: left;
-          }
-
-          .free-tag {
-            flex-shrink: 0;
-            margin-left: auto;
-            padding: 3px 8px;
-            font-size: 10px;
-            letter-spacing: 0;
-          }
-
-          .tips {
-            flex-shrink: 0;
-            gap: 2px;
-            margin-left: auto;
-            padding: 3px 6px;
-            font-size: 12px;
-            border-radius: 8px;
-
-            img {
-              width: 14px;
-              height: 14px;
-              margin-left: 3px;
-            }
-          }
-
-          .vip-icon {
-            top: -8px;
-            right: 4px;
-            width: 18px;
-            height: 18px;
-          }
-        }
+    .el-dialog.ai-optimize-dialog .model-section {
+      .section-head {
+        align-items: center;
+        margin-bottom: 8px;
       }
 
-      .action-buttons {
-        gap: 10px;
-        margin-top: 0;
-        width: 100%;
+      .section-title {
+        font-size: 14px;
       }
+
+      .section-subtitle {
+        display: none;
+      }
+
+      .selected-model-pill {
+        max-width: 52%;
+        font-size: 10px;
+      }
+    }
+
+    .el-dialog.ai-optimize-dialog .action-buttons {
+      gap: 8px;
 
       .history-optimize-list,
       .example-report-btn {
         flex: 1 1 0;
         min-width: 0;
-        padding: 10px 8px;
-        gap: 6px;
-        border-radius: 10px;
-        font-size: 13px;
-        white-space: nowrap;
-
-        &:hover {
-          transform: none;
-          box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
-        }
-
-        span {
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
+        padding: 9px 8px;
+        font-size: 12px;
       }
     }
 
-    .ai-optimize-dialog .dialog-footer {
-      width: 100%;
-      gap: 10px;
+    .el-dialog.ai-optimize-dialog .dialog-footer {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
 
-      .el-button {
-        flex: 1;
-        height: 42px;
-        padding: 0 12px;
-        margin-left: 0 !important;
-        font-size: 14px;
+      .footer-tip {
+        text-align: center;
+        font-size: 11px;
+      }
 
-        &:hover {
-          transform: none;
+      .footer-actions {
+        margin-left: 0;
+        width: 100%;
+
+        .el-button {
+          flex: 1;
         }
       }
     }

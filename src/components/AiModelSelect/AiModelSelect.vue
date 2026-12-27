@@ -1,78 +1,50 @@
 <template>
   <div class="ai-model-select-cpt">
-    <!-- 当前简币数量 -->
-    <div v-if="!userInfo.isAllFree" class="content-box">
-      <h1 class="title">
-        您当前简币数量
-        <div class="get-bi-method" @click="openGetDialog">获取简币</div>
-      </h1>
-      <div class="content">
-        <p class="jb-num">
-          {{ formattedIntegral }}
-          <img width="22" src="@/assets/images/jianB.png" alt="简币" />
-        </p>
+    <!-- 顶部资产栏 -->
+    <div class="ai-model-topbar">
+      <div v-if="!userInfo.isAllFree" class="balance-card">
+        <div class="balance-info">
+          <span class="balance-label">当前简币</span>
+          <span class="balance-value">
+            <img width="20" src="@/assets/images/jianB.png" alt="简币" />
+            {{ formattedIntegral }}
+          </span>
+        </div>
+        <button type="button" class="get-coin-btn" @click="openGetDialog">获取简币</button>
       </div>
+      <div v-else class="balance-card free-mode-card">
+        <span class="free-mode-badge">全站免费</span>
+        <span class="free-mode-text">当前账号可直接免费使用全部 AI 模型</span>
+      </div>
+      <div class="cost-hint">{{ costHint }}</div>
     </div>
 
     <!-- 模型选择器 -->
-    <div class="model-selector">
-      <h1 class="title"> 请选择AI模型 </h1>
-      <el-radio-group v-model="selectedModel" @change="handleModelChange">
-        <template v-if="modelList.length > 0">
-          <!-- 全站免费用户 -->
-          <template v-if="userInfo.isAllFree">
-            <el-radio
-              v-for="(item, index) in modelList"
-              :key="index"
-              :label="item.model_name"
-              size="large"
-              border
-            >
-              {{ item.model_name }}
-            </el-radio>
-          </template>
-          <template v-else>
-            <el-tooltip
-              v-for="(item, index) in modelList"
-              :key="index"
-              effect="dark"
-              :content="item.model_is_free ? '限会员使用' : `每次消耗 ${Math.abs(payValue)} 简币`"
-              placement="top"
-            >
-              <el-radio
-                v-if="item.model_is_free"
-                :label="item.model_name"
-                size="large"
-                border
-                :disabled="!isMember"
-              >
-                {{ item.model_name }}
-                <span class="free-tag">免费</span>
-                <!-- 皇冠 -->
-                <img
-                  class="vip-icon"
-                  src="@/assets/images/membership.svg"
-                  alt="会员"
-                  title="会员"
-                  width="20"
-                />
-              </el-radio>
-              <el-radio v-else :label="item.model_name" size="large" border>
-                {{ item.model_name }}
-                <span class="tips">
-                  {{ Math.abs(payValue) }}
-                  <img
-                    width="22"
-                    src="@/assets/images/jianB.png"
-                    alt="简币"
-                    title="简币 - 您的专属虚拟货币"
-                  />
-                </span>
-              </el-radio>
-            </el-tooltip>
-          </template>
+    <div class="model-section">
+      <div class="section-head">
+        <div>
+          <h3 class="section-title">选择 AI 模型</h3>
+          <p class="section-subtitle">不同模型能力和速度不同，可随时切换</p>
+        </div>
+        <span v-if="modelObj?.model_name" class="selected-model-pill">
+          已选：{{ modelObj.model_name }}
+        </span>
+      </div>
+
+      <AiModelPicker
+        :model-value="selectedModel"
+        :models="modelList"
+        :pay-value="payValue"
+        :is-all-free="Boolean(userInfo.isAllFree)"
+        :is-member="isMember"
+        :loading="modelsLoading"
+        empty-text="暂无可用模型"
+        @update:model-value="handleModelChange"
+      >
+        <template #empty-action>
+          <el-button size="small" plain @click="loadModels">重新加载</el-button>
         </template>
-      </el-radio-group>
+      </AiModelPicker>
     </div>
   </div>
 
@@ -86,8 +58,9 @@
     @confirm="handleConfirmDialog"
   />
 </template>
+
 <script lang="ts" setup>
-  import { ref, computed } from 'vue';
+  import { ref, computed, onMounted } from 'vue';
   import { ElMessage } from 'element-plus';
   import {
     getGenerateResumeIntegralAsync,
@@ -106,7 +79,7 @@
   const { userInfo } = storeToRefs(appStore.useUserInfoStore);
 
   interface TDialog {
-    dialogAiOptimizeVisible: boolean;
+    dialogAiOptimizeVisible?: boolean;
     aiType?: string;
   }
 
@@ -120,85 +93,104 @@
 
   // 响应式数据
   const selectedModel = ref<string>('');
-  const modelList = ref<any>([]);
+  const modelList = ref<any[]>([]);
   const payValue = ref<number>(0);
+  const modelsLoading = ref<boolean>(false);
   const dialogGetIntegralVisible = ref<boolean>(false);
   const title = ref<string>('');
   const modelObj = ref<any>({});
-
-  // 模型切换
-  const handleModelChange = (value: string) => {
-    console.log('value:', value); // 打印 value 的值
-    selectedModel.value = value;
-    modelObj.value = modelList.value.find((item: any) => item.model_name === value);
-    emit('handleModelChange', {
-      value: value,
-      payValue: payValue.value,
-      modelObj: modelObj.value
-    });
-  };
 
   // 计算属性
   const formattedIntegral = computed(() => {
     return formatNumberWithCommas(appStore.useUserInfoStore.userIntegralInfo.integralTotal);
   });
-
-  onMounted(async () => {
-    if (props.aiType === 'generateResume') {
-      // 查询简币数量和模型列表
-      await Promise.all([getGenerateResumeCoin(), getGenerateResumeModelList()]);
-    } else {
-      // 查询简币数量和模型列表
-      await Promise.all([getOptimizeResumeCoin(), getOptimizeResumeModelList()]);
-    }
+  const payAbs = computed(() => Math.abs(Number(payValue.value) || 0));
+  const costHint = computed(() => {
+    if (userInfo.value?.isAllFree) return '全站免费模式，所有模型免费使用';
+    if (isMember.value) return '会员可免费使用「会员免费」模型，其他模型按次消耗简币';
+    return '付费模型按次消耗简币，「会员免费」模型需开通会员';
   });
 
-  // 查询AI简历优化需要的简币数量
-  const getOptimizeResumeCoin = async () => {
-    const response = normalizeApiResponse(await getOptimizeResumeIntegralAsync());
-    if (response.status === 200) {
-      payValue.value = Number(response.data) || 0;
-    } else {
-      ElMessage.error(response.message || '获取简币数量失败');
-    }
+  const isModelDisabled = (item: any) => {
+    if (userInfo.value?.isAllFree) return false;
+    return Boolean(item?.model_is_free) && !isMember.value;
   };
 
-  // 查询AI简历智能生成需要的简币数量
-  const getGenerateResumeCoin = async () => {
-    const response = normalizeApiResponse(await getGenerateResumeIntegralAsync());
-    if (response.status === 200) {
-      payValue.value = Number(response.data) || 0;
-      handleModelChange(selectedModel.value);
-    } else {
-      ElMessage.error(response.message || '获取简币数量失败');
-    }
+  // 同步选中模型并通知父组件
+  const emitSelection = () => {
+    modelObj.value =
+      modelList.value.find((item: any) => item.model_name === selectedModel.value) || {};
+    emit('handleModelChange', {
+      value: selectedModel.value,
+      payValue: payValue.value,
+      modelObj: modelObj.value
+    });
   };
 
-  // 查询AI简历优化支持的模型列表
-  const getOptimizeResumeModelList = async () => {
+  const applyDefaultModel = () => {
+    if (!modelList.value.length) {
+      selectedModel.value = '';
+      modelObj.value = {};
+      return;
+    }
+    const current = modelList.value.find((item: any) => item.model_name === selectedModel.value);
+    if (current && !isModelDisabled(current)) return;
+    const firstEnabled = modelList.value.find((item: any) => !isModelDisabled(item));
+    selectedModel.value = firstEnabled?.model_name || '';
+  };
+
+  // 模型切换
+  const handleModelChange = (value: any) => {
+    selectedModel.value = String(value || '');
+    emitSelection();
+  };
+
+  onMounted(async () => {
+    await Promise.all([loadCoin(), loadModels()]);
+    // 简币与模型加载完成后，再同步一次最新消耗信息
+    if (selectedModel.value) emitSelection();
+  });
+
+  const loadCoin = async () => {
     try {
-      const response = normalizeApiResponse(await getOptimizeResumeModelListAsync());
+      const fetcher =
+        props.aiType === 'generateResume'
+          ? getGenerateResumeIntegralAsync
+          : getOptimizeResumeIntegralAsync;
+      const response = normalizeApiResponse(await fetcher());
       if (response.status === 200) {
-        modelList.value = Array.isArray(response.data) ? response.data : [];
+        payValue.value = Number(response.data) || 0;
       } else {
+        ElMessage.error(response.message || '获取简币数量失败');
+      }
+    } catch (error: any) {
+      ElMessage.error(error?.response?.data?.message || error?.message || '获取简币数量失败');
+    }
+  };
+
+  const loadModels = async () => {
+    modelsLoading.value = true;
+    try {
+      const fetcher =
+        props.aiType === 'generateResume'
+          ? getGenerateResumeModelListAsync
+          : getOptimizeResumeModelListAsync;
+      const response = normalizeApiResponse(await fetcher());
+      if (response.status === 200) {
+        modelList.value = Array.isArray(response.data)
+          ? response.data.filter(Boolean)
+          : [];
+        applyDefaultModel();
+        emitSelection();
+      } else {
+        modelList.value = [];
         ElMessage.error(response.message || '获取模型列表失败');
       }
-    } catch (error) {
-      throw new Error('获取模型列表失败');
-    }
-  };
-
-  // 查询AI简历智能生成支持的模型列表
-  const getGenerateResumeModelList = async () => {
-    try {
-      const response = normalizeApiResponse(await getGenerateResumeModelListAsync());
-      if (response.status === 200) {
-        modelList.value = Array.isArray(response.data) ? response.data : [];
-      } else {
-        ElMessage.error(response.message || '获取模型列表失败');
-      }
-    } catch (error) {
-      throw new Error('获取模型列表失败');
+    } catch (error: any) {
+      modelList.value = [];
+      ElMessage.error(error?.response?.data?.message || error?.message || '获取模型列表失败');
+    } finally {
+      modelsLoading.value = false;
     }
   };
 
@@ -217,204 +209,177 @@
     dialogGetIntegralVisible.value = false;
   };
 </script>
+
 <style lang="scss" scoped>
   .ai-model-select-cpt {
     display: flex;
     flex-direction: column;
-    position: relative; /* 为模型选择器定位 */
-    .content-box {
-      font-size: 12px;
-      color: #777777;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+    font-size: 13px;
+    color: #303133;
+
+    .ai-model-topbar {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      border-bottom: none;
-      margin-bottom: 15px;
-      p {
-        height: 40px;
-        font-size: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #edf1f7;
+      background: #f7f9fc;
+
+      .balance-card {
         display: flex;
         align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .balance-info {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.2;
+      }
+
+      .balance-label {
+        font-size: 11px;
+        color: #909399;
+      }
+
+      .balance-value {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 20px;
+        font-weight: 700;
         color: #fb8444;
-        img {
-          margin-left: 5px;
-        }
+        letter-spacing: 0.5px;
       }
-      .jb-num {
-        font-size: 18px;
-        font-weight: 600;
-        background: -webkit-linear-gradient(top, #ff0000, #00ff00); /*设置线性渐变*/
-        /*为了支持更多的浏览器*/
-        background-clip: text; /*背景被裁剪到文字*/
-        -webkit-text-fill-color: transparent; /*设置文字的填充颜色*/
-        letter-spacing: 1px;
-      }
-      .content {
-        font-size: 14px;
-        color: #333333;
-        margin-top: 10px;
-        margin-left: 10px;
-      }
-    }
-    .title {
-      font-size: 16px;
-      color: #009a74;
-      position: relative;
-      height: 20px;
-      display: flex;
-      align-items: center;
-      margin-left: 10px;
-      letter-spacing: 1px;
-      &::before {
-        content: '';
-        position: absolute;
-        height: 10px;
-        width: 3px;
-        background-color: #009a74;
-        left: -10px;
-      }
-      .get-bi-method {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 6px 10px;
-        height: 25px;
-        background-color: #70f5c4;
-        border-radius: 15px;
-        font-size: 13px;
-        transition: all 0.3s;
-        margin: 0 auto;
-        margin-left: 15px;
-        cursor: pointer;
-        letter-spacing: 1px;
-        user-select: none;
-        &:hover {
-          opacity: 0.8;
-        }
-      }
-    }
-    .model-selector {
-      width: 100%;
-      margin-bottom: 20px;
-      .el-select {
-        width: 100%;
-      }
-      .model-tips {
+
+      .get-coin-btn {
+        border: none;
+        border-radius: 999px;
+        padding: 5px 13px;
+        background: linear-gradient(135deg, #70f5c4, #2cbd99);
+        color: #fff;
         font-size: 12px;
-        color: #999;
-        margin-top: 8px;
-        margin-left: 10px;
-      }
-    }
-    .history-optimize-list {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.3s;
-      padding: 5px 0;
-      width: 110px;
-      background-color: #fbfbfb;
-      font-size: 12px;
-      color: #8d8a8a;
-      user-select: none;
-      &:hover {
-        background-color: #eee;
-        border-radius: 3px;
-        color: green;
-      }
-      span {
-        margin-left: 6px;
-      }
-    }
-    .el-radio-group {
-      margin: 20px 0 0 10px;
-    }
-    .el-radio {
-      display: flex;
-      align-items: center;
-      margin-bottom: 10px; // 增加间距
-      border-radius: 8px; // 圆角
-      padding: 10px; // 内边距
-      transition: all 0.3s ease; // 过渡效果
-      border: 1px solid #dcdfe6; // 默认边框颜色
-      position: relative;
-      min-width: 160px;
-      margin-right: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        white-space: nowrap;
 
-      &:hover {
-        background-color: #f5f7fa; // 鼠标悬停背景色
-        border-color: #4e97fb; // 鼠标悬停边框颜色
-      }
-
-      &.is-checked {
-        background-color: #e8f4ff; // 选中背景色
-        border-color: #4e97fb; // 选中边框颜色
-
-        .el-radio__label {
-          color: #4e97fb; // 选中文字颜色
+        &:hover {
+          opacity: 0.85;
         }
       }
 
-      :deep(.el-radio__label) {
+      .free-mode-card {
+        gap: 8px;
+      }
+
+      .free-mode-badge {
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: #e8f5e9;
+        color: #2e7d32;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .free-mode-text {
+        font-size: 12px;
+        color: #4b5563;
+      }
+
+      .cost-hint {
+        font-size: 12px;
+        color: #909399;
+        line-height: 1.5;
+      }
+    }
+
+    .model-section {
+      min-width: 0;
+
+      .section-head {
         display: flex;
-        align-items: center;
+        align-items: flex-end;
         justify-content: space-between;
-        width: 100%;
-        font-size: 14px; // 字体大小
-        color: #606266; // 默认文字颜色
-
-        .free-tag {
-          margin-left: 10px;
-          padding: 4px 8px;
-          background-color: #e8f5e9; // 免费标签背景色
-          color: #4caf50; // 免费标签文字颜色
-          border-radius: 12px;
-          font-size: 12px;
-          font-weight: bold;
-        }
-
-        .tips {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin-left: 10px;
-          font-size: 14px;
-          color: #4e97fb; // 简币文字颜色
-          font-weight: bold;
-
-          img {
-            margin-left: 5px;
-          }
-        }
+        gap: 12px;
+        margin-bottom: 9px;
       }
-      .vip-icon {
-        position: absolute; // 绝对定位
-        top: -12px;
-        right: -6px;
+
+      .section-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        color: #303133;
+        line-height: 1.4;
       }
-    }
-    .is-disabled {
-      opacity: 0.7;
+
+      .section-subtitle {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: #909399;
+        line-height: 1.4;
+      }
+
+      .selected-model-pill {
+        flex-shrink: 0;
+        max-width: 48%;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #eef5ff;
+        color: #3b82f6;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
   }
 
   @media screen and (max-width: 768px) {
     .ai-model-select-cpt {
-      .el-radio-group {
-        margin-left: 0;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
+      gap: 11px;
+
+      .ai-model-topbar {
+        padding: 9px 11px;
+        gap: 6px 10px;
+
+        .balance-value {
+          font-size: 18px;
+        }
+
+        .cost-hint {
+          width: 100%;
+          font-size: 11px;
+        }
       }
 
-      .el-radio {
-        margin-right: 0;
-        margin-bottom: 0;
-        min-width: calc(50% - 4px);
-        flex: 1 1 calc(50% - 4px);
-        box-sizing: border-box;
-        padding: 8px;
+      .model-section {
+        .section-head {
+          align-items: center;
+          margin-bottom: 8px;
+        }
+
+        .section-title {
+          font-size: 14px;
+        }
+
+        .section-subtitle {
+          display: none;
+        }
+
+        .selected-model-pill {
+          max-width: 52%;
+          font-size: 10px;
+        }
       }
     }
   }
