@@ -2321,6 +2321,145 @@ import { resumeJsonToMarkdown, markdownToPlainText } from '@/utils/jsonToMd';
       max-width: 100%;
     }
 
+    .operation-area {
+      position: relative;
+      padding: 20px 16px;
+      border-radius: 16px;
+
+      &:hover {
+        transform: none;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1), 0 3px 10px rgba(0, 0, 0, 0.06);
+      }
+    }
+
+    .example-report-btn-container {
+      top: 14px;
+      right: 12px;
+    }
+
+    .example-report-btn {
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+
+    .operation-guide {
+      margin-bottom: 22px;
+      padding-bottom: 20px;
+    }
+
+    .guide-title {
+      margin-bottom: 16px;
+      padding-right: 140px;
+      font-size: 1.2rem;
+      line-height: 1.4;
+    }
+
+    .guide-steps {
+      gap: 16px;
+    }
+
+    .guide-step {
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 0;
+      gap: 12px;
+    }
+
+    .step-number {
+      width: 32px;
+      height: 32px;
+      font-size: 1rem;
+    }
+
+    .step-content h4 {
+      margin-bottom: 4px;
+      font-size: 1rem;
+    }
+
+    .step-content p {
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .job-info-section {
+      margin-bottom: 20px;
+      padding: 20px 16px;
+      border-radius: 16px;
+
+      &:hover {
+        box-shadow: none;
+        transform: none;
+      }
+    }
+
+    .section-title {
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 1.2rem;
+
+      &::before {
+        height: 20px;
+      }
+    }
+
+    .job-info-form .el-form-item {
+      margin-bottom: 18px;
+    }
+
+    .job-info-form :deep(.el-form-item) {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .job-info-form :deep(.el-form-item__label) {
+      justify-content: flex-start;
+      width: 100% !important;
+      height: auto !important;
+      margin-bottom: 6px;
+      padding: 0;
+      font-size: 0.95rem !important;
+      line-height: 1.5 !important;
+      text-align: left;
+    }
+
+    .job-info-form :deep(.el-form-item__content) {
+      width: 100%;
+      margin-left: 0 !important;
+    }
+
+    .job-info-form :deep(.el-input__wrapper) {
+      min-height: 40px;
+    }
+
+    .job-info-form :deep(.el-textarea__inner) {
+      min-height: 120px !important;
+    }
+
+    .upload-tabs {
+      margin-bottom: 16px;
+
+      :deep(.el-tabs__header) {
+        margin-bottom: 14px;
+      }
+
+      :deep(.el-tabs__nav) {
+        display: flex;
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      :deep(.el-tabs__item) {
+        flex: 1;
+        height: 40px;
+        padding: 0 8px !important;
+        font-size: 13px;
+        text-align: center;
+        white-space: nowrap;
+      }
+    }
+
     /* 响应式布局：小屏幕设备切换为单栏 */
     .layout-container {
       flex-direction: column;
@@ -2443,6 +2582,30 @@ import { resumeJsonToMarkdown, markdownToPlainText } from '@/utils/jsonToMd';
   }
 
   @media screen and (max-width: 480px) {
+    .ai-diagnostic-cv {
+      padding: 18px 12px;
+    }
+
+    .operation-area {
+      padding: 18px 14px;
+    }
+
+    .job-info-section {
+      padding: 18px 14px;
+    }
+
+    .upload-tabs {
+      :deep(.el-tabs__nav) {
+        gap: 2px;
+      }
+
+      :deep(.el-tabs__item) {
+        min-width: 0;
+        padding: 0 4px !important;
+        font-size: 12px;
+      }
+    }
+
     .page-header {
       padding: 25px 0 20px;
 
