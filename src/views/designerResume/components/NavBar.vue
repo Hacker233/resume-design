@@ -231,7 +231,8 @@
   ></diagnostic-report-drawer>
 </template>
 <script lang="ts" setup>
-  import { ref, onMounted, watch, computed } from 'vue';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
+import { ref, onMounted, watch, computed } from 'vue';
   import appStore from '@/store';
   import { ElMessageBox, ElNotification, ElMessage } from 'element-plus';
   import { Delete, MoreFilled } from '@element-plus/icons-vue';
@@ -309,9 +310,9 @@
     const { token } = appStore.useTokenStore;
     if (!id || !token) return;
     try {
-      const data = await getVersionHistoryAsync({ templateId: id });
-      if (data.data.status === 200) {
-        versions.value = data.data.data;
+      const res = normalizeApiResponse(await getVersionHistoryAsync({ templateId: id }));
+      if (res.status === 200 && res.data) {
+        versions.value = res.data;
       }
     } catch (error) {
       console.error('获取版本历史失败:', error);
@@ -328,13 +329,15 @@
     })
       .then(async () => {
         try {
-          const data = await rollbackVersionAsync({ 
-            templateId: id, 
-            version: version.version 
-          });
-          if (data.data.status === 200) {
-            HJNewJsonStore.value = data.data.data.template_json;
-            HJNewJsonStore.value.props.title = data.data.template_title;
+          const res = normalizeApiResponse(
+            await rollbackVersionAsync({
+              templateId: id,
+              version: version.version
+            })
+          );
+          if (res.status === 200 && res.data) {
+            HJNewJsonStore.value = res.data.template_json;
+            HJNewJsonStore.value.props.title = res.data.template_title;
             ElMessage.success('版本回退成功');
             useHead({
               title: HJNewJsonStore.value.props.title || title
@@ -365,8 +368,8 @@
     })
       .then(async () => {
         try {
-          const data = await clearVersionHistoryAsync({ templateId: id });
-          if (data.data.status === 200) {
+          const res = normalizeApiResponse(await clearVersionHistoryAsync({ templateId: id }));
+          if (res.status === 200) {
             ElMessage.success('版本历史清空成功！');
             // 重新获取版本历史
             await getVersionHistory();
@@ -424,28 +427,35 @@
       return;
     }
     
-    return new Promise(async (resolve) => {
+    try {
       const data = {
         templateId: id,
         templateJson: HJNewJsonStore.value,
         saveType: saveType
       };
-      const result = await saveDraftAsync(data);
-      if (result.data.status === 200) {
-        draftTips.value = `已保存：${formatListDate(result.data.data.updateDate)}`;
+      const result = normalizeApiResponse(await saveDraftAsync(data));
+      if (result.status === 200) {
+        draftTips.value = `已保存：${formatListDate(result.data?.updateDate || new Date())}`;
         // 保存成功后刷新版本历史
         await getVersionHistory();
-        resolve('保存草稿成功');
-      } else {
-        // ElMessage.error(result.data.message);
-        ElNotification({
-          title: '保存失败',
-          message: result.data.message,
-          type: 'error'
-        });
-        resolve(null);
+        return '保存草稿成功';
       }
-    });
+      const message = result.message || '保存失败，请稍后重试';
+      ElNotification({
+        title: '保存失败',
+        message,
+        type: 'error'
+      });
+      return null;
+    } catch (error: any) {
+      const message = error?.response?.data?.message || error?.message || '保存失败，请稍后重试';
+      ElNotification({
+        title: '保存失败',
+        message,
+        type: 'error'
+      });
+      return null;
+    }
   };
 
   // 预览简历
@@ -687,23 +697,25 @@
       const cleanedMarkdown = cleanMarkdownForDiagnosis(markdownContent, true);
 
       // 调用异步诊断接口
-      const response = await aiOptimizeResumeByPdfTextAsync({
-        model: modelInfo.selectedModel,
-        pdfText: cleanedMarkdown,
-        resumeType: 'existing',
-        resumeId: id, // 传递简历ID
-        resumeName: HJNewJsonStore.value.config?.title || '在线简历'
-      });
+      const response = normalizeApiResponse(
+        await aiOptimizeResumeByPdfTextAsync({
+          model: modelInfo.selectedModel,
+          pdfText: cleanedMarkdown,
+          resumeType: 'existing',
+          resumeId: id, // 传递简历ID
+          resumeName: HJNewJsonStore.value.config?.title || '在线简历'
+        })
+      );
 
-      if (response.data.status === 200) {
-        serialNumber.value = response.data.data.serialNumber;
+      if (response.status === 200 && response.data) {
+        serialNumber.value = response.data.serialNumber;
         // 显示等待提示
         showWaitDialog.value = true;
         // 开始轮询查询结果
         startPolling();
         ElMessage.success('诊断任务已提交，请耐心等待');
       } else {
-        ElMessage.error(response.data.message || '提交诊断任务失败');
+        ElMessage.error(response.message || '提交诊断任务失败');
       }
     } catch (error: any) {
       console.error('提交诊断任务失败:', error);
@@ -738,12 +750,14 @@
     // 每5秒查询一次
     pollInterval.value = setInterval(async () => {
       try {
-        const response = await getAiDiagnosisResultAsync({
-          serialNumber: serialNumber.value
-        });
+        const response = normalizeApiResponse(
+          await getAiDiagnosisResultAsync({
+            serialNumber: serialNumber.value
+          })
+        );
 
-        if (response.data.status === 200) {
-          const result = response.data.data;
+        if (response.status === 200 && response.data) {
+          const result = response.data;
 
           // 诊断完成
           if (result.isComplete) {
@@ -814,22 +828,10 @@
     return cleaned;
   };
 
-  // 解析JSON
+  // 解析JSON（不使用 eval，避免 AI 返回内容被当作脚本执行）
   const parseDiagnosticJson = (content: string): any => {
     const cleaned = cleanJsonString(content);
-    try {
-      return JSON.parse(cleaned);
-    } catch (parseError) {
-      console.warn('[诊断报告] JSON.parse失败，尝试使用eval解析:', parseError);
-      if (cleaned.trim().startsWith('{') && cleaned.trim().endsWith('}')) {
-        try {
-          return eval('(' + cleaned + ')');
-        } catch (evalError) {
-          console.error('[诊断报告] eval解析也失败:', evalError);
-        }
-      }
-      throw parseError;
-    }
+    return JSON.parse(cleaned);
   };
 
   // 解析诊断数据

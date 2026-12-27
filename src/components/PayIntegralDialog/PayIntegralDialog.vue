@@ -194,12 +194,17 @@
   <xiaohongshu-share-dialog :dialog-xiaohongshu-share-visible="dialogXiaohongshuShareVisible" @cancle="cancleXiaohongshuShareDialog"></xiaohongshu-share-dialog>
 </template>
 <script lang="ts" setup>
+import { normalizeApiResponse } from '@/utils/apiResponse';
 import { addIntegralLogAsync } from '@/http/api/integral';
 import appStore from '@/store';
 import { formatNumberWithCommas } from '@/utils/common';
 import GithubStarProcessDialog from '@/components/GithubStarProcessDialog/GithubStarProcessDialog.vue';
 import PyqShareDialog from '@/components/PyqShareDialog/PyqShareDialog.vue';
 import XiaohongshuShareDialog from '@/components/XiaohongshuShareDialog/XiaohongshuShareDialog.vue';
+import { useMembershipAccess } from '@/hooks/useMembershipAccess';
+import { PAYWALL_PRESETS } from '@/config/membership';
+
+const { requireMembership } = useMembershipAccess();
 
 const emit = defineEmits(['cancle', 'confirm']);
 interface TDialog {
@@ -241,11 +246,12 @@ const toAttendance = async () => {
     integralAddType: '1'
   };
   const data = await addIntegralLogAsync(params);
-  if (data.data.status === 200) {
+  const res = normalizeApiResponse(data);
+  if (res.status === 200) {
     ElMessage.success('签到成功！简币+1！');
     appStore.useUserInfoStore.getUserIntegralTotal();
   } else {
-    ElMessage.error(data.data.message);
+    ElMessage.error(res.message || '签到失败');
   }
 };
 
@@ -262,7 +268,23 @@ const handlePayIntegralCancle = () => {
 };
 
 const toMembership = () => {
-  router.push('/membership');
+  const preset = PAYWALL_PRESETS.aiFeature;
+  const granted = requireMembership({
+    source: 'coinInsufficient',
+    preferredPlan: 'yearly',
+    title: '开通会员，无需简币即可无限使用',
+    description: '开通会员后可免费使用 AI 简历功能、导出 PDF / 图片 / Markdown，不再消耗简币。',
+    benefits: preset.benefits,
+    onSuccess: () => {
+      // 支付成功后自动继续当前导出/下载操作
+      emit('cancle');
+      emit('confirm');
+    }
+  });
+  if (granted) {
+    emit('cancle');
+    emit('confirm');
+  }
 };
 
 const toWebCode = () => {

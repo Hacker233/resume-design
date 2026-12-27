@@ -123,9 +123,18 @@
   import NoDataVue from '@/components/NoData/NoData.vue';
   import BuyIntegral from '@/components/BuyIntegral/BuyIntegral.vue';
   import OrderList from './components/OrderList.vue';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
 
-  const activeName = ref('myIntegral');
-  const handleChange = () => {};
+  const route = useRoute();
+  const router = useRouter();
+  const validTabs = ['myIntegral', 'buyIntegral', 'integralLog', 'orderList'];
+  const activeName = ref(
+    validTabs.includes(String(route.query.tab || '')) ? String(route.query.tab) : 'myIntegral'
+  );
+  const handleChange = (name: any) => {
+    if (name) activeName.value = String(name);
+    router.replace({ path: route.path, query: { ...route.query, tab: activeName.value } });
+  };
 
   // 查询用户简币信息
   const { getUserIntegralTotal } = appStore.useUserInfoStore;
@@ -147,14 +156,15 @@
       limit: limit.value
     };
     const data = await getUserIntegralLogsAsync(params);
-    if (data.data.status === 200) {
-      integralList.value = data.data.data.list;
-      total.value = data.data.data.page.count;
-      currentPage.value = data.data.data.page.currentPage;
+    const res = normalizeApiResponse(data);
+    if (res.status === 200 && res.data) {
+      integralList.value = res.data.list || [];
+      total.value = res.data.page?.count || 0;
+      currentPage.value = res.data.page?.currentPage || 1;
       isShowSkeleton.value = false;
     } else {
       isShowSkeleton.value = false;
-      ElMessage.error(data.data.message);
+      ElMessage.error(res.message || '获取简币记录失败');
     }
   };
   getUserIntegralLogs();

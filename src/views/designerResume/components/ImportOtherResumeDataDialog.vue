@@ -46,6 +46,7 @@
 <script lang="ts" setup>
   import NoDataVue from '@/components/NoData/NoData.vue';
   import { getMyResumeListAsync } from '@/http/api/createTemplate';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import ResumeCard from './ResumeCard.vue';
 
   const emit = defineEmits(['cancle']);
@@ -90,23 +91,24 @@
         page: page.value,
         limit: limit.value
       };
-      const data = await getMyResumeListAsync(params);
-      if (data.data.status === 200) {
-        resumeList.value = data.data.data.list
+      const res = normalizeApiResponse(await getMyResumeListAsync(params));
+      if (res.status === 200 && res.data) {
+        const list = Array.isArray(res.data.list) ? res.data.list : [];
+        resumeList.value = list
           .filter((item: any) => resumeId.value !== item.template_id)
           .map((item: any) => ({
             ...item,
             previewUrl: item.template_cover
           }));
-        total.value = data.data.data.page.count;
-        currentPage.value = data.data.data.page.currentPage;
+        total.value = res.data.page?.count || 0;
+        currentPage.value = res.data.page?.currentPage || 1;
 
         // 添加空数据提示
         if (resumeList.value.length === 0) {
           ElMessage.info('没有找到可导入的简历数据');
         }
       } else {
-        ElMessage.error(data.data.message);
+        ElMessage.error(res.message || '获取简历列表失败');
       }
     } catch (error) {
       console.error('获取简历列表失败:', error);

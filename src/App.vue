@@ -12,11 +12,15 @@
     <router-view v-show="!isLoading" v-slot="{}" :key="refreshUuid"></router-view>
     <loading-com-vue v-show="isLoading"></loading-com-vue>
     <mobile-desktop-tip></mobile-desktop-tip>
+    <membership-paywall-dialog></membership-paywall-dialog>
+    <membership-expiry-notice></membership-expiry-notice>
   </el-config-provider>
 </template>
 <script lang="ts" setup>
   import LoadingComVue from '@/components/Loading/LoadingCom.vue';
   import MobileDesktopTip from '@/components/MobileDesktopTip/MobileDesktopTip.vue'; // 全局等待层
+  import MembershipPaywallDialog from '@/components/MembershipPaywallDialog/index.vue';
+  import MembershipExpiryNotice from '@/components/MembershipExpiryNotice/index.vue';
 
   import appStore from './store';
   import { storeToRefs } from 'pinia';
@@ -52,6 +56,21 @@
   // 查询网站配置
   const { getWebsiteConfig } = appStore.useWebsiteConfigStore;
   getWebsiteConfig();
+
+  // 页面重新获得焦点 / 切回前台时刷新会员状态，避免长时间停留导致本地会员状态过期
+  const handleVisibilityChange = () => {
+    if (document.visibilityState === 'visible' && appStore.useTokenStore.token) {
+      appStore.useMembershipStore.refreshMembershipState();
+    }
+  };
+  onMounted(() => {
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleVisibilityChange);
+  });
+  onBeforeUnmount(() => {
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    window.removeEventListener('focus', handleVisibilityChange);
+  });
 
   // 动态修复哈希路由（canonical 统一由路由守卫与页面 useHead 维护，避免重复标签）
   const router = useRouter();

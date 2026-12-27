@@ -174,9 +174,11 @@
   import { ElMessage, ElNotification, ElMessageBox } from 'element-plus'; // 引入 ElMessageBox
   import { ref, watch, computed } from 'vue';
   import { formatNumberWithCommas } from '@/utils/common';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import appStore from '@/store';
   import jianBImage from '@/assets/images/jianB.png';
   import { storeToRefs } from 'pinia';
+  import { useMembershipAccess } from '@/hooks/useMembershipAccess';
 
   const emit = defineEmits(['cancle', 'updateSuccess']);
   interface TDialog {
@@ -224,46 +226,39 @@
     selectedModel.value = ''; // 确保初始值为空字符串
   };
 
-  // 判断是否是会员
-  const { membershipInfo } = storeToRefs(appStore.useMembershipStore);
-  const isMember = computed(() => {
-    if (membershipInfo.value.hasMembership && membershipInfo.value.daysRemaining > 0) {
-      return true;
-    } else {
-      return false;
-    }
-  });
+  // 判断是否是会员（统一权限层）
+  const { isActiveMember: isMember } = useMembershipAccess();
 
   // 查询AI润色需要的简币数量
   const getPolishCoin = async () => {
-    const response = await getPolishIntegralAsync();
-    if (response.data.status === 200) {
+    const response = normalizeApiResponse(await getPolishIntegralAsync());
+    if (response.status === 200) {
       // 设置简币数量
-      payValue.value = response.data.data;
+      payValue.value = Number(response.data) || 0;
     } else {
-      ElMessage.error(response.data.message);
+      ElMessage.error(response.message || '获取简币数量失败');
     }
   };
 
   // 查询AI创作需要的简币数量
   const getCreateIntegral = async () => {
-    const response = await getCreateIntegralAsync();
-    if (response.data.status === 200) {
+    const response = normalizeApiResponse(await getCreateIntegralAsync());
+    if (response.status === 200) {
       // 设置简币数量
-      payValue.value = response.data.data;
+      payValue.value = Number(response.data) || 0;
     } else {
-      ElMessage.error(response.data.message);
+      ElMessage.error(response.message || '获取简币数量失败');
     }
   };
 
   // 查询简历润色支持的模型列表
   const getPolishModelList = async () => {
     try {
-      const response = await getPolishModelListAsync();
-      if (response.data.status === 200) {
-        modelList.value = response.data.data;
+      const response = normalizeApiResponse(await getPolishModelListAsync());
+      if (response.status === 200) {
+        modelList.value = Array.isArray(response.data) ? response.data : [];
       } else {
-        ElMessage.error(response.data.message);
+        ElMessage.error(response.message || '获取模型列表失败');
       }
     } catch (error) {
       ElMessage.error('获取模型列表失败');
@@ -273,11 +268,11 @@
   // 查询简历创作支持的模型列表
   const getCreateModelList = async () => {
     try {
-      const response = await getCreateModelListAsync();
-      if (response.data.status === 200) {
-        modelList.value = response.data.data;
+      const response = normalizeApiResponse(await getCreateModelListAsync());
+      if (response.status === 200) {
+        modelList.value = Array.isArray(response.data) ? response.data : [];
       } else {
-        ElMessage.error(response.data.message);
+        ElMessage.error(response.message || '获取模型列表失败');
       }
     } catch (error) {
       ElMessage.error('获取模型列表失败');
@@ -338,9 +333,9 @@
     aiLoading.value = true;
 
     // 先获取流水号
-    const serialNumberResult = await getSerialNumberAsync();
-    if (serialNumberResult.data.status == 200) {
-      serialNumber.value = serialNumberResult.data.data;
+    const serialNumberResult = normalizeApiResponse(await getSerialNumberAsync());
+    if (serialNumberResult.status === 200 && serialNumberResult.data) {
+      serialNumber.value = serialNumberResult.data;
     } else {
       ElMessage.error('流水号生成失败');
       aiLoading.value = false;

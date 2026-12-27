@@ -96,8 +96,10 @@
     getOptimizeResumeModelListAsync
   } from '@/http/api/ai';
   import { formatNumberWithCommas } from '@/utils/common';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import appStore from '@/store';
   import { storeToRefs } from 'pinia';
+  import { useMembershipAccess } from '@/hooks/useMembershipAccess';
 
   const emit = defineEmits(['handleModelChange']);
 
@@ -113,15 +115,8 @@
     aiType: 'optimizeResume'
   });
 
-  // 判断是否是会员
-  const { membershipInfo } = storeToRefs(appStore.useMembershipStore);
-  const isMember = computed(() => {
-    if (membershipInfo.value.hasMembership && membershipInfo.value.daysRemaining > 0) {
-      return true;
-    } else {
-      return false;
-    }
-  });
+  // 判断是否是会员（统一权限层）
+  const { isActiveMember: isMember } = useMembershipAccess();
 
   // 响应式数据
   const selectedModel = ref<string>('');
@@ -160,33 +155,33 @@
 
   // 查询AI简历优化需要的简币数量
   const getOptimizeResumeCoin = async () => {
-    const response = await getOptimizeResumeIntegralAsync();
-    if (response.data.status === 200) {
-      payValue.value = response.data.data;
+    const response = normalizeApiResponse(await getOptimizeResumeIntegralAsync());
+    if (response.status === 200) {
+      payValue.value = Number(response.data) || 0;
     } else {
-      ElMessage.error(response.data.message);
+      ElMessage.error(response.message || '获取简币数量失败');
     }
   };
 
   // 查询AI简历智能生成需要的简币数量
   const getGenerateResumeCoin = async () => {
-    const response = await getGenerateResumeIntegralAsync();
-    if (response.data.status === 200) {
-      payValue.value = response.data.data;
+    const response = normalizeApiResponse(await getGenerateResumeIntegralAsync());
+    if (response.status === 200) {
+      payValue.value = Number(response.data) || 0;
       handleModelChange(selectedModel.value);
     } else {
-      ElMessage.error(response.data.message);
+      ElMessage.error(response.message || '获取简币数量失败');
     }
   };
 
   // 查询AI简历优化支持的模型列表
   const getOptimizeResumeModelList = async () => {
     try {
-      const response = await getOptimizeResumeModelListAsync();
-      if (response.data.status === 200) {
-        modelList.value = response.data.data;
+      const response = normalizeApiResponse(await getOptimizeResumeModelListAsync());
+      if (response.status === 200) {
+        modelList.value = Array.isArray(response.data) ? response.data : [];
       } else {
-        ElMessage.error(response.data.message);
+        ElMessage.error(response.message || '获取模型列表失败');
       }
     } catch (error) {
       throw new Error('获取模型列表失败');
@@ -196,11 +191,11 @@
   // 查询AI简历智能生成支持的模型列表
   const getGenerateResumeModelList = async () => {
     try {
-      const response = await getGenerateResumeModelListAsync();
-      if (response.data.status === 200) {
-        modelList.value = response.data.data;
+      const response = normalizeApiResponse(await getGenerateResumeModelListAsync());
+      if (response.status === 200) {
+        modelList.value = Array.isArray(response.data) ? response.data : [];
       } else {
-        ElMessage.error(response.data.message);
+        ElMessage.error(response.message || '获取模型列表失败');
       }
     } catch (error) {
       throw new Error('获取模型列表失败');

@@ -49,6 +49,7 @@
   } from '@/http/api/ai';
   import { ElNotification } from 'element-plus';
   import { extractValues, parseJSON, restoreValues } from '@/utils/jsonUtils';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import { useGetSelectedModule } from '../hooks/useGetSelectedModule';
 
   const emit = defineEmits(['cancle', 'updateSuccess']);
@@ -106,15 +107,21 @@
   const aiEditContent = ref<any>('');
   const serialNumber = ref<string>('');
   const submit = async () => {
+    if (aiLoading.value) return;
     // 先获取流水号
-    const serialNumberResult = await getSerialNumberAsync();
-    if (serialNumberResult.data.status == 200) {
-      serialNumber.value = serialNumberResult.data.data;
-    } else {
-      ElMessage.error('流水号生成失败');
+    let serialRes: any;
+    try {
+      serialRes = normalizeApiResponse(await getSerialNumberAsync());
+    } catch (error: any) {
+      ElMessage.error(error?.message || '流水号生成失败');
       return;
     }
-    if (aiLoading.value) return;
+    if (serialRes.status === 200 && serialRes.data) {
+      serialNumber.value = serialRes.data;
+    } else {
+      ElMessage.error(serialRes.message || '流水号生成失败');
+      return;
+    }
     let message: any = {
       title: {}
     };
@@ -140,9 +147,17 @@
       return;
     }
     aiLoading.value = true;
-    const data = await translateTextAsync(params);
-    if (data.data.status === 200) {
-      aiEditContent.value = data.data.data;
+    let translateRes: any;
+    try {
+      translateRes = normalizeApiResponse(await translateTextAsync(params));
+    } catch (error: any) {
+      aiLoading.value = false;
+      ElMessage.error(error?.response?.data?.message || error?.message || '翻译失败，请稍后重试');
+      cancleAiTranslateTextAsync();
+      return;
+    }
+    if (translateRes.status === 200 && translateRes.data) {
+      aiEditContent.value = translateRes.data;
       try {
         const result = aiEditContent.value.replace(/```json/g, '');
         const resule2 = result.replace(/```/g, '');
@@ -164,11 +179,10 @@
         cancle();
       }
     } else {
-      ElMessage.warning(data.data.message || 'AI使用人数太多，请重试~~');
+      ElMessage.warning(translateRes.message || 'AI使用人数太多，请重试~~');
       cancleAiTranslateTextAsync();
     }
     aiLoading.value = false;
-    console.log(data);
   };
 </script>
 <style lang="scss">

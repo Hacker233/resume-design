@@ -21,7 +21,7 @@
           @click="toDownload(item.name)"
         >
           <!-- 先判断是否是会员 -->
-          <template v-if="!membershipInfo.hasMembership || membershipInfo.isExpired">
+          <template v-if="!isAllFree && !isActiveMember">
             <div v-if="!isPay" class="how-much"
               >{{ Math.abs(content.pan_source_price) || '' }}
               <img width="20" src="@/assets/images/jianB.png" alt="简币"
@@ -82,15 +82,16 @@
   import { useUserIsPayGoods } from '@/hooks/useUsrIsPayGoods';
   import { getVXQunListUnauthAsync } from '@/http/api/website';
   import { panShareDownloadUrlAsync } from '@/http/api/panShare';
-  import { storeToRefs } from 'pinia';
+  import { useMembershipAccess } from '@/hooks/useMembershipAccess';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   const props = defineProps<{
     content: any;
   }>();
 
   const { id } = useRoute().query;
 
-  // 获取用户会员信息
-  const { membershipInfo } = storeToRefs(appStore.useMembershipStore);
+  // 统一会员权限判断
+  const { isActiveMember, isAllFree } = useMembershipAccess();
 
   // 打开获取简币弹窗
   const dialogGetIntegralVisible = ref<boolean>(false);
@@ -115,7 +116,7 @@
         }
       });
     } else {
-      ElMessage.error(data.data.message);
+      ElMessage.error(data.message || '请求失败');
     }
   };
   getVXQunListUnauth();
@@ -136,8 +137,8 @@
         isPay.value = await useUserIsPayGoods(id);
       });
     } else {
-      // 会员直接下载
-      if (membershipInfo.value.hasMembership && !membershipInfo.value.isExpired) {
+      // 全站免费 / 有效会员直接下载
+      if (isAllFree.value || isActiveMember.value) {
         downloadTemplate(name);
         return;
       }
@@ -181,9 +182,10 @@
   // 下载文件
   const downloadTemplate = async (name: string) => {
     const data = await panShareDownloadUrlAsync(id);
-    if (data.data.status === 200) {
+    const res = normalizeApiResponse(data);
+    if (res.status === 200 && res.data) {
       ElMessage.success('即将开始下载');
-      data.data.data.pan_source_download.forEach(
+      (res.data.pan_source_download || []).forEach(
         (item: { name: string; link: string | URL | undefined }) => {
           if (item.name === name) {
             window.open(item.link, '_blank');
@@ -192,7 +194,7 @@
       );
       isPay.value = await useUserIsPayGoods(id); // 更新用户是否支付过的状态
     } else {
-      ElMessage.error(data.data.message);
+      ElMessage.error(res.message || '下载失败');
     }
   };
 </script>

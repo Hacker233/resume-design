@@ -451,6 +451,7 @@ import {
 } from '@/http/api/ai';
 import { getVXQunListUnauthAsync } from '@/http/api/website';
 import { getMyResumeListAsync } from '@/http/api/createTemplate';
+import { normalizeApiResponse } from '@/utils/apiResponse';
 import axios from 'axios';
 import AiOptimizeDialog from '@/views/createTemplate/designer/components/AiOptimizeDialog.vue';
 import DiagnosticReport from './components/DiagnosticReport.vue';
@@ -900,13 +901,13 @@ import {
       };
 
       // 使用异步API启动诊断
-      const response = await aiOptimizeResumeByPdfTextAsync(params);
-      
-      if (response.data.status === 200) {
-        serialNumber.value = response.data.data.serialNumber;
-        
+      const response = normalizeApiResponse(await aiOptimizeResumeByPdfTextAsync(params));
+
+      if (response.status === 200 && response.data) {
+        serialNumber.value = response.data.serialNumber;
+
         // 检查是否是已存在的任务
-        if (response.data.data.isExisting) {
+        if (response.data.isExisting) {
           ElMessage({
             message: '已有诊断任务进行中，继续查询结果...',
             type: 'info',
@@ -919,11 +920,11 @@ import {
             duration: 3000
           });
         }
-        
+
         // 开始轮询查询诊断结果
         startPolling(serialNumber.value);
       } else {
-        throw new Error(response.data.message || '启动诊断任务失败');
+        throw new Error(response.message || '启动诊断任务失败');
       }
     } catch (error: any) {
       if (error?.message && error.message.includes('您有正在进行的诊断任务')) {
@@ -959,10 +960,12 @@ import {
     pollInterval.value = setInterval(async () => {
       try {
         // 调用查询诊断结果的API
-        const response = await getAiDiagnosisResultAsync({ serialNumber: sn });
+        const response = normalizeApiResponse(
+          await getAiDiagnosisResultAsync({ serialNumber: sn })
+        );
 
-        if (response.data.status === 200) {
-          const data = response.data.data;
+        if (response.status === 200 && response.data) {
+          const data = response.data;
 
           if (data.isComplete) {
             // 诊断完成，更新等待弹窗状态
@@ -999,7 +1002,7 @@ import {
             // 弹窗保持打开，等待用户点击"我知道了"或诊断完成
           }
         } else {
-          console.warn('查询诊断结果失败:', response.data.message);
+          console.warn('查询诊断结果失败:', response.message);
         }
       } catch (error) {
         console.error('轮询查询失败:', error);
@@ -1110,13 +1113,13 @@ import {
       };
 
       // 使用异步API启动诊断
-      const response = await aiOptimizeResumeByPdfTextAsync(params);
-      
-      if (response.data.status === 200) {
-        serialNumber.value = response.data.data.serialNumber;
-        
+      const response = normalizeApiResponse(await aiOptimizeResumeByPdfTextAsync(params));
+
+      if (response.status === 200 && response.data) {
+        serialNumber.value = response.data.serialNumber;
+
         // 检查是否是已存在的任务
-        if (response.data.data.isExisting) {
+        if (response.data.isExisting) {
           ElMessage({
             message: '已有诊断任务进行中，继续查询结果...',
             type: 'info',
@@ -1129,11 +1132,11 @@ import {
             duration: 3000
           });
         }
-        
+
         // 开始轮询查询诊断结果
         startPolling(serialNumber.value);
       } else {
-        throw new Error(response.data.message || '启动诊断任务失败');
+        throw new Error(response.message || '启动诊断任务失败');
       }
     } catch (error: any) {
       if (error?.message && error.message.includes('您有正在进行的诊断任务')) {
@@ -1159,6 +1162,13 @@ import {
 
   // 加载已有简历列表
   const loadExistingResumes = async () => {
+    // 未登录时不请求需要鉴权的简历列表，避免公开页面弹出登录 / Unauthorized 提示
+    if (!appStore.useTokenStore.token) {
+      existingResumes.value = [];
+      total.value = 0;
+      isShowSkeleton.value = false;
+      return;
+    }
     try {
       isShowSkeleton.value = true;
       // 调用后端API获取用户的已有简历列表
@@ -1167,28 +1177,30 @@ import {
         limit: limit.value
       };
       console.log('开始加载已有简历列表，参数:', params);
-      const response = await getMyResumeListAsync(params);
+      const response = normalizeApiResponse(await getMyResumeListAsync(params));
       console.log('获取简历列表响应:', response);
-      if (response.data.status === 200 && response.data.data) {
-        console.log('简历列表数据:', response.data.data);
-        existingResumes.value = response.data.data.list.map((item: any) => ({
+      if (response.status === 200 && response.data) {
+        console.log('简历列表数据:', response.data);
+        const list = Array.isArray(response.data.list) ? response.data.list : [];
+        existingResumes.value = list.map((item: any) => ({
           id: item._id,
           name: item.template_json?.config?.title || item.template_name || item.name || item.title || '未命名简历',
           previewUrl: item.template_cover || item.previewUrl || '',
           template_json: item.template_json // 保存template_json用于诊断
         }));
-        total.value = response.data.data.page.count;
-        currentPage.value = response.data.data.page.currentPage;
+        total.value = response.data.page?.count || 0;
+        currentPage.value = response.data.page?.currentPage || 1;
         console.log('处理后的简历列表:', existingResumes.value);
         console.log('分页信息:', { total: total.value, currentPage: currentPage.value });
       } else {
-        console.warn('获取简历列表失败:', response.data);
-        ElMessage.warning('获取简历列表失败: ' + (response.data.message || '未知错误'));
+        console.warn('获取简历列表失败:', response);
+        ElMessage.warning('获取简历列表失败: ' + (response.message || '未知错误'));
       }
     } catch (error: any) {
       console.error('加载已有简历失败:', error);
       console.error('错误详情:', error.message, error.response);
-      ElMessage.error('加载已有简历失败: ' + (error.message || '网络错误'));
+      const message = error?.response?.data?.message || error?.message || '网络错误';
+      ElMessage.error('加载已有简历失败: ' + message);
     } finally {
       isShowSkeleton.value = false;
     }

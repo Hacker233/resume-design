@@ -1,7 +1,14 @@
 <template>
-  <div ref="pageWrapperRef" class="page-wrapper">
+  <div
+    ref="pageWrapperRef"
+    class="page-wrapper"
+    :data-preview-ready="previewReady ? 'true' : 'false'"
+    :data-preview-error="previewError || undefined"
+  >
+    <div v-if="previewError" class="preview-error-tip">{{ previewError }}</div>
     <!-- 动态渲染的组件，添加ref -->
     <component
+      v-else
       :is="pageComponents[HJNewJsonStore.props.pageName]"
       ref="dynamicComponentRef"
       :preview="true"
@@ -23,6 +30,7 @@
   import pageComponents from '@/views/createTemplate/designer/utils/registerPages';
   import appStore from '@/store';
   import { getUsertemplateAsync } from '@/http/api/createTemplate';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
 
   defineProps<{
     showLine: boolean;
@@ -33,18 +41,34 @@
 
   // 查询用户数据
   const route = useRoute();
+  const previewReady = ref(false);
+  const previewError = ref('');
   const getUserTemplate = async () => {
-    const data = await getUsertemplateAsync(route.query.id);
-    if (data.data.status === 200) {
-      HJNewJsonStore.value = data.data.data.template_json;
-      HJNewJsonStore.value.props.title = data.data.data.template_title;
+    previewReady.value = false;
+    previewError.value = '';
+    try {
+      const res = normalizeApiResponse(await getUsertemplateAsync(String(route.query.id || '')));
+      if (res.status === 200 && res.data?.template_json) {
+        HJNewJsonStore.value = res.data.template_json;
+        if (!HJNewJsonStore.value.props) {
+          HJNewJsonStore.value.props = { title: '', pageName: 'BasePage' } as any;
+        }
+        HJNewJsonStore.value.props.title =
+          res.data.template_title ||
+          res.data.template_json.config?.title ||
+          HJNewJsonStore.value.props.title ||
+          '';
+        await nextTick();
+        adjustPageWrapperHeight();
+        previewReady.value = true;
+      } else {
+        previewError.value = res.message || '未找到简历数据';
+      }
+    } catch (error: any) {
+      console.error('预览页加载简历数据失败:', error);
+      previewError.value = error?.message || '加载简历数据失败';
     }
   };
-
-  // 如果是以页面形式查看，则需要查询用户数据
-  if (route.query.type === 'page') {
-    getUserTemplate();
-  }
 
   // 动态组件的 ref
   const dynamicComponentRef = ref<any>(null);
@@ -69,9 +93,15 @@
   };
 
   // 生命周期钩子，绑定和解绑事件监听器
-  onMounted(() => {
+  onMounted(async () => {
     initClickListen();
-    adjustPageWrapperHeight(); // 初始话高度
+    if (route.query.type === 'page') {
+      await getUserTemplate();
+    } else {
+      await nextTick();
+      adjustPageWrapperHeight();
+      previewReady.value = true;
+    }
   });
 
   onBeforeUnmount(() => {
@@ -131,6 +161,19 @@
     margin: 0 auto;
     box-shadow: rgba(0, 0, 0, 0.16) 0px 10px 36px 0px, rgba(0, 0, 0, 0.06) 0px 0px 0px 1px;
     white-space: pre-line;
+    .preview-error-tip {
+      width: 100%;
+      min-height: 1160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      padding: 40px;
+      color: #f56c6c;
+      font-size: 18px;
+      text-align: center;
+      background: #fff;
+    };
     .lines {
       z-index: 10;
       width: 820px;

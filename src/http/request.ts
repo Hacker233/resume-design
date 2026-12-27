@@ -12,6 +12,7 @@ const handleUnauthorized = () => {
 
   saveToken(''); // 清除token
   saveUserInfo(''); // 清除用户信息
+  appStore.useMembershipStore?.saveMembershipInfo(''); // 清除会员信息，避免登录态失效后仍显示会员
   setUuid(); // 全局刷新
   LoginDialog(true); // 显示登录对话框
 };

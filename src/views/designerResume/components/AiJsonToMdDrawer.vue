@@ -55,6 +55,7 @@
     getSerialNumberAsync,
     jsonToMarkdownStreamByAiAsync
   } from '@/http/api/ai';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import appStore from '@/store';
   import { extractResumeData } from '@/utils/common';
   import { ElNotification, ElMessage } from 'element-plus';
@@ -174,15 +175,6 @@
       aiContent.value = props.content;
       isLoading.value = false;
       streamingActive.value = false;
-      return;
-    }
-
-    // 先获取流水号
-    const serialNumberResult = await getSerialNumberAsync();
-    if (serialNumberResult.data.status == 200) {
-      serialNumber.value = serialNumberResult.data.data;
-    } else {
-      ElMessage.error('流水号生成失败');
       return;
     }
 

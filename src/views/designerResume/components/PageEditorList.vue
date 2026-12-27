@@ -115,9 +115,10 @@
 
   // 该模块是否有moduleTitle
   const isModuleTitle = computed(() => {
-    const selectModule = useGetSelectedModule(selectedModuleId.value);
+    if (!selectedModuleId.value) return false;
+    const selectModule: any = useGetSelectedModule(selectedModuleId.value);
     if (
-      selectModule.customProps.hasOwnProperty('ModuleTitleCpt') &&
+      selectModule?.customProps?.hasOwnProperty('ModuleTitleCpt') &&
       selectModule.customProps.ModuleTitleCpt
     ) {
       return true;

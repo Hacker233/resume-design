@@ -128,8 +128,13 @@
 </template>
 <script lang="ts" setup>
   import { addIntegralLogAsync } from '@/http/api/integral';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import appStore from '@/store';
   import { Most_Integral_Comment } from '@/config/integral/index';
+  import { useMembershipAccess } from '@/hooks/useMembershipAccess';
+  import { PAYWALL_PRESETS } from '@/config/membership';
+
+  const { requireMembership } = useMembershipAccess();
 
   const emit = defineEmits(['cancle']);
   interface TDialog {
@@ -150,12 +155,13 @@
       integralAddType: '1'
     };
     const data = await addIntegralLogAsync(params);
-    if (data.data.status === 200) {
+    const res = normalizeApiResponse(data);
+    if (res.status === 200) {
       ElMessage.success('签到成功！简币+1！');
       // 更新用户简币信息
       appStore.useUserInfoStore.getUserIntegralTotal();
     } else {
-      ElMessage.error(data.data.message);
+      ElMessage.error(res.message || '签到失败');
     }
   };
 
@@ -189,7 +195,20 @@
 
   // 开通会员
   const toMembership = () => {
-    router.push('/membership');
+    const preset = PAYWALL_PRESETS.general;
+    const granted = requireMembership({
+      source: 'getIntegralDialog',
+      preferredPlan: 'yearly',
+      title: preset.title,
+      description: '开通会员后无需逐个获取简币，AI 功能、导出和模板下载全部畅享。',
+      benefits: preset.benefits,
+      onSuccess: () => {
+        emit('cancle');
+      }
+    });
+    if (granted) {
+      emit('cancle');
+    }
   };
 </script>
 <style lang="scss">

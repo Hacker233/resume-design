@@ -111,6 +111,8 @@ declare module 'vue' {
     LoadingCom: typeof import('./components/Loading/LoadingCom.vue')['default']
     LoginDialog: typeof import('./components/LoginDialog/LoginDialog.vue')['default']
     LogoCom: typeof import('./components/LogoCom/LogoCom.vue')['default']
+    MembershipExpiryNotice: typeof import('./components/MembershipExpiryNotice/index.vue')['default']
+    MembershipPaywallDialog: typeof import('./components/MembershipPaywallDialog/index.vue')['default']
     MobileDesktopTip: typeof import('./components/MobileDesktopTip/MobileDesktopTip.vue')['default']
     ModelBox: typeof import('./components/ModelBox/ModelBox.vue')['default']
     ModelPreviewBox: typeof import('./components/ResumePreview/components/ModelPreviewBox.vue')['default']

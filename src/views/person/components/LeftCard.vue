@@ -4,7 +4,7 @@
     <div class="user-info-section">
       <!-- 头像 -->
       <div class="avatar-container">
-        <div class="avatar-wrapper" :class="{ 'vip-avatar': appStore.useMembershipStore.membershipInfo.hasMembership && appStore.useMembershipStore.membershipInfo.daysRemaining > 0 }">
+        <div class="avatar-wrapper" :class="{ 'vip-avatar': isActiveMember }">
           <el-upload
             class="avatar-uploader"
             :action="uploadAddress()"
@@ -27,7 +27,7 @@
             </div>
           </el-upload>
           <!-- VIP徽章 -->
-          <div v-if="appStore.useMembershipStore.membershipInfo.hasMembership && appStore.useMembershipStore.membershipInfo.daysRemaining > 0" class="vip-badge">
+          <div v-if="isActiveMember" class="vip-badge">
             <img 
               src="@/assets/images/membership.svg" 
               alt="会员" 
@@ -42,7 +42,7 @@
         <div class="user-details">
           <h3 class="user-name">{{ appStore.useUserInfoStore.userInfo.name }}</h3>
           <p class="user-surname">{{ appStore.useUserInfoStore.userInfo.surname || '未设置个性签名' }}</p>
-          <div v-if="appStore.useMembershipStore.membershipInfo.hasMembership && appStore.useMembershipStore.membershipInfo.daysRemaining > 0" class="membership-status">
+          <div v-if="isActiveMember" class="membership-status">
             <span class="membership-level">{{ appStore.useMembershipStore.membershipInfo.type === 'lifetime' ? '永久会员' : '会员' }}</span>
             <span v-if="appStore.useMembershipStore.membershipInfo.type !== 'lifetime'" class="membership-days">剩余{{ appStore.useMembershipStore.membershipInfo.daysRemaining }}天</span>
           </div>
@@ -61,6 +61,9 @@
   import appStore from '@/store';
   import { UploadProps } from 'element-plus';
   import PersonMenuVue from './PersonMenu.vue';
+  import { useMembershipAccess } from '@/hooks/useMembershipAccess';
+
+  const { isActiveMember } = useMembershipAccess();
 
   // 上传文件地址
   const uploadAddress = () => {

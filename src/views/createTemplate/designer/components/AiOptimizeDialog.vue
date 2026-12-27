@@ -168,11 +168,13 @@
     getDiagnoseResumeModelListAsync
   } from '@/http/api/ai';
   import { formatNumberWithCommas } from '@/utils/common';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import appStore from '@/store';
   import jianBImage from '@/assets/images/jianB.png';
   import AiOptimizeDialogLogs from './AiOptimizeDialogLogs.vue';
 import ExampleReportModal from '@/components/ExampleReportModal/index.vue';
 import { storeToRefs } from 'pinia';
+import { useMembershipAccess } from '@/hooks/useMembershipAccess';
 
   const emit = defineEmits(['cancle', 'updateSuccess']);
 
@@ -232,44 +234,37 @@ import { storeToRefs } from 'pinia';
     }
   };
 
-  // 判断是否是会员
-  const { membershipInfo } = storeToRefs(appStore.useMembershipStore);
-  const isMember = computed(() => {
-    if (membershipInfo.value.hasMembership && membershipInfo.value.daysRemaining > 0) {
-      return true;
-    } else {
-      return false;
-    }
-  });
+  // 判断是否是会员（统一权限层）
+  const { isActiveMember: isMember } = useMembershipAccess();
 
   // 查询上传文件进行AI优化需要的简币数量
   const getOptimizeResumeUploadIntegral = async () => {
-    const response = await getOptimizeResumeUploadIntegralAsync();
-    if (response.data.status === 200) {
-      payValue.value = response.data.data;
+    const response = normalizeApiResponse(await getOptimizeResumeUploadIntegralAsync());
+    if (response.status === 200) {
+      payValue.value = Number(response.data) || 0;
     } else {
-      ElMessage.error(response.data.message);
+      ElMessage.error(response.message || '获取简币数量失败');
     }
   };
 
   // 查询AI简历优化需要的简币数量
   const getOptimizeResumeCoin = async () => {
-    const response = await getOptimizeResumeIntegralAsync();
-    if (response.data.status === 200) {
-      payValue.value = response.data.data;
+    const response = normalizeApiResponse(await getOptimizeResumeIntegralAsync());
+    if (response.status === 200) {
+      payValue.value = Number(response.data) || 0;
     } else {
-      ElMessage.error(response.data.message);
+      ElMessage.error(response.message || '获取简币数量失败');
     }
   };
 
   // 查询AI简历诊断支持的模型列表
   const getOptimizeResumeModelList = async () => {
     try {
-      const response = await getDiagnoseResumeModelListAsync();
-      if (response.data.status === 200) {
-        modelList.value = response.data.data;
+      const response = normalizeApiResponse(await getDiagnoseResumeModelListAsync());
+      if (response.status === 200) {
+        modelList.value = Array.isArray(response.data) ? response.data : [];
       } else {
-        ElMessage.error(response.data.message);
+        ElMessage.error(response.message || '获取模型列表失败');
       }
     } catch (error) {
       throw new Error('获取模型列表失败');
@@ -288,6 +283,11 @@ import { storeToRefs } from 'pinia';
     }
 
     const modelObj = modelList.value.find((item: any) => item.model_name === selectedModel.value);
+    if (!modelObj) {
+      ElMessage.error('所选AI模型不可用，请刷新后重试');
+      isSubmitting.value = false;
+      return;
+    }
 
     // 全站免费用户直接调用接口
     if (userInfo.value.isAllFree) {

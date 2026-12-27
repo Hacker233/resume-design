@@ -10,83 +10,124 @@
       <div class="head">
         <div class="left">
           <el-avatar
-            v-if="appStore.useUserInfoStore.userInfo.photos.profilePic.url"
+            v-if="appStore.useUserInfoStore.userInfo?.photos?.profilePic?.url"
             :size="43"
             :src="appStore.useUserInfoStore.userInfo.photos.profilePic.url"
           />
           <div class="membership-time">
             <div class="user-info-box">
-              <h1>{{ appStore.useUserInfoStore.userInfo.name }}</h1>
-              <div v-if="!membershipInfo.hasMembership" class="not-membership-img"></div>
+              <h1>{{ appStore.useUserInfoStore.userInfo?.name || '未登录用户' }}</h1>
               <div
-                v-else-if="membershipInfo.hasMembership && membershipInfo.daysRemaining > 0"
-                class="content-box"
-              >
-                <span v-if="membershipInfo.type === 'lifetime'">永久会员</span>
-                <span v-else>还剩{{ membershipInfo.daysRemaining }}天到期</span>
+                v-if="!isActiveMember && membershipStatus !== 'expired'"
+                class="not-membership-img"
+              ></div>
+              <div v-else-if="isActiveMember" class="content-box">
+                <span>{{ membershipStatusText }}</span>
               </div>
-              <!-- 已过期 -->
               <div v-else class="content-box expiredDays">
-                <span>已过期{{ membershipInfo.expiredDays }}天</span>
+                <span>{{ membershipStatusText }}</span>
               </div>
             </div>
-            <!-- 提示 -->
-            <p>开通会员立享站内无限制下载，快来吧！</p>
+            <p>
+              {{ headerDesc }}
+              <a
+                v-if="membershipStatus === 'none'"
+                href="/aiDiagnosticCV"
+                class="head-try-link"
+              >
+                先免费体验 AI 诊断 →
+              </a>
+            </p>
           </div>
         </div>
         <div class="right"></div>
       </div>
+
+      <el-alert
+        v-if="paymentSuccessVisible"
+        class="member-pay-success"
+        type="success"
+        show-icon
+        title="支付成功，会员权益已生效"
+        :description="paySuccessDesc"
+        @close="paymentSuccessVisible = false"
+      />
+
       <!-- 会员充值区域 -->
-      <div class="pay-content-box">
-        <div class="member-goods-container">
+      <div class="pay-content-box" :class="{ 'is-owner': !canPurchase }">
+        <div v-if="isLoadingPlans && !plans.length" class="member-plans-state">
+          <el-skeleton :rows="3" animated />
+        </div>
+        <div v-else-if="plansError && !plans.length" class="member-plans-state">
+          <p>{{ plansError }}</p>
+          <el-button type="primary" plain size="small" @click="retryLoadPlans">
+            重新加载套餐
+          </el-button>
+        </div>
+        <div v-else class="member-goods-container">
           <div
-            v-for="(item, index) in membershipCardList"
-            :key="index"
+            v-for="plan in plans"
+            :key="plan.type"
             :class="[
               'member-goods-item',
-              ['monthly', 'yearly', 'lifetime'].indexOf(item.value) > -1 ? item.value : 'monthly',
-              { active: selectedMembership === item.value }
+              ['monthly', 'yearly', 'lifetime'].indexOf(plan.type) > -1 ? plan.type : 'monthly',
+              { active: selectedMembership === plan.type, recommended: plan.recommended }
             ]"
-            @click="handleMembership(item)"
+            @click="handleMembership(plan)"
           >
-            <template v-if="['monthly', 'yearly', 'lifetime'].indexOf(item.value) > -1">
+            <div v-if="plan.badge" class="plan-badge">{{ plan.badge }}</div>
+            <template v-if="['monthly', 'yearly', 'lifetime'].indexOf(plan.type) > -1">
               <img
-                v-show="selectedMembership === item.value"
-                :src="getAssetsImagesFile(`membership/${item.value}.gif`)"
+                v-show="selectedMembership === plan.type"
+                :src="getAssetsImagesFile(`membership/${plan.type}.gif`)"
                 alt="会员预览"
               />
             </template>
             <template v-else>
               <div>
                 <img
-                  v-show="selectedMembership === item.value"
-                  :src="getAssetsImagesFile(`membership/monthly.gif`)"
+                  v-show="selectedMembership === plan.type"
+                  :src="getAssetsImagesFile('membership/monthly.gif')"
                   alt="会员预览"
                 />
               </div>
             </template>
             <div class="info-container">
-              <div :class="['goods-name', `name-${item.value}`]">{{ item.label }}</div>
-              <div :class="['goods-price', `name-${item.value}`]">
+              <div :class="['goods-name', `name-${plan.type}`]">{{ plan.label }}</div>
+              <div :class="['goods-price', `name-${plan.type}`]">
                 <span class="rmb-icon"> ¥ </span>
-                <span class="price-num">{{ item.price }}</span>
+                <span class="price-num">{{ plan.price }}</span>
               </div>
-              <div :class="['price-desc', `desc-${item.value}`]">
-                原价<span class="price-line">{{ item.orgPrice }}￥</span>
-              </div></div
-            >
+              <div :class="['price-desc', `desc-${plan.type}`]">
+                <template v-if="plan.originalPrice > plan.price">
+                  原价<span class="price-line">{{ plan.originalPrice }}￥</span>
+                  <span v-if="plan.discountLabel" class="plan-discount">{{ plan.discountLabel }}</span>
+                </template>
+                <span v-else>{{ plan.description }}</span>
+              </div>
+              <div class="plan-perday">{{ formatPlanPerDay(plan) }}</div>
+            </div>
           </div>
         </div>
-        <div class="join-membership-info-desc">立即生效</div>
-        <div class="buy-know"
-          ><div class="buy-know-title"> 购买须知： </div
-          ><div class="buy-know-item">
-            1.会员有效期：月度会员有效期31天，年度会员有效期为365天，在会员期内续费会员时，会员有效期天数累加，月度会员与年度会员购买不冲突，会员天数将累计。 </div
-          ><div class="buy-know-item">
-            2.会员权益说明：购买的会员将按照购买时间顺延生效，会员权益请查看具体权益对照表。
+        <div class="join-membership-info-desc">
+          立即生效 · 续费天数自动累加
+        </div>
+        <div class="buy-know">
+          <div class="buy-know-title"> 购买须知： </div>
+          <div class="buy-know-item">
+            1. 会员有效期：以套餐标注的天数为准，在会员有效期内续费时，新增有效期会在原到期时间基础上顺延累加。
+          </div>
+          <div class="buy-know-item">
+            2. 会员权益：购买后立即生效，具体权益以页面下方权益对照表为准；会员不会自动续费。
+          </div>
+          <div class="buy-know-item">
+            3. 支付成功后如会员状态未及时更新，可点击「刷新会员状态」或到「个人中心 → 我的资产 → 订单信息」查看订单。
           </div>
         </div>
-        <div class="bottom-pay-wrapper">
+        <div v-if="!canPurchase" class="member-owner-tip">
+          {{ ownerTip }}
+        </div>
+        <div v-else class="bottom-pay-wrapper">
           <div class="pay-info">
             支付金额
             <span data-v-0be21c4c="" class="rmb-icon">¥ </span>
@@ -111,7 +152,7 @@
             </div>
           </div>
           <div class="pay-btn" @click="getOrderQrcode">
-            <div class="pay-btn-text">立即购买</div>
+            <div class="pay-btn-text">{{ payButtonText }}</div>
             <div class="pay-btn-light">
               <img src="@/assets/images/membership/line.png" alt="购买按钮" />
             </div>
@@ -181,6 +222,43 @@
           </div>
         </div>
       </div>
+
+      <!-- 会员帮助与订单 -->
+      <div class="member-help-section">
+        <div class="help-card">
+          <h3>会员服务</h3>
+          <p>
+            查看订单记录、刷新会员状态，或前往个人中心管理你的简币与会员权益。
+          </p>
+          <div class="help-actions">
+            <el-button @click="goOrders">查看我的订单</el-button>
+            <el-button :loading="refreshingMembership" @click="refreshState">
+              刷新会员状态
+            </el-button>
+            <el-button v-if="!isActiveMember && !isAllFree" type="primary" plain @click="openRenewPaywall">
+              {{ membershipStatus === 'expired' ? '立即续费' : '快捷开通会员' }}
+            </el-button>
+          </div>
+          <div class="benefit-links">
+            <span class="benefit-links-label">权益快捷入口</span>
+            <router-link to="/aiDiagnosticCV">AI 简历诊断</router-link>
+            <router-link to="/resume">选择模板制作简历</router-link>
+            <router-link to="/person/aiOptimizeLogs">AI 诊断记录</router-link>
+            <router-link to="/person/exportRecords">导出记录</router-link>
+          </div>
+        </div>
+        <div class="help-card faq-card">
+          <h3>常见问题</h3>
+          <details
+            v-for="(item, index) in membershipFaqs"
+            :key="index"
+            :open="index === 0"
+          >
+            <summary>{{ item.q }}</summary>
+            <p>{{ item.a }}</p>
+          </details>
+        </div>
+      </div>
     </div>
 
     <!-- 充值弹窗 -->
@@ -188,9 +266,9 @@
       :model-value="dialogQrcodeVisible"
       :total-amount="selectedPrice"
       :order-type="2"
-      :options="membershipOptions"
-      :membership-type="selectedMembership"
-      subject="购买猫步简历会员"
+      :options="qrOptions"
+      :membership-type="selectedMembership || selectedPlan?.type || ''"
+      :subject="paySubject"
       @pay-success="handlePaySuccess"
       @cancel="handleCancel"
     ></buy-qr-code-dialog>
@@ -201,9 +279,9 @@
       :total-amount="selectedPrice"
       :order-type="2"
       pay-type="wxpay"
-      :options="membershipOptions"
-      :membership-type="selectedMembership"
-      subject="购买猫步简历会员"
+      :options="qrOptions"
+      :membership-type="selectedMembership || selectedPlan?.type || ''"
+      :subject="paySubject"
       @pay-success="handleWXPaySuccess"
       @cancel="handleWXCancel"
     ></w-x-buy-qr-code-dialog>
@@ -215,76 +293,181 @@
   <footer-com />
 </template>
 <script setup lang="ts">
-  import appStore from '@/store';
+  import { computed, ref, watch } from 'vue';
+  import { useRoute, useRouter } from 'vue-router';
   import { storeToRefs } from 'pinia';
+  import appStore from '@/store';
   import { getAssetsImagesFile } from '@/utils/common';
-  import { getMembershipConfigsByUserAsync } from '@/http/api/membership';
   import BuyQrCodeDialog from '@/components/BuyQrcodeDialog/index.vue';
   import WXBuyQrCodeDialog from '@/components/WXBuyQrcodeDialog/index.vue';
+  import LoginDialog from '@/components/LoginDialog/LoginDialog';
   import CONFIG from '@/config';
   import { yipayTradePagePayAsync } from '@/utils/pay';
   import { QuestionFilled, CircleCheckFilled } from '@element-plus/icons-vue';
+  import {
+    MEMBERSHIP_BENEFITS,
+    MEMBERSHIP_FAQS,
+    PAYWALL_PRESETS,
+    buildMembershipBenefitTable,
+    formatMembershipDate,
+    formatPlanPerDay,
+    type MembershipPlan
+  } from '@/config/membership';
+  import { useMembershipAccess } from '@/hooks/useMembershipAccess';
+  import { trackMembershipEvent } from '@/utils/membershipTracking';
 
   const emit = defineEmits(['paySuccess', 'cancel']);
+  const route = useRoute();
+  const router = useRouter();
+
+  const membershipStore = appStore.useMembershipStore;
+  const {
+    membershipInfo,
+    membershipPlans: plans,
+    membershipPlansLoading: isLoadingPlans,
+    membershipPlansError: plansError,
+    refreshingMembership
+  } = storeToRefs(membershipStore);
+  const { token } = storeToRefs(appStore.useTokenStore);
+  const { isActiveMember, isAllFree, membershipStatus, membershipStatusText, openPaywall } =
+    useMembershipAccess();
 
   // 支付方式
   const payType = ref<string>('zfb');
-
-  // 选择支付方式
   const selectPayWay = (type: string) => {
     payType.value = type;
   };
 
-  // 查询和更新用户信息
-  const { getAndUpdateUserInfo } = appStore.useUserInfoStore;
-  const { token } = appStore.useTokenStore;
-  if (token) {
-    getAndUpdateUserInfo();
-  }
+  // 支付成功后的页面内提示（不再强制刷新页面）
+  const paymentSuccessVisible = ref(false);
 
-  // 获取用户会员信息
-  const membershipCardList = ref<any>([]);
-  const { membershipInfo } = storeToRefs(appStore.useMembershipStore);
-  console.log('用户会员信息', membershipInfo.value);
+  const headerDesc = computed(() => {
+    if (isAllFree.value) return '当前账号已开启全站免费 / 纯净模式，可直接使用全部功能';
+    if (isActiveMember.value) {
+      if (membershipInfo.value?.type === 'lifetime') return '永久会员权益生效中，感谢支持猫步简历';
+      const date = formatMembershipDate(membershipInfo.value?.expiresAt);
+      return date
+        ? `会员有效期至 ${date}，续费天数会自动累加`
+        : `会员权益生效中，还剩 ${membershipInfo.value?.daysRemaining || 0} 天`;
+    }
+    if (membershipStatus.value === 'expired') {
+      return '会员已过期，续费后可恢复全部权益，简历数据不会丢失';
+    }
+    return '开通会员，解锁 AI 简历、无限导出与图片证书等全部功能';
+  });
 
-  // 获取会员配置列表
-  const getMembershipConfigsByUser = async () => {
-    const data = await getMembershipConfigsByUserAsync();
-    if (data.status === 200) {
-      membershipCardList.value = data.data.map((item: any) => {
-        return {
-          label: item.membershipName,
-          value: item.type,
-          price: item.price,
-          orgPrice: item.originalPrice
-        };
-      });
-    } else {
-      ElMessage.error(data.data.message);
+  const paySuccessDesc = computed(() => {
+    if (isActiveMember.value) {
+      if (membershipInfo.value?.type === 'lifetime') return '永久会员已生效，现在可以使用全部会员权益。';
+      const date = formatMembershipDate(membershipInfo.value?.expiresAt);
+      if (date) return `会员有效期至 ${date}，现在可以继续制作和导出简历。`;
+      return `会员还剩 ${membershipInfo.value?.daysRemaining || 0} 天，现在可以使用全部会员权益。`;
+    }
+    return '会员权益已开通，可点击「刷新会员状态」或稍等片刻。';
+  });
+
+  // 选择套餐
+  const selectedMembership = ref<string>('');
+  const selectedPlan = computed<MembershipPlan | null>(() => {
+    if (!plans.value.length) return null;
+    return (
+      plans.value.find((plan) => plan.type === selectedMembership.value) ||
+      plans.value.find((plan) => plan.recommended) ||
+      plans.value[0] ||
+      null
+    );
+  });
+  const selectedPrice = computed(() => Number(selectedPlan.value?.price || 0));
+  const qrOptions = computed(() => ({ type: selectedMembership.value || selectedPlan.value?.type || '' }));
+  const paySubject = computed(
+    () => `购买猫步简历会员-${selectedPlan.value?.label || '会员'}`
+  );
+  const isLifetimeMember = computed(
+    () => isActiveMember.value && membershipInfo.value?.type === 'lifetime'
+  );
+  const canPurchase = computed(() => !isLifetimeMember.value && !isAllFree.value);
+  const ownerTip = computed(() => {
+    if (isLifetimeMember.value) {
+      return '您已开通永久会员，无需再次购买，可继续使用全部会员权益。';
+    }
+    if (isAllFree.value) {
+      return '当前账号已开启全站免费 / 纯净模式，可直接使用全部功能，无需开通会员。';
+    }
+    return '';
+  });
+
+  const payButtonText = computed(() => {
+    if (isLifetimeMember.value) return '已开通永久会员';
+    if (isAllFree.value) return '当前账号免费使用';
+    if (isActiveMember.value || membershipStatus.value === 'expired') return '立即续费';
+    return '立即购买';
+  });
+
+  const handleMembership = (plan: MembershipPlan) => {
+    selectedMembership.value = plan.type;
+    trackMembershipEvent('plan_select', {
+      source: String(route.query.from || 'membership_page'),
+      plan: plan.type,
+      price: plan.price
+    });
+  };
+
+  const chooseDefaultPlan = () => {
+    if (!plans.value.length) return;
+    const queryPlan = typeof route.query.plan === 'string' ? route.query.plan : '';
+    let preferred = plans.value.find((plan) => plan.recommended)?.type || plans.value[0].type;
+    if (queryPlan && plans.value.some((plan) => plan.type === queryPlan)) {
+      preferred = queryPlan;
+    } else if (
+      isLifetimeMember.value &&
+      plans.value.some((plan) => plan.type === 'lifetime')
+    ) {
+      preferred = 'lifetime';
+    }
+    if (!selectedMembership.value || !plans.value.some((plan) => plan.type === selectedMembership.value)) {
+      selectedMembership.value = preferred;
     }
   };
-  getMembershipConfigsByUser();
 
-  // 选择会员卡片
-  const selectedMembership = ref<string>('monthly');
-  const selectedPrice = ref<number>(9.9);
-  
+  const loadPlans = async (force = false) => {
+    await membershipStore.loadMembershipPlans(force);
+    chooseDefaultPlan();
+  };
+  const retryLoadPlans = () => loadPlans(true);
+
+  watch(
+    () => plans.value.map((plan) => plan.type).join(','),
+    () => chooseDefaultPlan()
+  );
+  watch(isLifetimeMember, (val) => {
+    // 会员状态异步刷新为永久会员后，同步选中永久套餐
+    if (val && !route.query.plan && plans.value.some((plan) => plan.type === 'lifetime')) {
+      selectedMembership.value = 'lifetime';
+    }
+  });
+
+  // 初始化会员状态与套餐配置
+  if (token.value) {
+    membershipStore.refreshMembershipState();
+  }
+  loadPlans();
+  trackMembershipEvent('view', {
+    source: String(route.query.from || 'membership_page')
+  });
+
   // Tooltip 相关
   const tooltipVisible = ref<boolean>(false);
   const tooltipPosition = ref<{ top: number; left: number }>({ top: 0, left: 0 });
   let hideTooltipTimer: ReturnType<typeof setTimeout> | null = null;
-  
+
   const showTooltip = (index: number) => {
     if (hideTooltipTimer) {
       clearTimeout(hideTooltipTimer);
       hideTooltipTimer = null;
     }
-    
     const headerCells = document.querySelectorAll('.membership-header');
     if (headerCells[index]) {
-      const rect = headerCells[index].getBoundingClientRect();
       const tableRect = document.querySelector('.benefit-table')?.getBoundingClientRect();
-      
       if (tableRect) {
         const cellWidth = (tableRect.width - 200) / 4;
         tooltipPosition.value = {
@@ -295,36 +478,52 @@
       }
     }
   };
-  
+
   const hideTooltip = () => {
     hideTooltipTimer = setTimeout(() => {
       tooltipVisible.value = false;
     }, 100);
   };
-  // 充值会员配置
-  const membershipOptions = reactive<any>({
-    type: selectedMembership.value
-  });
-  const handleMembership = (item: any) => {
-    selectedMembership.value = item.value;
-    selectedPrice.value = item.price;
-    membershipOptions.type = selectedMembership.value;
-  };
 
   // 点击充值按钮
   const dialogQrcodeVisible = ref<boolean>(false);
-  const dialogWXQrcodeVisible = ref<boolean>(false); // 微信
+  const dialogWXQrcodeVisible = ref<boolean>(false);
   const getOrderQrcode = async () => {
+    if (!token.value) {
+      LoginDialog(true, '', () => {
+        getOrderQrcode();
+      });
+      return;
+    }
+    if (isLifetimeMember.value) {
+      ElMessage.info('您已开通永久会员，无需重复购买');
+      return;
+    }
+    if (isAllFree.value) {
+      ElMessage.info('当前账号已开启全站免费 / 纯净模式，无需开通会员');
+      return;
+    }
+    const plan = selectedPlan.value;
+    if (!plan) {
+      ElMessage.warning('会员套餐加载中，请稍后重试');
+      return;
+    }
+    trackMembershipEvent('pay_start', {
+      source: String(route.query.from || 'membership_page'),
+      plan: plan.type,
+      price: plan.price,
+      payType: payType.value
+    });
     if (payType.value === 'zfb') {
       dialogQrcodeVisible.value = true;
     } else if (payType.value === 'wxpay') {
-      console.log('微信支付');
       if (CONFIG.yiPayWay === 'page') {
-        let params = {
-          type: 'wxpay', // 支付类型
+        const params = {
+          type: 'wxpay',
           totalAmount: selectedPrice.value,
-          subject: '购买猫步简历会员',
-          orderType: 2
+          subject: paySubject.value,
+          orderType: 2,
+          membershipType: plan.type
         };
         await yipayTradePagePayAsync(params);
       } else {
@@ -333,11 +532,21 @@
     }
   };
 
-  // 支付成功
-  const handlePaySuccess = () => {
-    dialogQrcodeVisible.value = false;
-    getAndUpdateUserInfo();
+  const afterPaySuccess = async () => {
+    await membershipStore.refreshMembershipState();
+    paymentSuccessVisible.value = true;
+    trackMembershipEvent('pay_success', {
+      source: String(route.query.from || 'membership_page'),
+      plan: selectedPlan.value?.type || selectedMembership.value,
+      price: selectedPrice.value
+    });
     emit('paySuccess');
+  };
+
+  // 支付成功
+  const handlePaySuccess = async () => {
+    dialogQrcodeVisible.value = false;
+    await afterPaySuccess();
   };
 
   // 取消订单
@@ -347,9 +556,9 @@
   };
 
   // 微信支付成功
-  const handleWXPaySuccess = () => {
+  const handleWXPaySuccess = async () => {
     dialogWXQrcodeVisible.value = false;
-    emit('paySuccess');
+    await afterPaySuccess();
   };
 
   // 微信取消订单
@@ -357,151 +566,35 @@
     dialogWXQrcodeVisible.value = false;
     emit('cancel');
   };
-  // 数据结构化
-  const jianBImage = new URL('@/assets/images/jianB.png', import.meta.url).href;
-  const colors = ['0', '1'];
-  const benefits = [
-    { name: 'AI智能生成简历', special: false },
-    { name: 'AI简历诊断', special: false },
-    { name: 'AI诊断PDF/Word简历', special: false },
-    { name: 'AI简历翻译', special: false },
-    { name: 'AI简历润色', special: false },
-    { name: 'AI简历创作', special: false },
-    { name: '导出PDF文件', special: false },
-    { name: '导出PNG图片', special: false },
-    { name: '下载Word简历模版', special: false },
-    { name: '下载PPT模版', special: false },
-    { name: '制作简历份数', special: false }
-  ];
 
-  const memberships = [
-    {
-      label: '免费版',
-      description: '(欢迎白嫖)',
-      class: 'non-vip',
-      isActive: false,
-      benefits: [
-        {
-          content: '',
-          isCheck: false,
-          isCoin: true,
-          special: false
-        },
-        {
-          content: '',
-          isCheck: false,
-          isCoin: true,
-          special: false
-        },
-        {
-          content: '',
-          isCheck: false,
-          isCoin: true,
-          special: false
-        },
-        {
-          content: '',
-          isCheck: false,
-          isCoin: true,
-          special: false
-        },
-        {
-          content: '',
-          isCheck: false,
-          isCoin: true,
-          special: false
-        },
-        {
-          content: '',
-          isCheck: false,
-          isCoin: true,
-          special: false
-        },
-        {
-          content: '',
-          isCheck: false,
-          isCoin: true,
-          special: false
-        },
-        {
-          content: '',
-          isCheck: false,
-          isCoin: true,
-          special: false
-        },
-        {
-          content: '',
-          isCheck: false,
-          isCoin: true,
-          special: false
-        },
-        {
-          content: '',
-          isCheck: false,
-          isCoin: true,
-          special: false
-        },
-        { content: '2份', isCheck: false, isCoin: false, special: false }
-      ]
-    },
-    {
-      label: '月度会员版',
-      description: '(一瓶饮料钱)',
-      class: 'vip',
-      isActive: false,
-      benefits: [
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '4份', isCheck: false, isCoin: false, special: false }
-      ]
-    },
-    {
-      label: '年度会员版',
-      description: '(一杯奶茶钱)',
-      class: 'svip',
-      isActive: false,
-      benefits: [
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '8份', isCheck: false, isCoin: false, special: false }
-      ]
-    },
-    {
-      label: '永久会员版',
-      description: '(一顿饭钱)',
-      class: 'ssvip',
-      isActive: true,
-      benefits: [
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '', isCheck: true, isCoin: false, special: false },
-        { content: '无限制', isCheck: false, isCoin: false, special: false }
-      ]
-    }
-  ];
+  const goOrders = () => {
+    router.push({ path: '/person/personIntegral', query: { tab: 'orderList' } });
+  };
+
+  const refreshState = async () => {
+    await membershipStore.refreshMembershipState();
+    ElMessage.success('会员状态已刷新');
+  };
+
+  const openRenewPaywall = () => {
+    const preset =
+      membershipStatus.value === 'expired'
+        ? PAYWALL_PRESETS.expiryNotice
+        : PAYWALL_PRESETS.general;
+    openPaywall({
+      source: String(route.query.from || 'membership_page'),
+      preferredPlan: selectedMembership.value || 'yearly',
+      title: preset.title,
+      description: preset.description,
+      benefits: preset.benefits
+    });
+  };
+
+  // 数据结构化：权益表与套餐展示共用 config/membership.ts
+  const jianBImage = new URL('@/assets/images/jianB.png', import.meta.url).href;
+  const benefits = MEMBERSHIP_BENEFITS.map((row) => ({ name: row.name, special: false }));
+  const memberships = buildMembershipBenefitTable();
+  const membershipFaqs = MEMBERSHIP_FAQS;
 </script>
 <style lang="scss" scoped>
   .membership-box {
@@ -609,10 +702,12 @@
       }
       .pay-content-box {
         width: 100%;
-        height: 600px;
+        min-height: 600px;
+        height: auto;
         background-color: #fffaf0;
         border-radius: 20px;
         padding: 30px 20px;
+        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         .member-goods-container {
@@ -1310,6 +1405,303 @@
               background: #f4f9ff;
               box-shadow: 4px 0 8px rgba(47, 128, 237, 0.06);
             }
+          }
+        }
+      }
+    }
+  }
+</style>
+
+<style lang="scss" scoped>
+  .membership-box {
+    .membership-content-box {
+      .head {
+        height: auto;
+
+        .membership-time {
+          p {
+            .head-try-link {
+              margin-left: 6px;
+              color: #d1fae5;
+              font-weight: 600;
+              text-decoration: underline;
+              cursor: pointer;
+              white-space: nowrap;
+
+              &:hover {
+                color: #ffffff;
+              }
+            }
+          }
+        }
+      }
+
+      .member-pay-success {
+        max-width: 1000px;
+        margin: 0 auto 16px;
+        border-radius: 12px;
+      }
+
+      .member-plans-state {
+        min-height: 150px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .member-owner-tip {
+        margin-top: 20px;
+        padding: 18px 20px;
+        border-radius: 12px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #166534;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: center;
+        line-height: 1.6;
+      }
+
+      .pay-content-box {
+        &.is-owner {
+          min-height: auto;
+        }
+
+        .member-goods-container {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 15px;
+
+          .member-goods-item {
+            width: 100%;
+            height: auto;
+            min-height: 168px;
+            padding: 24px 0 14px 20px;
+            overflow: visible;
+
+            .plan-badge {
+              position: absolute;
+              top: -10px;
+              left: 16px;
+              z-index: 2;
+              padding: 2px 10px;
+              border-radius: 999px;
+              background: linear-gradient(135deg, #f97316, #ef4444);
+              color: #fff;
+              font-size: 11px;
+              font-weight: 700;
+              line-height: 1.6;
+              white-space: nowrap;
+              box-shadow: 0 3px 8px rgba(239, 68, 68, 0.25);
+            }
+
+            .price-desc {
+              .plan-discount {
+                margin-left: 6px;
+                padding: 1px 5px;
+                border-radius: 4px;
+                background: rgba(255, 255, 255, 0.7);
+                color: #c2410c;
+                font-size: 12px;
+                font-weight: 600;
+                text-decoration: none;
+              }
+            }
+
+            .plan-perday {
+              margin-top: 4px;
+              font-size: 12px;
+              line-height: 1.5;
+              color: #7c5a2b;
+              opacity: 0.9;
+            }
+
+            &.active {
+              border-color: #2d537a;
+              box-shadow: 0 6px 16px rgba(45, 83, 122, 0.16);
+
+              &.monthly {
+                border-color: #2d537a;
+              }
+
+              &.yearly {
+                border-color: #a86a35;
+                box-shadow: 0 6px 16px rgba(168, 106, 53, 0.18);
+              }
+
+              &.lifetime {
+                border-color: #5546b8;
+                box-shadow: 0 6px 16px rgba(85, 70, 184, 0.18);
+              }
+            }
+          }
+        }
+      }
+
+      .member-help-section {
+        max-width: 1200px;
+        margin: 0 auto 60px;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+        gap: 20px;
+        align-items: start;
+        box-sizing: border-box;
+
+        .help-card {
+          padding: 22px 24px;
+          border-radius: 16px;
+          background: #fff;
+          border: 1px solid #e5e7eb;
+          box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+
+          h3 {
+            margin: 0 0 10px;
+            font-size: 17px;
+            font-weight: 700;
+            color: #111827;
+          }
+
+          > p {
+            margin: 0 0 14px;
+            font-size: 13px;
+            line-height: 1.8;
+            color: #6b7280;
+          }
+
+          .help-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+          }
+
+          .benefit-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed #e5e7eb;
+            font-size: 12px;
+
+            .benefit-links-label {
+              color: #9ca3af;
+              flex-shrink: 0;
+            }
+
+            a {
+              padding: 3px 9px;
+              border-radius: 999px;
+              background: #f0f7ff;
+              color: #1d4ed8;
+              text-decoration: none;
+              line-height: 1.6;
+
+              &:hover {
+                background: #dbeafe;
+              }
+            }
+          }
+
+          &.faq-card {
+            details {
+              border-bottom: 1px solid #f1f5f9;
+
+              &:last-child {
+                border-bottom: none;
+              }
+
+              summary {
+                cursor: pointer;
+                list-style: none;
+                padding: 10px 0;
+                font-size: 14px;
+                font-weight: 600;
+                color: #374151;
+                line-height: 1.6;
+
+                &::-webkit-details-marker {
+                  display: none;
+                }
+
+                &::before {
+                  content: 'Q ';
+                  color: #2f80ed;
+                  font-weight: 700;
+                }
+              }
+
+              p {
+                margin: 0 0 10px;
+                padding-left: 18px;
+                font-size: 13px;
+                line-height: 1.8;
+                color: #6b7280;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  @media screen and (max-width: 1080px) {
+    .membership-box .membership-content-box {
+      .pay-content-box .member-goods-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+
+        .member-goods-item {
+          min-height: 150px;
+          padding: 18px 0 12px 16px;
+
+          .plan-perday {
+            font-size: 11px;
+          }
+        }
+      }
+
+      .member-help-section {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 12px;
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .membership-box .membership-content-box {
+      .head .membership-time p {
+        line-height: 1.6;
+
+        .head-try-link {
+          display: inline-block;
+          margin-left: 0;
+        }
+      }
+
+      .pay-content-box .member-goods-container {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+
+        .member-goods-item {
+          min-height: 128px;
+          padding: 16px 0 12px 16px;
+        }
+      }
+
+      .member-help-section {
+        margin-bottom: 40px;
+        gap: 12px;
+
+        .help-card {
+          padding: 16px;
+
+          h3 {
+            font-size: 15px;
           }
         }
       }

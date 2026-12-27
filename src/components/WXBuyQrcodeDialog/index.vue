@@ -6,7 +6,7 @@
     width="420px"
     :show-close="false"
     :close-on-click-modal="false"
-    :append-to-body="false"
+    append-to-body
     @open="handleOpen"
     @close="handleClose"
   >
@@ -28,6 +28,10 @@
         <span v-else>（订单已失效）</span>
       </div>
 
+      <div class="manual-check-row">
+        <el-button text type="primary" size="small" @click="getOrderInfo">我已支付，刷新状态</el-button>
+      </div>
+
       <el-button class="cancel-order" @click="cancelOrder">取消订单</el-button>
 
       <div class="wx-tip">请使用微信扫码支付</div>
@@ -38,8 +42,9 @@
 
 <script lang="ts" setup>
   import { getPayURLAsync, wxtradeQueryAsync } from '@/http/api/pay';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import appStore from '@/store';
-  import { ElMessageBox, ElNotification } from 'element-plus';
+  import { ElMessage } from 'element-plus';
   import QrcodeVue from 'qrcode.vue';
 
   const emit = defineEmits(['update:modelValue', 'paySuccess', 'cancel']);
@@ -74,6 +79,7 @@
         loading.value = true;
         outTradeNo.value = '';
         orderIsFail.value = false;
+        paySuccessHandled.value = false;
       }
     }
   );
@@ -85,6 +91,7 @@
   const orderIsFail = ref<boolean>(false);
   const outTradeNo = ref<string>(''); // 商户订单号
   const loading = ref<boolean>(true);
+  const paySuccessHandled = ref<boolean>(false);
   const getOrderQrcode = async () => {
     const params = {
       type: props.payType, // 支付类型
@@ -95,14 +102,16 @@
       membershipType: props.membershipType || '' // 购买的会员类型
     };
     const data = await getPayURLAsync(params);
-    if (data.data.status === 200) {
-      qrCodeLink.value = data.data.data.qrcode;
-      outTradeNo.value = data.data.data.out_trade_no;
+    const res = normalizeApiResponse(data);
+    if (res.status === 200 && res.data?.qrcode) {
+      qrCodeLink.value = res.data.qrcode;
+      outTradeNo.value = res.data.out_trade_no || '';
       dialogWXQrcodeVisible.value = true;
       loading.value = false;
     } else {
-      ElMessage.error(data.data.message);
+      ElMessage.error(res.message || '获取支付二维码失败');
       loading.value = false;
+      closeDialog();
     }
   };
 
@@ -114,27 +123,32 @@
     closeDialog();
   };
 
-  // 关闭弹窗逻辑
-  const closeDialog = () => {
+  // 关闭弹窗逻辑（fromDialogEvent 为 true 表示由 el-dialog close 事件触发，避免重复 cancel）
+  const closeDialog = (fromDialogEvent = false) => {
     dialogWXQrcodeVisible.value = false;
     if (orderTime) {
       clearInterval(orderTime);
+      orderTime = '';
     }
     if (settime) {
       clearInterval(settime);
+      settime = '';
     }
-    emit('cancel');
+    if (!fromDialogEvent) emit('cancel');
   };
 
   // 弹窗关闭回调
   const handleClose = () => {
-    closeDialog();
+    closeDialog(true);
   };
 
   // 弹窗打开回调
   let orderTime: any = '';
   const handleOpen = () => {
+    if (orderTime) clearInterval(orderTime);
+    if (settime) clearInterval(settime);
     orderIsFail.value = false;
+    paySuccessHandled.value = false;
     getOrderQrcode();
     countdown(); // 倒计时
     orderTime = setInterval(() => {
@@ -178,58 +192,47 @@
       ...props.options
     };
     const data = await wxtradeQueryAsync(params);
-    if (data.data.status === 200) {
-      const orderInfo = data.data.data;
+    const res = normalizeApiResponse(data);
+    if (res.status === 200 && res.data) {
+      const orderInfo = res.data;
       console.log('订单信息', orderInfo);
       if (orderInfo.code == '0') {
         ElMessage.error('创建订单失败');
         closeDialog();
-      } else {
-        if (orderInfo.status == '0') {
-          // 交易创建，等待买家付款
-          console.log('等待付款');
-          return;
-        } else if (orderInfo.status == '1') {
-          // 支付成功
-          dialogWXQrcodeVisible.value = false;
-          outTradeNo.value = '';
-          if (orderTime) {
-            clearInterval(orderTime);
-          }
-          ElMessage.success('支付成功');
-          emit('paySuccess');
-          // 查询用简币信息
-          getUserIntegralTotal();
-          // 查询用户信息
-          getAndUpdateUserInfo();
-          ElNotification({
-            title: '支付成功',
-            message: '您的支付已成功',
-            type: 'success'
-          });
-          // 支付成功，是否立即刷新页面
-          ElMessageBox.confirm('支付成功，是否立即刷新页面？', '刷新页面', {
-            confirmButtonText: '刷新',
-            cancelButtonText: '取消',
-            type: 'warning'
-          }).then(() => {
-            // 强制刷新页面
-            location.reload();
-          });
+        return;
+      }
+      if (orderInfo.status == '0') {
+        // 交易创建，等待买家付款
+        console.log('等待付款');
+        return;
+      } else if (orderInfo.status == '1') {
+        if (paySuccessHandled.value) return;
+        paySuccessHandled.value = true;
+        // 支付成功：刷新状态并通知父组件继续后续流程，不再强制刷新页面
+        dialogWXQrcodeVisible.value = false;
+        outTradeNo.value = '';
+        if (orderTime) {
+          clearInterval(orderTime);
+          orderTime = '';
         }
+        if (settime) {
+          clearInterval(settime);
+          settime = '';
+        }
+        ElMessage.success('支付成功');
+        await Promise.allSettled([getAndUpdateUserInfo(), getUserIntegralTotal()]);
+        emit('paySuccess');
       }
     }
-    //  else {
-    //   ElMessage.error(data.data.message);
-    //   closeDialog();
-    //   return;
-    // }
   };
 
-  // 销毁
+  // 销毁：清理倒计时和订单轮询
   onBeforeUnmount(() => {
     if (settime) {
       clearInterval(settime);
+    }
+    if (orderTime) {
+      clearInterval(orderTime);
     }
   });
 </script>
@@ -291,6 +294,9 @@
     color: #e6a23c;
     margin-top: 15px;
     font-weight: bold;
+  }
+  .manual-check-row {
+    margin-top: 6px;
   }
   .wx-tip {
     font-size: 16px;

@@ -16,6 +16,7 @@ const http = new Request({
             const router = useRouter();
             saveToken(''); // 清除token
             saveUserInfo(''); // 清除用户信息
+            appStore.useMembershipStore?.saveMembershipInfo(''); // 清除会员信息
             setUuid(); // 全局刷新
             router.push('/');
             break;

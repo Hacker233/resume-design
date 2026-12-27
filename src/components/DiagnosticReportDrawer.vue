@@ -67,6 +67,7 @@ import { ref, computed, onMounted, nextTick } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { ChatLineSquare, Check } from '@element-plus/icons-vue';
 import { getVXQunListUnauthAsync } from '@/http/api/website';
+import { normalizeApiResponse } from '@/utils/apiResponse';
 import DiagnosticReport from '@/views/AiDiagnosticCV/components/DiagnosticReport.vue';
 import SharePosterModal from '@/components/SharePosterModal/index.vue';
 import type { SharePosterData } from '@/utils/sharePoster';
@@ -147,9 +148,9 @@ const copyWechatId = (wechatId: string) => {
 // 获取微信二维码
 const getWechatQrCode = async () => {
   try {
-    const data = await getVXQunListUnauthAsync();
-    if (data.status === 200) {
-      const wechatItem = data.data.find((item: any) => item.name === '添加微信');
+    const res = normalizeApiResponse(await getVXQunListUnauthAsync());
+    if (res.status === 200 && Array.isArray(res.data)) {
+      const wechatItem = res.data.find((item: any) => item.name === '添加微信');
       if (wechatItem) {
         wechatQrCode.value = wechatItem.qr_code;
       }

@@ -148,6 +148,7 @@
 } from '@/utils/common';
   import appStore from '@/store';
   import { storeToRefs } from 'pinia';
+  import { useMembershipAccess } from '@/hooks/useMembershipAccess';
   import {
     aiFailAsync,
     cancelGenerateResumeStreamAsync,
@@ -308,19 +309,8 @@
     }
   };
 
-  // 判断是否是会员
-  const { membershipInfo } = storeToRefs(appStore.useMembershipStore);
-  const isMember = computed(() => {
-    if (
-      membershipInfo.value.hasMembership &&
-      membershipInfo.value.daysRemaining > 0 &&
-      !membershipInfo.value.isExpired
-    ) {
-      return true;
-    } else {
-      return false;
-    }
-  });
+  // 判断是否是会员（统一权限层）
+  const { isActiveMember: isMember } = useMembershipAccess();
 
   // 生成简历
   const isAiLoading = ref(false); // AI是否正在返回

@@ -114,6 +114,7 @@
   import { FormInstance, FormRules, UploadProps } from 'element-plus';
   import appStore from '@/store';
   import { getTemplateStyleListAsync, templateAddAsync } from '@/http/api/createTemplate';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import { templateUseList, templatePostList } from '@/dictionary/createTemplate';
   import { storeToRefs } from 'pinia';
 
@@ -202,19 +203,19 @@
         if (ruleForm.handle === 'edit') {
           params.id = id.value;
         }
-        const data = await templateAddAsync(params);
-        if (data.data.status === 200) {
+        const res = normalizeApiResponse(await templateAddAsync(params));
+        if (res.status === 200) {
           submitLoading.value = false;
           ElMessage({
             message: '提交成功，待管理员审核过后方可展示',
             type: 'success'
           });
           resetForm();
-          emit('success', data.data.data);
+          emit('success', res.data);
         } else {
           submitLoading.value = false;
           ElMessage({
-            message: data.message,
+            message: res.message || '提交失败，请稍后重试',
             type: 'error'
           });
         }
@@ -227,9 +228,9 @@
   // 查询分类列表
   const categoryList = ref<any>([]);
   const getCategoryList = async () => {
-    const data = await getTemplateStyleListAsync();
-    if (data.status) {
-      categoryList.value = data.data.map(
+    const res = normalizeApiResponse(await getTemplateStyleListAsync());
+    if (res.status === 200 && Array.isArray(res.data)) {
+      categoryList.value = res.data.map(
         (item: { category_value: string; category_label: string }) => {
           return {
             label: item.category_label,
@@ -238,7 +239,7 @@
         }
       );
     } else {
-      ElMessage.error(data.message);
+      ElMessage.error(res.message || '查询分类失败');
     }
   };
   getCategoryList();
@@ -249,7 +250,7 @@
   };
 
   const handleAvatarSuccess: UploadProps['onSuccess'] = (response) => {
-    ruleForm.templateCover = response.data.data.fileUrl;
+    ruleForm.templateCover = response?.data?.data?.fileUrl || response?.data?.fileUrl || '';
   };
 
   const beforeAvatarUpload: UploadProps['beforeUpload'] = (rawFile) => {

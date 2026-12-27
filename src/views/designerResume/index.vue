@@ -2,6 +2,7 @@
   <div class="design-resume-box">
     <!-- 导航栏 -->
     <nav-bar
+      ref="navBarRef"
       @reset="reset"
       @generate-report="generateReport"
       @download-m-d="downloadMD"
@@ -62,7 +63,8 @@
 </template>
 
 <script lang="ts" setup>
-  import NavBar from './components/NavBar.vue';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
+import NavBar from './components/NavBar.vue';
   import DataConfig from '../createTemplate/designer/components/DataConfig.vue';
   import appStore from '@/store';
   import { storeToRefs } from 'pinia';
@@ -117,16 +119,26 @@
   // 查询模版数据
   const getTemplateData = async () => {
     isLoading.value = true;
-    const data = await getTemplateByIdAsync(route.params.id);
-    if (data.status === 200) {
-      HJNewJsonStore.value = data.data.template_json;
-      HJNewJsonStore.value.props.title = data.data.template_title;
-      ElMessage.success('初始化成功');
-      useHead({
-        title: HJNewJsonStore.value.props.title || title
-      });
-      isLoading.value = false;
-    } else {
+    try {
+      const res = normalizeApiResponse(await getTemplateByIdAsync(String(route.params.id || '')));
+      if (res.status === 200 && res.data?.template_json) {
+        HJNewJsonStore.value = res.data.template_json;
+        if (!HJNewJsonStore.value.props) HJNewJsonStore.value.props = {} as any;
+        HJNewJsonStore.value.props.title =
+          res.data.template_title ||
+          res.data.template_json.config?.title ||
+          HJNewJsonStore.value.props.title ||
+          title;
+        ElMessage.success('初始化成功');
+        useHead({
+          title: HJNewJsonStore.value.props.title || title
+        });
+        isLoading.value = false;
+      } else {
+        defaultTemplate();
+      }
+    } catch (error) {
+      console.error('初始化模板失败:', error);
       defaultTemplate();
     }
   };
@@ -140,15 +152,25 @@
 
   // 查询用户数据
   const getUserTemplate = async () => {
-    const data = await getUsertemplateAsync(route.params.id);
-    if (data.data.status === 200) {
-      HJNewJsonStore.value = data.data.data.template_json;
-      HJNewJsonStore.value.props.title = data.data.data.template_json.config.title;
-      useHead({
-        title: HJNewJsonStore.value.props.title || title
-      });
-      isLoading.value = false;
-    } else {
+    try {
+      const res = normalizeApiResponse(await getUsertemplateAsync(String(route.params.id || '')));
+      if (res.status === 200 && res.data?.template_json) {
+        HJNewJsonStore.value = res.data.template_json;
+        if (!HJNewJsonStore.value.props) HJNewJsonStore.value.props = {} as any;
+        HJNewJsonStore.value.props.title =
+          res.data.template_title ||
+          res.data.template_json.config?.title ||
+          HJNewJsonStore.value.props.title ||
+          title;
+        useHead({
+          title: HJNewJsonStore.value.props.title || title
+        });
+        isLoading.value = false;
+      } else {
+        defaultTemplate();
+      }
+    } catch (error) {
+      console.error('查询用户简历失败:', error);
       defaultTemplate();
     }
   };
@@ -303,11 +325,23 @@
     });
   };
 
-  // 打开预览弹窗
+  // 打开预览弹窗：先保存当前草稿，确保服务端渲染预览的是最新编辑内容
+  const navBarRef = ref<any>(null);
+  const previewOpening = ref(false);
   const dialogPreviewResumeVisible = ref<boolean>(false);
-  const handlePreviewResume = () => {
-    console.log('打开预览弹窗');
-    dialogPreviewResumeVisible.value = true;
+  const handlePreviewResume = async () => {
+    if (previewOpening.value) return;
+    previewOpening.value = true;
+    try {
+      const saveDataToLocal = navBarRef.value?.saveDataToLocal;
+      if (typeof saveDataToLocal === 'function') {
+        const saved = await saveDataToLocal('preview');
+        if (!saved) return;
+      }
+      dialogPreviewResumeVisible.value = true;
+    } finally {
+      previewOpening.value = false;
+    }
   };
 
   // 关闭预览弹窗

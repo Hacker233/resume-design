@@ -6,7 +6,7 @@
     width="400px"
     :show-close="false"
     :close-on-click-modal="false"
-    :append-to-body="false"
+    append-to-body
     @open="handleOpen"
     @close="handleClose"
   >
@@ -27,6 +27,10 @@
         <span v-else>（订单已失效）</span>
       </div>
 
+      <div class="manual-check-row">
+        <el-button text type="primary" size="small" @click="getOrderInfo">我已支付，刷新状态</el-button>
+      </div>
+
       <el-button class="cancel-order" @click="cancelOrder">取消订单</el-button>
 
       <div class="wx-tip">请使用支付宝扫码支付</div>
@@ -36,8 +40,9 @@
 
 <script lang="ts" setup>
   import { aliPayAsync, tradeCloseAsync, tradeQueryAsync } from '@/http/api/integral';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import appStore from '@/store';
-  import { ElMessageBox, ElNotification } from 'element-plus';
+  import { ElMessage } from 'element-plus';
   import QrcodeVue from 'qrcode.vue';
 
   const emit = defineEmits(['update:modelValue', 'paySuccess', 'cancel']);
@@ -70,6 +75,7 @@
         loading.value = true;
         outTradeNo.value = '';
         orderIsFail.value = false;
+        paySuccessHandled.value = false;
       }
     }
   );
@@ -81,6 +87,7 @@
   const orderIsFail = ref<boolean>(false);
   const outTradeNo = ref<string>(''); // 商户订单号
   const loading = ref<boolean>(true);
+  const paySuccessHandled = ref<boolean>(false);
   const getOrderQrcode = async () => {
     const params = {
       totalAmount: props.totalAmount,
@@ -89,14 +96,16 @@
       membershipType: props.membershipType || '' // 购买的会员类型
     };
     const data = await aliPayAsync(params);
-    if (data.data.status === 200) {
-      qrCodeLink.value = data.data.data.qrCode;
-      outTradeNo.value = data.data.data.outTradeNo;
+    const res = normalizeApiResponse(data);
+    if (res.status === 200 && res.data?.qrCode) {
+      qrCodeLink.value = res.data.qrCode;
+      outTradeNo.value = res.data.outTradeNo || '';
       dialogQrcodeVisible.value = true;
       loading.value = false;
     } else {
-      ElMessage.error(data.data.message);
+      ElMessage.error(res.message || '获取支付二维码失败');
       loading.value = false;
+      closeDialog();
     }
   };
 
@@ -116,35 +125,41 @@
         outTradeNo: outTradeNo.value
       };
       const data = await tradeCloseAsync(params);
-      if (data.data.status === 200) {
+      const res = normalizeApiResponse(data);
+      if (res.status === 200) {
         outTradeNo.value = '';
       } else {
-        ElMessage.error(data.data.message);
+        ElMessage.error(res.message || '请求失败');
       }
     }
   };
 
-  // 关闭弹窗逻辑
-  const closeDialog = () => {
+  // 关闭弹窗逻辑（fromDialogEvent 为 true 表示由 el-dialog close 事件触发，避免重复 cancel）
+  const closeDialog = (fromDialogEvent = false) => {
     dialogQrcodeVisible.value = false;
     if (orderTime) {
       clearInterval(orderTime);
+      orderTime = '';
     }
     if (settime) {
       clearInterval(settime);
+      settime = '';
     }
-    emit('cancel');
+    if (!fromDialogEvent) emit('cancel');
   };
 
   // 弹窗关闭回调
   const handleClose = () => {
-    closeDialog();
+    closeDialog(true);
   };
 
   // 弹窗打开回调
   let orderTime: any = '';
   const handleOpen = () => {
+    if (orderTime) clearInterval(orderTime);
+    if (settime) clearInterval(settime);
     orderIsFail.value = false;
+    paySuccessHandled.value = false;
     getOrderQrcode();
     countdown(); // 倒计时
     orderTime = setInterval(() => {
@@ -188,8 +203,9 @@
       ...props.options
     };
     const data = await tradeQueryAsync(params);
-    if (data.data.status === 200) {
-      const orderInfo = data.data.data;
+    const res = normalizeApiResponse(data);
+    if (res.status === 200 && res.data) {
+      const orderInfo = res.data;
       if (orderInfo.code == 40004) {
         return;
       } else if (orderInfo.code == 10000) {
@@ -200,54 +216,43 @@
           // 未付款交易超时关闭，或支付完成后全额退款
           if (orderTime) {
             clearInterval(orderTime);
-            orderIsFail.value = true;
+            orderTime = '';
           }
-        } else if (orderInfo.tradeStatus === 'TRADE_FINISHED') {
-          // 交易结束，不可退款
-          if (orderTime) {
-            clearInterval(orderTime);
-            orderIsFail.value = true;
-          }
-        } else if (orderInfo.tradeStatus === 'TRADE_SUCCESS') {
-          // 支付成功
+          orderIsFail.value = true;
+        } else if (orderInfo.tradeStatus === 'TRADE_SUCCESS' || orderInfo.tradeStatus === 'TRADE_FINISHED') {
+          // TRADE_SUCCESS / TRADE_FINISHED 均表示支付成功（TRADE_FINISHED 为交易完结不可退款），不能当作失败处理
+          if (paySuccessHandled.value) return;
+          paySuccessHandled.value = true;
+          // 支付成功：刷新会员/简币状态并通知父组件继续后续流程，不再强制刷新整个页面
           dialogQrcodeVisible.value = false;
           outTradeNo.value = '';
           if (orderTime) {
             clearInterval(orderTime);
+            orderTime = '';
+          }
+          if (settime) {
+            clearInterval(settime);
+            settime = '';
           }
           ElMessage.success('支付成功');
+          await Promise.allSettled([getAndUpdateUserInfo(), getUserIntegralTotal()]);
           emit('paySuccess');
-          // 查询用简币信息
-          getUserIntegralTotal();
-          // 查询用户信息
-          getAndUpdateUserInfo();
-          ElNotification({
-            title: '支付成功',
-            message: '您的支付已成功',
-            type: 'success'
-          });
-          // 支付成功，是否立即刷新页面
-          ElMessageBox.confirm('支付成功，是否立即刷新页面？', '刷新页面', {
-            confirmButtonText: '刷新',
-            cancelButtonText: '取消',
-            type: 'warning'
-          }).then(() => {
-            // 强制刷新页面
-            location.reload();
-          });
         }
       }
     } else {
-      ElMessage.error(data.data.message);
+      ElMessage.error(res.message || '查询订单失败');
       closeDialog();
       return;
     }
   };
 
-  // 销毁
+  // 销毁：清理倒计时和订单轮询
   onBeforeUnmount(() => {
     if (settime) {
       clearInterval(settime);
+    }
+    if (orderTime) {
+      clearInterval(orderTime);
     }
   });
 </script>
@@ -309,6 +314,9 @@
     color: #e6a23c;
     margin-top: 15px;
     font-weight: bold;
+  }
+  .manual-check-row {
+    margin-top: 6px;
   }
   .wx-tip {
     font-size: 16px;

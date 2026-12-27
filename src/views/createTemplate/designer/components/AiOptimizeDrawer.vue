@@ -44,6 +44,7 @@
   } from '@/http/api/ai';
   import appStore from '@/store';
   import { formatNumberWithCommas } from '@/utils/common';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import { ElNotification, ElMessage } from 'element-plus';
   import { storeToRefs } from 'pinia';
   import MarkdownIt from 'markdown-it';
@@ -110,9 +111,9 @@
       return;
     }
     // 先获取流水号
-    const serialNumberResult = await getSerialNumberAsync();
-    if (serialNumberResult.data.status == 200) {
-      serialNumber.value = serialNumberResult.data.data;
+    const serialNumberResult = normalizeApiResponse(await getSerialNumberAsync());
+    if (serialNumberResult.status === 200 && serialNumberResult.data) {
+      serialNumber.value = serialNumberResult.data;
     } else {
       ElMessage.error('流水号生成失败');
       return;
@@ -148,10 +149,10 @@
       },
       () => {
         getAndUpdateUserInfo();
-        if (!props.modelInfoObj.modelObj.model_is_free) {
+        if (!props.modelInfoObj?.modelObj?.model_is_free) {
           // 手动更新用户简币数量
           appStore.useUserInfoStore.userIntegralInfo.integralTotal =
-            appStore.useUserInfoStore.userIntegralInfo.integralTotal + props.modelInfoObj.payValue;
+            appStore.useUserInfoStore.userIntegralInfo.integralTotal + (props.modelInfoObj?.payValue || 0);
         }
         isLoading.value = false;
         ElMessage.success('AI诊断成功');

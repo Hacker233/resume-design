@@ -99,6 +99,8 @@
     price?: number;
     // 是否仅会员可用
     isMemberOnly?: boolean;
+    // 会员专享但允许点击（用于点击后打开统一会员付费墙）
+    memberOnlyClickable?: boolean;
     // 是否推荐
     isRecommended?: boolean;
   }
@@ -107,6 +109,7 @@
     canDownload: true,
     price: 0,
     isMemberOnly: false,
+    memberOnlyClickable: false,
     isRecommended: false
   });
 
@@ -119,7 +122,8 @@
   const isDisabled = computed(() => {
     if (props.isFreeMode) return false;
     if (props.isMemberOnly) {
-      return !props.isMember;
+      if (props.isMember) return false;
+      return !props.memberOnlyClickable;
     }
     return !props.canDownload;
   });

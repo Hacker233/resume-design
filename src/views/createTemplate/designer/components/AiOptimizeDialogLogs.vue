@@ -160,6 +160,7 @@
   import { getAiOptimizeLogsListAsync } from '@/http/api/ai';
   import { getVXQunListUnauthAsync } from '@/http/api/website';
   import { formatListDate } from '@/utils/common';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import AiOptimizeDrawer from '@/views/createTemplate/designer/components/AiOptimizeDrawer.vue';
   import DiagnosticReportDrawer from '@/components/DiagnosticReportDrawer.vue';
   import { ref, computed, onMounted } from 'vue';
@@ -202,9 +203,9 @@
   // 获取微信二维码
   const getWechatQrCode = async () => {
     try {
-      const data = await getVXQunListUnauthAsync();
-      if (data.status === 200) {
-        const wechatItem = data.data.find((item: any) => item.name === '添加微信');
+      const res = normalizeApiResponse(await getVXQunListUnauthAsync());
+      if (res.status === 200 && Array.isArray(res.data)) {
+        const wechatItem = res.data.find((item: any) => item.name === '添加微信');
         if (wechatItem) {
           wechatQrCode.value = wechatItem.qr_code;
         }
@@ -388,13 +389,13 @@
         limit: limit.value,
         resumeId: route.params.id
       };
-      const response = await getAiOptimizeLogsListAsync(params);
-      if (response.data.status === 200) {
-        logsList.value = response.data.data.list;
-        total.value = response.data.data.page.count;
-        currentPage.value = response.data.data.page.currentPage;
+      const response = normalizeApiResponse(await getAiOptimizeLogsListAsync(params));
+      if (response.status === 200 && response.data) {
+        logsList.value = response.data.list || [];
+        total.value = response.data.page?.count || 0;
+        currentPage.value = response.data.page?.currentPage || 1;
       } else {
-        ElMessage.error(response.data.message);
+        ElMessage.error(response.message || '获取诊断历史列表失败');
       }
     } catch (error) {
       ElMessage.error('获取诊断历史列表失败');

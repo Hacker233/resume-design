@@ -1,11 +1,11 @@
 <template>
   <div class="order-list-table-box">
-    <el-table :data="tableData" style="width: 100%" show-overflow-tooltip>
+    <el-table v-loading="loading" :data="tableData" style="width: 100%" show-overflow-tooltip empty-text="暂无订单记录">
       <el-table-column prop="outTradeNo" label="订单号" :width="150" />
       <el-table-column prop="tradeStatus" label="订单状态">
         <template #default="scope">
-          <el-tag :type="tradeStatusTags[scope.row.tradeStatus].tag || 'danger'" size="default">{{
-            tradeStatusTags[scope.row.tradeStatus].desc || '-'
+          <el-tag :type="tradeStatusTags[scope.row.tradeStatus]?.tag || 'danger'" size="default">{{
+            tradeStatusTags[scope.row.tradeStatus]?.desc || scope.row.tradeStatus || '-'
           }}</el-tag>
         </template>
       </el-table-column>
@@ -32,6 +32,7 @@
   </div>
 </template>
 <script lang="ts" setup>
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import { getUserOrderListAsync } from '@/http/api/integral';
   import { formatListDate } from '@/utils/common';
 
@@ -61,19 +62,27 @@
   const total = ref<number>(0);
   const currentPage = ref<number>(1);
   let tableData = ref<any>([]);
+  const loading = ref(false);
   const getUserOrderList = async () => {
-    let params = {
-      page: page.value,
-      limit: limit.value
-    };
-    const data = await getUserOrderListAsync(params);
-    if (data.data.status === 200) {
-      tableData.value = data.data.data.list;
-      total.value = data.data.data.page.count;
-      currentPage.value = data.data.data.page.currentPage;
-      console.log('tableData', tableData);
-    } else {
-      ElMessage.error(data.data.message);
+    loading.value = true;
+    try {
+      const params = {
+        page: page.value,
+        limit: limit.value
+      };
+      const data = await getUserOrderListAsync(params);
+      const res = normalizeApiResponse(data);
+      if (res.status === 200) {
+        tableData.value = res.data.list || [];
+        total.value = res.data.page?.count || 0;
+        currentPage.value = res.data.page?.currentPage || 1;
+      } else {
+        ElMessage.error(res.message || '获取订单失败');
+      }
+    } catch (error: any) {
+      ElMessage.error(error?.message || '获取订单失败');
+    } finally {
+      loading.value = false;
     }
   };
   getUserOrderList();

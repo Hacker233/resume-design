@@ -1,21 +1,21 @@
 <template>
   <div class="person-detail">
     <!-- 会员信息卡片 -->
-    <div class="membership-card" v-if="!userInfo.isAllFree">
+    <div class="membership-card" v-if="!isAllFree">
       <div class="membership-content" @click="toMembershipReach">
-        <div class="membership-icon" :class="{ 'vip-glow': membershipInfo.hasMembership && membershipInfo.daysRemaining > 0 }">
+        <div class="membership-icon" :class="{ 'vip-glow': isActiveMember }">
           <img 
             src="@/assets/images/membership.svg" 
             alt="会员" 
             title="会员" 
             width="32" 
           />
-          <div v-if="membershipInfo.hasMembership && membershipInfo.daysRemaining > 0" class="vip-glow-effect"></div>
+          <div v-if="isActiveMember" class="vip-glow-effect"></div>
         </div>
         <div class="membership-info">
           <h3 class="membership-title">会员状态</h3>
           <div class="membership-status-wrapper">
-            <p class="membership-status" :class="{ 'expired': !membershipInfo.hasMembership || membershipInfo.daysRemaining <= 0, 'active': membershipInfo.hasMembership && membershipInfo.daysRemaining > 0 }">
+            <p class="membership-status" :class="{ 'expired': membershipStatus === 'expired', 'active': isActiveMember }">
               <span v-if="!membershipInfo.hasMembership" class="non-vip">非会员</span>
               <span v-else-if="membershipInfo.type === 'lifetime'">
                 <span class="vip-badge lifetime">永久会员</span>
@@ -34,10 +34,10 @@
           <el-button 
             type="primary" 
             size="small" 
-            :plain="!membershipInfo.hasMembership || membershipInfo.daysRemaining <= 0"
-            :class="{ 'vip-button': membershipInfo.hasMembership && membershipInfo.daysRemaining > 0 }"
+            :plain="!isActiveMember"
+            :class="{ 'vip-button': isActiveMember }"
           >
-            {{ !membershipInfo.hasMembership || membershipInfo.daysRemaining <= 0 ? '立即开通' : '续费' }}
+            {{ !isActiveMember ? (membershipStatus === 'expired' ? '立即续费' : '立即开通') : '续费' }}
           </el-button>
         </div>
       </div>
@@ -107,9 +107,11 @@
   </div>
 </template>
 <script lang="ts" setup>
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import { updatePersonInfoAsync } from '@/http/api/user';
   import appStore from '@/store';
   import { formatDateToYMD } from '@/utils/common';
+  import { useMembershipAccess } from '@/hooks/useMembershipAccess';
   import { FormInstance, FormRules } from 'element-plus';
   import { storeToRefs } from 'pinia';
 
@@ -137,6 +139,7 @@
 
   // 获取用户会员信息
   const { membershipInfo } = storeToRefs(appStore.useMembershipStore);
+  const { isActiveMember, isAllFree, membershipStatus } = useMembershipAccess();
 
   const isEdit = ref<boolean>(false);
   const edit = () => {
@@ -168,13 +171,14 @@
       if (valid) {
         submitLoading.value = true;
         const data = await updatePersonInfoAsync(ruleForm);
-        if (data.data.status === 200) {
+        const res = normalizeApiResponse(data);
+        if (res.status === 200) {
           ElMessage.success('更新成功');
           isEdit.value = false;
           submitLoading.value = false;
           getAndUpdateUserInfo(); // 查询用户信息
         } else {
-          ElMessage.error(data.data.message);
+          ElMessage.error(res.message || '更新失败');
           submitLoading.value = false;
         }
       } else {

@@ -37,10 +37,10 @@
         </el-tooltip>
       </div>
       <!-- 全站免费用户则不显示 -->
-      <template v-if="!userInfo.isAllFree">
+      <template v-if="!isAllFree">
         <!-- 开通会员 -->
         <div v-config:open_membership class="membership-box" @click="toMembership">
-          <template v-if="!membershipInfo.hasMembership">
+          <template v-if="membershipStatus === 'none'">
             <el-popover popper-class="create-membership-popper">
               <template #reference>
                 <div class="content-box not-membership">
@@ -82,26 +82,17 @@
                       />
                       开通{{ item.label }}
                     </div>
-                    <!-- 权益 -->
-                    <div v-if="item.value === 'monthly'" class="goods-tips">
-                      <p>31天会员权益</p>
-                      <p>4份简历存储</p>
+                    <div v-if="item.badge" class="nav-plan-badge">{{ item.badge }}</div>
+                    <div class="goods-tips">
+                      <p>{{ item.description }}</p>
+                      <p>{{ item.resumeQuota }}简历存储</p>
                       <p>无限制导出</p>
                       <p>无限制使用AI</p>
                     </div>
-                    <div v-else-if="item.value === 'yearly'" class="goods-tips">
-                      <p>365天会员权益</p>
-                      <p>8份简历存储</p>
-                      <p>无限制导出</p>
-                      <p>无限制使用AI</p>
-                    </div>
-                    <div v-else-if="item.value === 'lifetime'" class="goods-tips">
-                      <p>永久会员权益</p>
-                      <p>无限制简历存储</p>
-                      <p>无限制导出</p>
-                      <p>无限制使用AI</p>
-                    </div>
-                    <div :class="['price-desc', `desc-${item.value}`]" @click="toMembership">
+                    <div
+                      :class="['price-desc', `desc-${item.value}`]"
+                      @click.stop="toMembership(item.value)"
+                    >
                       立即开通
                     </div>
                   </div>
@@ -111,7 +102,7 @@
           </template>
 
           <div
-            v-else-if="membershipInfo.hasMembership && membershipInfo.daysRemaining > 0"
+            v-else-if="isActiveMember"
             class="content-box is-membership"
           >
             <!-- <svg-icon icon-name="icon-VIP" size="20px" color="#789e45"></svg-icon> -->
@@ -121,7 +112,7 @@
           </div>
           <!-- 已过期 -->
           <div v-else class="content-box expiredDays">
-            <span>已过期{{ membershipInfo.expiredDays }}天</span>
+            <span>{{ membershipStatusText }}</span>
           </div>
         </div>
         <!-- 简币 -->
@@ -149,12 +140,12 @@
           v-else
           :class="[
             'user-avatar-box',
-            { 'user-avatar-box-vip': membershipInfo.hasMembership && !membershipInfo.isExpired }
+            { 'user-avatar-box-vip': isActiveMember }
           ]"
         >
           <!-- vip图标 -->
           <div
-            v-if="membershipInfo.hasMembership && !membershipInfo.isExpired"
+            v-if="isActiveMember"
             class="user-vip-icon"
           >
             <img src="@/assets/images/membership.svg" alt="会员" title="会员" width="18" />
@@ -175,7 +166,7 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item @click="toPerson">个人中心</el-dropdown-item>
-                <el-dropdown-item v-if="!userInfo.isAllFree" @click="toMyIntegral">
+                <el-dropdown-item v-if="!isAllFree" @click="toMyIntegral">
                   我的资产
                 </el-dropdown-item>
                 <!-- 管理员入口 -->
@@ -271,7 +262,7 @@
       </div>
       <div v-if="appStore.useUserInfoStore.userInfo" class="mobile-nav-actions">
         <div class="mobile-nav-action" @click="mobileAction(toPerson)">个人中心</div>
-        <div v-if="!userInfo.isAllFree" class="mobile-nav-action" @click="mobileAction(toMyIntegral)">
+        <div v-if="!isAllFree" class="mobile-nav-action" @click="mobileAction(toMyIntegral)">
           我的资产
         </div>
         <div
@@ -295,15 +286,9 @@
           <span>{{ !appStore.useUserInfoStore.userIntegralInfo.isattendance ? '每日签到' : '今日已签到' }}</span>
           <span class="extra-muted">今日已签到 {{ attendanceTotal }} 人</span>
         </div>
-        <template v-if="!userInfo.isAllFree">
+        <template v-if="!isAllFree">
           <div v-config:open_membership class="mobile-extra-item" @click="mobileAction(toMembership)">
-            <span>{{
-              membershipInfo.hasMembership
-                ? membershipInfo.type === 'lifetime'
-                  ? '永久会员'
-                  : `会员剩余${membershipInfo.daysRemaining}天`
-                : '开通会员'
-            }}</span>
+            <span>{{ isActiveMember ? membershipStatusText : membershipStatus === 'expired' ? '会员已过期 · 续费' : '开通会员' }}</span>
           </div>
           <div v-config:open_get_source_code class="mobile-extra-item" @click="mobileAction(toMyIntegral)">
             <span>我的简币</span>
@@ -326,7 +311,8 @@
   import { getTodayAttendancePersonTotalAsync } from '@/http/api/integral';
   import { storeToRefs } from 'pinia';
   import IndexMenuItem from './components/IndexMenuItem.vue';
-  import { getMembershipConfigsByUserAsync } from '@/http/api/membership';
+  import { useMembershipAccess } from '@/hooks/useMembershipAccess';
+  import { formatPlanPerDay } from '@/config/membership';
   import { getAssetsImagesFile } from '@/utils/common';
   import { Menu, Close } from '@element-plus/icons-vue';
 
@@ -381,9 +367,11 @@
   // 菜单列表
   const { indexMenuList } = storeToRefs(appStore.useIndexMenuStore);
 
-  // 获取用户会员信息
-  const { membershipInfo } = storeToRefs(appStore.useMembershipStore);
-  console.log('用户会员信息', membershipInfo.value);
+  // 获取用户会员信息与统一权限判断
+  const membershipStore = appStore.useMembershipStore;
+  const { membershipInfo, membershipPlans } = storeToRefs(membershipStore);
+  const { isActiveMember, isAllFree, membershipStatus, membershipStatusText } =
+    useMembershipAccess();
 
   const nameColor = computed(() => {
     return props.fontColor ? '#2ddd9d' : 'green';
@@ -421,9 +409,13 @@
     router.push('/orgAdmin');
   };
 
-  // 跳转至开通会员
-  const toMembership = () => {
-    router.push('/membership');
+  // 跳转至开通会员（携带套餐预选）
+  const toMembership = (planType?: string) => {
+    if (typeof planType === 'string' && planType) {
+      router.push({ path: '/membership', query: { plan: planType } });
+    } else {
+      router.push('/membership');
+    }
   };
 
   // 跳转至我的资产
@@ -474,24 +466,20 @@
   };
   getTodayAttendancePersonTotal();
 
-  // 获取会员配置列表
-  const membershipCardList = ref<any>([]);
-  const getMembershipConfigsByUser = async () => {
-    const data = await getMembershipConfigsByUserAsync();
-    if (data.status === 200) {
-      membershipCardList.value = data.data.map((item: any) => {
-        return {
-          label: item.membershipName,
-          value: item.type,
-          price: item.price,
-          orgPrice: item.originalPrice
-        };
-      });
-    } else {
-      ElMessage.error(data.data.message);
-    }
-  };
-  getMembershipConfigsByUser();
+  // 会员套餐配置（统一从会员 store 缓存读取）
+  const membershipCardList = computed(() =>
+    membershipPlans.value.map((plan) => ({
+      label: plan.label,
+      value: plan.type,
+      price: plan.price,
+      orgPrice: plan.originalPrice,
+      badge: plan.badge,
+      description: plan.description,
+      perDay: formatPlanPerDay(plan),
+      resumeQuota: plan.type === 'monthly' ? '4份' : plan.type === 'yearly' ? '8份' : '无限'
+    }))
+  );
+  membershipStore.loadMembershipPlans();
 </script>
 <style lang="scss" scoped>
   .background-nav {
@@ -1224,6 +1212,21 @@
           right: 16px;
           top: 14px;
           z-index: 1;
+        }
+        .nav-plan-badge {
+          position: absolute;
+          top: -12px;
+          left: 12px;
+          z-index: 3;
+          padding: 1px 9px;
+          border-radius: 999px;
+          background: linear-gradient(135deg, #f97316, #ef4444);
+          color: #fff;
+          font-size: 11px;
+          font-weight: 700;
+          line-height: 1.6;
+          white-space: nowrap;
+          box-shadow: 0 3px 8px rgba(239, 68, 68, 0.25);
         }
         .info-container {
           box-sizing: border-box;

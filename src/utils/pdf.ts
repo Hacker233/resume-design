@@ -63,15 +63,9 @@ export const exportPdfPreview = async (id?: string) => {
     pageCount: pageCount
   };
 
-  try {
-    const { blob } = await getPreviewPdfAsync(params);
-    if (!blob) {
-      ElMessage.error('网络过慢，请求超时，请重新尝试导出');
-      return null;
-    }
-    return { blob, pageCount };
-  } catch (error) {
-    console.error('获取预览PDF失败:', error);
-    return null;
+  const { blob } = await getPreviewPdfAsync(params);
+  if (!blob) {
+    throw new Error('预览文件生成失败，请稍后重试');
   }
+  return { blob, pageCount };
 };

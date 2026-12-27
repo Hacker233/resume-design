@@ -60,7 +60,7 @@
             </div>
             
             <div class="download-section">
-              <div class="price-info" v-if="!userInfo.isAllFree && (!membershipInfo.hasMembership || membershipInfo.isExpired) && !isPay">
+              <div class="price-info" v-if="!isAllFree && !isActiveMember && !isPay">
                 <span class="price-value">{{ Math.abs(wordInfo.payValue) || '' }}</span>
                 <img class="coin-icon" width="20" src="@/assets/images/jianB.png" alt="简币" />
               </div>
@@ -138,6 +138,7 @@
 </template>
 <script lang="ts" setup>
   import LoginDialog from '@/components/LoginDialog/LoginDialog';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import WordCarousel from './components/WordCarousel.vue';
   import {
     getWordCategoryListAsync,
@@ -147,15 +148,12 @@
   import { downloadFileUtil } from '@/utils/common';
   import appStore from '@/store';
   import { useUserIsPayGoods } from '@/hooks/useUsrIsPayGoods';
-  import { storeToRefs } from 'pinia';
+  import { useMembershipAccess } from '@/hooks/useMembershipAccess';
   import { title } from '@/config/seo';
   import { useHead } from '@vueuse/head';
 
-  // 获取用户会员信息
-  const { membershipInfo } = storeToRefs(appStore.useMembershipStore);
-
-  // 获取用户信息
-  const { userInfo } = storeToRefs(appStore.useUserInfoStore);
+  // 统一会员权限判断
+  const { isActiveMember, isAllFree } = useMembershipAccess();
 
   // 获取word模板id
   const route = useRoute();
@@ -224,18 +222,17 @@
   const download = async () => {
     let token = localStorage.getItem('token');
     if (!token) {
-      LoginDialog(true);
       LoginDialog(true, '', async () => {
         isPay.value = await useUserIsPayGoods(id);
       });
     } else {
       // 全站免费直接下载
-      if (userInfo.value.isAllFree) {
+      if (isAllFree.value) {
         downloadTemplate();
         return;
       }
       // 会员直接下载
-      if (membershipInfo.value.hasMembership && !membershipInfo.value.isExpired) {
+      if (isActiveMember.value) {
         downloadTemplate();
         return;
       }
@@ -272,13 +269,14 @@
   // 下载文件
   const downloadTemplate = async () => {
     const data = await wordDownloadUrl(id);
-    if (data.data.status === 200) {
+    const res = normalizeApiResponse(data);
+    if (res.status === 200) {
       ElMessage.success('即将开始下载');
-      let url = JSON.parse(data.data.data.fileUrl)[0].url;
+      let url = JSON.parse(res.data.fileUrl)[0].url;
       downloadFileUtil(url);
       isPay.value = await useUserIsPayGoods(id); // 更新用户是否支付过的状态
     } else {
-      ElMessage.error(data.data.message);
+      ElMessage.error(res.message || '下载失败');
     }
   };
 </script>

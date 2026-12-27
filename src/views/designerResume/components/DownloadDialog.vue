@@ -19,8 +19,8 @@
           title="下载图片"
           description="适合微信、QQ发送"
           gradient="purple"
-          :is-free-mode="userInfo.isAllFree"
-          :is-member="membershipInfo.hasMembership && !membershipInfo.isExpired"
+          :is-free-mode="isAllFree"
+          :is-member="isActiveMember"
           :can-download="isCanDownloadImg"
           :price="exportImgPayIntegral"
           @click="handleDownload('img')"
@@ -34,8 +34,8 @@
           description="适合打印、在线投递等"
           :is-recommended="true"
           gradient="orange"
-          :is-free-mode="userInfo.isAllFree"
-          :is-member="membershipInfo.hasMembership && !membershipInfo.isExpired"
+          :is-free-mode="isAllFree"
+          :is-member="isActiveMember"
           :can-download="isCanDownloadPDF"
           :price="exportPdfPayIntegral"
           @click="handleDownload('pdf')"
@@ -48,9 +48,10 @@
           title="下载Markdown"
           description="适合本地修改、提取简历内容等"
           gradient="blue"
-          :is-free-mode="userInfo.isAllFree"
-          :is-member="membershipInfo.hasMembership && !membershipInfo.isExpired"
+          :is-free-mode="isAllFree"
+          :is-member="isActiveMember"
           :is-member-only="true"
+          :member-only-clickable="true"
           @click="handleDownloadMD"
         />
 
@@ -67,8 +68,8 @@
             title="下载JSON"
             description="适合开发人员二次开发、数据备份等"
             gradient="teal"
-            :is-free-mode="userInfo.isAllFree"
-            :is-member="membershipInfo.hasMembership && !membershipInfo.isExpired"
+            :is-free-mode="isAllFree"
+            :is-member="isActiveMember"
             :can-download="true"
             @click="handleDownloadJSON"
           />
@@ -76,29 +77,23 @@
       </div>
 
       <!-- 用户信息区域 -->
-      <div v-if="!userInfo.isAllFree" class="user-info-bar">
+      <div v-if="!isAllFree" class="user-info-bar">
         <div class="user-integral">
           <span class="integral-label">我的简币：</span>
           <span class="integral-value">{{ appStore.useUserInfoStore.userIntegralInfo.integralTotal || 0 }}</span>
           <img width="18" src="@/assets/images/jianB.png" alt="简币" />
         </div>
         <div class="user-membership" :class="{
-          'is-member': membershipInfo.hasMembership && !membershipInfo.isExpired,
-          'is-expired': membershipInfo.hasMembership && membershipInfo.isExpired
+          'is-member': membershipStatus === 'active',
+          'is-expired': membershipStatus === 'expired'
         }">
           <el-icon><StarFilled /></el-icon>
-          <span v-if="!membershipInfo.hasMembership">普通用户</span>
-          <span v-else-if="membershipInfo.type === 'lifetime' && !membershipInfo.isExpired">永久会员</span>
-          <span v-else-if="membershipInfo.hasMembership && !membershipInfo.isExpired">
-            {{ membershipInfo.type === 'yearly' ? '年度会员' : '月度会员' }}
-            <span class="days-remaining">({{ membershipInfo.daysRemaining }}天)</span>
-          </span>
-          <span v-else>已过期{{ membershipInfo.expiredDays }}天</span>
+          <span>{{ membershipStatusText }}</span>
         </div>
       </div>
 
       <!-- 获取简币按钮 -->
-      <div v-if="!userInfo.isAllFree" class="action-bar">
+      <div v-if="!isAllFree" class="action-bar">
         <div class="get-coins-btn" @click="openGetDialog">
           <el-icon><Coin /></el-icon>
           <span>获取简币</span>
@@ -111,7 +106,7 @@
   <pay-integral-dialog
     :title="title"
     :dialog-get-integral-visible="dialogGetIntegralVisible"
-    :pay-number="-Math.abs(exportPdfPayIntegral) || 0"
+    :pay-number="-Math.abs(downloadType === 'img' ? exportImgPayIntegral : exportPdfPayIntegral) || 0"
     :confirm-disabled="confirmDisabled"
     :confirm-tip="confirmTip"
     :btn-text="confirmTip"
@@ -128,12 +123,17 @@
   import { Coin } from '@element-plus/icons-vue';
   import { debounce } from 'lodash';
   import DownloadOptionCard from './DownloadOptionCard.vue';
+  import { useMembershipAccess } from '@/hooks/useMembershipAccess';
+  import { PAYWALL_PRESETS } from '@/config/membership';
 
-  // 获取用户会员信息
-  const { membershipInfo } = storeToRefs(appStore.useMembershipStore);
-
-  // 获取用户是否免费信息
-  const { userInfo } = storeToRefs(appStore.useUserInfoStore);
+  // 统一会员权限判断
+  const {
+    isActiveMember,
+    isAllFree,
+    membershipStatus,
+    membershipStatusText,
+    requireMembership
+  } = useMembershipAccess();
 
   const emit = defineEmits(['closeDownloadDialog', 'downloadFile', 'downloadMarkdown', 'download-json']);
 
@@ -182,8 +182,7 @@
   const isCanDownloadImg = computed(() => {
     return (
       Number(userIntegralTotal.userIntegralInfo.value?.integralTotal) >=
-        Math.abs(props.exportImgPayIntegral) ||
-      (membershipInfo.value?.hasMembership && !membershipInfo.value?.isExpired)
+        Math.abs(props.exportImgPayIntegral) || isActiveMember.value
     );
   });
 
@@ -191,8 +190,7 @@
   const isCanDownloadPDF = computed(() => {
     return (
       Number(userIntegralTotal.userIntegralInfo.value?.integralTotal) >=
-        Math.abs(props.exportPdfPayIntegral) ||
-      (membershipInfo.value?.hasMembership && !membershipInfo.value?.isExpired)
+        Math.abs(props.exportPdfPayIntegral) || isActiveMember.value
     );
   });
 
@@ -216,13 +214,13 @@
         downloadType.value = type;
 
         // 纯净模式直接下载
-        if (userInfo.value.isAllFree) {
+        if (isAllFree.value) {
           handleConfirmDialog();
           return;
         }
 
         // 会员且未过期直接下载
-        if (membershipInfo.value?.hasMembership && !membershipInfo.value?.isExpired) {
+        if (isActiveMember.value) {
           emit('downloadFile', downloadType.value);
           return;
         }
@@ -258,19 +256,23 @@
 
       try {
         // 纯净模式直接下载
-        if (userInfo.value.isAllFree) {
+        if (isAllFree.value || isActiveMember.value) {
           emit('downloadMarkdown');
           return;
         }
 
-        // 会员且未过期直接下载
-        if (membershipInfo.value?.hasMembership && !membershipInfo.value?.isExpired) {
-          emit('downloadMarkdown');
-          return;
-        }
-
-        // 非会员跳转会员页面
-        window.open('/membership', '_blank');
+        // 非会员打开统一付费墙，支付成功后自动继续导出
+        const preset = PAYWALL_PRESETS.exportMarkdown;
+        requireMembership({
+          source: 'exportMarkdown',
+          preferredPlan: 'yearly',
+          title: preset.title,
+          description: preset.description,
+          benefits: preset.benefits,
+          onSuccess: () => {
+            emit('downloadMarkdown');
+          }
+        });
       } finally {
         // 延迟重置处理状态
         setTimeout(() => {

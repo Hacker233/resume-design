@@ -46,6 +46,7 @@
     restoreDataId
   } from '@/utils/common';
   import { ElMessageBox, ElNotification } from 'element-plus';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import jianBImage from '@/assets/images/jianB.png';
   import {
     aiFailAsync,
@@ -170,9 +171,9 @@
   const serialNumber = ref('');
   const getResume = async () => {
     // 先获取流水号
-    const serialNumberResult = await getSerialNumberAsync();
-    if (serialNumberResult.data.status == 200) {
-      serialNumber.value = serialNumberResult.data.data;
+    const serialNumberResult = normalizeApiResponse(await getSerialNumberAsync());
+    if (serialNumberResult.status === 200 && serialNumberResult.data) {
+      serialNumber.value = serialNumberResult.data;
     } else {
       ElMessage.error('流水号生成失败');
       return;

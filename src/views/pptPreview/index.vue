@@ -32,9 +32,9 @@
           <div class="download-btn">
             <div class="button" @click="download">
               <!-- 判断该用户是否全站免费 -->
-              <template v-if="!userInfo.isAllFree">
+              <template v-if="!isAllFree">
                 <!-- 先判断是否是会员 -->
-                <template v-if="!membershipInfo.hasMembership || membershipInfo.isExpired">
+                <template v-if="!isActiveMember">
                   <div v-if="!isPay" class="how-much"
                     >{{ Math.abs(pptInfo.payValue) || ''
                     }}<img width="20" src="@/assets/images/jianB.png" alt="简币"
@@ -120,6 +120,7 @@
 </template>
 <script lang="ts" setup>
   import LoginDialog from '@/components/LoginDialog/LoginDialog';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import PptCarousel from './components/PptCarousel.vue';
   import { downloadFileUtil } from '@/utils/common';
   import 'element-plus/es/components/message-box/style/index';
@@ -130,15 +131,12 @@
   } from '@/http/api/pptTemplate';
   import appStore from '@/store';
   import { useUserIsPayGoods } from '@/hooks/useUsrIsPayGoods';
-  import { storeToRefs } from 'pinia';
+  import { useMembershipAccess } from '@/hooks/useMembershipAccess';
   import { useHead } from '@vueuse/head';
   import { title } from '@/config/seo';
 
-  // 获取用户会员信息
-  const { membershipInfo } = storeToRefs(appStore.useMembershipStore);
-
-  // 获取用户信息
-  const { userInfo } = storeToRefs(appStore.useUserInfoStore);
+  // 统一会员权限判断
+  const { isActiveMember, isAllFree } = useMembershipAccess();
 
   // 获取ppt模板id
   const route = useRoute();
@@ -213,12 +211,12 @@
       });
     } else {
       // 全站免费直接下载
-      if (userInfo.value.isAllFree) {
+      if (isAllFree.value) {
         downloadTemplate();
         return;
       }
       // 会员直接下载
-      if (membershipInfo.value.hasMembership && !membershipInfo.value.isExpired) {
+      if (isActiveMember.value) {
         downloadTemplate();
         return;
       }
@@ -255,13 +253,14 @@
   // 下载文件
   const downloadTemplate = async () => {
     const data = await pptDownloadUrl(id);
-    if (data.data.status === 200) {
+    const res = normalizeApiResponse(data);
+    if (res.status === 200) {
       ElMessage.success('即将开始下载');
-      let url = JSON.parse(data.data.data.fileUrl)[0].url;
+      let url = JSON.parse(res.data.fileUrl)[0].url;
       downloadFileUtil(url);
       isPay.value = await useUserIsPayGoods(id); // 更新用户是否支付过的状态
     } else {
-      ElMessage.error(data.data.message);
+      ElMessage.error(res.message || '下载失败');
     }
   };
 </script>

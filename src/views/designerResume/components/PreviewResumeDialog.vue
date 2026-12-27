@@ -39,7 +39,7 @@
 
       <!-- PDF 预览区域 -->
       <div v-if="pdfUrl && !loading" class="pdf-viewer-container">
-        <template v-for="page in pageCount" :key="page">
+        <template v-for="page in pageCount" :key="`${pdfUrl}-${page}`">
           <vue-pdf-embed :source="pdfUrl" :page="page" class="vue-pdf-embed" />
         </template>
       </div>
@@ -101,6 +101,42 @@
     }
   };
 
+  const resolvePreviewError = (err: any): string => {
+    const data = err?.response?.data;
+    let serverMessage = '';
+    if (typeof data === 'string') {
+      try {
+        const parsed = JSON.parse(data);
+        serverMessage = parsed?.message || '';
+      } catch {
+        if (data.trim() && !data.trim().startsWith('<')) {
+          serverMessage = data.trim().slice(0, 200);
+        }
+      }
+    } else if (data && typeof data === 'object') {
+      serverMessage = Array.isArray(data.message)
+        ? data.message.join('；')
+        : data.message || '';
+    }
+    if (serverMessage) return serverMessage;
+
+    const raw = err instanceof Error ? err.message : String(err || '');
+    if (!raw) return '预览生成失败，请稍后重试';
+    if (/timeout of \d+ms exceeded/i.test(raw)) {
+      return '预览生成超时，请检查后端预览服务是否正常后重试';
+    }
+    if (/Network Error/i.test(raw)) {
+      return '无法连接后端服务，请检查后端地址或跨域配置后重试';
+    }
+    if (raw === 'Invalid response format') {
+      return '预览服务返回数据格式异常，请检查后端预览接口';
+    }
+    if (raw.includes('Failed to parse response data')) {
+      return '预览文件解析失败，请稍后重试';
+    }
+    return raw.slice(0, 200);
+  };
+
   // 取消 / 关闭
   const cancle = () => {
     requestSeq++;
@@ -150,7 +186,7 @@
     } catch (err) {
       if (seq !== requestSeq) return;
       console.error('生成预览出错:', err);
-      error.value = err instanceof Error ? err.message : String(err);
+      error.value = resolvePreviewError(err);
     } finally {
       if (seq === requestSeq) {
         clearProgressTimer();
