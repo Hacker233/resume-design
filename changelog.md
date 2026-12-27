@@ -2,6 +2,10 @@
 
 ## [2.6.8] - 2026.12.26
 ### 新增
+* 清理前端启动警告：
+  - 更新 Browserslist 数据（`browserslist@4.30.0` / `caniuse-lite@1.0.30001835`，通过 `pnpm.overrides` 固定版本并更新 lockfile），`.browserslistrc` 改为标准换行配置，消除 `caniuse-lite is 17 months old` 提示
+  - `vite.config.ts` 移除 autoprefixer 的 IE8 / Android 4 等过旧目标和 `grid: true`，统一读取项目 `.browserslistrc`，避免 IE grid 相关 PostCSS 警告与冗余前缀
+  - 客服二维码网格移除 `align-items: start`，改由子项 `.add-wechat` 使用 `align-self: start`，消除 `IE does not support align-items on grid containers` 警告
 * 网站页脚新增「计算机软件著作权登记证书」入口（`FooterCom.vue` 与静态页脚 `generate-prerender-data.ts` 同步实现）：
   - 页脚底部展示脱敏后的证书缩略图与说明，点击在弹窗中查看大图；静态预渲染页在新窗口打开证书图片
   - 证书图片已对著作权人姓名、证书号、登记号、条形码与二维码做不可逆马赛克脱敏，仅保留软件名称、登记机关、登记日期等公开信息；原始 PDF 与未脱敏证书不放入网站仓库

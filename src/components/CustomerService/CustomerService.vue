@@ -104,13 +104,13 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 12px 8px;
-        align-items: start;
       }
 
       .add-wechat {
         display: flex;
         flex-direction: column;
         align-items: center;
+        align-self: start;
         min-width: 0;
         margin-bottom: 0;
 

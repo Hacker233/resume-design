@@ -89,18 +89,9 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
       },
       postcss: {
         plugins: [
-          autoprefixer({
-            overrideBrowserslist: [
-              'Android 4.1',
-              'iOS 7.1',
-              'Chrome > 31',
-              'ff > 31',
-              'ie >= 8',
-              'last 2 versions',
-              'not IE <= 11'
-            ],
-            grid: true
-          })
+          // 统一使用项目根目录 .browserslistrc，不再单独声明 IE8 / Android 4 等过旧目标，
+          // 避免 autoprefixer 的 IE grid 警告与冗余前缀
+          autoprefixer()
         ]
       }
     },

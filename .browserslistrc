@@ -1,6 +1,4 @@
-{
-  "browserslist": [
-    "last 2 versions",
-    "not IE <= 11"
-  ]
-}
+last 2 versions
+not dead
+not IE <= 11
+not op_mini all
