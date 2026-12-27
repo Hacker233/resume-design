@@ -1,5 +1,28 @@
 # 更新日志
 
+## [2.6.9] - 2026.12.27
+### 新增
+* 新增程序化 SEO 落地页（`/resume-examples` 与 `/resume-templates`）：
+  - 新增岗位简历范文库：`/resume-examples/` 汇总 31 个行业、76 个岗位范文入口；`/resume-examples/:role/:level?` 提供应届 / 1年以内、1-3 年、3-5 年、5-10 年、10 年以上 5 档完整范文（个人优势、求职意向、工作经历、项目经验、专业技能、教育背景、荣誉证书）及写作要点
+  - 新增行业/岗位模板专题：`/resume-templates/`、`/resume-templates/:industry/`、`/resume-templates/:industry/:role/` 按行业与岗位推荐简历模板，联动岗位范文与 AI 诊断入口
+  - 新增 `tools/seo/generate-seo-data.mjs` 从职业内容库与模板数据生成 SEO JSON 数据，支持 `pnpm seo:generate`；`generate-templates` 会自动先执行该脚本
+  - 每个 SEO 页面提供独立 title / description / keywords / canonical / OG 标签、BreadcrumbList、FAQPage、ItemList / Article 等 JSON-LD 结构化数据与相关内链；移动端、平板、桌面均已适配
+  - `generate-templates` 与 `sitemap.xml`、`sitemap.html` 同步收录全部 SEO 页面（含 5 档经验范文、行业专题与岗位模板专题）
+  - `build:ssr` 使用 Puppeteer 预渲染 `dist/resume-examples/**/index.html` 与 `dist/resume-templates/**/index.html`，并在构建校验中检查 H1、结构化数据与渲染完成状态
+* 优化模板详情页获客与转化：
+  - 模板详情页新增「相关模板推荐」（按同岗位、同风格、同行业、同用途匹配，静态模板页可直接跳转）、匹配岗位的简历范文 / 模板专题内链以及「免费 AI 诊断我的简历」入口
+  - 模板列表数据补充风格、用途、行业、岗位、封面、使用人数等字段，供相关推荐与 SEO 使用
+  - 模板详情页补充动态 description / keywords / canonical / OG 与 ItemPage、BreadcrumbList、FAQPage 结构化数据；静态模板页标题升级为「模板名 - 免费简历模板在线制作与下载 | 猫步简历」
+* 强化 AI 简历诊断获客入口与免费体验：
+  - 新增本地规则「免费简历基础体检」（`src/utils/resumePrecheck.ts` 与 `ResumePrecheck.vue`）：粘贴文本、上传解析成功或选择已有简历后，立即给出基本信息、结构完整度、量化成果、动词表达、篇幅密度与岗位 JD 关键词匹配评分及改进建议
+  - 新增诊断分享海报（`SharePosterModal` + `sharePoster.ts`）：支持基础体检与完整 AI 诊断报告生成海报、下载 PNG、复制分享文案；完整诊断报告抽屉新增「分享海报」按钮
+  - `/aiDiagnosticCV` 新增 SEO 标题/描述/canonical、WebApplication + FAQPage + BreadcrumbList 结构化数据，以及功能介绍、三步流程、常见问题与站内相关链接；首页首屏第二按钮调整为「免费 AI 诊断简历」并增加范文/模板专题快捷入口
+* 技术 SEO 与体验优化：
+  - 路由守卫统一维护默认 canonical，页面可通过 `useSeoHead` 响应式覆盖 title / description / keywords / canonical / OG 与 JSON-LD（移除 App.vue 手动写入 canonical 的旧逻辑，避免重复标签）
+  - 全站页脚（含静态预渲染页脚）新增岗位简历范文、简历模板专题、AI 简历诊断入口；`robots.txt` 屏蔽后台与个人中心页面；404 页面增加返回首页、简历范文、模板专题、AI 诊断等快捷入口并设置 `noindex,follow`
+  - SEO 页面模板封面图统一懒加载并声明宽高，减少布局抖动
+  - 首页首屏新增的范文 / 模板专题快捷入口改为浅绿胶囊标签样式，去除悬浮下划线，320px 等超窄屏下按整块标签换行，避免分隔点悬空
+
 ## [2.6.8] - 2026.12.26
 ### 新增
 * 优化 AI 简历智能诊断页（`/aiDiagnosticCV`）移动端适配：

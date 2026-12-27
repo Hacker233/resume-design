@@ -68,34 +68,64 @@
               进行下载。
             </p>
           </div>
+          <!-- 常见问题（静态页也可展开） -->
+          <div v-if="templateFaqs.length" class="template-faq">
+            <p class="template-faq-title">常见问题</p>
+            <details v-for="(item, index) in templateFaqs" :key="index" :open="index === 0">
+              <summary>{{ item.q }}</summary>
+              <p>{{ item.a }}</p>
+            </details>
+          </div>
+          <!-- 相关内链与 AI 诊断入口 -->
+          <div class="template-seo-links">
+            <a
+              v-if="matchedRole"
+              :href="`/resume-examples/${matchedRole.id}/`"
+              class="seo-link-btn"
+            >
+              查看{{ matchedRole.title }}简历范文
+            </a>
+            <a
+              v-if="matchedRole"
+              :href="`/resume-templates/${matchedRole.industryId}/${matchedRole.id}/`"
+              class="seo-link-btn"
+            >
+              更多{{ matchedRole.title }}简历模板
+            </a>
+            <a href="/aiDiagnosticCV" class="seo-link-btn ai-diagnose-link">
+              免费 AI 诊断我的简历
+            </a>
+          </div>
         </div>
         <div class="right-box-bottom">
           <!-- 标题 -->
           <div class="right-bottom-title">
-            <span class="title">热门模版</span>
-            <span
-              class="more"
-              data-action="toMore"
-              style="cursor: pointer; color: #00c091"
-              @click="toMore"
-            >
+            <span class="title">相关模板推荐</span>
+            <a class="more" href="/resume">
               更多
               <svg-icon icon-name="icon-chakangengduo" color="#00C091" size="14px"></svg-icon>
-            </span>
+            </a>
           </div>
-          <!-- 热门模版列表 -->
+          <!-- 相关模板列表 -->
           <div class="template-list-box">
-            <div
-              v-for="(item, index) in templateList"
-              :key="index"
-              :data-action="'toResumeDetail'"
-              :data-id="item._id"
-              style="cursor: pointer"
+            <a
+              v-for="item in relatedTemplates"
+              :key="item.id"
               class="template-card"
-              @click="toResumeDetail(item)"
+              :href="getTemplateHref(item)"
+              :title="`${item.title} - 查看模板详情`"
             >
-              <img :src="item.template_cover" :alt="item.template_title" />
-            </div>
+              <div class="cover">
+                <img
+                  :src="item.cover || item.seo?.imageUrl"
+                  :alt="`${item.title}预览图`"
+                  loading="lazy"
+                  width="150"
+                  height="200"
+                />
+              </div>
+              <span class="tpl-title">{{ item.title }}</span>
+            </a>
           </div>
         </div>
       </template>
@@ -105,14 +135,21 @@
 </template>
 
 <script setup lang="ts">
-  import { getTemplateByIdAsync, templateListAsync } from '@/http/api/createTemplate';
+  import { getTemplateByIdAsync } from '@/http/api/createTemplate';
   import appStore from '@/store';
   import ResumePreview from './components/ResumePreview.vue';
   import { storeToRefs } from 'pinia';
   import { openGlobalLoading } from '@/utils/common';
-  import { useHead } from '@vueuse/head';
-  import { title } from '@/config/seo';
+  import templatesStatic from '@/static/templates';
+  import seoIndex from '@/static/seo/index.json';
   import ResumeDetailNavBar from '@/components/NavBar/ResumeDetailNavBar.vue';
+  import {
+    absoluteUrl,
+    buildBreadcrumbJsonLd,
+    buildFaqJsonLd,
+    buildGraphJsonLd,
+    useSeoHead
+  } from '@/utils/seo';
 
   const { resetResumeJson } = appStore.useCreateTemplateStore;
   const { HJNewJsonStore, selectedModuleId } = storeToRefs(appStore.useCreateTemplateStore);
@@ -146,12 +183,118 @@
       };
       HJNewJsonStore.value = data.data.template_json;
       HJNewJsonStore.value.props.title = data.data.template_title;
-      useHead({
-        title: '猫步简历 - ' + (templateData.value.template_title || title)
-      });
     }
   };
   getTemplateData();
+
+  // 当前模板在静态数据中的信息（用于 canonical / 相关模板）
+  const staticTemplate = computed(
+    () => (templatesStatic as any[]).find((item) => String(item.id) === String(route.params.id)) || null
+  );
+
+  // 匹配岗位范文 / 模板专题
+  const matchedRole = computed(() => {
+    const post = templateData.value?.template_post;
+    if (!post) return null;
+    const roles = (seoIndex as any).roles || [];
+    return (
+      roles.find((role: any) => role.title.includes(post) || post.includes(role.title)) || null
+    );
+  });
+
+  // 模板常见问题（页面可见内容与 FAQPage 结构化数据共用）
+  const templateFaqs = computed(() => {
+    const data = templateData.value;
+    if (!data) return [];
+    const style = data.template_style || '';
+    const industry = data.template_industry || '';
+    const post = data.template_post || '';
+    return [
+      {
+        q: `${data.template_title}可以免费使用吗？`,
+        a: '可以。在猫步简历选择该模板后可直接在线编辑内容并导出 PDF；部分高级模板或 AI 功能可能需要会员权限，具体以页面提示为准。'
+      },
+      {
+        q: '这个简历模板适合哪些岗位？',
+        a: `该模板${style ? `风格为${style}，` : ''}${industry ? `适合${industry}行业` : '适合多种行业'}${post ? `，尤其适用于${post}岗位` : ''}，也可以根据个人求职方向调整模块内容。`
+      },
+      {
+        q: '使用模板后可以修改内容和样式吗？',
+        a: '可以。模板中的所有文字、模块顺序、颜色、字体、间距等均可在在线编辑器中自由调整，也支持插入图片证书、AI 润色和 AI 简历诊断。'
+      }
+    ];
+  });
+
+  // 相关模板推荐（优先同岗位、同行业、同风格、同用途）
+  const relatedTemplates = computed(() => {
+    const currentId = String(route.params.id || '');
+    const current = templateData.value || staticTemplate.value || {};
+    const all = templatesStatic as any[];
+    const scored = all
+      .filter((item) => String(item.id) !== currentId)
+      .map((item) => {
+        let score = 0;
+        if (current.post && item.post && (item.post === current.post || item.post.includes(current.post) || current.post.includes(item.post))) score += 50;
+        if (current.style && item.style === current.style) score += 20;
+        if (current.industry && item.industry === current.industry) score += 25;
+        if (current.use && item.use === current.use) score += 15;
+        return { item, score };
+      })
+      .sort((a, b) => b.score - a.score || (b.item.views || 0) - (a.item.views || 0));
+    return scored.slice(0, 6).map((entry) => entry.item);
+  });
+
+  const getTemplateHref = (item: any) => {
+    if (item.page && isPrerender.value) return `/template/${item.page}`;
+    return `/resumedetail/${item.id}`;
+  };
+
+  // SEO 信息（SPA / 开发环境；静态模板页由构建脚本注入）
+  useSeoHead(() => {
+    const data = templateData.value;
+    const staticInfo = staticTemplate.value;
+    const pageTitle = data
+      ? `${data.template_title} - 免费简历模板在线制作与下载 | 猫步简历`
+      : '简历模板详情 | 猫步简历';
+    const style = data?.template_style || '';
+    const industry = data?.template_industry || '';
+    const post = data?.template_post || '';
+    const description = data
+      ? `${data.template_title} - 猫步简历提供的${style || '专业'}简历模板${industry ? `，适合${industry}行业` : ''}${post ? `，适用于${post}岗位` : ''}，支持在线编辑、AI润色与高清 PDF 导出。`
+      : '猫步简历在线简历模板详情页。';
+    const canonical = staticInfo
+      ? absoluteUrl(`/template/${staticInfo.page}`)
+      : absoluteUrl(`/resumedetail/${route.params.id}`);
+    const faq = templateFaqs.value;
+    return {
+      title: pageTitle,
+      description,
+      keywords: data
+        ? `${data.template_title},${style}简历模板,${industry}简历模板,${post}简历模板,简历模板,在线简历制作,猫步简历`
+        : '简历模板,猫步简历',
+      path: `/resumedetail/${route.params.id}`,
+      canonical,
+      image: data?.template_cover || undefined,
+      jsonLd: buildGraphJsonLd([
+        {
+          '@type': 'ItemPage',
+          name: pageTitle,
+          description,
+          url: canonical,
+          primaryImageOfPage: data?.template_cover
+            ? { '@type': 'ImageObject', url: data.template_cover }
+            : undefined,
+          isPartOf: { '@type': 'WebSite', name: '猫步简历', url: absoluteUrl('/') }
+        },
+        buildBreadcrumbJsonLd([
+          { name: '首页', href: '/' },
+          { name: '简历模板', href: '/resume' },
+          { name: data?.template_title || '简历模板详情', href: canonical }
+        ]),
+        ...(faq.length ? [buildFaqJsonLd(faq)] : [])
+      ])
+    };
+  });
 
   // 点击标签
   const router = useRouter();
@@ -189,43 +332,6 @@
         templateId: templateData.value._id
       }
     });
-  };
-
-  // 查看更多模版
-  const toMore = () => {
-    router.push({
-      path: '/resume'
-    });
-  };
-
-  // 查询热门模板列表
-  const page = ref<number>(1);
-  const limit = ref<number>(6);
-  const total = ref<number>(0);
-  const currentPage = ref<number>(1);
-  const templateList = ref<any>([]);
-  const getTemplateList = async () => {
-    let params = {
-      page: page.value,
-      limit: limit.value
-    };
-    const data = await templateListAsync(params);
-    if (data.status === 200) {
-      templateList.value = data.data.list;
-      total.value = data.data.page.count;
-      currentPage.value = data.data.page.currentPage;
-    } else {
-      ElMessage.error(data.message);
-    }
-  };
-  getTemplateList();
-
-  // 跳转至模版详情
-  const toResumeDetail = (item: any) => {
-    const newpage = router.resolve({
-      path: `/resumedetail/${item._id}`
-    });
-    window.open(newpage.href, '_blank');
   };
 </script>
 
@@ -386,6 +492,88 @@
             }
           }
         }
+        .template-faq {
+          margin-top: 18px;
+          padding-top: 14px;
+          border-top: 1px dashed #e4e4e4;
+
+          .template-faq-title {
+            margin: 0 0 6px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #374151;
+          }
+
+          details {
+            border-bottom: 1px solid #f1f5f9;
+
+            &:last-child {
+              border-bottom: none;
+            }
+
+            summary {
+              cursor: pointer;
+              list-style: none;
+              padding: 7px 0;
+              font-size: 12px;
+              font-weight: 600;
+              color: #4b5563;
+              line-height: 1.5;
+
+              &::-webkit-details-marker {
+                display: none;
+              }
+
+              &::before {
+                content: 'Q ';
+                color: #00c091;
+                font-weight: 700;
+              }
+            }
+
+            p {
+              margin: 0 0 8px;
+              padding-left: 16px;
+              font-size: 12px;
+              line-height: 1.7;
+              color: #6b7280;
+            }
+          }
+        }
+        .template-seo-links {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          margin-top: 18px;
+          padding-top: 16px;
+          border-top: 1px dashed #e4e4e4;
+
+          .seo-link-btn {
+            display: block;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid #a7f3d0;
+            background: #f0fdf4;
+            color: #047857;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.5;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.2s ease;
+
+            &:hover {
+              background: #dcfce7;
+              opacity: 1;
+            }
+
+            &.ai-diagnose-link {
+              border-color: transparent;
+              background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+              color: #fff;
+            }
+          }
+        }
       }
       .right-box-bottom {
         padding: 20px 0;
@@ -403,6 +591,7 @@
             display: flex;
             align-items: center;
             letter-spacing: 1px;
+            text-decoration: none;
             transition: all 0.3s;
             &:hover {
               opacity: 0.8;
@@ -413,22 +602,47 @@
           display: flex;
           justify-content: space-between;
           flex-wrap: wrap;
-          padding: 15px 0;
+          padding: 15px 0 0;
           .template-card {
+            display: flex;
+            flex-direction: column;
             width: 48%;
-            height: 206px;
             cursor: pointer;
             margin-bottom: 15px;
             transition: all 0.3s;
-            border-radius: 4px;
+            border-radius: 6px;
             overflow: hidden;
+            border: 1px solid #eee;
+            background: #fff;
+            text-decoration: none;
+            color: inherit;
             &:hover {
-              opacity: 0.9;
+              opacity: 0.95;
               box-shadow: rgba(0, 0, 0, 0.16) 0px 10px 36px 0px, rgba(0, 0, 0, 0.06) 0px 0px 0px 1px;
             }
-            img {
+            .cover {
               width: 100%;
-              height: 100%;
+              aspect-ratio: 3 / 4;
+              background: #f5f5f5;
+              overflow: hidden;
+              img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+              }
+            }
+            .tpl-title {
+              padding: 6px 8px;
+              font-size: 12px;
+              line-height: 1.4;
+              color: #4b5563;
+              display: -webkit-box;
+              -webkit-line-clamp: 2;
+              -webkit-box-orient: vertical;
+              overflow: hidden;
+              min-height: 34px;
+              box-sizing: border-box;
             }
           }
         }
@@ -519,12 +733,13 @@
             .template-card {
               width: 100%;
               height: auto;
-              aspect-ratio: 3 / 4;
               margin-bottom: 0;
 
-              img {
-                display: block;
-                object-fit: cover;
+              .cover {
+                img {
+                  display: block;
+                  object-fit: cover;
+                }
               }
             }
           }
@@ -581,13 +796,17 @@
               margin: 2px 4px;
             }
           }
+          .template-seo-links {
+            margin-top: 14px;
+            padding-top: 14px;
+          }
         }
         .right-box-bottom {
           .template-list-box {
             .template-card {
               width: 100%;
               height: auto;
-              aspect-ratio: 3 / 4;
+              margin-bottom: 0;
             }
           }
         }

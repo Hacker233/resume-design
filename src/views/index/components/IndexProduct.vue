@@ -16,10 +16,15 @@
           <!-- 查看更多按钮 -->
           <div class="see-more-box">
             <hj-button-1 text="免费制作专业简历" @click="freeMakeResume"></hj-button-1>
-            <hj-button-1 text="AI智能简历评估" @click="goToAiDiagnostic"></hj-button-1>
+            <hj-button-1 text="免费 AI 诊断简历" @click="goToAiDiagnostic"></hj-button-1>
             <!-- <hj-button-1 text="AI智能生成简历" @click="generateAiResume"></hj-button-1> -->
             <!-- <hj-button-1 v-config:open_jobzx text="AI面试助手" @click="toJobzx"></hj-button-1> -->
             <!-- <hj-button-1 text="私有部署" @click="resumeContact"></hj-button-1> -->
+          </div>
+          <div class="hero-seo-links">
+            <a href="/resume-examples/">76 个岗位简历范文</a>
+            <a href="/resume-templates/">按行业选择简历模板</a>
+            <a href="/aiDiagnosticCV">AI 简历诊断</a>
           </div>
           <!-- 核心功能介绍 -->
           <div class="card-box">
@@ -201,6 +206,42 @@
             }
           }
 
+          .hero-seo-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin: -50px 0 30px;
+            color: #6b7280;
+
+            a {
+              display: inline-flex;
+              align-items: center;
+              padding: 4px 11px;
+              border-radius: 999px;
+              border: 1px solid rgba(16, 185, 129, 0.18);
+              background: rgba(16, 185, 129, 0.08);
+              color: #047857;
+              font-size: 13px;
+              font-weight: 600;
+              line-height: 1.5;
+              text-decoration: none;
+              white-space: nowrap;
+              transition:
+                background 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease;
+
+              &:hover {
+                background: #ecfdf5;
+                border-color: #6ee7b7;
+                color: #047857;
+                text-decoration: none;
+                transform: translateY(-1px);
+              }
+            }
+          }
+
           .card-box {
             display: flex;
             gap: 20px;
@@ -302,6 +343,16 @@
                 }
               }
             }
+            .hero-seo-links {
+              margin: -18px 0 16px;
+              gap: 6px;
+              font-size: 12px;
+
+              a {
+                padding: 3px 9px;
+                font-size: 12px;
+              }
+            }
             .card-box {
               gap: 12px;
               .card {
@@ -365,6 +416,16 @@
                   font-size: 15px;
                   letter-spacing: 2px;
                 }
+              }
+            }
+            .hero-seo-links {
+              margin: 0 0 12px;
+              gap: 6px;
+              font-size: 12px;
+
+              a {
+                padding: 3px 9px;
+                font-size: 12px;
               }
             }
             .card-box {

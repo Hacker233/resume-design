@@ -62,6 +62,11 @@ const AiDiagnosticCV = () => import('@/views/AiDiagnosticCV/index.vue');
 const LinksApply = () => import('@/views/linksApply/index.vue');
 // 站点地图
 const Sitemap = () => import('@/views/sitemap/index.vue');
+// SEO 程序化落地页
+const ResumeExamplesIndex = () => import('@/views/seo/ResumeExamplesIndex.vue');
+const ResumeExampleDetail = () => import('@/views/seo/ResumeExampleDetail.vue');
+const ResumeTemplatesIndex = () => import('@/views/seo/ResumeTemplatesIndex.vue');
+const ResumeTemplatesDetail = () => import('@/views/seo/ResumeTemplatesDetail.vue');
 
 // 管理员界面
 const AdminIndex = () => import('@/views/admin/index.vue');
@@ -1337,6 +1342,65 @@ const routes: Array<RouteRecordRaw> = [
     ]
   },
   {
+    path: '/resume-examples',
+    name: 'ResumeExamples',
+    meta: {
+      title: '简历范文大全',
+      description:
+        '精选 76 个热门岗位简历范文，覆盖 31 个行业及应届生到 10 年经验各阶段，提供简历内容、技能关键词与写作建议。',
+      keywords: '简历范文,岗位简历范文,应届生简历范文,简历模板,猫步简历',
+      keepAlive: false,
+      isShowComNav: true,
+      requireLogin: false,
+      requireAdmin: false
+    },
+    component: ResumeExamplesIndex
+  },
+  {
+    path: '/resume-examples/:role/:level?',
+    name: 'ResumeExampleDetail',
+    meta: {
+      title: '岗位简历范文',
+      description:
+        '提供各岗位、各经验阶段的简历范文、工作经历与项目经验示例，支持在线套用模板制作简历。',
+      keywords: '简历范文,岗位简历范文,简历模板,猫步简历',
+      keepAlive: false,
+      isShowComNav: true,
+      requireLogin: false,
+      requireAdmin: false
+    },
+    component: ResumeExampleDetail
+  },
+  {
+    path: '/resume-templates',
+    name: 'ResumeTemplates',
+    meta: {
+      title: '简历模板专题',
+      description:
+        '按行业与岗位选择在线简历模板，汇总 31 个行业、76 个岗位的精选简历模板与范文。',
+      keywords: '简历模板,行业简历模板,岗位简历模板,在线简历制作,猫步简历',
+      keepAlive: false,
+      isShowComNav: true,
+      requireLogin: false,
+      requireAdmin: false
+    },
+    component: ResumeTemplatesIndex
+  },
+  {
+    path: '/resume-templates/:industry/:role?',
+    name: 'ResumeTemplatesDetail',
+    meta: {
+      title: '行业岗位简历模板',
+      description: '按行业和岗位查看精选简历模板推荐、范文与写作建议，支持在线编辑与导出 PDF。',
+      keywords: '简历模板,行业简历模板,岗位简历模板,猫步简历',
+      keepAlive: false,
+      isShowComNav: true,
+      requireLogin: false,
+      requireAdmin: false
+    },
+    component: ResumeTemplatesDetail
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: NotFoundPage
@@ -1362,6 +1426,7 @@ router.beforeEach(async (to, from, next) => {
   // 设置标题、描述、关键词
   console.log('路由跳转 to:', to);
   if (!isTemplatePage) {
+    const canonicalPath = (to.meta?.canonical as string) || to.path || '/';
     useHead({
       title: '猫步简历 - ' + ((to.meta.title as string) || title),
       meta: [
@@ -1372,6 +1437,12 @@ router.beforeEach(async (to, from, next) => {
         {
           name: 'keywords',
           content: to.meta?.keywords || keywords
+        }
+      ],
+      link: [
+        {
+          rel: 'canonical',
+          href: `https://maobucv.com${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`
         }
       ]
     });

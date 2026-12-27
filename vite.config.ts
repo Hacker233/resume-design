@@ -159,6 +159,7 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
             });
             const outputPath = path.resolve(__dirname, VITE_OUTPUT_DIR);
             const templateDir = path.join(outputPath, 'template');
+            const seoRoutes: string[] = [];
 
             if (!fs.existsSync(templateDir)) {
               fs.mkdirSync(templateDir, { recursive: true });
@@ -391,7 +392,7 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
                   const injectedScriptTag = '<script src="/static/native-events.js"></script>';
 
                   // SEO优化 - 使用预生成的SEO信息
-                  const title = `${templateTitle} - 专业简历设计 - 猫步简历`;
+                  const title = `${templateTitle} - 免费简历模板在线制作与下载 | 猫步简历`;
                   const description = seoInfo.description || `${templateTitle} - 猫步简历提供的专业简历模板，助力您的求职之路`;
                   const keywords = seoInfo.keywords || `${templateTitle},简历模板,专业简历,求职简历,猫步简历`;
                   const canonicalUrl = seoInfo.canonicalUrl || `https://maobucv.com/template/${id}`;
@@ -400,9 +401,19 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
                   // 结构化数据
                   const schemaData = {
                     "@context": "https://schema.org",
-                    "@type": "WebPage",
+                    "@type": ["WebPage", "ItemPage"],
                     "name": title,
                     "description": description,
+                    "url": canonicalUrl,
+                    "primaryImageOfPage": {
+                      "@type": "ImageObject",
+                      "url": imageUrl
+                    },
+                    "isPartOf": {
+                      "@type": "WebSite",
+                      "name": "猫步简历",
+                      "url": "https://maobucv.com/"
+                    },
                     "mainEntityOfPage": {
                       "@type": "WebPage",
                       "@id": canonicalUrl
@@ -456,6 +467,8 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
                     .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${canonicalUrl}">`)
                     // 替换结构化数据
                     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(schemaData)}</script>`)
+                    // 移除页面组件生成的 OG/Twitter 标签，避免与下方统一注入重复
+                    .replace(/<meta (?:property|name)="(?:og:[^"]+|twitter:[^"]+)"[^>]*>\s*/g, '')
                     // 添加社交分享标签
                     .replace('</head>', `${socialTags}</head>`)
                     // 插入脚本
@@ -497,6 +510,88 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
               }
             });
             await Promise.all(workers);
+
+            // ============= 程序化 SEO 页面预渲染（岗位简历范文 / 行业与岗位模板专题） =============
+            const seoIndexPath = path.resolve(__dirname, 'src/static/seo/index.json');
+            if (fs.existsSync(seoIndexPath)) {
+              const seoIndex = JSON.parse(fs.readFileSync(seoIndexPath, 'utf-8'));
+              seoRoutes.push('/resume-examples/', '/resume-templates/');
+              for (const role of seoIndex.roles || []) {
+                seoRoutes.push(`/resume-examples/${role.id}/`);
+                for (const level of seoIndex.levels || []) {
+                  if (level.slug === 'mid') continue;
+                  seoRoutes.push(`/resume-examples/${role.id}/${level.slug}/`);
+                }
+                seoRoutes.push(`/resume-templates/${role.industryId}/${role.id}/`);
+              }
+              for (const industry of seoIndex.industries || []) {
+                seoRoutes.push(`/resume-templates/${industry.id}/`);
+              }
+              console.log(
+                `Prerendering ${seoRoutes.length} programmatic SEO pages with concurrency 4...`
+              );
+              let seoNextIndex = 0;
+              const seoConcurrency = Math.max(
+                1,
+                Math.min(4, Number(process.env.PRERENDER_CONCURRENCY) || 4, seoRoutes.length)
+              );
+              const prerenderSeoWorker = async () => {
+                const page = await browser!.newPage();
+                await attachPrerenderRequestInterception(page);
+                await page.setViewport({
+                  width: 1440,
+                  height: 900,
+                  deviceScaleFactor: 1,
+                  isMobile: false,
+                  hasTouch: false,
+                  isLandscape: false
+                });
+                try {
+                  while (true) {
+                    const index = seoNextIndex++;
+                    if (index >= seoRoutes.length) break;
+                    const routePath = seoRoutes[index];
+                    await page.goto(`${baseUrl}${routePath}`, {
+                      waitUntil: 'domcontentloaded',
+                      timeout: 60000
+                    });
+                    await page.waitForFunction(
+                      (expectedPath) => {
+                        const el = document.querySelector('[data-seo-page="ready"]');
+                        if (!el) return false;
+                        if (el.getAttribute('data-seo-path') !== expectedPath) return false;
+                        if (el.getAttribute('data-seo-ready') === 'false') return false;
+                        if (!document.querySelector('h1')) return false;
+                        if (!document.querySelector('script#seo-jsonld')) return false;
+                        return document.title.includes('| 猫步简历');
+                      },
+                      { timeout: 30000, polling: 200 },
+                      routePath
+                    );
+                    const html = await page.evaluate(() => {
+                      document.querySelectorAll('.el-message').forEach((el) => el.remove());
+                      return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                    });
+                    const injectedSeoScript = '<script src="/static/native-events.js"></script>';
+                    const finalHtml = html.includes('native-events.js')
+                      ? html
+                      : html.replace('</body>', `${injectedSeoScript}</body>`);
+                    const relativeDir = routePath.replace(/^\/|\/$/g, '');
+                    const targetDir = path.join(outputPath, relativeDir);
+                    fs.mkdirSync(targetDir, { recursive: true });
+                    fs.writeFileSync(path.join(targetDir, 'index.html'), finalHtml, 'utf-8');
+                  }
+                } finally {
+                  await page.close();
+                }
+              };
+              await Promise.all(
+                Array.from({ length: seoConcurrency }, () => prerenderSeoWorker())
+              );
+              console.log(`SEO pages prerendered successfully (${seoRoutes.length})`);
+            } else {
+              console.warn('SEO index data not found, skip SEO pages prerender');
+            }
 
             // 首页预渲染：统一使用项目依赖的现代 Puppeteer（与模板页同一浏览器），
             // 不再使用 vite-plugin-prerender 自带的老 puppeteer@1.20，避免 Docker 中
@@ -624,6 +719,50 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
                 problems.push(`${name} 含预渲染错误提示`);
               }
               if (problems.length >= 10) break;
+            }
+            if (seoRoutes.length) {
+              const missingSeoPages = seoRoutes.filter((routePath) => {
+                const filePath = path.join(
+                  outputPath,
+                  routePath.replace(/^\/|\/$/g, ''),
+                  'index.html'
+                );
+                return !fs.existsSync(filePath);
+              });
+              if (missingSeoPages.length) {
+                problems.push(`缺少程序化 SEO 页面：${missingSeoPages.slice(0, 5).join(', ')}`);
+              }
+              for (const sampleRoute of [
+                '/resume-examples/',
+                '/resume-examples/frontend/',
+                '/resume-examples/frontend/entry/',
+                '/resume-templates/internet/frontend/',
+                '/resume-templates/internet/'
+              ]) {
+                const filePath = path.join(
+                  outputPath,
+                  sampleRoute.replace(/^\/|\/$/g, ''),
+                  'index.html'
+                );
+                if (!fs.existsSync(filePath)) continue;
+                const seoHtml = fs.readFileSync(filePath, 'utf-8');
+                if (!/<h1[\s>]/.test(seoHtml)) {
+                  problems.push(`${sampleRoute} 缺少 H1 内容`);
+                }
+                if (
+                  !seoHtml.includes('application/ld+json') ||
+                  !seoHtml.includes('data-seo-ready="true"')
+                ) {
+                  problems.push(`${sampleRoute} 缺少结构化数据或未渲染完成`);
+                }
+                if (
+                  seoHtml.includes('正在加载简历范文') ||
+                  seoHtml.includes('Network Error') ||
+                  seoHtml.includes('el-message--error')
+                ) {
+                  problems.push(`${sampleRoute} 含加载中或错误状态`);
+                }
+              }
             }
             if (problems.length) {
               throw new Error(`Prerender validation failed: ${problems.join('; ')}`);

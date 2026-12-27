@@ -14,6 +14,9 @@
       <div class="drawer-title">
         <span>简历诊断报告</span>
         <div class="drawer-actions">
+          <el-button class="share-poster-btn" @click="openSharePoster">
+            分享海报
+          </el-button>
           <el-button type="primary" @click="exportAsImage" :loading="exportLoading">
             <el-icon><svg viewBox="0 0 24 24" width="16" height="16"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/></svg></el-icon>
             导出为长图
@@ -56,6 +59,7 @@
     <!-- 回到顶部按钮 -->
     <el-backtop :right="40" :bottom="40" :visibility-height="300" target=".diagnostic-drawer-content" />
   </el-drawer>
+  <share-poster-modal v-model:visible="sharePosterVisible" :data="sharePosterData" />
 </template>
 
 <script setup lang="ts">
@@ -64,6 +68,8 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import { ChatLineSquare, Check } from '@element-plus/icons-vue';
 import { getVXQunListUnauthAsync } from '@/http/api/website';
 import DiagnosticReport from '@/views/AiDiagnosticCV/components/DiagnosticReport.vue';
+import SharePosterModal from '@/components/SharePosterModal/index.vue';
+import type { SharePosterData } from '@/utils/sharePoster';
 import html2canvas from 'html2canvas';
 import { saveAs } from 'file-saver';
 
@@ -87,6 +93,7 @@ const wechatQrCode = ref('');
 
 // 导出状态
 const exportLoading = ref(false);
+const sharePosterVisible = ref(false);
 
 // 报告组件引用
 const reportRef = ref<InstanceType<typeof DiagnosticReport> | null>(null);
@@ -256,6 +263,57 @@ const exportAsImage = async () => {
   }
 };
 
+// 分享海报数据
+const sharePosterData = computed<SharePosterData | null>(() => {
+  const data: any = parsedDiagnosticData.value;
+  if (!data) return null;
+  const overall = data.overallScore || {};
+  const score = Number(overall.totalScore) || 0;
+  const dimensions = (overall.dimensions || []).slice(0, 6).map((item: any) => ({
+    label: item?.name || item?.dimension || '评估维度',
+    score: Number(item?.score) || 0,
+    max: 10,
+    hint: item?.evaluation || ''
+  }));
+  const rawSuggestions =
+    overall.improvementAreas ||
+    data.priorityList?.high?.map(
+      (item: any) => item?.suggestion || item?.problem || item?.title || String(item || '')
+    ) ||
+    [];
+  const suggestions = (rawSuggestions as any[])
+    .map((item) => (typeof item === 'string' ? item : item?.suggestion || item?.problem || item?.title || ''))
+    .filter(Boolean)
+    .slice(0, 3);
+  const highlights = (overall.strengthAreas || [])
+    .map((item: any) => String(item || ''))
+    .filter(Boolean)
+    .slice(0, 3);
+  const grade =
+    score >= 8 ? '表现优秀' : score >= 6.5 ? '表现良好' : score >= 5 ? '基础合格' : '需要重点优化';
+  return {
+    badge: 'AI 简历诊断报告',
+    title: `${data.target_job || '我的简历'} · 综合诊断`,
+    subtitle: overall.overallEvaluation || 'AI 简历智能诊断报告',
+    score,
+    scoreMax: 10,
+    grade,
+    dimensions,
+    highlights,
+    suggestions,
+    footerNote: '上传或粘贴简历，免费体验 AI 简历智能诊断',
+    url: 'maobucv.com/aiDiagnosticCV'
+  };
+});
+
+const openSharePoster = () => {
+  if (!sharePosterData.value) {
+    ElMessage.warning('诊断报告尚未生成，暂时无法生成分享海报');
+    return;
+  }
+  sharePosterVisible.value = true;
+};
+
 // 生命周期钩子
 onMounted(() => {
   getWechatQrCode();
@@ -285,6 +343,7 @@ onMounted(() => {
     .drawer-actions {
       display: flex;
       gap: 10px;
+      flex-wrap: wrap;
       
       .el-button {
         font-size: 14px;
@@ -304,7 +363,48 @@ onMounted(() => {
         &:active {
           transform: translateY(0);
         }
+
+        &.share-poster-btn {
+          background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+          box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+
+          &:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+          }
+        }
       }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    &.el-drawer {
+      width: 100% !important;
+    }
+
+    .el-drawer__header {
+      padding: 10px 12px;
+    }
+
+    .drawer-title {
+      flex-wrap: wrap;
+      gap: 8px;
+
+      .drawer-actions {
+        width: 100%;
+        gap: 8px;
+
+        .el-button {
+          flex: 1;
+          margin-left: 0;
+          padding: 8px 10px;
+          font-size: 13px;
+        }
+      }
+    }
+
+    .el-drawer__body {
+      padding: 10px 8px 0 8px;
     }
   }
   .el-drawer__body {

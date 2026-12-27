@@ -19,7 +19,7 @@ const transformedData = originalData.map((item, index) => {
   const id = item._id.$oid;
   const title = item.template_title;
   const pageName = `template-${index + 1}.html`;
-  const description = `${title} - 猫步简历提供的${item.template_style || '专业'}简历模板${item.template_industry ? `，适合${item.template_industry}行业` : ''}${item.template_post ? `，适用于${item.template_post}岗位` : ''}，助力您的求职之路`;
+  const description = `${title} - 猫步简历提供的${item.template_style || '专业'}简历模板${item.template_industry ? `，适合${item.template_industry}行业` : ''}${item.template_post ? `，适用于${item.template_post}岗位` : ''}，支持在线编辑、AI 润色与高清 PDF 导出，助力您的求职之路`;
   const keywords = `${title},${item.template_style || '专业'}简历模板,${item.template_industry || '求职'}简历,${item.template_post || '简历'},猫步简历`;
   const imageUrl = item.template_cover || 'https://maobucv.com/static/images/logo-maobu-Cs7LMwDk.png';
   const canonicalUrl = `https://maobucv.com/template/${pageName}`;
@@ -28,6 +28,12 @@ const transformedData = originalData.map((item, index) => {
     id: id,
     page: pageName,
     title: title,
+    style: item.template_style || '',
+    use: item.template_use || '',
+    industry: item.template_industry || '',
+    post: item.template_post || '',
+    cover: item.template_cover || '',
+    views: item.template_views || 0,
     seo: {
       description: description,
       keywords: keywords,
@@ -155,6 +161,46 @@ const additionalPages = [
   { title: '友链申请', url: 'https://maobucv.com/linksApply' }
 ];
 
+// 读取程序化 SEO 数据（岗位简历范文、模板专题）并生成对应 sitemap 条目
+const seoIndexPath = path.join(__dirname, 'src', 'static', 'seo', 'index.json');
+let seoIndex = null;
+try {
+  if (fs.existsSync(seoIndexPath)) {
+    seoIndex = JSON.parse(fs.readFileSync(seoIndexPath, 'utf-8'));
+  }
+} catch (error) {
+  console.warn('读取 SEO 数据失败，sitemap 将不包含程序化 SEO 页面:', error.message);
+}
+const seoLastmod = (seoIndex && seoIndex.generatedAt) || today;
+const seoUrls = [];
+if (seoIndex) {
+  seoUrls.push({ url: 'https://maobucv.com/resume-examples/', priority: '0.9' });
+  seoUrls.push({ url: 'https://maobucv.com/resume-templates/', priority: '0.9' });
+  for (const role of seoIndex.roles || []) {
+    seoUrls.push({
+      url: `https://maobucv.com/resume-examples/${role.id}/`,
+      priority: '0.8'
+    });
+    for (const level of seoIndex.levels || []) {
+      if (level.slug === 'mid') continue;
+      seoUrls.push({
+        url: `https://maobucv.com/resume-examples/${role.id}/${level.slug}/`,
+        priority: '0.7'
+      });
+    }
+    seoUrls.push({
+      url: `https://maobucv.com/resume-templates/${role.industryId}/${role.id}/`,
+      priority: '0.7'
+    });
+  }
+  for (const industry of seoIndex.industries || []) {
+    seoUrls.push({
+      url: `https://maobucv.com/resume-templates/${industry.id}/`,
+      priority: '0.8'
+    });
+  }
+}
+
 // 读取CSV文件中的URL
 const csvUrls = [];
 fs.createReadStream(path.join(dataDir, 'export-all-urls-.csv'))
@@ -201,6 +247,19 @@ fs.createReadStream(path.join(dataDir, 'export-all-urls-.csv'))
       )
       .join('')}
     
+    <!-- 程序化 SEO：岗位简历范文与模板专题 -->
+    ${seoUrls
+      .map(
+        (item) => `
+    <url>
+        <loc>${item.url}</loc>
+        <lastmod>${seoLastmod}</lastmod>
+        <priority>${item.priority}</priority>
+    </url>
+    `
+      )
+      .join('')}
+
     <!-- 所有模板详情页 -->
     ${transformedData
       .map(

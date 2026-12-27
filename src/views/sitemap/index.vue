@@ -39,6 +39,47 @@
       </div>
     </div>
 
+    <!-- 程序化 SEO 专题：行业模板与岗位范文 -->
+    <div class="sitemap-section">
+      <h2>简历模板专题</h2>
+      <div class="link-grid">
+        <div class="link-item">
+          <a href="https://maobucv.com/resume-templates/" class="link-text">
+            全部行业简历模板
+          </a>
+        </div>
+        <div v-for="industry in seoIndustries" :key="industry.id" class="link-item">
+          <a
+            :href="`https://maobucv.com/resume-templates/${industry.id}/`"
+            target="_blank"
+            :title="`${industry.name}简历模板`"
+            class="link-text"
+            >{{ industry.name }}简历模板</a
+          >
+        </div>
+      </div>
+    </div>
+
+    <div class="sitemap-section">
+      <h2>岗位简历范文</h2>
+      <div class="link-grid">
+        <div class="link-item">
+          <a href="https://maobucv.com/resume-examples/" class="link-text">
+            全部岗位简历范文
+          </a>
+        </div>
+        <div v-for="role in seoRoles" :key="role.id" class="link-item">
+          <a
+            :href="`https://maobucv.com/resume-examples/${role.id}/`"
+            target="_blank"
+            :title="`${role.title}简历范文`"
+            class="link-text"
+            >{{ role.title }}简历范文</a
+          >
+        </div>
+      </div>
+    </div>
+
     <!-- Word简历模板下载部分 -->
     <div class="sitemap-section">
       <h2>Word简历模板下载</h2>
@@ -78,6 +119,7 @@
   import templatesJSON from '@/static/templates';
   import wordsJSON from '@/static/words';
   import pptJSON from '@/static/ppt';
+  import seoIndexJSON from '@/static/seo/index.json';
 
   import { useHead } from '@vueuse/head';
 
@@ -99,6 +141,8 @@
     { title: '在线制作模版列表', url: 'https://maobucv.com/resume' },
     { title: 'AI简历智能生成', url: 'https://maobucv.com/generateAiResume' },
     { title: 'AI简历智能诊断', url: 'https://maobucv.com/aiDiagnosticCV' },
+    { title: '岗位简历范文', url: 'https://maobucv.com/resume-examples/' },
+    { title: '行业简历模板专题', url: 'https://maobucv.com/resume-templates/' },
     { title: 'word简历模版列表', url: 'https://maobucv.com/word' },
     { title: 'ppt模版列表', url: 'https://maobucv.com/ppt' },
     { title: '整站部署方案', url: 'https://maobucv.com/webcode' },
@@ -116,6 +160,10 @@
 
   // 在线制作模板数据（保持不变）
   const templates = ref(templatesJSON);
+
+  // 程序化 SEO 专题数据
+  const seoIndustries = ref((seoIndexJSON as any).industries || []);
+  const seoRoles = ref((seoIndexJSON as any).roles || []);
 
   // 是否预渲染
   const isPrerender = computed(() => {

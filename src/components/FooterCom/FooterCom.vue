@@ -84,6 +84,21 @@
         <h3 class="section-title">网站地图</h3>
         <ul class="sitemap-links">
           <li>
+            <a href="/resume-examples/" class="sitemap-link">
+              <i class="icon-sitemap"></i> 岗位简历范文
+            </a>
+          </li>
+          <li>
+            <a href="/resume-templates/" class="sitemap-link">
+              <i class="icon-sitemap"></i> 简历模板专题
+            </a>
+          </li>
+          <li>
+            <a href="/aiDiagnosticCV" class="sitemap-link">
+              <i class="icon-sitemap"></i> AI 简历诊断
+            </a>
+          </li>
+          <li>
             <a href="https://maobucv.com/sitemap.xml" class="sitemap-link">
               <i class="icon-sitemap"></i> 站点地图
             </a>

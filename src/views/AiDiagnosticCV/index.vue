@@ -135,6 +135,15 @@
                   <span>{{ statusMessage }}</span>
                 </div>
               </div>
+
+              <!-- 免费基础体检（上传解析成功后可用） -->
+              <resume-precheck
+                v-if="isUploadSuccess && pdfText"
+                :text="pdfText"
+                :target-job="targetJob"
+                :job-description="jobDescription"
+                @share="handlePrecheckShare"
+              />
             </el-tab-pane>
             <el-tab-pane label="复制粘贴" name="paste">
               <div class="paste-container">
@@ -160,6 +169,12 @@
                     <p class="hint-warning">注意：请勿粘贴包含敏感信息（如身份证号、银行卡号等）的内容</p>
                   </div>
                 </div>
+                <resume-precheck
+                  :text="pastedContent"
+                  :target-job="targetJob"
+                  :job-description="jobDescription"
+                  @share="handlePrecheckShare"
+                />
               </div>
             </el-tab-pane>
             <el-tab-pane label="选择已有简历" name="existing">
@@ -199,6 +214,15 @@
                     :current-page="currentPage"
                     @handle-current-change="handleCurrentChange"
                     @handle-size-change="handleSizeChange"
+                  />
+
+                  <!-- 免费基础体检（选中已有简历后可用） -->
+                  <resume-precheck
+                    v-if="selectedExistingResume && existingResumeText"
+                    :text="existingResumeText"
+                    :target-job="targetJob"
+                    :job-description="jobDescription"
+                    @share="handlePrecheckShare"
                   />
                 </div>
               </el-tab-pane>
@@ -278,6 +302,60 @@
         </div>
       </div>
     </div>
+
+    <!-- SEO 内容区：功能介绍、诊断步骤与常见问题 -->
+    <section class="diagnostic-seo-content">
+      <div class="seo-inner">
+        <div class="seo-block">
+          <h2>AI 简历诊断能帮你发现什么？</h2>
+          <p class="seo-desc">
+            上传或粘贴简历，并填写目标岗位与岗位 JD，AI 会围绕 HR 筛选逻辑与岗位要求，从综合评分、岗位匹配度、结构逻辑、语言表达、内容成果与格式排版等维度给出分析和可执行的优化建议。
+          </p>
+          <div class="seo-feature-grid">
+            <div v-for="(feature, index) in seoFeatures" :key="index" class="seo-feature">
+              <span class="feature-icon">{{ feature.icon }}</span>
+              <h3>{{ feature.title }}</h3>
+              <p>{{ feature.desc }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="seo-block">
+          <h2>三步完成 AI 简历诊断</h2>
+          <ol class="seo-steps">
+            <li>
+              <strong>上传或粘贴简历</strong>
+              <span>支持 .pdf / .docx（≤5MB）、复制粘贴文本，或直接选择已保存的在线简历。</span>
+            </li>
+            <li>
+              <strong>填写目标岗位与 JD</strong>
+              <span>补充目标岗位和岗位 JD，AI 会评估简历与目标岗位的匹配度并指出缺失关键词。</span>
+            </li>
+            <li>
+              <strong>查看报告并逐条优化</strong>
+              <span>诊断完成后查看综合评分、各维度详细分析与优化建议，还可生成诊断海报分享给朋友。</span>
+            </li>
+          </ol>
+        </div>
+
+        <div class="seo-block">
+          <h2>AI 简历诊断常见问题</h2>
+          <div class="seo-faq-list">
+            <details v-for="(item, index) in seoFaqs" :key="index" :open="index === 0">
+              <summary>{{ item.q }}</summary>
+              <p>{{ item.a }}</p>
+            </details>
+          </div>
+        </div>
+
+        <div class="seo-related-links">
+          <a href="/resume-examples/">岗位简历范文 →</a>
+          <a href="/resume-templates/">行业简历模板 →</a>
+          <a href="/generateAiResume">AI 智能生成简历 →</a>
+          <a href="/resume/">在线制作简历 →</a>
+        </div>
+      </div>
+    </section>
   </div>
   <footer-com></footer-com>
   <el-backtop :right="100" :bottom="100" />
@@ -345,6 +423,9 @@
     :image-url="exampleReportImage"
     @close="handleExampleReportClose"
   ></example-report-modal>
+
+  <!-- 诊断体检分享海报 -->
+  <share-poster-modal v-model:visible="posterVisible" :data="posterData" />
 </template>
 
 <script lang="ts" setup>
@@ -376,7 +457,18 @@ import DiagnosticReport from './components/DiagnosticReport.vue';
 import DiagnosticReportDrawer from '@/components/DiagnosticReportDrawer.vue';
 import ExampleReportModal from '@/components/ExampleReportModal/index.vue';
 import Pagination from '@/components/Pagination/pagination.vue';
+import SharePosterModal from '@/components/SharePosterModal/index.vue';
+import ResumePrecheck from './components/ResumePrecheck.vue';
 import { resumeJsonToMarkdown, markdownToPlainText } from '@/utils/jsonToMd';
+import type { PrecheckAnalysis } from '@/utils/resumePrecheck';
+import type { SharePosterData } from '@/utils/sharePoster';
+import {
+  absoluteUrl,
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildGraphJsonLd,
+  useSeoHead
+} from '@/utils/seo';
 
   const selectedFile = ref<File | null>(null);
   const isProcessing = ref(false);
@@ -389,6 +481,9 @@ import { resumeJsonToMarkdown, markdownToPlainText } from '@/utils/jsonToMd';
   const pastedContent = ref('');
   const existingResumes = ref<any[]>([]);
   const selectedExistingResume = ref<any>(null);
+  const existingResumeText = ref('');
+  const posterVisible = ref(false);
+  const posterData = ref<SharePosterData | null>(null);
   
   // 分页控制
   const page = ref<number>(1);
@@ -428,6 +523,111 @@ import { resumeJsonToMarkdown, markdownToPlainText } from '@/utils/jsonToMd';
 
   // 微信二维码
   const wechatQrCode = ref<string>('');
+
+  // SEO 内容
+  const seoFeatures = [
+    {
+      icon: '📊',
+      title: '综合评分与维度分析',
+      desc: '从结构与逻辑、语言表达、内容完整性、时间线、岗位匹配、技能体系、格式排版等维度给出评分与依据。'
+    },
+    {
+      icon: '🎯',
+      title: '目标岗位匹配度',
+      desc: '填写目标岗位与岗位 JD 后，分析已匹配技能与缺失关键词，指出简历与岗位要求的差距。'
+    },
+    {
+      icon: '✍️',
+      title: '逐条优化建议',
+      desc: '针对具体经历给出原句、问题与改写建议，并标注优化难度和预计耗时，照着改就能提升。'
+    },
+    {
+      icon: '📈',
+      title: '可视化图表报告',
+      desc: '总分、技能雷达、时间线一致性、岗位匹配度和内容质量以图表形式呈现，问题一目了然。'
+    },
+    {
+      icon: '🖼️',
+      title: '诊断海报分享',
+      desc: '诊断完成后可生成分享海报与分享文案，方便保存到本地或分享给同学、朋友一起优化简历。'
+    },
+    {
+      icon: '🔒',
+      title: '多方式快速输入',
+      desc: '支持上传 .pdf / .docx 文件、直接粘贴简历文本，或选择已保存的在线简历，无需重复整理内容。'
+    }
+  ];
+  const seoFaqs = [
+    {
+      q: 'AI 简历诊断免费吗？',
+      a: '猫步简历提供免费的 AI 简历诊断入口和本页在线简历基础体检；登录后可以发起完整 AI 深度诊断，具体诊断次数与会员权益以页面提示为准。'
+    },
+    {
+      q: 'AI 简历诊断的结果准确吗？',
+      a: 'AI 诊断基于大模型对简历文本、目标岗位和 JD 进行分析，能够快速发现结构、表达、量化成果与关键词匹配方面的问题，结果可作为优化参考；涉及真实经历与数据请以本人实际情况为准。'
+    },
+    {
+      q: '支持哪些简历格式？',
+      a: '支持上传 .pdf、.docx 格式文件（文件大小不超过 5MB），也可以直接复制粘贴简历文本，或选择你在猫步简历中已保存的在线简历。'
+    },
+    {
+      q: '诊断需要多长时间？',
+      a: '通常需要 1-3 分钟，具体取决于简历长度与当前服务情况。诊断完成后可在页面查看报告，也可以在个人中心查看历史诊断记录。'
+    },
+    {
+      q: '如何提高简历与目标岗位的匹配度？',
+      a: '建议在诊断前填写目标岗位和岗位 JD，AI 会给出匹配技能与待补充关键词；同时可以参考猫步简历的岗位简历范文和行业简历模板，针对目标岗位调整经历与技能排序。'
+    }
+  ];
+
+  useSeoHead(() => ({
+    title: 'AI简历智能诊断 - 免费简历评分、岗位匹配度分析与优化建议 | 猫步简历',
+    description:
+      'AI 简历智能诊断：上传或粘贴简历，填写目标岗位与岗位 JD，获取综合评分、岗位匹配度、结构与语言分析及逐条优化建议，支持生成简历诊断分享海报，并可在猫步简历在线修改导出 PDF。',
+    keywords:
+      'AI简历诊断,简历评分,简历优化,简历匹配度,简历分析,免费简历诊断,简历智能评估,猫步简历',
+    path: '/aiDiagnosticCV',
+    jsonLd: buildGraphJsonLd([
+      {
+        '@type': 'WebApplication',
+        name: 'AI 简历智能诊断',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        url: absoluteUrl('/aiDiagnosticCV'),
+        description:
+          '上传或粘贴简历，结合目标岗位 JD 获取 AI 简历综合评分、岗位匹配度分析与逐条优化建议。',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' }
+      },
+      buildBreadcrumbJsonLd([
+        { name: '首页', href: '/' },
+        { name: 'AI简历智能诊断', href: '/aiDiagnosticCV' }
+      ]),
+      buildFaqJsonLd(seoFaqs)
+    ])
+  }));
+
+  // 免费基础体检分享海报
+  const handlePrecheckShare = (analysis: PrecheckAnalysis) => {
+    posterData.value = {
+      badge: '免费简历基础体检',
+      title: `${targetJob.value.trim() || '我的简历'} · 基础评分`,
+      subtitle: analysis.gradeDesc,
+      score: analysis.totalScore,
+      scoreMax: 100,
+      grade: analysis.grade,
+      dimensions: analysis.dimensions.map((dim) => ({
+        label: dim.label,
+        score: dim.score,
+        max: dim.max,
+        hint: dim.summary
+      })),
+      highlights: analysis.strengths,
+      suggestions: analysis.improvements,
+      footerNote: '本地规则快速体检 · 登录体验完整 AI 简历诊断',
+      url: 'maobucv.com/aiDiagnosticCV'
+    };
+    posterVisible.value = true;
+  };
 
   // 验证诊断数据完整性
   const validateDiagnosticData = (data: any) => {
@@ -1053,6 +1253,16 @@ import { resumeJsonToMarkdown, markdownToPlainText } from '@/utils/jsonToMd';
   // 选择简历
   const selectResume = (resume: any) => {
     selectedExistingResume.value = resume;
+    existingResumeText.value = '';
+    try {
+      if (resume?.template_json) {
+        const rawMarkdown = resumeJsonToMarkdown(resume.template_json);
+        existingResumeText.value = markdownToPlainText(rawMarkdown);
+      }
+    } catch (error) {
+      console.error('转换已有简历内容失败:', error);
+      existingResumeText.value = '';
+    }
   };
 
   // 分页处理
@@ -2829,5 +3039,215 @@ import { resumeJsonToMarkdown, markdownToPlainText } from '@/utils/jsonToMd';
   /* 无简历提示 */
   .no-resumes {
     margin-top: 20px;
+  }
+
+  /* AI 诊断 SEO 内容区 */
+  .diagnostic-seo-content {
+    max-width: 1200px;
+    margin: 32px auto 0;
+    position: relative;
+    z-index: 1;
+
+    .seo-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .seo-block {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 16px;
+      padding: 26px 28px;
+      border: 1px solid rgba(102, 126, 234, 0.16);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+
+      > h2 {
+        margin: 0 0 10px;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #1f2937;
+      }
+
+      .seo-desc {
+        margin: 0 0 18px;
+        color: #4b5563;
+        font-size: 14px;
+        line-height: 1.8;
+      }
+    }
+
+    .seo-feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+
+      .seo-feature {
+        padding: 16px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid #eef2f7;
+
+        .feature-icon {
+          font-size: 22px;
+          display: block;
+          margin-bottom: 8px;
+        }
+
+        h3 {
+          margin: 0 0 6px;
+          font-size: 15px;
+          font-weight: 700;
+          color: #1f2937;
+        }
+
+        p {
+          margin: 0;
+          font-size: 13px;
+          line-height: 1.7;
+          color: #6b7280;
+        }
+      }
+    }
+
+    .seo-steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      counter-reset: step;
+
+      li {
+        position: relative;
+        padding: 16px 16px 16px 46px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid #eef2f7;
+
+        &::before {
+          counter-increment: step;
+          content: counter(step);
+          position: absolute;
+          left: 14px;
+          top: 15px;
+          width: 22px;
+          height: 22px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #667eea, #764ba2);
+          color: #fff;
+          font-size: 12px;
+          font-weight: 700;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        strong {
+          display: block;
+          font-size: 14px;
+          color: #1f2937;
+          margin-bottom: 4px;
+        }
+
+        span {
+          display: block;
+          font-size: 13px;
+          line-height: 1.7;
+          color: #6b7280;
+        }
+      }
+    }
+
+    .seo-faq-list {
+      details {
+        border-bottom: 1px solid #f0f2f5;
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        summary {
+          cursor: pointer;
+          list-style: none;
+          padding: 12px 0;
+          font-size: 14px;
+          font-weight: 600;
+          color: #1f2937;
+          line-height: 1.6;
+
+          &::-webkit-details-marker {
+            display: none;
+          }
+        }
+
+        p {
+          margin: 0 0 12px;
+          font-size: 13px;
+          line-height: 1.8;
+          color: #4b5563;
+        }
+      }
+    }
+
+    .seo-related-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+
+      a {
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid #d1fae5;
+        color: #047857;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.15s ease;
+
+        &:hover {
+          background: #ecfdf5;
+        }
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .diagnostic-seo-content {
+      margin-top: 22px;
+
+      .seo-inner {
+        gap: 14px;
+      }
+
+      .seo-block {
+        padding: 18px 14px;
+        border-radius: 14px;
+
+        > h2 {
+          font-size: 1.1rem;
+        }
+      }
+
+      .seo-feature-grid,
+      .seo-steps {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .seo-feature-grid .seo-feature {
+        padding: 12px;
+      }
+
+      .seo-steps li {
+        padding: 12px 12px 12px 42px;
+      }
+
+      .seo-related-links a {
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+    }
   }
 </style>

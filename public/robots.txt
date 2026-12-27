@@ -1,3 +1,7 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /person
+Disallow: /noPermission
+
 Sitemap: https://maobucv.com/sitemap.xml

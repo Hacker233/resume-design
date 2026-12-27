@@ -88,7 +88,7 @@
 - **PDF 导出更稳定**：内置 `Noto Sans KR` 韩文字体兜底，修复无韩文字体环境导出 PDF 缺字问题；打印时保持桌面布局，不应用移动端缩放。
 - **图片 / 证书附件（会员专享）**：在线简历设计器新增「图片」分类与「图片 / 证书」模块，支持插入证书、证明材料、作品图片，可连续添加多张图片、填写图片说明，并通过样式面板调整图片宽高、填充方式、圆角、边框、对齐等样式；非会员 / 会员过期时显示会员专享提示并引导开通。
 - **站点合规展示**：全站页脚展示脱敏后的计算机软件著作权登记证书入口与缩略图，点击可弹窗查看大图；证书中的姓名、证书号、登记号、条形码与二维码已隐藏，原始 PDF 不进入网站仓库。
-- **SEO 与部署能力完善**：`build:ssr` 会预渲染模板详情页与 `sitemap.html`，项目提供 Docker + Nginx + 阿里云 ACR 的一键部署与回滚脚本。
+- **SEO 与获客能力完善**：新增岗位简历范文库（`/resume-examples`）与行业 / 岗位模板专题（`/resume-templates`），共约 489 个静态预渲染 SEO 页面；模板详情页增加相关模板推荐与 AI 诊断入口；AI 简历诊断新增本地免费基础体检、诊断分享海报与 SEO 内容区；`build:ssr` 同时预渲染模板详情页、SEO 页面与 `sitemap.html`，项目提供 Docker + Nginx + 阿里云 ACR 的一键部署与回滚脚本。
 
 项目已发布两个纯前端版本，这两个纯前端版本之后，项目将接入后台系统。如果单纯想要学习前端，可以直接下载发布的两个版本之一；如果想要学习设计器、后台管理或完整部署方案，直接拉取最新前端代码即可。
 
@@ -149,7 +149,8 @@
 
 ### 工程化与兼容
 
-- [x] **SEO 预渲染**：模板详情页（当前 112 个模板，实际数量以 `ssr-data/` 为准）与 `sitemap.html` 构建时静态预渲染
+- [x] **SEO 预渲染**：模板详情页（当前 112 个模板，实际数量以 `ssr-data/` 为准）、岗位简历范文页、行业 / 岗位模板专题页（共约 489 个程序化 SEO 页面）与 `sitemap.html` 构建时静态预渲染，并输出独立 meta / canonical / OG 与 JSON-LD 结构化数据
+- [x] **AI 简历诊断获客**：本地规则免费基础体检（基本信息、结构、量化成果、动词表达、篇幅、JD 关键词匹配）、完整 AI 诊断报告、诊断分享海报下载与分享文案复制；首页首屏突出「免费 AI 诊断简历」入口
 - [x] **首屏与资源优化**：字体使用 WOFF2，模板静态页跳过 Vue 挂载，图片优化与按需加载
 - [x] **PDF 导出兼容**：响应式媒体查询统一限定 `screen`，打印 / PDF 不命中移动端缩放；内置韩文字体兜底
 - [x] **一键部署**：Docker 多阶段构建、阿里云 ACR 推送、服务器容器更新与健康检查；`deploy:local` 一次完成本地 `build:ssr`、镜像推送与远程部署
@@ -198,7 +199,9 @@
 | `/word`、`/wordPreview/:id` | Word 模板列表与详情 |
 | `/ppt`、`/pptPreview/:id` | PPT 模板列表与详情 |
 | `/generateAiResume` | AI 智能简历生成 |
-| `/aiDiagnosticCV` | AI 简历诊断 |
+| `/aiDiagnosticCV` | AI 简历诊断（含免费简历基础体检、诊断分享海报与 SEO 内容区） |
+| `/resume-examples`、`/resume-examples/:role/:level?` | 岗位简历范文库（76 个岗位 × 5 档经验，构建时预渲染） |
+| `/resume-templates`、`/resume-templates/:industry/:role?` | 行业 / 岗位简历模板专题（构建时预渲染） |
 | `/resumeService` | 简历定制服务 |
 | `/imgCompress` | 图片压缩工具 |
 | `/membership` | 会员充值 |
@@ -352,16 +355,18 @@ pnpm dev
 `pnpm build:ssr` 会按以下顺序执行：
 
 1. **清理输出目录**：`rimraf dist` 清空旧的构建产物。
-2. **生成模板数据** `generate-templates`：执行 `handleTemplateJson.js`，读取 `ssr-data/` 下的模板、Word、PPT 数据，生成 `public/static/templates.json`、`words.json`、`ppt.json`、`public/sitemap.xml` 以及 `src/static/` 下的静态数据模块。
+2. **生成模板与 SEO 数据** `generate-templates`：先执行 `tools/seo/generate-seo-data.mjs` 生成 `src/static/seo/`（岗位简历范文与模板专题数据），再执行 `handleTemplateJson.js`，读取 `ssr-data/` 下的模板、Word、PPT 数据，生成 `public/static/templates.json`（含风格 / 用途 / 行业 / 岗位 / 封面 / 使用人数）、`words.json`、`ppt.json`、`public/sitemap.xml` 以及 `src/static/` 下的静态数据模块。
 3. **生成预渲染数据** `generate:prerender-data`：执行 `generate-prerender-data.ts`，从后端接口获取友链、微信群等公开数据并生成静态页脚数据，写入 `.temp/prerender-data.json`。
-4. **Vite 生产构建 + Puppeteer 预渲染**：执行 `vite build --mode ssr`，构建前端资源，并读取 `public/static/templates.json` 中的模板列表，用 Puppeteer 预渲染模板详情页、首页与 `sitemap.html`。
+4. **Vite 生产构建 + Puppeteer 预渲染**：执行 `vite build --mode ssr`，构建前端资源，并读取 `public/static/templates.json` 与 `src/static/seo/index.json`，用 Puppeteer 预渲染模板详情页、程序化 SEO 页面（`/resume-examples/**`、`/resume-templates/**`）、首页与 `sitemap.html`。
 
 构建完成后的关键产物：
 
 - `dist/index.html`：SPA 入口（构建后会注入静态页脚 / 首屏内容）
 - `dist/template/template-*.html`：每个已发布简历模板的静态预渲染页
+- `dist/resume-examples/**/index.html`：岗位简历范文静态预渲染页（76 个岗位 × 5 档经验）
+- `dist/resume-templates/**/index.html`：行业 / 岗位简历模板专题静态预渲染页
 - `dist/sitemap.html`：静态站点地图页面
-- `dist/sitemap.xml`：由 `handleTemplateJson.js` 生成的站点地图 XML
+- `dist/sitemap.xml`：由 `handleTemplateJson.js` 生成的站点地图 XML（已收录程序化 SEO 页面）
 - `dist/static/`：JS、CSS、字体、图片等静态资源
 - `.temp/prerender-data.json`：构建过程生成的预渲染数据（已 gitignore）
 
@@ -372,7 +377,8 @@ pnpm dev
 | `pnpm dev` | 启动 Vite 开发服务器 |
 | `pnpm build` / `pnpm build:ssr` | 完整生产构建与预渲染 |
 | `pnpm build:spa` | 纯 SPA 构建 |
-| `pnpm generate-templates` | 根据 `ssr-data/` 生成模板列表 JSON、静态数据模块与 `sitemap.xml` |
+| `pnpm generate-templates` | 生成 SEO 数据并根据 `ssr-data/` 生成模板列表 JSON、静态数据模块与 `sitemap.xml` |
+| `pnpm seo:generate` | 单独生成 `src/static/seo/`（岗位简历范文与模板专题数据） |
 | `pnpm generate:prerender-data` | 生成 `.temp/prerender-data.json` |
 | `pnpm preview` / `pnpm preview:dist` / `pnpm preview:dev` | 预览构建结果 |
 | `pnpm eslint` | 运行 ESLint 并自动修复 `src` 下的 JS / Vue 文件 |
@@ -393,8 +399,9 @@ pnpm dev
 
 项目针对搜索引擎做了以下处理：
 
-- 使用 `@vueuse/head` 和 `src/config/seo.ts` 统一管理页面标题、关键词与描述。
-- `build:ssr` 构建时，通过 Puppeteer 将每个已发布模板渲染为 `dist/template/template-*.html`，页面内包含模板标题、描述、关键词、模板内容和页脚友链等静态 HTML。
+- 使用 `@vueuse/head` 和 `src/config/seo.ts` 统一管理页面标题、关键词与描述；`src/utils/seo.ts` 提供 `useSeoHead` 统一输出 title / description / canonical / OG / JSON-LD。
+- **程序化 SEO 页面**：`tools/seo/generate-seo-data.mjs` 基于行业职业内容库生成 `src/static/seo/`，提供 `/resume-examples/` 岗位简历范文（76 个岗位 × 5 档经验）与 `/resume-templates/` 行业 / 岗位模板专题；每页包含独立 meta、canonical、BreadcrumbList / FAQPage / Article / ItemList 等结构化数据与相关内链，并在 `build:ssr` 中静态预渲染为 `dist/**/index.html`。
+- `build:ssr` 构建时，通过 Puppeteer 将每个已发布模板渲染为 `dist/template/template-*.html`，页面内包含模板标题、描述、关键词、模板内容、相关模板推荐、AI 诊断入口与页脚友链等静态 HTML。
 - `public/static/templates.json` 与 `src/static/templates.ts` 等构建数据会被模板列表页、站点地图和预渲染流程复用。
 - `src/main.ts` 会检测 `__PRERENDER_INJECTED` 和 `.html` 模板静态页；模板静态页不会重复挂载 Vue 应用，避免预渲染内容被覆盖或闪烁。
 
@@ -407,8 +414,10 @@ pnpm dev
 完整构建后建议至少检查以下内容：
 
 - `dist/template/template-*.html` 数量与当前已发布模板数量一致（当前为 112 个，实际以 `ssr-data/` 为准）
-- 每个模板页均包含模板 ID、简历渲染区域、模块内容和友链，且不包含接口错误提示
+- 每个模板页均包含模板 ID、简历渲染区域、模块内容、相关模板推荐与友链，且不包含接口错误提示
+- `dist/resume-examples/**/index.html` 与 `dist/resume-templates/**/index.html` 数量完整（约 489 个 SEO 页面），包含 H1、JSON-LD 结构化数据与预渲染内容
 - `dist/index.html` 与 `dist/sitemap.html` 中的友链正常
+- `dist/sitemap.xml` 已收录 `/resume-examples/`、`/resume-templates/` 及各岗位范文 / 行业模板专题链接
 - 产物中包含 WOFF2 字体，且包含 `NotoSansKR-*.woff2` 韩文兜底字体
 - 产物中没有意外生成 `.map`、`.gz`、`.ttf` 等不需要的文件（按项目压缩配置确认）
 - 首页、`/resume`、`/designResume/:id`、`/sitemap` 等关键页面可正常访问；报告与构建日志显示 `Prerender validation passed`
@@ -449,15 +458,16 @@ resume-design
 │   ├── options/                // 旧共享渲染栈：属性设置面板（保留兼容）
 │   ├── router/                 // 路由配置
 │   ├── schema/                 // 旧共享渲染栈：模型 JSON 定义（保留兼容）
-│   ├── static/                 // 构建生成的模板静态数据
+│   ├── static/                 // 构建生成的静态数据（模板列表与 seo/ 岗位范文、专题数据）
 │   ├── store/                  // Pinia 全局状态管理
 │   ├── style/                  // 公共样式与 src/style/mobile/ 移动端分层样式
 │   ├── template/               // 旧共享渲染栈：模板渲染（保留兼容）
-│   ├── utils/                  // 公共工具函数（PDF 导出、字体兜底、响应式判断等）
+│   ├── utils/                  // 公共工具函数（SEO head / 简历基础体检 / 分享海报 / PDF 导出 / 字体兜底 / 响应式判断等）
 │   └── views
 │       ├── index/              // 网站首页
 │       ├── resumeList/         // 简历模板列表
 │       ├── resumeContent/      // 简历模板详情
+│       ├── seo/                // 程序化 SEO 落地页（岗位简历范文、行业/岗位模板专题）
 │       ├── designerResume/     // 当前在线简历设计器
 │       ├── createTemplate/     // 设计器公共组件、模板编辑与预览
 │       ├── admin/              // 后台管理页面
@@ -471,6 +481,7 @@ resume-design
 │       └── ...                 // AI、会员、图片压缩、内容分享等页面
 ├── generate-prerender-data.ts  // 获取友链/社群并生成预渲染页脚数据
 ├── handleTemplateJson.js       // 构建前生成模板列表 JSON、src/static 数据与 sitemap.xml
+├── tools/                      // Template Studio 模板生成器与 tools/seo 程序化 SEO 数据生成脚本
 ├── index.html
 ├── package.json
 ├── pnpm-lock.yaml

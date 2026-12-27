@@ -135,6 +135,7 @@ declare module 'vue' {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SelfEvaluationCom: typeof import('./components/ModelComs/SelfEvaluationCom.vue')['default']
+    SharePosterModal: typeof import('./components/SharePosterModal/index.vue')['default']
     SkeletonCard: typeof import('./components/SkeletonCard/SkeletonCard.vue')['default']
     SkillSpecialtiesCom: typeof import('./components/ModelComs/SkillSpecialtiesCom.vue')['default']
     SvgIcon: typeof import('./components/SvgIcon/SvgIcon.vue')['default']
