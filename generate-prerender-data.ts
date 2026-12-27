@@ -262,7 +262,110 @@ const generateFooterHtml = (vxquns = [], links = []) => {
         text-decoration: none;
       }
 
-      @media (max-width: 900px) {
+      .global-footer .certificate-entry {
+        display: flex;
+        justify-content: center;
+        margin: 0 0 14px;
+      }
+
+      .global-footer .certificate-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        max-width: 100%;
+        padding: 6px 12px 6px 8px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.05);
+        color: #d7dde3;
+        text-decoration: none;
+        transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+      }
+
+      .global-footer .certificate-badge:hover {
+        border-color: rgba(76, 175, 80, 0.65);
+        background: rgba(76, 175, 80, 0.1);
+        transform: translateY(-1px);
+      }
+
+      .global-footer .certificate-thumb {
+        flex: 0 0 auto;
+        width: 40px;
+        height: 54px;
+        object-fit: cover;
+        object-position: top center;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 4px;
+        background: #fff;
+      }
+
+      .global-footer .certificate-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        text-align: left;
+      }
+
+      .global-footer .certificate-title {
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.35;
+        white-space: nowrap;
+      }
+
+      .global-footer .certificate-subtitle {
+        color: #9aa4ae;
+        font-size: 11px;
+        line-height: 1.3;
+        white-space: nowrap;
+      }
+
+      .global-footer .certificate-action {
+        flex: 0 0 auto;
+        padding: 3px 8px;
+        border-radius: 12px;
+        background: rgba(76, 175, 80, 0.14);
+        color: #8fd19e;
+        font-size: 12px;
+        line-height: 1.4;
+        white-space: nowrap;
+      }
+
+      @media screen and (max-width: 768px) {
+        .global-footer .certificate-entry {
+          margin-bottom: 12px;
+          padding: 0 4px;
+        }
+
+        .global-footer .certificate-badge {
+          width: 100%;
+          max-width: 340px;
+          gap: 8px;
+          padding: 6px 10px;
+        }
+
+        .global-footer .certificate-thumb {
+          width: 34px;
+          height: 46px;
+        }
+
+        .global-footer .certificate-title {
+          font-size: 12px;
+        }
+
+        .global-footer .certificate-subtitle {
+          font-size: 10px;
+        }
+
+        .global-footer .certificate-action {
+          padding: 3px 6px;
+          font-size: 11px;
+        }
+      }
+
+      @media screen and (max-width: 900px) {
         .global-footer {
           padding: 32px 0 10px 0;
         }
@@ -303,7 +406,7 @@ const generateFooterHtml = (vxquns = [], links = []) => {
         }
       }
 
-      @media (max-width: 600px) {
+      @media screen and (max-width: 600px) {
         .global-footer {
           padding: 24px 0 10px 0;
         }
@@ -483,6 +586,16 @@ const generateFooterHtml = (vxquns = [], links = []) => {
       </div>
       <div class="footer-bottom">
         <div class="divider"></div>
+        <div class="certificate-entry">
+          <a class="certificate-badge" href="/static/img/certificate/software-copyright-certificate.webp" target="_blank" rel="noopener noreferrer" aria-label="查看计算机软件著作权登记证书（敏感信息已隐藏），在新窗口打开">
+            <img class="certificate-thumb" src="/static/img/certificate/software-copyright-certificate.webp" alt="计算机软件著作权登记证书（敏感信息已隐藏）" loading="lazy" width="52" height="70" />
+            <span class="certificate-text">
+              <span class="certificate-title">计算机软件著作权登记证书</span>
+              <span class="certificate-subtitle">猫步简历在线制作系统 · 敏感信息已隐藏</span>
+            </span>
+            <span class="certificate-action">查看证书</span>
+          </a>
+        </div>
         <div class="copyright">
           <p>Copyright © ${new Date().getFullYear()} 猫步简历 All Rights Reserved.</p>
         </div>

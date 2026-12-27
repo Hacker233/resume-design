@@ -120,6 +120,30 @@
     <!-- 底部信息 -->
     <div class="footer-bottom">
       <div class="divider"></div>
+      <div class="certificate-entry">
+        <a
+          class="certificate-badge"
+          :href="certificateImageUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="查看计算机软件著作权登记证书（敏感信息已隐藏）"
+          @click.prevent="openCertificate"
+        >
+          <img
+            class="certificate-thumb"
+            :src="certificateImageUrl"
+            alt="计算机软件著作权登记证书（敏感信息已隐藏）"
+            loading="lazy"
+            width="52"
+            height="70"
+          />
+          <span class="certificate-text">
+            <span class="certificate-title">计算机软件著作权登记证书</span>
+            <span class="certificate-subtitle">猫步简历在线制作系统 · 敏感信息已隐藏</span>
+          </span>
+          <span class="certificate-action">查看证书</span>
+        </a>
+      </div>
       <div class="copyright">
         <p>Copyright © {{ new Date().getFullYear() }} 猫步简历 All Rights Reserved.</p>
       </div>
@@ -129,6 +153,36 @@
         </a>
       </div>
     </div>
+
+    <!-- 软件著作权登记证书弹窗 -->
+    <el-dialog
+      v-model="certificateVisible"
+      title="计算机软件著作权登记证书"
+      class="certificate-dialog"
+      width="680px"
+      align-center
+      append-to-body
+      destroy-on-close
+    >
+      <div class="certificate-dialog-body">
+        <img
+          :src="certificateImageUrl"
+          alt="计算机软件著作权登记证书（敏感信息已隐藏）"
+          loading="lazy"
+        />
+        <p class="certificate-note">
+          为保护隐私，证书中的著作权人姓名、证书号、登记号及二维码均已隐藏处理。
+        </p>
+        <a
+          class="certificate-original-link"
+          :href="certificateImageUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          在新窗口查看大图
+        </a>
+      </div>
+    </el-dialog>
 
     <!-- 申请友链弹窗 -->
     <apply-links-dialog
@@ -186,7 +240,12 @@
     dialogApplyLinksVisible.value = false;
   };
 
-
+  // 计算机软件著作权登记证书（已对敏感信息做脱敏处理）
+  const certificateImageUrl = '/static/img/certificate/software-copyright-certificate.webp';
+  const certificateVisible = ref(false);
+  const openCertificate = () => {
+    certificateVisible.value = true;
+  };
 
   defineExpose({
     vxQunList,
@@ -479,6 +538,143 @@
     }
   }
 
+  /* 软件著作权登记证书入口 */
+  .certificate-entry {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 14px;
+  }
+
+  .certificate-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    padding: 6px 12px 6px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #d7dde3;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+
+    &:hover {
+      border-color: rgba(76, 175, 80, 0.65);
+      background: rgba(76, 175, 80, 0.1);
+      transform: translateY(-1px);
+    }
+  }
+
+  .certificate-thumb {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 54px;
+    object-fit: cover;
+    object-position: top center;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+    background: #fff;
+  }
+
+  .certificate-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .certificate-title {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+
+  .certificate-subtitle {
+    color: #9aa4ae;
+    font-size: 11px;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .certificate-action {
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    border-radius: 12px;
+    background: rgba(76, 175, 80, 0.14);
+    color: #8fd19e;
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  :global(.certificate-dialog) {
+    max-width: calc(100vw - 32px);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  :global(.certificate-dialog .el-dialog__header) {
+    padding: 18px 22px 10px;
+    margin-right: 0;
+  }
+
+  :global(.certificate-dialog .el-dialog__title) {
+    color: #1f2937;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  :global(.certificate-dialog .el-dialog__body) {
+    padding: 8px 22px 22px;
+  }
+
+  :global(.certificate-dialog .el-dialog__headerbtn) {
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .certificate-dialog-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+
+    img {
+      display: block;
+      width: 100%;
+      max-width: 520px;
+      max-height: 68vh;
+      object-fit: contain;
+      border-radius: 6px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.16);
+      background: #eef8fd;
+    }
+  }
+
+  .certificate-note {
+    margin: 0;
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  .certificate-original-link {
+    color: #16a34a;
+    font-size: 13px;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
   /* 响应式设计 */
   @media screen and (max-width: 900px) {
     .global-footer {
@@ -628,6 +824,54 @@
       .icp a {
         font-size: 12px;
       }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .certificate-entry {
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .certificate-badge {
+      width: 100%;
+      max-width: 340px;
+      gap: 8px;
+      padding: 6px 10px;
+    }
+
+    .certificate-thumb {
+      width: 34px;
+      height: 46px;
+    }
+
+    .certificate-title {
+      font-size: 12px;
+    }
+
+    .certificate-subtitle {
+      font-size: 10px;
+    }
+
+    .certificate-action {
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+
+    :global(.certificate-dialog .el-dialog__header) {
+      padding: 16px 16px 8px;
+    }
+
+    :global(.certificate-dialog .el-dialog__title) {
+      font-size: 15px;
+    }
+
+    :global(.certificate-dialog .el-dialog__body) {
+      padding: 6px 16px 18px;
+    }
+
+    .certificate-dialog-body img {
+      max-height: 62vh;
     }
   }
 </style>
