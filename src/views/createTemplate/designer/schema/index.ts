@@ -13,6 +13,7 @@ import hobbies from './modules/hobbies';
 import self_evaluation from './modules/self_evaluation';
 import works_display from './modules/works_display';
 import custom from './modules/custom';
+import image from './modules/image';
 
 const modulesList: IModulesList = {
   resume_title,
@@ -28,7 +29,8 @@ const modulesList: IModulesList = {
   hobbies,
   self_evaluation,
   works_display,
-  custom
+  custom,
+  image
 };
 
 // 允许用户添加的模块
@@ -43,7 +45,8 @@ export const userAddModule: any = {
   awards: awards,
   hobbies: hobbies,
   selfEvaluation: self_evaluation,
-  worksDisplay: works_display
+  worksDisplay: works_display,
+  image: image
 };
 
 export default modulesList;

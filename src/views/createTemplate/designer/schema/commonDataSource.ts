@@ -936,6 +936,35 @@ const commonDataSource: any = {
         width: '100%'
       }
     }
+  },
+  image: {
+    list: {
+      type: 'list',
+      label: '图片列表',
+      value: [
+        {
+          image: {
+            type: 'image',
+            label: '图片',
+            value: '',
+            props: {
+              width: '100%'
+            }
+          },
+          caption: {
+            type: 'input',
+            label: '图片说明',
+            value: '',
+            props: {
+              width: '100%'
+            }
+          }
+        }
+      ],
+      props: {
+        width: '100%'
+      }
+    }
   }
 };
 export default commonDataSource;

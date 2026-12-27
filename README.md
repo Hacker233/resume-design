@@ -52,6 +52,7 @@
 - [🧱 项目结构说明](#-项目结构说明)
 - [🐨 在线简历设计器](#-在线简历设计器)
   - [设计器简介](#设计器简介)
+  - [图片 / 证书模块（会员专享）](#图片--证书模块会员专享)
   - [目录与数据流](#目录与数据流)
   - [模板与主题开发](#模板与主题开发)
 - [📱 移动端适配](#-移动端适配)
@@ -85,6 +86,8 @@
 - **旧简历渲染栈继续兼容**：旧共享渲染栈仍被历史模板渲染、预览与导出链路使用，继续保留。
 - **移动端完整适配**：公共页面、个人中心、会员、在线简历设计器、AI 弹窗与后台高频列表均支持手机和平板；响应式样式统一使用 `@media screen and (...)`，不污染打印与 PDF 导出。
 - **PDF 导出更稳定**：内置 `Noto Sans KR` 韩文字体兜底，修复无韩文字体环境导出 PDF 缺字问题；打印时保持桌面布局，不应用移动端缩放。
+- **图片 / 证书附件（会员专享）**：在线简历设计器新增「图片」分类与「图片 / 证书」模块，支持插入证书、证明材料、作品图片，可连续添加多张图片、填写图片说明，并通过样式面板调整图片宽高、填充方式、圆角、边框、对齐等样式；非会员 / 会员过期时显示会员专享提示并引导开通。
+- **站点合规展示**：全站页脚展示脱敏后的计算机软件著作权登记证书入口与缩略图，点击可弹窗查看大图；证书中的姓名、证书号、登记号、条形码与二维码已隐藏，原始 PDF 不进入网站仓库。
 - **SEO 与部署能力完善**：`build:ssr` 会预渲染模板详情页与 `sitemap.html`，项目提供 Docker + Nginx + 阿里云 ACR 的一键部署与回滚脚本。
 
 项目已发布两个纯前端版本，这两个纯前端版本之后，项目将接入后台系统。如果单纯想要学习前端，可以直接下载发布的两个版本之一；如果想要学习设计器、后台管理或完整部署方案，直接拉取最新前端代码即可。
@@ -105,6 +108,7 @@
 - [x] **草稿与数据导入导出**：支持保存草稿、在线编辑以及导入 / 导出 JSON 数据
 - [x] **AI 辅助**：AI 智能生成简历、AI 简历诊断、AI JSON 转 Markdown、AI 润色与生成日志记录
 - [x] **个人中心**：个人信息、账号设置、我的简历、我的评论、资产积分、导出记录、AI 生成 / 优化记录、在线简历、我的测评等
+- [x] **图片 / 证书模块（会员专享）**：支持多图上传 / 替换 / 移除、图片说明、图片宽高与填充方式 / 圆角 / 边框 / 对齐 / 间距 / 透明度等样式设置；非会员或会员已过期时展示 VIP / 会员专享提示，未登录先引导登录
 - [x] **PDF 导出兼容**：内置韩文字体 `Noto Sans KR` 兜底，响应式样式限定 `@media screen and (...)`，打印 / PDF 继续使用桌面布局
 
 ### 内容与资源
@@ -119,6 +123,7 @@
 - [x] 积分简币体系与支付订单
 - [x] 邮箱验证码登录注册、忘记密码、重置密码
 - [x] 评论体系与历史评论兼容展示
+- [x] 页脚计算机软件著作权登记证书展示（证书已脱敏，支持弹窗查看大图）
 
 ### 后台管理
 
@@ -144,10 +149,11 @@
 
 ### 工程化与兼容
 
-- [x] **SEO 预渲染**：模板详情页（当前 111 个模板）与 `sitemap.html` 构建时静态预渲染
+- [x] **SEO 预渲染**：模板详情页（当前 112 个模板，实际数量以 `ssr-data/` 为准）与 `sitemap.html` 构建时静态预渲染
 - [x] **首屏与资源优化**：字体使用 WOFF2，模板静态页跳过 Vue 挂载，图片优化与按需加载
 - [x] **PDF 导出兼容**：响应式媒体查询统一限定 `screen`，打印 / PDF 不命中移动端缩放；内置韩文字体兜底
-- [x] **一键部署**：Docker 多阶段构建、阿里云 ACR 推送、服务器容器更新与健康检查
+- [x] **一键部署**：Docker 多阶段构建、阿里云 ACR 推送、服务器容器更新与健康检查；`deploy:local` 一次完成本地 `build:ssr`、镜像推送与远程部署
+- [x] **Template Studio 模板工厂**：12000 套主题预设（30 种版式 × 40 套配色 × 10 种字体风格）、31 个行业 / 76 个职业 / 5 档工作年限内容库、自动专属物料克隆、版式变化与视觉样式指纹去重、两阶段发布与自动部署；自动生成模板已兼容图片模块，模板包含 `Image_1` 时可自动克隆为 `Image_N`
 - [x] **兼容保留**：旧共享渲染栈继续兼容历史模板预览与导出，积木创作功能已彻底移除
 - [x] **规范提交**：commitlint + husky + lint-staged + commitizen
 
@@ -373,6 +379,9 @@ pnpm dev
 | `pnpm prettier` | 使用 Prettier 格式化项目文件 |
 | `pnpm commit` | 使用 Commitizen 生成规范提交信息 |
 | `pnpm fix-memory-limit` | 调整构建内存上限 |
+| `pnpm template:studio` | Template Studio 模板生成器（交互式向导 / 命令行预设生成） |
+| `pnpm template:studio:verify` | Template Studio 静态自检（预设、模板完整性、物料、缩略图、字体、内容库等） |
+| `pnpm template:studio:verify:runtime` | 静态自检 + 浏览器运行时自检（全部版式渲染、显隐开关、字体加载、PDF 冒烟） |
 | `pnpm deploy` | 交互式一键部署（详见部署章节） |
 | `pnpm deploy:init` | 初始化 / 修改 `deploy/web.env` |
 | `pnpm deploy:build` | 构建前端 Docker 镜像并推送到 ACR |
@@ -397,7 +406,7 @@ pnpm dev
 
 完整构建后建议至少检查以下内容：
 
-- `dist/template/template-*.html` 数量与当前已发布模板数量一致（当前为 111 个）
+- `dist/template/template-*.html` 数量与当前已发布模板数量一致（当前为 112 个，实际以 `ssr-data/` 为准）
 - 每个模板页均包含模板 ID、简历渲染区域、模块内容和友链，且不包含接口错误提示
 - `dist/index.html` 与 `dist/sitemap.html` 中的友链正常
 - 产物中包含 WOFF2 字体，且包含 `NotoSansKR-*.woff2` 韩文兜底字体
@@ -480,8 +489,9 @@ resume-design
 
 当前唯一在用的在线简历设计器入口为 `/designResume/:id`，主页面位于 `src/views/designerResume/`。它复用 `src/views/createTemplate/designer/` 下的公共设计器组件与属性设置面板，主要能力包括：
 
-- 按简历模块配置数据（教育经历、工作经历、项目经历、技能、自定义模块等）
+- 按简历模块配置数据（教育经历、工作经历、项目经历、技能、自定义模块、图片 / 证书等）
 - 主题配置：字体、颜色、背景、间距、页面尺寸、模块样式等
+- 图片 / 证书模块（会员专享）：支持上传证书、证明材料、作品图片，可多图排列、填写图片说明，并在样式面板中调整图片宽高、填充方式、圆角、边框、间距、透明度和说明文字样式；非会员 / 会员过期时显示会员专享提示并引导开通
 - 多页管理与实时预览
 - 预览弹窗、独立预览页
 - 导出 PDF / PNG：导出过程带进度提示，生成结果通过浏览器下载；预览弹窗支持取消等待、失败重试与移动端自适应预览
@@ -489,6 +499,16 @@ resume-design
 - 支持内置韩文字体兜底，导出中文 / 韩文简历时避免出现缺字
 - 移动端适配：编辑面板改为底部抽屉，工具栏、日期范围、样式 popover 与 AI 诊断 / 润色弹窗针对小屏重新排版
 - 模板创建与后台审核：管理员通过 `/createTemplate` 以及后台模板管理维护模板
+
+### 图片 / 证书模块（会员专享）
+
+1. 在模板设计器或个人简历设计器的物料面板中选择「图片」分类，添加「图片/证书」模块；个人简历设计器也可通过「快速添加模块」选择「图片」
+2. 在右侧「图片」列表中上传 / 替换 / 移除图片，支持继续「新增一项」添加多张图片，并可填写每张图片的说明文字
+3. 打开模块「样式设置」：
+   - 「图片样式」可调整图片宽度、高度、填充方式（contain / cover 等）、圆角、边框、内外边距、旋转与透明度
+   - 「图片说明样式」可调整说明文字的字号、粗细、颜色、行距、字间距、对齐方式与背景
+4. 图片支持 `jpg / jpeg / png / gif`，单张不超过 3M；模板预览、简历预览和导出模式下会隐藏未上传图片的编辑占位提示
+5. 权限规则：有效会员、全站免费 / 纯净模式账号可用；非会员 / 会员已过期时，分类与缩略图显示 VIP / 会员专享标识，添加、拖拽、快速添加、复制图片模块、上传 / 替换 / 移除图片、新增图片项、调整图片样式都会提示开通会员，未登录用户先引导登录
 
 ## 目录与数据流
 
@@ -519,7 +539,14 @@ resume-design
 - 模板创建 / 编辑能力集中在 `src/views/createTemplate/designer/`，管理员可通过 `/createTemplate` 以及后台 `CreateTemplateManage` 相关页面维护新版模板和模板风格。
 - 面向旧共享渲染栈的物料组件和属性面板仍位于 `src/material/`、`src/options/`、`src/template/`、`src/schema/`；如果仅维护当前新版设计器，请优先查看 `src/views/createTemplate/designer/` 下的 schema、setters 和 components。
 - 修改导出逻辑时注意同时验证 PDF 与 PNG 的导出结果，尤其是多页、字体和图标资源。
-- 快速生成新模板：直接运行 `npm run template:studio` 进入交互式向导（所有是/否提示均标明回车默认值，直接回车使用推荐默认值；第 6 步只配置本地输出（默认生成全新专属物料 → 渲染预览图 → 默认输出目录），生成阶段不会上传线上；本地生成完成后打印 `preview.html` 本地预览路径与发布方式，验证满意后再通过向导菜单 `5. 发布本地已生成模板包（验证后上线）` 或 `--publish-existing <outDir|latest>` 上线（默认重新校验已发布状态 / 封面 / 新物料部署确认；上传或静态构建失败不会删除本地结果））；每次生成默认会为模板克隆一套全新专属物料组件（Vue 组件 + schema + customCss + 缩略图 + 自动注册，写入 `src/views/createTemplate/designer/`，详见 `materials.json`），加 `--reuse-materials` 可复用现有物料只生成模板 JSON。也可用命令行模式 `npm run template:studio -- --list` 查看 12000 套预设（30 种版式 × 40 套配色 × 10 种字体风格，含表格风 `table-grid`、13 个新物料的 `songlan-material` 等版式），`npm run template:studio -- --preset songlan-material-pine-songti --out doc/templates/my-template` 生成完整模板包；支持 `--list-contents` 查看行业职业内容库、`--content-role <职业> --content-years <年限>` 按职业和工作年限生成对应内容（内容库覆盖 31 个行业 / 76 个职业 / 5 档年限，共 380 种内容组合；对标 BOSS 直聘 / 智联招聘补充 30+ 所院校、城市 / 行业薪资、66 个职业资格证书与语言能力、部门 / 公司行业 / 规模、求职状态与到岗时间、项目角色 / 链接、作品链接及 `content_profile` 职业画像）、自定义内容 JSON、自动渲染封面 / 预览图、模板指纹去重（重复自动生成变体）、`--publish-existing <outDir|latest>` 验证后发布本地模板包（新物料可用 `--deploy-frontend` 或菜单 5 自动执行 `npm run deploy:local`，一次构建完成静态页生成与前端部署）或 `--publish` 生成时直接上传封面到 MinIO + 写入 MongoDB + 同步 `ssr-data`（新物料需先部署前端，或加 `--allow-unpublished-materials`）；生成时会按预设组合自动应用版式变化（双栏侧栏左右镜像 / 宽度调整，单栏模块顺序调整）并校验完整版式签名，避免与现有模板只是换色换字体；预览图与 600×800 封面采用 2x 截图保证清晰度；新增 `npm run template:studio:verify`（静态 10 项）/ `npm run template:studio:verify:runtime`（完整 14 项，含行业职业内容库校验、真实浏览器渲染全部版式、表格显隐动态测试、字体加载与 PDF 冒烟）自检脚本，详见 [tools/template-studio/README.md](./tools/template-studio/README.md)。
+- 快速生成新模板（Template Studio）：
+  - 直接运行 `npm run template:studio` 进入交互式向导，或使用命令行参数；第 6 步只配置本地输出（默认生成全新专属物料 → 渲染预览图 → 默认输出目录），生成阶段不会上传线上，本地生成完成后打印 `preview.html` 本地预览路径与发布方式；验证满意后通过向导菜单 `5. 发布本地已生成模板包（验证后上线）` 或 `--publish-existing <outDir|latest>` 上线。
+  - 每次生成默认会为模板克隆一套全新专属物料组件（Vue 组件 + schema + customCss + 缩略图 + 自动注册，写入 `src/views/createTemplate/designer/`，详见 `materials.json`），加 `--reuse-materials` 可复用现有物料只生成模板 JSON；自动创建流程已兼容新增的 `image` 图片模块，模板包含 `Image_1` 时会自动克隆为 `Image_N` 并完成注册与完整性校验。
+  - 预设与命令行：`npm run template:studio -- --list` 查看 12000 套预设（30 种版式 × 40 套配色 × 10 种字体风格，含表格风 `table-grid`、13 个新物料的 `songlan-material` 等版式）；`npm run template:studio -- --preset songlan-material-pine-songti --out doc/templates/my-template` 生成完整模板包。
+  - 内容库与版式变化：`--list-contents` 查看行业职业内容库（31 个行业 / 76 个职业 / 5 档年限，共 380 种内容组合；对标 BOSS 直聘 / 智联招聘补充 30+ 所院校、城市 / 行业薪资、66 个职业资格证书与语言能力、部门 / 公司行业 / 规模、求职状态与到岗时间、项目角色 / 链接、作品链接及 `content_profile` 职业画像）；支持 `--content-role <职业> --content-years <年限>`、`--content <file>`；生成时按预设组合自动应用版式变化（双栏侧栏左右镜像 / 宽度调整、单栏模块顺序调整），并同时校验完整指纹与视觉样式指纹，重复时自动偏移主题色生成变体。
+  - 预览与封面刷新：生成时用 2x 设备像素比渲染 `preview.png` 与 600×800 `cover.png`；可用 `--refresh-preview <outDir>` 重新渲染已有模板的预览图 / 封面 / `preview.html`，`--refresh-thumbnails <outDir>` 重新渲染新物料缩略图，`--upload-cover` 可将刷新后的封面覆盖上传到已发布模板的原 MinIO 路径。
+  - 两阶段发布与自动部署：`--publish-existing <outDir|latest>` 先发布模板到 MinIO / MongoDB / 同步 `ssr-data/resume.templates.json`，含新物料时可通过 `--deploy-frontend` 或菜单 5 自动执行 `npm run deploy:local`（内部执行 `build:ssr`、校验 `dist`、打包推送镜像并远程部署前端），无需在发布时额外单独本地打包；也保留 `--publish` 生成时直接发布（新物料需先部署前端，或加 `--allow-unpublished-materials`）。
+  - 自检：`npm run template:studio:verify`（静态 10 项）/ `npm run template:studio:verify:runtime`（完整 14 项，含行业职业内容库校验、真实浏览器渲染全部版式、表格显隐动态测试、字体加载与 PDF 冒烟），详见 [tools/template-studio/README.md](./tools/template-studio/README.md)。
 
 # 📱 移动端适配
 
@@ -669,7 +696,7 @@ npm run deploy
 - 使用 `pnpm@10.30.3`（`package.json` 的 `packageManager` 字段，配合 `pnpm-lock.yaml`）安装依赖；
 - 构建命令使用 `pnpm build:spa`，不执行需要无头浏览器和远程接口的 SSR 预渲染；
 - `scripts/postinstall.cjs` 在 `VERCEL` 环境下跳过 `husky install` 与 Puppeteer Chrome 下载；
-- 配置 SPA 路由重写到 `index.html`，保证 `/resume`、`/designerResume/:id` 等前端路由可直接访问；
+- 配置 SPA 路由重写到 `index.html`，保证 `/resume`、`/designResume/:id` 等前端路由可直接访问；
 - `vite.config.ts` 在检测到 `VERCEL` 环境时会自动跳过 SSR 预渲染（即使控制台把构建命令改回 `pnpm build` / `pnpm build:ssr` 也会正常输出 SPA 产物）。
 
 如果 Vercel 控制台手动覆盖了 Build Command，请改为 `pnpm build:spa` 或清空恢复默认；否则 Vercel 构建可能因 Puppeteer / 远程接口失败。
@@ -769,19 +796,22 @@ NODE_OPTIONS=--max_old_space_size=4096 pnpm build:ssr
 - 所有响应式宽度媒体查询必须写成 `@media screen and (...)`。如果误写成普通 `@media (max-width: ...)`，A4 打印宽度（约 794 CSS px）可能命中移动端样式，导致导出的 PDF 被缩放、裁切或布局错乱。
 - 可参考 [doc/mobile-adaptation.md](./doc/mobile-adaptation.md) 的验证清单，分别检查桌面端、移动端、`/resumePreview` 打印页和实际导出的 PDF。
 
+### 11. 图片 / 证书模块为什么无法添加或上传图片？
+
+图片模块为会员专享功能：需要有效会员（`hasMembership && !isExpired`），或账号属于全站免费 / 纯净模式。非会员 / 会员已过期时，左侧「图片」分类显示 `VIP`、缩略图显示「会员专享」，点击或拖拽添加、快速添加、复制模块、上传 / 替换 / 移除图片、新增图片项及调整图片样式都会提示开通会员；未登录用户会先引导登录。上传支持 jpg / jpeg / png / gif，单张不超过 3M。
+
+### 12. 图片尺寸和图片说明样式在哪里调整？
+
+选中图片模块后打开「样式设置」：在「图片样式」中调整宽度、高度、填充方式、圆角、边框、内外边距、旋转和透明度；在「图片说明样式」中调整说明文字的字号、粗细、颜色、行距、字间距、对齐方式和背景。说明文字对齐已兼容样式面板的 `justifyContent → textAlign` 映射，修改可实时预览。
+
 # 🚟 项目交流
 
 - **开放微信交流群**
 
 添加开源作者微信：`LHQfighting`，备注【猫步简历】，进入猫步简历技术交流群。
 
-- **知识星球学习社区**
-
-此社区只开放给已获取猫步简历项目后端源代码的伙伴，社区内部会持续推送最新后端源码。后端源码具体获取方式可到猫步简历官网查看：[猫步简历](https://maobucv.com)
-
 <p align="center">
     <img width="200" src="./src/assets/images/vx.jpg" alt="添加作者微信">
-    <img width="200" src="./src/assets/images/xingqiu.jpg" alt="知识星球">
 </p>
 
 # 🚉 问题反馈

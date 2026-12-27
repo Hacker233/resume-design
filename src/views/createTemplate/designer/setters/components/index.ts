@@ -1,6 +1,7 @@
 import { ISetterMap } from '@/views/createTemplate/types/IHJNewSchema';
 import hjInput from './hj-input.vue';
 import hjAvatar from './hj-avatar.vue';
+import hjImage from './hj-image.vue';
 import hjSelect from './hj-select.vue';
 import hjList from './hj-list.vue';
 import hjDatePicker from './hj-datePicker.vue';
@@ -11,6 +12,7 @@ import hjDate from './hj-date.vue';
 const dataSourceCptMap: ISetterMap = {
   input: hjInput,
   avatar: hjAvatar,
+  image: hjImage,
   select: hjSelect,
   list: hjList,
   datePicker: hjDatePicker,

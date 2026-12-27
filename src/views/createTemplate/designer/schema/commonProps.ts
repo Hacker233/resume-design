@@ -468,6 +468,26 @@ const commonProps = {
       iconfont: '',
       config: true // 是否支持配置
     } // 头像地址
+  },
+  image: {
+    title: {
+      chName: '图片',
+      show: false,
+      iconfont: '',
+      config: true
+    },
+    image: {
+      chName: '图片',
+      show: true,
+      iconfont: '',
+      config: true
+    },
+    caption: {
+      chName: '图片说明',
+      show: true,
+      iconfont: '',
+      config: true
+    }
   }
 };
 export default commonProps;

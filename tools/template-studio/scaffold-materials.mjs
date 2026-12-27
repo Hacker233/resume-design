@@ -34,7 +34,8 @@ const CATEGORY_MAP = {
   hobbies: { prefix: 'Hobbies', schemaFolder: 'hobbies', cssFolder: 'hobbies', vueFolder: 'Hobbies' },
   self_evaluation: { prefix: 'SelfEvaluation', schemaFolder: 'self_evaluation', cssFolder: 'self_evaluation', vueFolder: 'SelfEvaluation' },
   works_display: { prefix: 'WorksDisplay', schemaFolder: 'works_display', cssFolder: 'works_display', vueFolder: 'WorksDisplay' },
-  custom: { prefix: 'Custom', schemaFolder: 'custom', cssFolder: 'custom', vueFolder: 'Custom' }
+  custom: { prefix: 'Custom', schemaFolder: 'custom', cssFolder: 'custom', vueFolder: 'Custom' },
+  image: { prefix: 'Image', schemaFolder: 'image', cssFolder: 'image', vueFolder: 'Image' }
 };
 
 function detectEol(text) {

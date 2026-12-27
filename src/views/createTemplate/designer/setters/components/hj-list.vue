@@ -124,6 +124,9 @@
   import { Delete } from '@element-plus/icons-vue';
   import hjListLi from './hj-list-li.vue';
   import ComponentTypePop from '../../components/ComponentTypePop.vue';
+  import { useImageFeatureAccess } from '../../hooks/useImageFeatureAccess';
+
+  const { canUseImage, promptMembership } = useImageFeatureAccess();
 
   const props = defineProps<{
     id: string;
@@ -142,6 +145,10 @@
 
   // 新增一项
   const addItem = () => {
+    if (module?.category === 'image' && !canUseImage.value) {
+      promptMembership();
+      return;
+    }
     const data = cloneDeep(commonDataSource[module.category][props.keyValue]);
     if (Array.isArray(data.value) && data.value.length) {
       const addData = cloneDeep(data.value[0]);

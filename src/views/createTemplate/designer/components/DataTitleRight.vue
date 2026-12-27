@@ -77,6 +77,7 @@
   import { InfoFilled } from '@element-plus/icons-vue';
   import appStore from '@/store';
   import { useCopyModule } from '../hooks/useCopyModule';
+  import { useImageFeatureAccess } from '../hooks/useImageFeatureAccess';
   import { IModule } from '../../types/IHJNewSchema';
 
   const emit = defineEmits([
@@ -93,6 +94,7 @@
     module: IModule;
   }>();
   const { selectedModuleId, HJNewJsonStore } = storeToRefs(appStore.useCreateTemplateStore);
+  const { canUseImage, promptMembership } = useImageFeatureAccess();
 
   // 当前模块是否允许删除
   const route = useRoute();
@@ -115,11 +117,19 @@
 
   // 复制模块
   const handleCopy = () => {
+    if (props.module?.category === 'image' && !canUseImage.value) {
+      promptMembership();
+      return;
+    }
     useCopyModule(props.id);
   };
 
   // 样式设置
   const handleStyleSetting = () => {
+    if (props.module?.category === 'image' && !canUseImage.value) {
+      promptMembership();
+      return;
+    }
     selectedModuleId.value = props.id;
     emit('openStyleDrawer');
   };

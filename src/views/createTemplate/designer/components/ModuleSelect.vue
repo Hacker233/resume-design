@@ -11,9 +11,13 @@
           <li
             v-for="(val, index) in modulesList"
             :key="index"
-            :class="[{ active: selectedModuleListId === val.id }]"
+            :class="[
+              { active: selectedModuleListId === val.id },
+              { 'member-locked': isMemberLockedCategory(val) }
+            ]"
             @click="selectModel(val)"
           >
+            <span v-if="isMemberLockedCategory(val)" class="member-vip-dot">VIP</span>
             <svg-icon :icon-name="val.icon" color="#2cbd99" size="25px"></svg-icon>
             <p>{{ val.moduleChName }}</p>
           </li>
@@ -38,14 +42,20 @@
               chosen-class="chosen"
               :group="{ name: 'custom', pull: 'clone', put: false }"
               item-key="id"
+              :disabled="isCurrentCategoryLocked"
               @start="start"
             >
               <template #item="{ element }">
                 <div
                   class="img-box"
+                  :class="{ 'member-locked': isMemberLockedModule(element) }"
                   :style="getImgBoxStyle(element?.screenShot)"
                   @click="handleClickAdd(element)"
+                  @dragstart="handleItemDragStart($event, element)"
                 >
+                  <span v-if="isMemberLockedModule(element)" class="member-lock-badge">
+                    会员专享
+                  </span>
                   <img
                     :src="
                       getImgListStyleImageFile(
@@ -54,6 +64,7 @@
                     "
                     alt="图片"
                     lazy
+                    :draggable="!isMemberLockedModule(element)"
                   />
                   <!-- 组件的name -->
                   <span v-if="showModuleName" class="module-component-name">{{
@@ -86,6 +97,7 @@
   import { IModule } from '../../types/IHJNewSchema';
   import NoData from './NoData.vue';
   import { useSetModuleSchema } from '../hooks/useSetModuleSchema';
+  import { useImageFeatureAccess } from '../hooks/useImageFeatureAccess';
   import { isCompactViewport } from '@/utils/responsive';
 
   interface IModuleSelect {
@@ -103,10 +115,18 @@
   const { selectedModuleListId, HJNewJsonStore, selectedModuleId } = storeToRefs(
     appStore.useCreateTemplateStore
   );
+  const { canUseImage, promptMembership } = useImageFeatureAccess();
   selectedModuleListId.value = '';
+
+  const isMemberLockedCategory = (val: any) => val?.id === 'image' && !canUseImage.value;
+  const isMemberLockedModule = (item: any) =>
+    (item?.category === 'image' || item?.id === 'image') && !canUseImage.value;
 
   // 点击模块选择
   const currentModuleListObj = ref<any>({});
+  const isCurrentCategoryLocked = computed(
+    () => currentModuleListObj.value?.id === 'image' && !canUseImage.value
+  );
   const selectModel = (val: any) => {
     selectedModuleListId.value = val.id;
     currentModuleListObj.value = val;
@@ -127,12 +147,28 @@
 
   // 拖拽时，初始化数据
   const cloneData = (data: IModule) => {
+    if (isMemberLockedModule(data)) {
+      promptMembership();
+      return data;
+    }
     const element = handleData(data);
     return element;
   };
 
+  // 禁止拖拽未开通会员的图片模块
+  const handleItemDragStart = (event: DragEvent, element: IModule) => {
+    if (!isMemberLockedModule(element)) return;
+    event.preventDefault();
+    promptMembership();
+  };
+
   const start = (event: any) => {
-    const element: any = handleData(currentModuleListObj.value.list[event.oldDraggableIndex]);
+    const sourceModule = currentModuleListObj.value.list?.[event.oldDraggableIndex];
+    if (isMemberLockedModule(sourceModule)) {
+      promptMembership();
+      return;
+    }
+    const element: any = handleData(sourceModule);
     event.originalEvent.dataTransfer?.setData('cptData', JSON.stringify(element));
   };
 
@@ -143,6 +179,10 @@
 
   // 移动端无法把模块从抽屉拖到预览区，改为点击缩略图直接添加到简历末尾
   const handleClickAdd = (data: any) => {
+    if (isMemberLockedModule(data)) {
+      promptMembership();
+      return;
+    }
     if (!props.clickToAdd) return;
     if (!isCompactViewport()) return;
     const element = handleData(data);
@@ -186,6 +226,7 @@
         width: 100%;
         height: calc(100vh - 110px);
         li {
+          position: relative;
           list-style: none;
           width: 100%;
           height: 70px;
@@ -204,6 +245,19 @@
             font-size: 14px;
             color: #2cbd99;
             transform: scale(0.9);
+          }
+          .member-vip-dot {
+            position: absolute;
+            top: 3px;
+            right: 4px;
+            padding: 0 4px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #f6d365, #fda085);
+            color: #7a4a00;
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 14px;
+            pointer-events: none;
           }
         }
         .active {
@@ -263,6 +317,28 @@
             color: #fff;
             padding: 2px 6px;
             border-radius: 0 0 0 8px;
+          }
+          .member-lock-badge {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            z-index: 2;
+            padding: 2px 6px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f6d365, #fda085);
+            color: #7a4a00;
+            font-size: 10px;
+            font-weight: 600;
+            line-height: 1.4;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            pointer-events: none;
+          }
+          &.member-locked {
+            cursor: not-allowed;
+            opacity: 0.78;
+            &:hover {
+              border-color: transparent;
+            }
           }
         }
       }

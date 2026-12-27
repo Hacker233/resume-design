@@ -56,23 +56,41 @@
               :key="key"
               :class="[
                 'add-module-item',
-                { existence: existenceModule.indexOf(value.category) > -1 }
+                {
+                  existence: existenceModule.indexOf(value.category) > -1,
+                  'member-locked': isMemberLockedAddModule(value)
+                }
               ]"
               @click="handleAddModule(value)"
             >
               <el-tooltip
                 effect="light"
-                content="已有该模块"
+                :content="
+                  isMemberLockedAddModule(value)
+                    ? '图片功能仅限会员使用'
+                    : '已有该模块'
+                "
                 placement="bottom"
-                :disabled="existenceModule.indexOf(value.category) < 0"
+                :disabled="
+                  !isMemberLockedAddModule(value) && existenceModule.indexOf(value.category) < 0
+                "
               >
                 <div>
                   <svg-icon
                     :icon-name="value.icon"
-                    :color="existenceModule.indexOf(value.category) > -1 ? '#ccc' : '#606266'"
+                    :color="
+                      isMemberLockedAddModule(value)
+                        ? '#c08a2d'
+                        : existenceModule.indexOf(value.category) > -1
+                          ? '#ccc'
+                          : '#606266'
+                    "
                     size="16px"
                   ></svg-icon>
                   <span>{{ value.moduleChName }}</span>
+                  <span v-if="isMemberLockedAddModule(value)" class="quick-member-badge">
+                    会员
+                  </span>
                 </div>
               </el-tooltip>
             </div>
@@ -201,8 +219,11 @@
   import { useSetModuleSchema } from '../hooks/useSetModuleSchema';
   import { moduleTitleIconList, ModuleTitleScreenShotList } from '../modules/ModuleTitle';
   import { useGetSelectedModule } from '../hooks/useGetSelectedModule';
+  import { useImageFeatureAccess } from '../hooks/useImageFeatureAccess';
   import { cloneDeep } from 'lodash';
   import { moduleTitleCustomProp } from '../dicts/moduleTitleCssProp';
+
+  const { canUseImage, promptMembership } = useImageFeatureAccess();
 
   const route = useRoute();
   const { HJNewJsonStore, selectedModuleId, moduleDataConfigRefList } = storeToRefs(
@@ -366,9 +387,17 @@
     return existenceList.value;
   });
 
+  // 图片模块仅限会员添加
+  const isMemberLockedAddModule = (value: any) =>
+    value?.category === 'image' && !canUseImage.value;
+
   // 点击添加模块
   const handleAddModule = (value: any) => {
     if (existenceModule.value.indexOf(value.category) > -1) {
+      return;
+    }
+    if (isMemberLockedAddModule(value)) {
+      promptMembership();
       return;
     }
     const data = value.list[0]; // 默认添加第一项
@@ -660,11 +689,12 @@
   }
   .module-selected--popver-content-box {
     display: grid; /* 启用 grid 布局 */
-    grid-template-columns: repeat(3, 1fr); /* 每行最多显示 3 个元素，且每个元素占据相同的宽度 */
-    gap: 15px 10px; /* 设置 grid 元素之间的间隙 */
-    padding: 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr)); /* 每行最多显示 3 个元素，且每个元素占据相同的宽度 */
+    gap: 12px 8px; /* 设置 grid 元素之间的间隙 */
+    padding: 8px;
     .add-module-item {
-      padding: 5px 15px;
+      min-width: 0;
+      padding: 5px 8px;
       border-radius: 15px;
       background-color: antiquewhite;
       cursor: pointer;
@@ -673,15 +703,40 @@
       border: 1px solid transparent;
       display: flex;
       align-items: center;
+      justify-content: center;
       font-size: 14px;
+      white-space: nowrap;
+      > div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        white-space: nowrap;
+        gap: 2px;
+      }
+      .quick-member-badge {
+        flex-shrink: 0;
+        margin-left: 2px;
+        padding: 1px 4px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #f6d365, #fda085);
+        color: #7a4a00;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1.4;
+        white-space: nowrap;
+      }
       &:hover {
         border: 1px solid rgb(224, 205, 182);
         opacity: 0.8;
       }
       .svg-icon {
         flex-shrink: 0;
-        margin-right: 5px;
+        margin-right: 2px;
       }
+    }
+    .member-locked {
+      background-color: #fff8e8;
     }
     .existence {
       cursor: not-allowed;

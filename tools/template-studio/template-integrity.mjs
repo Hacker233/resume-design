@@ -26,7 +26,8 @@ const SCHEMA_FOLDER_MAP = {
   hobbies: 'hobbies',
   self_evaluation: 'self_evaluation',
   works_display: 'works_display',
-  custom: 'custom'
+  custom: 'custom',
+  image: 'image'
 };
 
 function read(file) {

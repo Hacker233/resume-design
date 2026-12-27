@@ -300,6 +300,7 @@ npm run template:studio -- --verify-runtime
 说明：
 
 - **命名自动递增**：按现有最大编号 +1，例如 `BaseInfo_15`、`WorkExperience_13`、`ModuleTitle_21`，不会覆盖已有物料。
+- **支持图片模块**：自动生成模板如包含 `Image_1` 图片模块，会按 `Image_N` 自动克隆新的 Vue / schema / customCss / 缩略图并完成分类、全局与主题色注册，不会因新增 `image` 分类报错。
 - **模板 JSON 使用新物料**：`componentsTree[].componentName` 和 `customProps.ModuleTitleCpt` 会替换为新物料名；`meta.json` 的 `new_materials` 与 `materials.json` 记录完整映射、文件列表与修改的注册文件。
 - **缩略图真实渲染**：新物料生成后会在预览图渲染成功时，使用本地 dev server 按当前模板的样式、`customCss` 与内容单独渲染每张新物料缩略图（`BaseInfo_N`、`WorkExperience_N`、`ModuleTitle_N` 等），不再是复制来源物料的旧占位图；标题物料缩略图会选取引用该标题的模块（优先求职意向 / 奖项 / 兴趣爱好）渲染。若 dev server 不可用，会临时保留来源缩略图并提示。
 - **重新渲染已有模板的新物料缩略图**：可执行 `npm run template:studio -- --refresh-thumbnails <outDir>`，只会更新新物料缩略图图片，不会重新生成或修改 `template.json`、`meta.json`，也不会触发线上发布。

@@ -169,6 +169,7 @@ import WorksDisplay_10 from './works_display/WorksDisplay_10';
 import Custom_1 from './custom/Custom_1';
 import Custom_2 from './custom/Custom_2';
 import Custom_3 from './custom/Custom_3';
+import Image_1 from './image/Image_1';
 
 // 模块标题自定义样式
 import ModuleTitle_1 from './module_title/Module_Title_1';
@@ -409,6 +410,7 @@ const customCss: any = {
   Custom_1,
   Custom_2,
   Custom_3,
+  Image_1,
 
   ModuleTitle_1,
   ModuleTitle_2,

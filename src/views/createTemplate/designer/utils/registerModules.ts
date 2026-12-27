@@ -171,6 +171,7 @@ import WorksDisplay_10 from '../modules/WorksDisplay/WorksDisplay_10.vue';
 import Custom_1 from '../modules/Custom/Custom_1.vue';
 import Custom_2 from '../modules/Custom/Custom_2.vue';
 import Custom_3 from '../modules/Custom/Custom_3.vue';
+import Image_1 from '../modules/Image/Image_1.vue';
 
 import ResumeTitle_4 from '../modules/ResumeTitle/ResumeTitle_4.vue';
 import JobIntention_11 from '../modules/JobIntention/JobIntention_11.vue';
@@ -393,6 +394,7 @@ const moduleComponents: any = {
   Custom_1,
   Custom_2,
   Custom_3,
+  Image_1,
   ResumeTitle_5,
   BaseInfo_15,
   JobIntention_12,
