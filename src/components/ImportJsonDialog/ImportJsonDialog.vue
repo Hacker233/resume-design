@@ -133,7 +133,6 @@
     // // 处理数据
     let importJson = JSON.parse(code.value);
     importJson.ID = 4;
-    console.log('导入的最终JSON', importJson);
     changeResumeJsonData(importJson); // 更改store的数据
     changeImportJsonData(importJson); // 保存JSON数据
     setUuid(); // 重新渲染左侧列表和右侧属性面板设置

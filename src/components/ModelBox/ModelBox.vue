@@ -95,7 +95,6 @@
   const { updateSelectModel } = appStore.useSelectMaterialStore;
   const selectModel = (model: string, title: string, keyId: string) => {
     let optionsName: string = props.item.cptOptionsName;
-    console.log('optionsName', optionsName);
     // 更新store
     updateSelectModel(model, optionsName, title, keyId);
   };

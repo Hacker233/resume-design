@@ -207,7 +207,6 @@
           }
         });
       }
-      console.log('keyWordsRef', keyWordsRef.value.ruleForm);
     } else if (active.value === 1) {
       // 判断是否选中模版
       if (!aiTemplateSelectRef.value.selectTemplateId) {
@@ -332,7 +331,6 @@
   const mdResume = ref(false); // 是否生成的是md简历
   const mdResumeLoading = ref(false); // md简历是否正在生成
   const generateResume = async () => {
-    console.log(generateParams.value);
     generateParams.value.model = aiModelSelectRef.value.selectedModel;
     modelObj.value = aiModelSelectRef.value.aiModelObj;
     // 没有选择模型
@@ -420,7 +418,6 @@
     if (selectedOption.value === 'template') {
       // 提取 dataSource 数据
       const dataSource = extractOptimizedResumeData(cloneDeep(HJNewJsonStore.value));
-      console.log('dataSource', JSON.stringify(dataSource));
       params.template = dataSource;
       const controller = generateResumeStreamAsync(
         params,
@@ -437,13 +434,9 @@
           try {
             const result = str.value.replace(/```json/g, '');
             const resule2 = result.replace(/```/g, '');
-            console.log('转义结果', resule2);
             const parsedData = JSON.parse(resule2);
-            console.log('JSON.parse后的数据', parsedData);
-            
             // 增强数据还原
             const resetData = restoreDataWithValidation(cloneDeep(HJNewJsonStore.value), parsedData);
-            console.log('彻底还原后的数据', resetData);
             HJNewJsonStore.value = resetData;
             ElMessage.success('AI简历生成成功');
             isAiLoading.value = false;
@@ -461,7 +454,7 @@
             };
             saveAiResumeDataAsync(aiResumeDataParams);
           } catch (e) {
-            console.log('JSON 转换失败', e);
+            console.error('JSON 转换失败', e);
             isAiLoading.value = false;
             ElNotification.error({
               title: '错误',
@@ -492,7 +485,6 @@
         },
         () => {
           try {
-            console.log('Markdown 转换成功', str.value);
             isAiLoading.value = false;
             mdResumeLoading.value = false;
             generateResumeSuccess.value = true;
@@ -509,7 +501,7 @@
             };
             saveAiResumeDataAsync(aiResumeDataParams);
           } catch (e) {
-            console.log('Markdown 转换失败', e);
+            console.error('Markdown 转换失败', e);
             isAiLoading.value = false;
             mdResumeLoading.value = false;
             ElNotification.error({
@@ -611,7 +603,6 @@
           });
         } catch (error) {
           // 用户点击了"取消"或关闭了对话框
-          console.log('用户取消了编辑操作');
           return;
         }
       } else {

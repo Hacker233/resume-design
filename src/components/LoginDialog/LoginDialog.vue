@@ -471,7 +471,6 @@
           });
         }
       } else {
-        console.log('error submit!', fields);
       }
     });
   };
@@ -515,7 +514,6 @@
           });
         }
       } else {
-        console.log('error submit!', fields);
       }
     });
   };
@@ -595,7 +593,6 @@
           });
         }
       } else {
-        console.log('error submit!', fields);
       }
     });
   };

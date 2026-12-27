@@ -133,7 +133,6 @@
 
   // 模型切换
   const handleModelChange = (value: string) => {
-    console.log('value:', value); // 打印 value 的值
     selectedModel.value = value;
     modelObj.value = modelList.value.find((item: any) => item.model_name === value);
     emit('handleModelChange', {

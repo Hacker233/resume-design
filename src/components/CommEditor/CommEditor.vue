@@ -111,7 +111,6 @@
         maxFileSize: 1 * 1024 * 1024,
         // 自定义插入图片
         customInsert(res: any, insertFn: any) {
-          console.log('服务端返回结果', res);
           let url = res.data.data.fileUrl;
           let alt = res.data.data.fileName;
           let href = res.data.data.fileUrl;
@@ -120,12 +119,11 @@
         /*******回调函数********/
         // 上传之前触发
         onBeforeUpload(files: any) {
-          console.log('上传之前触发', files);
           return files;
         },
         // 单个文件上传失败
         onFailed(file: File, res: any) {
-          console.log(`${file.name} 上传失败`, res);
+          console.error(`${file.name} 上传失败`, res);
         }
       },
       fontFamily: {

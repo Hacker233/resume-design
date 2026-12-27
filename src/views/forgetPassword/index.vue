@@ -68,7 +68,6 @@
           });
         }
       } else {
-        console.log('error submit!', fields);
       }
     });
   };

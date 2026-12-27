@@ -197,7 +197,6 @@
 
   // 返回分类名称
   const getCategoryLabel = (id: string) => {
-    console.log('categoryList', categoryList.value);
     if (categoryList.value) {
       return categoryList.value[id];
     }

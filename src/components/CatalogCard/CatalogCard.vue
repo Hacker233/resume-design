@@ -46,7 +46,6 @@
   const getTitles = () => {
     let titleList: any = [];
     let levels = ['h1', 'h2', 'h3', 'h4', 'h5'];
-    console.log('标题', levels);
     DOM.value = document.querySelector(props.container);
     if (!DOM.value) {
       return titleList;
