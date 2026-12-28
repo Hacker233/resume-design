@@ -264,10 +264,8 @@
     <!-- 充值弹窗 -->
     <buy-qr-code-dialog
       :model-value="dialogQrcodeVisible"
+      :product-code="selectedProductCode"
       :total-amount="selectedPrice"
-      :order-type="2"
-      :options="qrOptions"
-      :membership-type="selectedMembership || selectedPlan?.type || ''"
       :subject="paySubject"
       @pay-success="handlePaySuccess"
       @cancel="handleCancel"
@@ -276,11 +274,9 @@
     <!-- 微信充值二维码弹窗 -->
     <w-x-buy-qr-code-dialog
       :model-value="dialogWXQrcodeVisible"
+      :product-code="selectedProductCode"
       :total-amount="selectedPrice"
-      :order-type="2"
       pay-type="wxpay"
-      :options="qrOptions"
-      :membership-type="selectedMembership || selectedPlan?.type || ''"
       :subject="paySubject"
       @pay-success="handleWXPaySuccess"
       @cancel="handleWXCancel"
@@ -301,8 +297,6 @@
   import BuyQrCodeDialog from '@/components/BuyQrcodeDialog/index.vue';
   import WXBuyQrCodeDialog from '@/components/WXBuyQrcodeDialog/index.vue';
   import LoginDialog from '@/components/LoginDialog/LoginDialog';
-  import CONFIG from '@/config';
-  import { yipayTradePagePayAsync } from '@/utils/pay';
   import { QuestionFilled, CircleCheckFilled } from '@element-plus/icons-vue';
   import {
     MEMBERSHIP_BENEFITS,
@@ -378,7 +372,10 @@
     );
   });
   const selectedPrice = computed(() => Number(selectedPlan.value?.price || 0));
-  const qrOptions = computed(() => ({ type: selectedMembership.value || selectedPlan.value?.type || '' }));
+  const selectedProductCode = computed(() => {
+    const type = selectedMembership.value || selectedPlan.value?.type || '';
+    return type ? `membership_${type}` : '';
+  });
   const paySubject = computed(
     () => `购买猫步简历会员-${selectedPlan.value?.label || '会员'}`
   );
@@ -517,18 +514,7 @@
     if (payType.value === 'zfb') {
       dialogQrcodeVisible.value = true;
     } else if (payType.value === 'wxpay') {
-      if (CONFIG.yiPayWay === 'page') {
-        const params = {
-          type: 'wxpay',
-          totalAmount: selectedPrice.value,
-          subject: paySubject.value,
-          orderType: 2,
-          membershipType: plan.type
-        };
-        await yipayTradePagePayAsync(params);
-      } else {
-        dialogWXQrcodeVisible.value = true;
-      }
+      dialogWXQrcodeVisible.value = true;
     }
   };
 

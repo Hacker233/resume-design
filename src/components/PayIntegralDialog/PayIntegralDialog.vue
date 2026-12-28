@@ -110,7 +110,7 @@
                 <div class="method-name">直接购买</div>
                 <div class="method-reward">∞</div>
               </div>
-              <div class="method-desc">直接购买简币！9.9元得+99个简币，合计1毛钱一个简币</div>
+              <div class="method-desc">按需充值简币，1元=10简币，多档套餐可选</div>
             </div>
             <div class="method-action">
               <span class="action-btn primary" @click="toPayIntegral">去购买</span>
@@ -273,7 +273,7 @@ const toMembership = () => {
     source: 'coinInsufficient',
     preferredPlan: 'yearly',
     title: '开通会员，无需简币即可无限使用',
-    description: '开通会员后可免费使用 AI 简历功能、导出 PDF / 图片 / Markdown，不再消耗简币。',
+    description: '开通会员后可使用会员免费 AI 模型，并免费导出 PDF / 图片 / Markdown；旗舰模型按次消耗简币。',
     benefits: preset.benefits,
     onSuccess: () => {
       // 支付成功后自动继续当前导出/下载操作

@@ -140,7 +140,7 @@ export const MEMBERSHIP_FAQS = [
   },
   {
     q: '会员和简币有什么区别？',
-    a: '会员有效期内可免费使用 AI 功能、导出 PDF / 图片 / Markdown、使用图片证书模块等会员权益；简币适合不常开通会员的用户，可按次解锁部分功能。'
+    a: '会员有效期内可无限使用「会员免费」AI 模型，并免费导出 PDF / 图片 / Markdown、使用图片证书模块等会员权益；旗舰 AI 模型按次消耗简币。简币适合不常开通会员或需要使用旗舰模型的用户按次解锁功能。'
   },
   {
     q: '会员到期后我的简历和数据还在吗？',
@@ -166,42 +166,42 @@ export const PAYWALL_PRESETS: Record<string, PaywallPreset> = {
   imageModule: {
     title: '图片 / 证书模块为会员专享',
     description: '开通会员后即可在简历中插入图片与证书，并自由调整尺寸、圆角、边框和对齐样式。',
-    benefits: ['图片 / 证书模块无限使用', 'AI 诊断、润色、翻译无限制', '导出 PDF / PNG / Markdown 无限次']
+    benefits: ['图片 / 证书模块无限使用', '会员免费 AI 模型不限次', '导出 PDF / PNG / Markdown 无限次']
   },
   exportMarkdown: {
     title: 'Markdown 导出为会员专享',
     description: '开通会员后即可导出 Markdown 简历，方便本地修改、内容提取与二次编辑。',
-    benefits: ['支持导出 Markdown 简历', '导出 PDF / PNG 无限次', 'AI 简历功能无限制使用']
+    benefits: ['支持导出 Markdown 简历', '导出 PDF / PNG 无限次', '会员免费 AI 模型不限次使用']
   },
   exportPdf: {
     title: '开通会员，无限次导出 PDF 简历',
     description: '会员有效期内可免费导出高清 PDF、PNG、Markdown 简历，不限次数。',
-    benefits: ['高清 PDF / PNG 导出不限次数', 'Markdown 导出与本地编辑', 'AI 诊断、润色、翻译无限制']
+    benefits: ['高清 PDF / PNG 导出不限次数', 'Markdown 导出与本地编辑', '会员免费 AI 模型不限次使用']
   },
   exportImage: {
     title: '开通会员，无限次导出简历图片',
     description: '会员有效期内可免费导出 PDF、PNG、Markdown 简历，不限次数。',
-    benefits: ['高清 PDF / PNG 导出不限次数', 'Markdown 导出与本地编辑', 'AI 诊断、润色、翻译无限制']
+    benefits: ['高清 PDF / PNG 导出不限次数', 'Markdown 导出与本地编辑', '会员免费 AI 模型不限次使用']
   },
   aiFeature: {
-    title: '开通会员，解锁全部 AI 简历能力',
-    description: '会员有效期内可无限使用 AI 简历诊断、润色、翻译、生成等全部 AI 功能。',
-    benefits: ['AI 诊断 / 润色 / 翻译 / 生成无限制', '导出 PDF / PNG / Markdown 不限次数', '图片 / 证书模块专享']
+    title: '开通会员，解锁 AI 简历能力',
+    description: '会员有效期内可无限使用会员免费 AI 模型；旗舰 AI 模型按次消耗简币，导出与下载不限次。',
+    benefits: ['会员免费 AI 模型不限次使用', '导出 PDF / PNG / Markdown 不限次数', '图片 / 证书模块专享']
   },
   templateDownload: {
     title: '开通会员，免费下载全部模板',
     description: '会员有效期内可免费下载 Word / PPT 模板，同时享受全部会员权益。',
-    benefits: ['Word / PPT 模板免费下载', 'AI 简历功能无限制使用', '导出 PDF / PNG / Markdown 不限次数']
+    benefits: ['Word / PPT 模板免费下载', '会员免费 AI 模型不限次使用', '导出 PDF / PNG / Markdown 不限次数']
   },
   expiryNotice: {
     title: '续费会员，恢复全部专享权益',
     description: '续费后新增天数会在原有效期基础上自动累加，简历数据不会丢失。',
-    benefits: ['续费天数自动累加', 'AI 与导出功能无限制', '图片 / 证书模块继续可用']
+    benefits: ['续费天数自动累加', '会员免费 AI 模型与导出不限次', '图片 / 证书模块继续可用']
   },
   general: {
     title: '开通猫步简历会员',
-    description: '一次开通，解锁 AI 智能简历、无限导出与全部会员专享功能。',
-    benefits: ['AI 诊断 / 润色 / 翻译 / 生成无限制', '导出 PDF / PNG / Markdown 不限次数', '图片 / 证书模块与全部模板免费下载']
+    description: '一次开通，解锁会员免费 AI 模型、无限导出与全部会员专享功能。',
+    benefits: ['会员免费 AI 模型不限次使用', '导出 PDF / PNG / Markdown 不限次数', '图片 / 证书模块与全部模板免费下载']
   }
 };
 
@@ -225,6 +225,7 @@ export function normalizeMembershipInfo(raw: any) {
   // 1. 兼容后端返回常见到期时间字段（毫秒时间戳 / 秒时间戳 / 日期 / ISO），并在本地及时判断过期
   const expireCandidates = [
     info.expiresAt,
+    info.endDate,
     info.expireAt,
     info.expireTime,
     info.expiredTime,

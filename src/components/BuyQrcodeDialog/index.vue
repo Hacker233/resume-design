@@ -11,8 +11,8 @@
     @close="handleClose"
   >
     <div class="qrcode-box">
-      <p class="subject">{{ props.subject }}</p>
-      <p class="totalAmount">￥{{ props.totalAmount.toFixed(2) }} </p>
+      <p class="subject">{{ displaySubject }}</p>
+      <p class="totalAmount">￥{{ displayAmount.toFixed(2) }} </p>
       <div v-loading="loading" class="qrcode-wrapper">
         <qrcode-vue :value="qrCodeLink" :size="300" level="H" foreground="#333" />
         <!-- 二维码失效遮罩层 -->
@@ -39,7 +39,12 @@
 </template>
 
 <script lang="ts" setup>
-  import { aliPayAsync, tradeCloseAsync, tradeQueryAsync } from '@/http/api/integral';
+  import { onBeforeUnmount, ref, watch } from 'vue';
+  import {
+    createPayOrderAsync,
+    queryPayOrderAsync,
+    cancelPayOrderAsync
+  } from '@/http/api/pay';
   import { normalizeApiResponse } from '@/utils/apiResponse';
   import appStore from '@/store';
   import { ElMessage } from 'element-plus';
@@ -49,94 +54,38 @@
 
   interface TDialog {
     modelValue: boolean;
-    totalAmount: number;
-    subject: string;
-    orderType: number;
-    options: any;
-    membershipType?: string; // 购买的会员类型
+    productCode?: string;
+    totalAmount?: number;
+    subject?: string;
+    orderType?: number;
+    options?: any;
+    membershipType?: string;
   }
 
   const props = withDefaults(defineProps<TDialog>(), {
     modelValue: false,
+    productCode: '',
     totalAmount: 0,
     subject: '购买简币',
-    orderType: 1, // 订单类型： 1-充值简币 2-充值会员
-    options: {},
-    membershipType: '' // 购买的会员类型
+    orderType: 1,
+    options: () => ({}),
+    membershipType: ''
   });
 
-  // 双向绑定 modelValue
   const dialogQrcodeVisible = ref(props.modelValue);
-  watch(
-    () => props.modelValue,
-    (newVal) => {
-      dialogQrcodeVisible.value = newVal;
-      if (newVal) {
-        loading.value = true;
-        outTradeNo.value = '';
-        orderIsFail.value = false;
-        paySuccessHandled.value = false;
-      }
-    }
-  );
-  watch(dialogQrcodeVisible, (newVal) => {
-    emit('update:modelValue', newVal);
-  });
-
-  // 获取充值二维码
   const orderIsFail = ref<boolean>(false);
-  const outTradeNo = ref<string>(''); // 商户订单号
+  const outTradeNo = ref<string>('');
   const loading = ref<boolean>(true);
   const paySuccessHandled = ref<boolean>(false);
-  const getOrderQrcode = async () => {
-    const params = {
-      totalAmount: props.totalAmount,
-      subject: props.subject,
-      orderType: props.orderType,
-      membershipType: props.membershipType || '' // 购买的会员类型
-    };
-    const data = await aliPayAsync(params);
-    const res = normalizeApiResponse(data);
-    if (res.status === 200 && res.data?.qrCode) {
-      qrCodeLink.value = res.data.qrCode;
-      outTradeNo.value = res.data.outTradeNo || '';
-      dialogQrcodeVisible.value = true;
-      loading.value = false;
-    } else {
-      ElMessage.error(res.message || '获取支付二维码失败');
-      loading.value = false;
-      closeDialog();
-    }
-  };
-
-  // 二维码链接
   const qrCodeLink = ref<string>('');
+  const displayAmount = ref<number>(Number(props.totalAmount) || 0);
+  const displaySubject = ref<string>(props.subject || '');
+  const m = ref<number>(4);
+  const s = ref<number>(59);
+  let settime: any = '';
+  let orderTime: any = '';
 
-  // 取消订单
-  const cancelOrder = () => {
-    tradeClose(); // 关闭交易
-    closeDialog();
-  };
-
-  // 关闭交易
-  const tradeClose = async () => {
-    if (outTradeNo.value) {
-      const params = {
-        outTradeNo: outTradeNo.value
-      };
-      const data = await tradeCloseAsync(params);
-      const res = normalizeApiResponse(data);
-      if (res.status === 200) {
-        outTradeNo.value = '';
-      } else {
-        ElMessage.error(res.message || '请求失败');
-      }
-    }
-  };
-
-  // 关闭弹窗逻辑（fromDialogEvent 为 true 表示由 el-dialog close 事件触发，避免重复 cancel）
-  const closeDialog = (fromDialogEvent = false) => {
-    dialogQrcodeVisible.value = false;
+  const clearTimers = () => {
     if (orderTime) {
       clearInterval(orderTime);
       orderTime = '';
@@ -145,115 +94,151 @@
       clearInterval(settime);
       settime = '';
     }
-    if (!fromDialogEvent) emit('cancel');
   };
 
-  // 弹窗关闭回调
-  const handleClose = () => {
-    closeDialog(true);
-  };
+  watch(
+    () => props.modelValue,
+    (newVal) => {
+      dialogQrcodeVisible.value = newVal;
+      if (newVal) {
+        loading.value = true;
+        outTradeNo.value = '';
+        qrCodeLink.value = '';
+        orderIsFail.value = false;
+        paySuccessHandled.value = false;
+        displayAmount.value = Number(props.totalAmount) || 0;
+        displaySubject.value = props.subject || '';
+      }
+    }
+  );
+  watch(dialogQrcodeVisible, (newVal) => {
+    emit('update:modelValue', newVal);
+  });
 
-  // 弹窗打开回调
-  let orderTime: any = '';
-  const handleOpen = () => {
-    if (orderTime) clearInterval(orderTime);
-    if (settime) clearInterval(settime);
-    orderIsFail.value = false;
-    paySuccessHandled.value = false;
-    getOrderQrcode();
-    countdown(); // 倒计时
-    orderTime = setInterval(() => {
-      getOrderInfo();
-    }, 3000);
-  };
-
-  // 倒计时
-  const m = ref<number>(4); // 设置分
-  const s = ref<number>(59); // 设置秒
-  let settime: any = '';
-  const countdown = () => {
+  const startCountdown = () => {
+    clearTimers();
     m.value = 4;
     s.value = 59;
     settime = setInterval(() => {
       s.value = s.value - 1;
-      // 秒为0
-      if (s.value == 0) {
+      if (s.value === 0) {
         if (m.value > 0) {
           m.value = m.value - 1;
           s.value = 60;
         } else {
-          // 倒计时结束
           orderIsFail.value = true;
-          clearInterval(settime);
+          if (settime) {
+            clearInterval(settime);
+            settime = '';
+          }
           if (orderTime) {
             clearInterval(orderTime);
+            orderTime = '';
           }
         }
       }
     }, 1000);
   };
 
-  // 轮询查询订单信息
-  const { getUserIntegralTotal, getAndUpdateUserInfo } = appStore.useUserInfoStore;
-  const getOrderInfo = async () => {
-    const params = {
-      outTradeNo: outTradeNo.value,
-      subject: props.subject,
-      orderType: props.orderType,
-      ...props.options
-    };
-    const data = await tradeQueryAsync(params);
-    const res = normalizeApiResponse(data);
-    if (res.status === 200 && res.data) {
-      const orderInfo = res.data;
-      if (orderInfo.code == 40004) {
-        return;
-      } else if (orderInfo.code == 10000) {
-        if (orderInfo.tradeStatus === 'WAIT_BUYER_PAY') {
-          // 交易创建，等待买家付款
-          return;
-        } else if (orderInfo.tradeStatus === 'TRADE_CLOSED') {
-          // 未付款交易超时关闭，或支付完成后全额退款
-          if (orderTime) {
-            clearInterval(orderTime);
-            orderTime = '';
-          }
-          orderIsFail.value = true;
-        } else if (orderInfo.tradeStatus === 'TRADE_SUCCESS' || orderInfo.tradeStatus === 'TRADE_FINISHED') {
-          // TRADE_SUCCESS / TRADE_FINISHED 均表示支付成功（TRADE_FINISHED 为交易完结不可退款），不能当作失败处理
-          if (paySuccessHandled.value) return;
-          paySuccessHandled.value = true;
-          // 支付成功：刷新会员/简币状态并通知父组件继续后续流程，不再强制刷新整个页面
-          dialogQrcodeVisible.value = false;
-          outTradeNo.value = '';
-          if (orderTime) {
-            clearInterval(orderTime);
-            orderTime = '';
-          }
-          if (settime) {
-            clearInterval(settime);
-            settime = '';
-          }
-          ElMessage.success('支付成功');
-          await Promise.allSettled([getAndUpdateUserInfo(), getUserIntegralTotal()]);
-          emit('paySuccess');
-        }
-      }
-    } else {
-      ElMessage.error(res.message || '查询订单失败');
+  const closeDialog = (fromDialogEvent = false) => {
+    dialogQrcodeVisible.value = false;
+    clearTimers();
+    if (!fromDialogEvent) emit('cancel');
+  };
+
+  const handleClose = () => {
+    closeDialog(true);
+  };
+
+  const getOrderQrcode = async () => {
+    loading.value = true;
+    if (!props.productCode) {
+      ElMessage.error('缺少商品信息，请刷新页面后重试');
+      loading.value = false;
       closeDialog();
       return;
     }
+    try {
+      const data = await createPayOrderAsync({
+        productCode: props.productCode,
+        channel: 'alipay'
+      });
+      const res = normalizeApiResponse(data);
+      if (res.status === 200 && res.data?.qrCode) {
+        qrCodeLink.value = res.data.qrCode;
+        outTradeNo.value = res.data.orderNo || '';
+        displayAmount.value = Number(res.data.amount ?? props.totalAmount) || 0;
+        displaySubject.value = res.data.productName || props.subject || '';
+        loading.value = false;
+      } else {
+        ElMessage.error(res.message || '获取支付二维码失败');
+        loading.value = false;
+        closeDialog();
+      }
+    } catch (error: any) {
+      ElMessage.error(
+        error?.response?.data?.message || error?.message || '获取支付二维码失败'
+      );
+      loading.value = false;
+      closeDialog();
+    }
   };
 
-  // 销毁：清理倒计时和订单轮询
+  const handleOpen = () => {
+    clearTimers();
+    orderIsFail.value = false;
+    paySuccessHandled.value = false;
+    getOrderQrcode();
+    startCountdown();
+    orderTime = setInterval(() => {
+      getOrderInfo();
+    }, 3000);
+  };
+
+  const { getUserIntegralTotal, getAndUpdateUserInfo } = appStore.useUserInfoStore;
+  const getOrderInfo = async () => {
+    if (!outTradeNo.value || paySuccessHandled.value) return;
+    try {
+      const data = await queryPayOrderAsync(outTradeNo.value);
+      const res = normalizeApiResponse(data);
+      if (res.status !== 200 || !res.data) return;
+      const order = res.data;
+      if (order.status === 'closed' || order.status === 'refunded') {
+        orderIsFail.value = true;
+        clearTimers();
+        return;
+      }
+      if (order.status === 'fulfilled' || order.fulfilled === true) {
+        if (paySuccessHandled.value) return;
+        paySuccessHandled.value = true;
+        dialogQrcodeVisible.value = false;
+        outTradeNo.value = '';
+        clearTimers();
+        ElMessage.success('支付成功');
+        await Promise.allSettled([getAndUpdateUserInfo(), getUserIntegralTotal()]);
+        emit('paySuccess', order);
+      }
+    } catch (error) {
+      // 轮询失败保持当前弹窗，等待下一次轮询或用户手动刷新
+    }
+  };
+
+  const cancelOrder = async () => {
+    const orderNo = outTradeNo.value;
+    clearTimers();
+    if (orderNo) {
+      try {
+        await cancelPayOrderAsync(orderNo);
+      } catch (error) {
+        // 关闭本地弹窗即可，未支付订单会由渠道自动关闭
+      }
+      outTradeNo.value = '';
+    }
+    closeDialog();
+  };
+
   onBeforeUnmount(() => {
-    if (settime) {
-      clearInterval(settime);
-    }
-    if (orderTime) {
-      clearInterval(orderTime);
-    }
+    clearTimers();
   });
 </script>
 

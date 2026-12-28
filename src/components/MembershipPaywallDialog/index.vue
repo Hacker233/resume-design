@@ -116,7 +116,7 @@
       <div class="success-icon">✓</div>
       <h3>支付成功，会员权益已生效</h3>
       <p v-if="membershipStatusText">{{ membershipStatusText }}</p>
-      <p class="success-desc">现在可以无限使用 AI 简历能力、导出 PDF / 图片 / Markdown，以及图片 / 证书模块。</p>
+      <p class="success-desc">现在可以使用会员免费 AI 模型、无限导出 PDF / 图片 / Markdown，以及图片 / 证书模块；旗舰 AI 模型按次消耗简币。</p>
       <div class="success-actions">
         <el-button type="primary" size="large" @click="handleSuccessContinue">
           继续使用会员权益
@@ -129,10 +129,8 @@
   <!-- 支付宝扫码 -->
   <buy-qr-code-dialog
     :model-value="qrVisible"
+    :product-code="selectedProductCode"
     :total-amount="selectedPlan?.price || 0"
-    :order-type="2"
-    :options="qrOptions"
-    :membership-type="selectedPlan?.type || ''"
     :subject="paySubject"
     @pay-success="handlePaySuccess"
     @cancel="handleQrCancel"
@@ -141,11 +139,9 @@
   <!-- 微信扫码 -->
   <w-x-buy-qr-code-dialog
     :model-value="wxVisible"
+    :product-code="selectedProductCode"
     :total-amount="selectedPlan?.price || 0"
-    order-type="2"
     pay-type="wxpay"
-    :options="qrOptions"
-    :membership-type="selectedPlan?.type || ''"
     :subject="paySubject"
     @pay-success="handlePaySuccess"
     @cancel="handleWxCancel"
@@ -245,7 +241,9 @@
     return Number.isInteger(price) ? String(price) : price.toFixed(2);
   });
 
-  const qrOptions = computed(() => ({ type: selectedPlan.value?.type || '' }));
+  const selectedProductCode = computed(() =>
+    selectedPlan.value?.type ? `membership_${selectedPlan.value.type}` : ''
+  );
   const paySubject = computed(
     () => `购买猫步简历会员-${selectedPlan.value?.label || '会员'}`
   );

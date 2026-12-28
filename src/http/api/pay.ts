@@ -1,5 +1,87 @@
 import http from '../request';
 
+// ============ 统一支付/订单接口 ============
+
+// 获取支付商品列表（membership / coins / source_license）
+export const getPayProductsAsync: any = (type?: string) => {
+  return http.request({
+    url: '/huajian/pay/products',
+    method: 'get',
+    params: type ? { type } : {}
+  });
+};
+
+// 创建统一支付订单并获取支付二维码
+export const createPayOrderAsync: any = (data: any) => {
+  return http.request({
+    url: '/huajian/pay/createOrder',
+    method: 'post',
+    data
+  });
+};
+
+// 查询订单状态（服务端同步渠道并幂等履约）
+export const queryPayOrderAsync: any = (orderNo: string) => {
+  return http.request({
+    url: '/huajian/pay/queryOrder',
+    method: 'get',
+    params: { orderNo }
+  });
+};
+
+// 取消未支付订单
+export const cancelPayOrderAsync: any = (orderNo: string) => {
+  return http.request({
+    url: '/huajian/pay/cancelOrder',
+    method: 'post',
+    data: { orderNo }
+  });
+};
+
+// 当前用户订单列表
+export const getMyPayOrdersAsync: any = (params: any = {}) => {
+  return http.request({
+    url: '/huajian/pay/myOrders',
+    method: 'get',
+    params
+  });
+};
+
+// 当前用户源码授权记录
+export const getMySourceLicensesAsync: any = () => {
+  return http.request({
+    url: '/huajian/pay/myLicenses',
+    method: 'get'
+  });
+};
+
+// 管理员订单列表
+export const getAdminPayOrdersAsync: any = (params: any = {}) => {
+  return http.request({
+    url: '/huajian/pay/admin/orders',
+    method: 'get',
+    params
+  });
+};
+
+// 管理员同步订单
+export const syncAdminPayOrderAsync: any = (data: any) => {
+  return http.request({
+    url: '/huajian/pay/admin/syncOrder',
+    method: 'post',
+    data
+  });
+};
+
+// 管理员退款并回收权益
+export const refundAdminPayOrderAsync: any = (data: any) => {
+  return http.request({
+    url: '/huajian/pay/admin/refundOrder',
+    method: 'post',
+    data
+  });
+};
+
 // 新增付费用户
 export const paystatsAddAsync: any = (data: any) => {
   return http.request({

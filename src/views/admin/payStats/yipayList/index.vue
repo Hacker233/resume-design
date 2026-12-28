@@ -1,32 +1,16 @@
-<!-- 易支付订单管理 -->
+<!-- 统一支付订单管理 -->
 <template>
-  <div class="yipay-trade-list-box">
-    <!-- 查询表单 -->
+  <div class="alipay-trade-list-box unified-order-list">
     <el-form :inline="true" :model="formInline" class="demo-form-inline" size="default">
       <el-form-item label="用户邮箱：">
-        <el-input v-model="formInline.queryEmail" placeholder="用户邮箱" />
+        <el-input v-model="formInline.email" placeholder="用户邮箱" clearable />
       </el-form-item>
-      <el-form-item label="订单日期：">
-        <el-date-picker
-          v-model="formInline.createDate"
-          type="date"
-          placeholder="请选择日期"
-          size="default"
-        />
+      <el-form-item label="订单号：">
+        <el-input v-model="formInline.orderNo" placeholder="统一订单号" clearable />
       </el-form-item>
-      <el-form-item label="所属组织：">
-        <el-select
-          v-model="formInline.organizationId"
-          placeholder="请选择组织"
-          size="default"
-          clearable
-        >
-          <el-option
-            v-for="item in organizationList"
-            :key="item.id"
-            :label="item.label"
-            :value="item.value"
-          />
+      <el-form-item label="状态：">
+        <el-select v-model="formInline.status" placeholder="全部状态" clearable style="width: 140px">
+          <el-option v-for="(item, key) in statusMap" :key="key" :label="item.label" :value="key" />
         </el-select>
       </el-form-item>
       <el-form-item>
@@ -35,7 +19,6 @@
       </el-form-item>
     </el-form>
 
-    <!-- 表格列表 -->
     <el-table
       class="article-list-table admin-desktop-table"
       :data="tableData"
@@ -43,142 +26,75 @@
       size="default"
       border
     >
-      <el-table-column prop="email" label="用户邮箱" />
-      <el-table-column prop="organization" label="所属组织">
+      <el-table-column prop="userEmail" label="用户邮箱" min-width="180" />
+      <el-table-column prop="productName" label="商品名称" min-width="150" />
+      <el-table-column prop="orderNo" label="统一订单号" min-width="210" />
+      <el-table-column prop="channel" label="支付渠道" width="100">
         <template #default="scope">
-          {{ scope.row.organization || '-' }}
+          <el-tag :type="scope.row.channel === 'alipay' ? 'primary' : 'success'" size="small">
+            {{ scope.row.channel === 'alipay' ? '支付宝' : '微信/易支付' }}
+          </el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="status" label="订单状态">
+      <el-table-column prop="status" label="订单状态" width="120">
         <template #default="scope">
-          <el-tag v-if="scope.row.status == '0'" type="danger" size="default">未支付</el-tag>
-          <el-tag v-else-if="scope.row.status == '2'" type="info" size="default">已退款</el-tag>
-          <el-tag v-else-if="scope.row.status == '1'" type="success" size="default"
-            >支付成功</el-tag
-          >
-          <el-tag v-else type="danger" size="default">未知状态</el-tag>
+          <el-tag :type="statusMap[scope.row.status]?.tag || 'info'" size="small">
+            {{ statusMap[scope.row.status]?.label || scope.row.status }}
+          </el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="name" label="商品名称" />
-      <el-table-column prop="money" label="商品金额" />
-      <el-table-column prop="out_trade_no" label="商户订单号" />
-      <el-table-column prop="trade_no" label="易支付订单号">
+      <el-table-column prop="amount" label="订单金额" width="110">
         <template #default="scope">
-          <span v-if="scope.row.trade_no">{{ scope.row.trade_no }}</span>
-          <span v-else>-</span>
+          ￥{{ Number(scope.row.amount || 0).toFixed(2) }}
         </template>
       </el-table-column>
-      <el-table-column prop="type" label="交易渠道">
+      <el-table-column prop="createDate" label="创建时间" min-width="160">
         <template #default="scope">
-          <el-tag v-if="scope.row.type == 'alipay'" type="primary" size="default">支付宝</el-tag>
-          <el-tag v-else-if="scope.row.type.indexOf('wxpay') > -1" type="success" size="default"
-            >微信支付</el-tag
-          >
+          {{ scope.row.createDate ? formatListDate(scope.row.createDate) : '-' }}
         </template>
       </el-table-column>
-      <el-table-column prop="subject" label="订单描述"></el-table-column>
-      <el-table-column prop="createDate" label="创建日期">
+      <el-table-column prop="paidAt" label="支付时间" min-width="160">
         <template #default="scope">
-          <div>
-            {{ formatListDate(scope.row.createDate) }}
-          </div>
+          {{ scope.row.paidAt ? formatListDate(scope.row.paidAt) : '-' }}
         </template>
       </el-table-column>
-      <el-table-column prop="updateDate" label="更新日期" sortable>
+      <el-table-column label="操作" width="150" fixed="right">
         <template #default="scope">
-          <div>
-            {{ formatListDate(scope.row.updateDate) }}
-          </div>
-        </template>
-      </el-table-column>
-
-      <!-- 操作区域 -->
-      <el-table-column label="操作" width="120">
-        <template #default="scope">
-          <el-button link type="primary" size="small" @click="refundTrade(scope.row)"
-            >退款</el-button
-          >
-          <el-button link type="primary" size="small" @click="updateyiPayTrade(scope.row)"
-            >同步订单</el-button
-          >
+          <el-button link type="primary" size="small" @click="syncOrder(scope.row)">同步订单</el-button>
+          <el-button
+            v-if="['paid', 'fulfilled'].includes(scope.row.status)"
+            link
+            type="danger"
+            size="small"
+            @click="refundOrder(scope.row)"
+          >退款</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <!-- 移动端卡片列表 -->
     <div v-if="tableData.length" class="admin-mobile-cards">
-      <div v-for="item in tableData" :key="item._id || item.out_trade_no" class="admin-mobile-card">
+      <div v-for="item in tableData" :key="item.orderNo" class="admin-mobile-card">
         <div class="admin-card-head">
-          <div class="admin-card-title">{{ item.name || item.subject || '易支付订单' }}</div>
-          <el-tag v-if="item.status == '0'" type="danger" size="small">未支付</el-tag>
-          <el-tag v-else-if="item.status == '2'" type="info" size="small">已退款</el-tag>
-          <el-tag v-else-if="item.status == '1'" type="success" size="small">支付成功</el-tag>
-          <el-tag v-else type="danger" size="small">未知状态</el-tag>
+          <div class="admin-card-title">{{ item.productName }}</div>
+          <el-tag :type="statusMap[item.status]?.tag || 'info'" size="small">
+            {{ statusMap[item.status]?.label || item.status }}
+          </el-tag>
         </div>
         <div class="admin-card-info">
-          <div class="admin-card-row">
-            <span class="admin-card-label">用户邮箱</span>
-            <span class="admin-card-value">{{ item.email || '-' }}</span>
-          </div>
-          <div class="admin-card-row">
-            <span class="admin-card-label">所属组织</span>
-            <span class="admin-card-value">{{ item.organization || '-' }}</span>
-          </div>
-          <div class="admin-card-row">
-            <span class="admin-card-label">商品金额</span>
-            <span class="admin-card-value admin-money-value">{{ item.money ?? '-' }}</span>
-          </div>
-          <div class="admin-card-row">
-            <span class="admin-card-label">商户订单号</span>
-            <span class="admin-card-value">{{ item.out_trade_no || '-' }}</span>
-          </div>
-          <div class="admin-card-row">
-            <span class="admin-card-label">易支付订单号</span>
-            <span class="admin-card-value">{{ item.trade_no || '-' }}</span>
-          </div>
-          <div class="admin-card-row">
-            <span class="admin-card-label">交易渠道</span>
-            <span class="admin-card-value">
-              <el-tag v-if="item.type == 'alipay'" type="primary" size="small">支付宝</el-tag>
-              <el-tag
-                v-else-if="item.type && item.type.indexOf('wxpay') > -1"
-                type="success"
-                size="small"
-                >微信支付</el-tag
-              >
-              <span v-else>-</span>
-            </span>
-          </div>
-          <div class="admin-card-row">
-            <span class="admin-card-label">订单描述</span>
-            <span class="admin-card-value">{{ item.subject || '-' }}</span>
-          </div>
-          <div class="admin-card-row">
-            <span class="admin-card-label">创建日期</span>
-            <span class="admin-card-value">{{
-              item.createDate ? formatListDate(item.createDate) : '-'
-            }}</span>
-          </div>
-          <div class="admin-card-row">
-            <span class="admin-card-label">更新日期</span>
-            <span class="admin-card-value">{{
-              item.updateDate ? formatListDate(item.updateDate) : '-'
-            }}</span>
-          </div>
+          <div class="admin-card-row"><span class="admin-card-label">用户邮箱</span><span class="admin-card-value">{{ item.userEmail }}</span></div>
+          <div class="admin-card-row"><span class="admin-card-label">订单号</span><span class="admin-card-value">{{ item.orderNo }}</span></div>
+          <div class="admin-card-row"><span class="admin-card-label">支付渠道</span><span class="admin-card-value">{{ item.channel === 'alipay' ? '支付宝' : '微信/易支付' }}</span></div>
+          <div class="admin-card-row"><span class="admin-card-label">订单金额</span><span class="admin-card-value admin-money-value">￥{{ Number(item.amount || 0).toFixed(2) }}</span></div>
+          <div class="admin-card-row"><span class="admin-card-label">创建时间</span><span class="admin-card-value">{{ item.createDate ? formatListDate(item.createDate) : '-' }}</span></div>
         </div>
         <div class="admin-card-actions">
-          <el-button link type="primary" size="small" @click="refundTrade(item)"
-            >退款</el-button
-          >
-          <el-button link type="primary" size="small" @click="updateyiPayTrade(item)"
-            >同步订单</el-button
-          >
+          <el-button link type="primary" size="small" @click="syncOrder(item)">同步订单</el-button>
+          <el-button v-if="['paid', 'fulfilled'].includes(item.status)" link type="danger" size="small" @click="refundOrder(item)">退款</el-button>
         </div>
       </div>
     </div>
-    <div v-else class="admin-empty admin-mobile-cards">暂无易支付订单</div>
+    <div v-else class="admin-empty admin-mobile-cards">暂无统一支付订单</div>
 
-    <!-- 分页组件 -->
     <Pagination
       :total="total"
       :limit="limit"
@@ -190,143 +106,113 @@
   </div>
 </template>
 <script lang="ts" setup>
-  import { getOrgListAsync } from '@/http/api/organization';
   import {
-    yipayRefundAsync,
-    yipayTradeQueryByAdminAsync,
-    yipayTradeQueryListAsync
+    getAdminPayOrdersAsync,
+    refundAdminPayOrderAsync,
+    syncAdminPayOrderAsync
   } from '@/http/api/pay';
   import { formatListDate } from '@/utils/common';
-  import { ElMessageBox } from 'element-plus';
-  import 'element-plus/es/components/message-box/style/index';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
+  import { ElMessage, ElMessageBox } from 'element-plus';
 
-  // 表单查询
-  const formInline = reactive({
-    queryEmail: '',
-    createDate: '',
-    organizationId: ''
-  });
-
-  // 查询组织列表
-  const organizationList = ref<any>([]);
-  const getOrgList = async () => {
-    // 查询组织列表
-    const params = {
-      limit: 1000,
-      page: 1
-    };
-    const data = await getOrgListAsync(params);
-    if (data.data.status === 200) {
-      organizationList.value = data.data.data.list.map((item: any) => {
-        return {
-          label: item.name,
-          value: item._id
-        };
-      });
-    } else {
-      ElMessage.error(data.data.message);
-    }
+  const statusMap: Record<string, { label: string; tag: string }> = {
+    pending: { label: '待支付', tag: 'info' },
+    paid: { label: '已支付待发放', tag: 'warning' },
+    fulfilled: { label: '已完成', tag: 'success' },
+    closed: { label: '已关闭', tag: 'info' },
+    failed: { label: '下单失败', tag: 'danger' },
+    refunding: { label: '退款中', tag: 'warning' },
+    refunded: { label: '已退款', tag: 'info' }
   };
-  getOrgList();
 
-  // 查询订单列表
+  const formInline = reactive({
+    email: '',
+    orderNo: '',
+    status: ''
+  });
   const page = ref<number>(1);
   const limit = ref<number>(10);
   const total = ref<number>(0);
   const currentPage = ref<number>(1);
-  let tableData = ref<any>([]);
-  const tradeQueryList = async () => {
-    let params = {
-      email: formInline.queryEmail,
-      createDate: formInline.createDate,
-      organizationId: formInline.organizationId,
-      page: page.value,
-      limit: limit.value
-    };
-    const data = await yipayTradeQueryListAsync(params);
-    if (data.data.status === 200) {
-      tableData.value = data.data.data.list;
-      total.value = data.data.data.page.count;
-      currentPage.value = data.data.data.page.currentPage;
-      console.log('tableData', tableData);
+  const tableData = ref<any[]>([]);
+
+  const getOrderList = async () => {
+    const res = normalizeApiResponse(
+      await getAdminPayOrdersAsync({
+        email: formInline.email || undefined,
+        orderNo: formInline.orderNo || undefined,
+        status: formInline.status || undefined,
+        page: page.value,
+        limit: limit.value
+      })
+    );
+    if (res.status === 200) {
+      tableData.value = res.data?.list || [];
+      total.value = res.data?.page?.count || 0;
+      currentPage.value = res.data?.page?.currentPage || page.value;
     } else {
-      ElMessage.error(data.data.message);
+      ElMessage.error(res.message || '查询订单失败');
     }
   };
-  tradeQueryList();
+  getOrderList();
 
-  // 查询
   const onSubmit = () => {
     page.value = 1;
     currentPage.value = 1;
-    tradeQueryList();
+    getOrderList();
   };
-
-  // 重置
   const resetForm = () => {
-    formInline.queryEmail = '';
-    formInline.createDate = '';
-    formInline.organizationId = '';
+    formInline.email = '';
+    formInline.orderNo = '';
+    formInline.status = '';
     page.value = 1;
     currentPage.value = 1;
-    tradeQueryList();
+    getOrderList();
+  };
+  const handleCurrentChange = (value: number) => {
+    page.value = value;
+    getOrderList();
+  };
+  const handleSizeChange = (value: number) => {
+    limit.value = value;
+    getOrderList();
   };
 
-  // 改变页码时
-  const handleCurrentChange = (currentPage: number) => {
-    page.value = currentPage;
-    tradeQueryList();
-  };
-
-  // 改变每页数量
-  const handleSizeChange = (pageSize: number) => {
-    limit.value = pageSize;
-    console.log('改变每页数量', pageSize);
-    tradeQueryList();
-  };
-
-  // 更新订单，更新订单状态
-  const updateyiPayTrade = async (row: any) => {
-    const params = {
-      email: row.email,
-      outTradeNo: row.out_trade_no,
-      orderType: row.orderType,
-      subject: row.subject,
-      type: row.type,
-      membershipType: row.param.membershipType ?? ''
-    };
-    const data = await yipayTradeQueryByAdminAsync(params);
-    if (data.data.status === 200) {
+  const syncOrder = async (row: any) => {
+    const res = normalizeApiResponse(await syncAdminPayOrderAsync({ orderNo: row.orderNo }));
+    if (res.status === 200) {
       ElMessage.success('同步成功');
-      tradeQueryList();
+      getOrderList();
     } else {
-      ElMessage.error(data.data.message);
+      ElMessage.error(res.message || '同步订单失败');
     }
   };
 
-  // 管理员发起退款
-  const refundTrade = async (row: any) => {
-    ElMessageBox.confirm('此操作将退款, 是否继续?', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+  const refundOrder = async (row: any) => {
+    ElMessageBox.confirm(
+      `确认对订单 ${row.orderNo} 整单退款？退款成功后将回收对应会员/简币/源码授权。`,
+      '退款确认',
+      {
+        confirmButtonText: '确认退款',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
       .then(async () => {
-        const params = {
-          trade_no: row.trade_no,
-          out_trade_no: row.out_trade_no,
-          money: row.money,
-          orderType: row.orderType,
-          email: row.email
-        };
-        const data = await yipayRefundAsync(params);
-        if (data.data.status === 200) {
+        const res = normalizeApiResponse(
+          await refundAdminPayOrderAsync({
+            orderNo: row.orderNo,
+            reason: '管理员后台整单退款'
+          })
+        );
+        if (res.status === 200) {
           ElMessage.success('退款成功');
-          updateyiPayTrade(row);
+          getOrderList();
         } else {
-          ElMessage.error(data.data.message);
+          ElMessage.error(res.message || '退款失败');
         }
       })
       .catch(() => {});
   };
 </script>
+<style lang="scss" scoped></style>

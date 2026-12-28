@@ -92,7 +92,7 @@
       <!-- 方式五 -->
       <div class="way way-1">
         <p class="way-tips"
-          >直接购买简币！9.9元得+99个简币<img width="24" src="@/assets/images/jianB.png" alt="简币"
+          >按需充值简币，1元=10简币，多档套餐可选<img width="24" src="@/assets/images/jianB.png" alt="简币"
         /></p>
         <!-- 签到按钮 -->
         <div class="attendance-box">
@@ -200,7 +200,7 @@
       source: 'getIntegralDialog',
       preferredPlan: 'yearly',
       title: preset.title,
-      description: '开通会员后无需逐个获取简币，AI 功能、导出和模板下载全部畅享。',
+      description: '开通会员后可使用会员免费 AI 模型，导出与模板下载全部畅享；旗舰模型按次消耗简币。',
       benefits: preset.benefits,
       onSuccess: () => {
         emit('cancle');

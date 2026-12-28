@@ -1,5 +1,6 @@
 export interface PricePlan {
   title: string; // 标题
+  productCode?: string; // 服务端商品编码
   price: number; // 价格
   priceDesc?: string; // 价格描述
   buttonText: string; // 按钮文字
@@ -50,6 +51,7 @@ export const pricePlans: PricePlan[] = [
   },
   {
     title: '基础版',
+    productCode: 'source_basic',
     price: 399,
     buttonText: '立即获取',
     buttonColor: '#9a95eb',
@@ -67,7 +69,7 @@ export const pricePlans: PricePlan[] = [
       { text: '一对一技术指导', included: false, desc: '' },
       { text: 'AI简历翻译', included: false, desc: '' },
       { text: 'AI简历创作', included: false, desc: '' },
-      { text: 'AI简历创作', included: false, desc: '' },
+      { text: 'AI简历润色', included: false, desc: '' },
       { text: 'AI简历诊断', included: false, desc: '' },
       { text: 'AI简历生成', included: false, desc: '' },
       { text: '简历上传AI诊断', included: false, desc: '' },
@@ -85,6 +87,7 @@ export const pricePlans: PricePlan[] = [
   },
   {
     title: '升级版',
+    productCode: 'source_upgrade',
     price: 699,
     buttonText: '立即获取',
     buttonColor: '#6ed6bd',
@@ -120,6 +123,7 @@ export const pricePlans: PricePlan[] = [
   },
   {
     title: '永久更新版',
+    productCode: 'source_lifetime',
     price: 899,
     buttonText: '立即获取',
     buttonColor: '#bd9772',
