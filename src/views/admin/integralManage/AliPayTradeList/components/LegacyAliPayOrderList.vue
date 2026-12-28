@@ -54,8 +54,8 @@
       <el-table-column prop="buyerLogonId" label="买家支付宝号" />
       <el-table-column prop="tradeStatus" label="订单状态">
         <template #default="scope">
-          <el-tag :type="tradeStatusTags[scope.row.tradeStatus].tag || 'danger'" size="default">{{
-            tradeStatusTags[scope.row.tradeStatus].desc || '-'
+          <el-tag :type="tradeStatusTags[scope.row.tradeStatus]?.tag || 'info'" size="default">{{
+            tradeStatusTags[scope.row.tradeStatus]?.desc || scope.row.tradeStatus || '-'
           }}</el-tag>
         </template>
       </el-table-column>
@@ -289,7 +289,7 @@
       email: row.email,
       outTradeNo: row.outTradeNo,
       orderType: row.orderType,
-      membershipType: row.body.membershipType ?? ''
+      membershipType: row.body?.membershipType ?? ''
     };
     const data = await tradeQueryByAdminAsync(params);
     if (data.data.status === 200) {

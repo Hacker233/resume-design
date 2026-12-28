@@ -716,18 +716,23 @@
     }
   }
 
-  :global(.unified-order-detail-dialog) {
-    max-width: calc(100vw - 24px);
-    border-radius: 14px;
-
-    .el-dialog__body {
-      max-height: 70vh;
-      overflow-y: auto;
-      padding-top: 8px;
-    }
-  }
-
   .order-detail-content {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c9d4e6 transparent;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: #c9d4e6;
+      border-radius: 999px;
+    }
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
     color: #303133;
 
     .detail-head {
@@ -916,6 +921,75 @@
       }
       .detail-item.detail-span-2 {
         grid-column: auto;
+      }
+    }
+  }
+</style>
+
+<style lang="scss">
+  .unified-order-detail-dialog {
+    max-width: calc(100vw - 24px);
+    max-height: 90vh;
+    margin: 5vh auto !important;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    overflow: hidden;
+
+    .el-dialog__header {
+      flex-shrink: 0;
+      margin-right: 0;
+      padding: 18px 20px 10px;
+    }
+
+    .el-dialog__headerbtn {
+      top: 14px;
+      right: 14px;
+    }
+
+    .el-dialog__body {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      padding: 0 20px 12px;
+    }
+
+    .el-dialog__footer {
+      flex-shrink: 0;
+      padding: 12px 20px 16px;
+      border-top: 1px solid #eef2f8;
+      background: #fff;
+    }
+
+    .order-detail-content {
+      max-height: calc(90vh - 160px);
+      padding-right: 8px;
+      scrollbar-gutter: stable;
+    }
+  }
+
+  @media screen and (max-width: 640px) {
+    .unified-order-detail-dialog {
+      width: calc(100vw - 20px) !important;
+      max-height: 92vh;
+      margin: 4vh auto !important;
+
+      .el-dialog__header {
+        padding: 14px 14px 8px;
+      }
+
+      .el-dialog__body {
+        padding: 0 12px 10px;
+      }
+
+      .el-dialog__footer {
+        padding: 10px 12px 12px;
+      }
+
+      .order-detail-content {
+        max-height: calc(92vh - 150px);
+        padding-right: 4px;
       }
     }
   }
