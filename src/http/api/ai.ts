@@ -158,6 +158,14 @@ export const getOptimizeResumeUploadIntegralAsync: any = () => {
 };
 
 // 查询AI简历智能生成需要的简币数量
+export const parseResumeFileAsync: any = (formData: FormData) => {
+  return http.request({
+    url: '/huajian/ai/uploadResumeFile/ResumeGenerate',
+    method: 'post',
+    data: formData
+  });
+};
+
 export const getGenerateResumeIntegralAsync: any = () => {
   return http.request({
     url: '/huajian/ai/getGenerateResumeIntegral',
@@ -219,35 +227,94 @@ export const getAiOptimizeLogsListAsync: any = (params: any) => {
   });
 };
 
-// AI生成简历（流式传输）
+// AI生成简历（SSE 事件流）
 export const generateResumeStreamAsync: any = (
-  data: any, // 生成简历的参数
-  onMessage: (chunk: string) => void, // 流式数据回调
-  onError: (error: any) => void, // 错误回调
-  onComplete?: () => void // 完成回调
+  data: any,
+  onEvent: (event: any, eventName?: string) => void,
+  onError: (error: any) => void,
+  onComplete?: () => void
 ) => {
-  return http.streamRequest(
-    '/huajian/ai/generateResumeStream', // 后端接口路径
-    data, // 请求参数
-    onMessage, // 流式数据回调
-    onError, // 错误回调
-    onComplete // 完成回调
+  return http.sseRequest(
+    '/huajian/ai/generateResumeStream',
+    data,
+    {
+      onEvent,
+      onError,
+      onComplete
+    }
   );
 };
 
-// AI生成Markdown简历（流式传输）
-export const generateMarkdownResumeStreamAsync: any = (
-  data: any, // 生成简历的参数
-  onMessage: (chunk: string) => void, // 流式数据回调
-  onError: (error: any) => void, // 错误回调
-  onComplete?: () => void // 完成回调
+// 岗位名称分类与岗位族匹配（公开接口，用于表单 JD 填写提示）
+export const classifyResumePositionAsync: any = (position: string) => {
+  return http.request({
+    url: '/huajian/ai/classifyPosition',
+    method: 'post',
+    data: { position }
+  });
+};
+
+// AI生成简历（任务化：创建任务 -> 订阅任务事件流）
+export const startResumeTaskAsync: any = (data: any) => {
+  return http.request({
+    url: '/huajian/ai/startResumeTask',
+    method: 'post',
+    data
+  });
+};
+
+export const streamResumeTaskAsync: any = (
+  taskId: string,
+  onEvent: (event: any, eventName?: string) => void,
+  onError: (error: any) => void,
+  onComplete?: () => void
 ) => {
-  return http.streamRequest(
-    '/huajian/ai/generateMDResumeStream', // 后端接口路径
-    data, // 请求参数
-    onMessage, // 流式数据回调
-    onError, // 错误回调
-    onComplete // 完成回调
+  return http.sseRequest(
+    `/huajian/ai/resumeTaskStream/${encodeURIComponent(taskId)}`,
+    null,
+    { onEvent, onError, onComplete },
+    180000,
+    'GET'
+  );
+};
+
+export const cancelResumeTaskAsync: any = (taskId: string) => {
+  return http.request({
+    url: `/huajian/ai/cancelResumeTask/${encodeURIComponent(taskId)}`,
+    method: 'post'
+  });
+};
+
+export const getResumeTaskAsync: any = (taskId: string) => {
+  return http.request({
+    url: `/huajian/ai/getResumeTask/${encodeURIComponent(taskId)}`,
+    method: 'get'
+  });
+};
+
+export const rewriteResumeSectionAsync: any = (data: any) => {
+  return http.request({
+    url: '/huajian/ai/rewriteResumeSection',
+    method: 'post',
+    data
+  });
+};
+
+// AI生成Markdown简历（SSE 事件流）
+export const generateMarkdownResumeStreamAsync: any = (
+  data: any,
+  onEvent: (event: any, eventName?: string) => void,
+  onError: (error: any) => void,
+  onComplete?: () => void
+) => {
+  return http.sseRequest(
+    '/huajian/ai/generateMDResumeStream',
+    data,
+    {
+      onEvent,
+      onError,
+      onComplete
+    }
   );
 };
 

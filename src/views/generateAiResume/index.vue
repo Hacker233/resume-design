@@ -46,7 +46,13 @@
           v-if="active === lastActive && !isAiLoading && !generateResumeSuccess"
           ref="aiModelSelectRef"
         ></ai-model-select>
-        <AiLoading v-if="active === lastActive && isAiLoading && !mdResume" />
+        <ResumeGenerateWorkspace
+          v-if="active === lastActive && isAiLoading && !mdResume"
+          :sections="taskSections"
+          :progress="taskProgress"
+          :message="loadingMessage"
+          @cancel="cancleGenerateResume"
+        />
         <!-- 生成的简历预览 -->
         <div
           v-if="active === lastActive && !isAiLoading && generateResumeSuccess && !mdResume"
@@ -64,11 +70,13 @@
           <el-card class="detailed-report" shadow="hover">
             <!-- 等待效果 -->
             <div v-if="isAiLoading" class="report-loading">
-              <el-skeleton :rows="6" animated />
-              <div class="loading-tip">
-                <el-icon class="is-loading"><Loading /></el-icon>
-                正在生成Markdown简历，请稍候...
-              </div>
+              <ResumeGenerateWorkspace
+                compact
+                :sections="taskSections"
+                :progress="taskProgress"
+                :message="loadingMessage"
+                @cancel="cancleGenerateResume"
+              />
             </div>
 
             <!-- 诊断内容滚动区域 -->
@@ -79,6 +87,137 @@
             ></div>
           </el-card>
         </transition>
+      </div>
+      <!-- 生成结果工具箱：JD 匹配度 + 单段优化 -->
+      <div v-if="generateResumeSuccess && generatedDraft" class="ai-result-toolbox">
+        <div v-if="jdMatchReport" class="jd-match-card">
+          <div class="jd-match-head">
+            <span class="jd-match-title">岗位 JD 匹配度</span>
+            <strong class="jd-match-score">{{ jdMatchReport.score }}%</strong>
+          </div>
+          <div class="jd-match-tags">
+            <span
+              v-for="keyword in (jdMatchReport.matchedKeywords || []).slice(0, 10)"
+              :key="`matched-${keyword}`"
+              class="jd-tag is-matched"
+            >
+              ✓ {{ keyword }}
+            </span>
+            <span
+              v-for="keyword in (jdMatchReport.missingKeywords || []).slice(0, 8)"
+              :key="`missing-${keyword}`"
+              class="jd-tag is-missing"
+            >
+              待补充 {{ keyword }}
+            </span>
+          </div>
+          <p v-if="jdMatchReport.suggestions?.length" class="jd-match-tip">
+            {{ jdMatchReport.suggestions[0] }}
+          </p>
+        </div>
+
+        <div class="ai-rewrite-card" :class="{ 'is-busy': rewritingSection }">
+          <div class="rewrite-card-head">
+            <div class="rewrite-head-left">
+              <span class="rewrite-spark">✦</span>
+              <div>
+                <div class="rewrite-title">AI 内容优化</div>
+                <div class="rewrite-subtitle">
+                  只优化所选模块，不影响其他内容；本次优化不额外扣简币，可撤销
+                </div>
+              </div>
+            </div>
+            <span class="rewrite-rule-badge">单模块优化</span>
+          </div>
+
+          <div class="rewrite-controls">
+            <div class="rewrite-control-item">
+              <label>选择模块</label>
+              <el-select
+                v-model="rewriteSectionKey"
+                size="default"
+                :disabled="rewritingSection"
+                class="rewrite-section-select"
+              >
+                <el-option
+                  v-for="item in rewriteSectionOptions"
+                  :key="item.key"
+                  :label="item.label"
+                  :value="item.key"
+                />
+              </el-select>
+            </div>
+
+            <div class="rewrite-control-item">
+              <label>优化方式</label>
+              <el-select
+                v-model="rewriteDirection"
+                size="default"
+                :disabled="rewritingSection"
+                class="rewrite-direction-select"
+              >
+                <el-option
+                  v-for="item in rewriteDirectionOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+            </div>
+
+            <div class="rewrite-actions">
+              <el-button
+                type="primary"
+                :loading="rewritingSection"
+                @click="rewriteResumeSection('rewrite')"
+              >
+                优化本段
+              </el-button>
+              <el-tooltip
+                :disabled="hasJobDescription"
+                content="请先在关键词表单中填写目标岗位 JD"
+                placement="top"
+              >
+                <span class="jd-optimize-wrap">
+                  <el-button
+                    :loading="rewritingSection"
+                    :disabled="!hasJobDescription"
+                    @click="rewriteResumeSection('jd')"
+                  >
+                    按 JD 优化本段
+                  </el-button>
+                </span>
+              </el-tooltip>
+            </div>
+          </div>
+
+          <div v-if="rewritingSection" class="rewrite-progress">
+            <span class="rewrite-progress-dot"></span>
+            <span>正在优化「{{ selectedRewriteLabel }}」内容，请稍候...</span>
+          </div>
+          <div
+            v-else-if="rewriteStatus"
+            class="rewrite-status"
+            :class="{ 'is-error': rewriteStatusType === 'error' }"
+          >
+            <span class="rewrite-status-text">{{ rewriteStatus }}</span>
+            <el-button
+              v-if="rewriteStatusType === 'success' && rewriteHistory.length"
+              link
+              type="primary"
+              size="small"
+              @click="undoRewrite"
+            >
+              撤销上次修改
+            </el-button>
+          </div>
+          <div v-else-if="rewriteHistory.length" class="rewrite-status is-info">
+            <span class="rewrite-status-text">已保留上一次优化前的内容，可随时撤销。</span>
+            <el-button link type="primary" size="small" @click="undoRewrite">
+              撤销上次修改
+            </el-button>
+          </div>
+        </div>
       </div>
       <template v-if="!generateResumeSuccess">
         <!-- 下一步 -->
@@ -136,6 +275,7 @@
 </template>
 
 <script lang="ts" setup>
+  import { watch } from 'vue';
   import KeyWords from './components/KeyWords.vue';
   import AiTemplateSelect from './components/AiTemplateSelect.vue';
   import { getTemplateByIdAsync, getUsertemplateAsync } from '@/http/api/createTemplate';
@@ -150,15 +290,16 @@
   import { storeToRefs } from 'pinia';
   import { useMembershipAccess } from '@/hooks/useMembershipAccess';
   import {
-    aiFailAsync,
-    cancelGenerateResumeStreamAsync,
-    generateMarkdownResumeStreamAsync,
-    generateResumeStreamAsync,
+    cancelResumeTaskAsync,
     getSerialNumberAsync,
-    saveAiResumeDataAsync
+    rewriteResumeSectionAsync,
+    saveAiResumeDataAsync,
+    startResumeTaskAsync,
+    streamResumeTaskAsync
   } from '@/http/api/ai';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
   import { cloneDeep } from 'lodash';
-  import AiLoading from './components/AiLoading.vue';
+  import ResumeGenerateWorkspace from './components/ResumeGenerateWorkspace.vue';
   import ResumePreview from './components/ResumePreview.vue';
   import { ElNotification, ElMessage, ElMessageBox } from 'element-plus';
   import jianBImage from '@/assets/images/jianB.png';
@@ -195,7 +336,14 @@
       if (keyWordsRef.value) {
         keyWordsRef.value.ruleFormRef.validate((valid: any) => {
           if (valid) {
-            generateParams.value.keyWords = keyWordsRef.value.ruleForm;
+            const payload = keyWordsRef.value.getPayload();
+            if (!keyWordsRef.value.hasAnySource()) {
+              ElMessage.warning(
+                '请至少填写一项教育经历、工作/实习经历、项目经历、技能或其他补充信息，避免生成空泛简历'
+              );
+              return;
+            }
+            generateParams.value.keyWords = payload;
             // 弹出弹窗：模版生成、直接生成Markdown
             if (!templateId) {
               dialogSelectWayVisible.value = true;
@@ -208,7 +356,6 @@
           }
         });
       }
-      console.log('keyWordsRef', keyWordsRef.value.ruleForm);
     } else if (active.value === 1) {
       // 判断是否选中模版
       if (!aiTemplateSelectRef.value.selectTemplateId) {
@@ -295,10 +442,24 @@
       generateResumeSuccess.value = false;
       active.value = 0;
       selectedOption.value = 'template';
-      // 取消流式传输
-      if (streamController.value) {
-        cancelGenerateResumeStreamAsync(streamController.value);
+      // 取消未完成的生成任务
+      if (taskStreamController.value) {
+        taskStreamController.value.abort();
+        taskStreamController.value = null;
       }
+      if (currentTaskId.value) {
+        cancelResumeTaskAsync(currentTaskId.value).catch(() => {
+          // ignore
+        });
+        currentTaskId.value = '';
+      }
+      taskProgress.value = 0;
+      taskSections.value = defaultTaskSections();
+      generatedDraft.value = null;
+      generatedTaskId.value = '';
+      jdMatchReport.value = null;
+      resetRewriteState();
+      sessionStorage.removeItem(pendingTaskStorageKey);
     }
     if (active.value === 0) {
       return;
@@ -319,42 +480,603 @@
   const { getUserIntegralTotal } = appStore.useUserInfoStore;
   const { userIntegralInfo } = storeToRefs(appStore.useUserInfoStore);
   const { HJNewJsonStore, fromAiGenerate } = storeToRefs(appStore.useCreateTemplateStore);
+  let str = ref('');
+  const serialNumber = ref('');
+  const cancelRequested = ref(false);
   const mdResume = ref(false); // 是否生成的是md简历
   const mdResumeLoading = ref(false); // md简历是否正在生成
+  const loadingMessage = ref('正在准备生成...');
+
+  const pendingTaskStorageKey = 'aiResumePendingTask';
+  const taskSections = ref<any[]>([]);
+  const taskProgress = ref(0);
+  const currentTaskId = ref('');
+  const taskStreamController = ref<AbortController | null>(null);
+  const taskReconnectAttempts = ref(0);
+  const taskFinalReceived = ref(false);
+  const generatedDraft = ref<any>(null);
+  const generatedTaskId = ref('');
+  const jdMatchReport = ref<any>(null);
+  const rewriteSectionKey = ref('work');
+  const rewriteDirection = ref<'professional' | 'concise' | 'achievement'>(
+    'professional'
+  );
+  const rewriteDirectionOptions = [
+    { value: 'professional', label: '更专业规范' },
+    { value: 'concise', label: '更精简凝练' },
+    { value: 'achievement', label: '突出职责成果' }
+  ];
+  const rewritingSection = ref(false);
+  const rewriteStatus = ref('');
+  const rewriteStatusType = ref<'success' | 'error' | ''>('');
+  const rewriteHistory = ref<any[]>([]);
+  const defaultRewriteSectionOptions = [
+    { key: 'profile', label: '基本资料与个人简介' },
+    { key: 'education', label: '教育背景' },
+    { key: 'work', label: '工作 / 实习经历' },
+    { key: 'projects', label: '项目经历' },
+    { key: 'skills', label: '技能与证书' }
+  ];
+
+  const rewriteSectionOptions = computed(() => {
+    const allowedKeys = ['profile', 'education', 'work', 'projects', 'skills'];
+    const generated = (taskSections.value || [])
+      .filter(
+        (section: any) =>
+          section?.key &&
+          allowedKeys.includes(section.key) &&
+          section.status === 'completed'
+      )
+      .map((section: any) => ({
+        key: section.key,
+        label: section.title || section.key
+      }));
+    return generated.length ? generated : defaultRewriteSectionOptions;
+  });
+
+  const selectedRewriteLabel = computed(
+    () =>
+      rewriteSectionOptions.value.find(
+        (item: any) => item.key === rewriteSectionKey.value
+      )?.label ||
+      rewriteSectionOptions.value.find((item: any) => item.key === 'work')
+        ?.label ||
+      '所选模块'
+  );
+
+  const hasJobDescription = computed(() =>
+    Boolean(String(generateParams.value.keyWords?.jobDescription || '').trim())
+  );
+
+  watch(
+    rewriteSectionOptions,
+    (options: any[]) => {
+      if (!options.length) return;
+      if (!options.some((item) => item.key === rewriteSectionKey.value)) {
+        rewriteSectionKey.value =
+          options.find((item) => item.key === 'work')?.key || options[0].key;
+      }
+    },
+    { immediate: true }
+  );
+
+  const resetRewriteState = () => {
+    rewriteStatus.value = '';
+    rewriteStatusType.value = '';
+    rewriteHistory.value = [];
+    rewritingSection.value = false;
+  };
+
+  const rewriteResumeSection = async (action: 'rewrite' | 'jd') => {
+    if (rewritingSection.value || !generatedDraft.value) return;
+    if (action === 'jd' && !hasJobDescription.value) {
+      ElMessage.warning('请先在关键词表单中填写目标岗位 JD，再使用按 JD 优化');
+      return;
+    }
+    const targetLabel = selectedRewriteLabel.value;
+    const snapshot = {
+      draft: cloneDeep(generatedDraft.value),
+      templateStore: cloneDeep(HJNewJsonStore.value),
+      markdown: str.value,
+      jdMatch: cloneDeep(jdMatchReport.value),
+      label: targetLabel,
+      mode: selectedOption.value === 'markdown' ? 'markdown' : 'template'
+    };
+    rewritingSection.value = true;
+    rewriteStatus.value = '';
+    rewriteStatusType.value = '';
+    try {
+      if (!generatedTaskId.value) {
+        throw new Error('缺少本次生成任务标识，请重新生成简历后再使用单段优化');
+      }
+      const mode = selectedOption.value === 'markdown' ? 'markdown' : 'template';
+      const params: any = {
+        taskId: generatedTaskId.value,
+        sectionKey: rewriteSectionKey.value,
+        action,
+        direction: action === 'jd' ? 'jd' : rewriteDirection.value,
+        mode
+      };
+      const response = normalizeApiResponse(await rewriteResumeSectionAsync(params));
+      if (response.status !== 200 || !response.data) {
+        throw new Error(response.message || '重新生成失败，请重试');
+      }
+      const data = response.data;
+      generatedDraft.value = data.draft || generatedDraft.value;
+      jdMatchReport.value = data.jdMatch || jdMatchReport.value;
+      if (mode === 'template' && data.modules) {
+        const mergedData = restoreDataWithValidation(
+          cloneDeep(HJNewJsonStore.value),
+          data.modules
+        );
+        HJNewJsonStore.value = hideEmptyResumeModules(mergedData);
+      } else if (data.markdown) {
+        str.value = String(data.markdown);
+      }
+      rewriteHistory.value.push(snapshot);
+      if (rewriteHistory.value.length > 3) {
+        rewriteHistory.value.shift();
+      }
+      const directionLabel =
+        rewriteDirectionOptions.find((item) => item.value === rewriteDirection.value)
+          ?.label || '更专业规范';
+      rewriteStatus.value =
+        action === 'jd'
+          ? `已按 JD 优化「${targetLabel}」`
+          : `已按「${directionLabel}」优化「${targetLabel}」`;
+      rewriteStatusType.value = 'success';
+      ElMessage.success(
+        action === 'jd' ? '已按 JD 优化本段内容' : '本段内容已优化'
+      );
+    } catch (error: any) {
+      const message =
+        error?.response?.data?.message || error?.message || '优化失败，请重试';
+      rewriteStatus.value = message;
+      rewriteStatusType.value = 'error';
+      ElMessage.error(message);
+    } finally {
+      rewritingSection.value = false;
+    }
+  };
+
+  const undoRewrite = () => {
+    const last = rewriteHistory.value.pop();
+    if (!last) return;
+    generatedDraft.value = last.draft;
+    jdMatchReport.value = last.jdMatch;
+    HJNewJsonStore.value = last.templateStore;
+    str.value = last.markdown;
+    rewriteStatus.value = `已撤销对「${last.label}」的修改`;
+    rewriteStatusType.value = 'success';
+    ElMessage.success('已撤销上次修改');
+  };
+
+  const defaultTaskSections = () => [
+    {
+      key: 'profile',
+      title: '基本资料与个人简介',
+      description: '补全基本信息、求职意向、个人简介与自我评价',
+      status: 'pending',
+      source: '',
+      preview: []
+    },
+    {
+      key: 'education',
+      title: '教育背景',
+      description: '整理学校、专业、学历、时间与主修课程',
+      status: 'pending',
+      source: '',
+      preview: []
+    },
+    {
+      key: 'work',
+      title: '工作 / 实习经历',
+      description: '按目标岗位与年限生成工作职责与成果',
+      status: 'pending',
+      source: '',
+      preview: []
+    },
+    {
+      key: 'projects',
+      title: '项目经历',
+      description: '生成与岗位相关的项目案例与亮点',
+      status: 'pending',
+      source: '',
+      preview: []
+    },
+    {
+      key: 'skills',
+      title: '技能与证书',
+      description: '整理技能特长、熟练度与证书奖项',
+      status: 'pending',
+      source: '',
+      preview: []
+    }
+  ];
+
+  const resetGenerationState = () => {
+    isAiLoading.value = false;
+    mdResumeLoading.value = false;
+  };
+
+  const hideEmptyResumeModules = (resumeData: any) => {
+    const valueHasContent = (val: any): boolean => {
+      if (val === null || val === undefined) return false;
+      if (Array.isArray(val)) {
+        return val.some((item: any) => {
+          if (item === null || item === undefined) return false;
+          if (typeof item === 'string' || typeof item === 'number') {
+            return String(item).trim() !== '';
+          }
+          if (typeof item === 'object') {
+            if (item.content && typeof item.content === 'object' && 'value' in item.content) {
+              return valueHasContent(item.content.value);
+            }
+            if ('value' in item) return valueHasContent(item.value);
+            return Object.values(item).some((inner) => valueHasContent(inner));
+          }
+          return false;
+        });
+      }
+      return String(val).trim() !== '';
+    };
+
+    (resumeData?.componentsTree || []).forEach((module: any) => {
+      if (!module) return;
+      const ds = module.dataSource || {};
+      let hasContent = false;
+      if (ds.list && Array.isArray(ds.list.value)) {
+        hasContent = ds.list.value.some((item: any) =>
+          Object.keys(item || {}).some((key) => {
+            if (key === 'avatar') return false;
+            const field = item[key];
+            const value =
+              field && typeof field === 'object' && 'value' in field
+                ? field.value
+                : field;
+            return valueHasContent(value);
+          })
+        );
+      } else {
+        hasContent = Object.keys(ds).some((key) => {
+          if (key === 'avatar') return false;
+          const field = ds[key];
+          const value =
+            field && typeof field === 'object' && 'value' in field
+              ? field.value
+              : field;
+          return valueHasContent(value);
+        });
+      }
+      if (!hasContent && module.customProps) {
+        module.customProps.showModule = false;
+      }
+    });
+    return resumeData;
+  };
+
+  const showMissingInfoTips = (data: any) => {
+    const aiSuggested: string[] = data?.aiSuggested || [];
+    const fallbackSections: string[] = data?.fallbackSections || [];
+    if (!aiSuggested.length && !fallbackSections.length) return;
+    ElNotification({
+      title: '完整简历已生成',
+      message: fallbackSections.length
+        ? `部分模块（${fallbackSections.join('、')}）已由岗位知识库兜底补全，请进入编辑页核对修改后使用。`
+        : '已根据目标岗位自动补全部分示例信息，请进入编辑页核对修改后使用。',
+      type: 'success',
+      duration: 6000
+    });
+  };
+
+  const failGeneration = (message: string) => {
+    if (cancelRequested.value) return;
+    if (taskStreamController.value) {
+      taskStreamController.value.abort();
+      taskStreamController.value = null;
+    }
+    resetGenerationState();
+    generateResumeSuccess.value = false;
+    generatedDraft.value = null;
+    generatedTaskId.value = '';
+    jdMatchReport.value = null;
+    resetRewriteState();
+    mdResume.value = false;
+    currentTaskId.value = '';
+    taskProgress.value = 0;
+    sessionStorage.removeItem(pendingTaskStorageKey);
+    ElMessage.error(message || 'AI 智能简历生成失败，请重试');
+  };
+
+  const finalizeTaskResult = (data: any) => {
+    const finishedTaskId = data?.taskId || currentTaskId.value;
+    resetGenerationState();
+    resetRewriteState();
+    taskStreamController.value = null;
+    currentTaskId.value = '';
+    generatedTaskId.value = finishedTaskId || generatedTaskId.value;
+    generatedDraft.value = data?.draft || null;
+    jdMatchReport.value = data?.jdMatch || null;
+    sessionStorage.removeItem(pendingTaskStorageKey);
+    try {
+      if (selectedOption.value === 'template') {
+        const modules = data?.modules;
+        if (!modules || typeof modules !== 'object' || !Object.keys(modules).length) {
+          throw new Error('AI 未返回有效的简历内容');
+        }
+        const mergedData = restoreDataWithValidation(
+          cloneDeep(HJNewJsonStore.value),
+          modules
+        );
+        const resetData = hideEmptyResumeModules(mergedData);
+        HJNewJsonStore.value = resetData;
+        mdResume.value = false;
+        ElMessage.success('AI简历生成成功');
+        generateResumeSuccess.value = true;
+        if (!userInfo.value.isAllFree && !modelObj.value?.model_is_free) {
+          getUserIntegralTotal();
+        }
+        showMissingInfoTips(data);
+        saveAiResumeDataAsync({
+          serial_number: serialNumber.value,
+          ai_model: generateParams.value.model,
+          ai_content: JSON.stringify(resetData),
+          resume_id: selectTemplateId.value,
+          resume_type: 'TEMPLATE'
+        }).catch(() => {
+          // 保存记录失败不影响已生成简历
+        });
+      } else {
+        const markdown = data?.markdown || '';
+        if (!String(markdown).trim()) {
+          throw new Error('AI 返回的 Markdown 内容为空');
+        }
+        str.value = String(markdown);
+        mdResume.value = true;
+        generateResumeSuccess.value = true;
+        ElMessage.success('AI简历生成成功');
+        if (!userInfo.value.isAllFree && !modelObj.value?.model_is_free) {
+          getUserIntegralTotal();
+        }
+        showMissingInfoTips(data);
+        saveAiResumeDataAsync({
+          serial_number: serialNumber.value,
+          ai_model: generateParams.value.model,
+          ai_content: str.value,
+          resume_id: '',
+          resume_type: 'MD'
+        }).catch(() => {
+          // 保存记录失败不影响已生成简历
+        });
+      }
+    } catch (error: any) {
+      console.error('生成结果处理失败:', error);
+      generateResumeSuccess.value = false;
+      mdResume.value = false;
+      ElMessage.error(error?.message || '简历结果处理失败，请重试');
+    }
+  };
+
+  const handleTaskEvent = (event: any) => {
+    if (!event || typeof event !== 'object') return;
+    const type = event.type;
+    if (type === 'task') {
+      if (event.mode) {
+        selectedOption.value = event.mode === 'markdown' ? 'markdown' : 'template';
+        if (event.mode === 'markdown') mdResume.value = true;
+      }
+      if (Array.isArray(event.sections) && event.sections.length) {
+        taskSections.value = event.sections;
+      }
+      if (typeof event.progress === 'number') taskProgress.value = event.progress;
+      if (event.message) loadingMessage.value = event.message;
+      return;
+    }
+    if (type === 'progress') {
+      if (event.message) loadingMessage.value = event.message;
+      if (typeof event.progress === 'number') taskProgress.value = event.progress;
+      if (Array.isArray(event.sections) && event.sections.length) {
+        taskSections.value = event.sections;
+      }
+      return;
+    }
+    if (type === 'section') {
+      const section = event.section;
+      if (section?.key) {
+        const index = taskSections.value.findIndex((item) => item.key === section.key);
+        if (index >= 0) {
+          taskSections.value.splice(index, 1, {
+            ...taskSections.value[index],
+            ...section
+          });
+        } else {
+          taskSections.value.push(section);
+        }
+      }
+      if (typeof event.progress === 'number') taskProgress.value = event.progress;
+      if (event.message) loadingMessage.value = event.message;
+      if (typeof event.completed === 'number' && typeof event.total === 'number' && event.total > 0) {
+        const calc = Math.round((event.completed / event.total) * 95) + 3;
+        if (calc > taskProgress.value) taskProgress.value = Math.min(98, calc);
+      }
+      return;
+    }
+    if (type === 'cancelled') {
+      failGeneration(event.message || '生成已取消');
+      return;
+    }
+    if (type === 'complete') {
+      taskFinalReceived.value = true;
+      taskProgress.value = 100;
+      finalizeTaskResult(event.data);
+      return;
+    }
+  };
+
+  const handleTaskError = (error: any) => {
+    if (cancelRequested.value) return;
+    const message = error?.message || 'AI 智能简历生成失败，请重试';
+    const canReconnect =
+      Boolean(currentTaskId.value) &&
+      !taskFinalReceived.value &&
+      taskReconnectAttempts.value < 2 &&
+      /连接已中断|网络|Network|Failed to fetch|超时|timeout/i.test(message);
+    if (canReconnect) {
+      taskReconnectAttempts.value += 1;
+      loadingMessage.value = '生成连接中断，正在重新连接生成任务...';
+      const taskId = currentTaskId.value;
+      window.setTimeout(() => {
+        if (taskId && currentTaskId.value === taskId && !taskFinalReceived.value) {
+          attachTaskStream(taskId);
+        }
+      }, 1200);
+      return;
+    }
+    failGeneration(message);
+  };
+
+  const handleTaskComplete = () => {
+    if (cancelRequested.value) return;
+    if (taskFinalReceived.value) return;
+    const canReconnect =
+      Boolean(currentTaskId.value) && taskReconnectAttempts.value < 2;
+    if (canReconnect) {
+      taskReconnectAttempts.value += 1;
+      const taskId = currentTaskId.value;
+      window.setTimeout(() => {
+        if (taskId && currentTaskId.value === taskId && !taskFinalReceived.value) {
+          attachTaskStream(taskId);
+        }
+      }, 1000);
+      return;
+    }
+    failGeneration('生成连接已中断，请重试');
+  };
+
+  const attachTaskStream = (taskId: string) => {
+    if (taskStreamController.value) {
+      try {
+        taskStreamController.value.abort();
+      } catch {
+        // ignore
+      }
+      taskStreamController.value = null;
+    }
+    taskStreamController.value = streamResumeTaskAsync(
+      taskId,
+      handleTaskEvent,
+      handleTaskError,
+      handleTaskComplete
+    );
+  };
+
+  const startGenerationTask = async () => {
+    let serialNumberResult: any;
+    try {
+      serialNumberResult = normalizeApiResponse(await getSerialNumberAsync());
+    } catch (error: any) {
+      ElMessage.error(error?.response?.data?.message || error?.message || '流水号生成失败');
+      return;
+    }
+    if (serialNumberResult.status !== 200 || !serialNumberResult.data) {
+      ElMessage.error(serialNumberResult.message || '流水号生成失败');
+      return;
+    }
+    serialNumber.value = String(serialNumberResult.data);
+
+    cancelRequested.value = false;
+    taskReconnectAttempts.value = 0;
+    taskFinalReceived.value = false;
+    taskProgress.value = 0;
+    generatedDraft.value = null;
+    generatedTaskId.value = '';
+    jdMatchReport.value = null;
+    resetRewriteState();
+    taskSections.value = defaultTaskSections();
+    isAiLoading.value = true;
+    mdResumeLoading.value = selectedOption.value === 'markdown';
+    mdResume.value = selectedOption.value === 'markdown';
+    generateResumeSuccess.value = false;
+    loadingMessage.value = '正在创建生成任务...';
+
+    const mode = selectedOption.value === 'markdown' ? 'markdown' : 'template';
+    const params: any = {
+      model: generateParams.value.model,
+      keywords: generateParams.value.keyWords,
+      serialNumber: serialNumber.value,
+      mode
+    };
+    if (mode === 'template') {
+      params.template = extractOptimizedResumeData(cloneDeep(HJNewJsonStore.value));
+    }
+
+    let startResponse: any;
+    try {
+      startResponse = normalizeApiResponse(await startResumeTaskAsync(params));
+    } catch (error: any) {
+      failGeneration(error?.response?.data?.message || error?.message || '创建生成任务失败');
+      return;
+    }
+    if (
+      startResponse.status !== 200 ||
+      !startResponse.data?.taskId
+    ) {
+      failGeneration(startResponse.message || '创建生成任务失败');
+      return;
+    }
+
+    currentTaskId.value = startResponse.data.taskId;
+    if (Array.isArray(startResponse.data.sections) && startResponse.data.sections.length) {
+      taskSections.value = startResponse.data.sections;
+    }
+    loadingMessage.value = '任务已创建，正在连接生成进度...';
+
+    try {
+      sessionStorage.setItem(
+        pendingTaskStorageKey,
+        JSON.stringify({
+          taskId: currentTaskId.value,
+          mode,
+          template: mode === 'template' ? generateParams.value.template : null,
+          templateId: selectTemplateId.value,
+          serialNumber: serialNumber.value,
+          model: generateParams.value.model,
+          keywords: generateParams.value.keyWords
+        })
+      );
+    } catch {
+      // sessionStorage 不可用不影响当前流程
+    }
+
+    attachTaskStream(currentTaskId.value);
+  };
+
   const generateResume = async () => {
-    console.log(generateParams.value);
-    generateParams.value.model = aiModelSelectRef.value.selectedModel;
-    modelObj.value = aiModelSelectRef.value.aiModelObj;
-    // 没有选择模型
+    generateParams.value.model = aiModelSelectRef.value?.selectedModel || '';
+    modelObj.value = aiModelSelectRef.value?.aiModelObj || {};
     if (!generateParams.value.model) {
       ElMessage.warning('请先选择AI模型');
       return;
     }
-    // 模版关键词校验
     if (!generateParams.value.keyWords) {
       ElMessage.warning('请填写关键词');
       return;
-    } else if (!generateParams.value.template && selectedOption.value === 'template') {
+    } else if (selectedOption.value === 'template' && !generateParams.value.template) {
       ElMessage.warning('请选择模版');
       return;
     }
 
-    // 如果不会全站免费用户
     if (!userInfo.value.isAllFree) {
-      // 不是会员，选择了付费模型
-      if (!isMember.value && !modelObj.value.model_is_free) {
-        // 判断简币数量
-        if (userIntegralInfo.value.integralTotal < Math.abs(aiModelSelectRef.value.payValue)) {
+      const payValue = Math.abs(Number(aiModelSelectRef.value?.payValue) || 0);
+      if (!modelObj.value?.model_is_free) {
+        if (userIntegralInfo.value.integralTotal < payValue) {
           ElMessage.warning('简币不足');
           return;
         }
-      }
-      // 如果选择了付费模型，弹出确认框
-      if (!modelObj.value.model_is_free) {
         try {
           await ElMessageBox.confirm(
             `<div style="display: flex; align-items: center;">本次操作将消耗 ${formatNumberWithCommas(
-              aiModelSelectRef.value.payValue
+              payValue
             )} <img style="margin-left: 5px;" width="22" src="${jianBImage}" alt="简币" />，是否继续？</div>`,
             '提示',
             {
@@ -365,211 +1087,95 @@
             }
           );
         } catch (error) {
-          // 用户点击了取消
           return;
         }
+      } else if (!isMember.value) {
+        ElMessage.warning('该模型为会员专享，请开通会员或选择其他模型');
+        return;
       }
     }
-    HJNewJsonStore.value = generateParams.value.template;
-    getResume();
-  };
-  // 取消生成简历
-  const cancleGenerateResume = () => {
-    if (streamController.value) {
-      cancelGenerateResumeStreamAsync(streamController.value);
-    }
-    isAiLoading.value = false;
-  };
 
-  // 生成简历
-  let str = ref('');
-  const streamController = ref<AbortController | null>(null); // 流式请求控制器
-  const serialNumber = ref('');
-  const getResume = async () => {
-    // 先获取流水号
-    const serialNumberResult = await getSerialNumberAsync();
-    if (serialNumberResult.data.status == 200) {
-      serialNumber.value = serialNumberResult.data.data;
-    } else {
-      ElMessage.error('流水号生成失败');
-      return;
-    }
-
-    isAiLoading.value = true;
-    generateResumeSuccess.value = false;
-
-    const params = {
-      model: generateParams.value.model, // 使用的AI模型
-      keywords: generateParams.value.keyWords,
-      template: '',
-      serialNumber: serialNumber.value
-    };
-    str.value = '';
-
-    // 基于模版生成简历
     if (selectedOption.value === 'template') {
-      // 提取 dataSource 数据
-      const dataSource = extractOptimizedResumeData(cloneDeep(HJNewJsonStore.value));
-      console.log('dataSource', JSON.stringify(dataSource));
-      params.template = dataSource;
-      const controller = generateResumeStreamAsync(
-        params,
-        handleStreamData,
-        (error: any) => {
-          ElMessage.error(error.message || 'AI智能简历生成失败');
-          isAiLoading.value = false;
-          aiFailAsync({
-            serialNumber: serialNumber.value,
-            error: error.message || 'AI智能简历生成失败'
-          });
-        },
-        () => {
-          try {
-            const result = str.value.replace(/```json/g, '');
-            const resule2 = result.replace(/```/g, '');
-            console.log('转义结果', resule2);
-            const parsedData = JSON.parse(resule2);
-            console.log('JSON.parse后的数据', parsedData);
-            
-            // 增强数据还原
-            const resetData = restoreDataWithValidation(cloneDeep(HJNewJsonStore.value), parsedData);
-            console.log('彻底还原后的数据', resetData);
-            HJNewJsonStore.value = resetData;
-            ElMessage.success('AI简历生成成功');
-            isAiLoading.value = false;
-            generateResumeSuccess.value = true;
-            if (!modelObj.value.model_is_free) {
-              getUserIntegralTotal();
-            }
-            // 存储AI生成的简历数据
-            const aiResumeDataParams = {
-              serial_number: serialNumber.value, // 流水号
-              ai_model: generateParams.value.model, // AI模型
-              ai_content: JSON.stringify(resetData), // AI生成的简历内容
-              resume_id: selectTemplateId.value, // 简历ID
-              resume_type: 'TEMPLATE' // 简历类型， MD，生成Markdown简历； TEMPLATE 根据模版生成
-            };
-            saveAiResumeDataAsync(aiResumeDataParams);
-          } catch (e) {
-            console.log('JSON 转换失败', e);
-            isAiLoading.value = false;
-            ElNotification.error({
-              title: '错误',
-              message: '简历结果已返回，但JSON处理失败'
-            });
-            aiFailAsync({
-              serialNumber: serialNumber.value,
-              errorMsg: 'JSON返回，但处理失败'
-            });
-          }
-        }
-      );
-      streamController.value = controller;
+      if (!generateParams.value.template) {
+        ElMessage.warning('请先选择简历模板');
+        return;
+      }
+      HJNewJsonStore.value = generateParams.value.template;
+      mdResume.value = false;
     } else {
       mdResume.value = true;
-      mdResumeLoading.value = true;
-      // 直接生成Markdown
-      const controller = generateMarkdownResumeStreamAsync(
-        params,
-        handleMDStreamData,
-        (error: any) => {
-          ElMessage.error(error.message || 'AI智能Markdown简历生成失败');
-          isAiLoading.value = false;
-          aiFailAsync({
-            serialNumber: serialNumber.value,
-            error: error.message || 'AI智能Markdown简历生成失败'
-          });
-        },
-        () => {
-          try {
-            console.log('Markdown 转换成功', str.value);
-            isAiLoading.value = false;
-            mdResumeLoading.value = false;
-            generateResumeSuccess.value = true;
-            if (!modelObj.value.model_is_free) {
-              getUserIntegralTotal();
-            }
-            // 存储AI生成的简历数据
-            const aiResumeDataParams = {
-              serial_number: serialNumber.value, // 流水号
-              ai_model: generateParams.value.model, // AI模型
-              ai_content: str.value, // AI生成的简历内容
-              resume_id: '', // 简历ID
-              resume_type: 'MD' // 简历类型， MD，生成Markdown简历； TEMPLATE 根据模版生成
-            };
-            saveAiResumeDataAsync(aiResumeDataParams);
-          } catch (e) {
-            console.log('Markdown 转换失败', e);
-            isAiLoading.value = false;
-            mdResumeLoading.value = false;
-            ElNotification.error({
-              title: '错误',
-              message: '简历结果已返回，但Markdown处理失败'
-            });
-            aiFailAsync({
-              serialNumber: serialNumber.value,
-              errorMsg: 'Markdown返回，但处理失败'
-            });
-          }
-        }
-      );
-      streamController.value = controller;
     }
-  };
-  // 处理流式数据
-  const handleStreamData = (chunk: string) => {
-    const lines = chunk.split('\n');
-    lines.forEach((line) => {
-      const trimmedLine = line.trim();
-      if (trimmedLine.startsWith('data:')) {
-        const dataPart = trimmedLine.slice(5).trim();
-        try {
-          const parsedData = JSON.parse(dataPart);
-          const content = parsedData.data;
-          if (content) {
-            str.value += content;
-          }
-        } catch (e) {
-          ElNotification({ title: '提示', message: trimmedLine, type: 'error' });
-          isAiLoading.value = false;
-          generateResumeSuccess.value = false;
-          aiFailAsync({
-            serialNumber: serialNumber.value,
-            errorMsg: '处理流式数据出现错误'
-          });
-        }
-      }
-    });
+    startGenerationTask();
   };
 
-  // 处理markdown简历流式数据
-  const handleMDStreamData = (chunk: string) => {
-    const lines = chunk.split('\n');
-    lines.forEach((line) => {
-      const trimmedLine = line.trim();
-      if (trimmedLine.startsWith('data:')) {
-        const dataPart = trimmedLine.slice(5).trim();
-        try {
-          const parsedData = JSON.parse(dataPart);
-          const content = parsedData.data;
-          if (content) {
-            str.value += content;
-            isAiLoading.value = false;
-            generateResumeSuccess.value = true;
-          }
-        } catch (e) {
-          ElNotification({ title: '提示', message: trimmedLine, type: 'error' });
-          isAiLoading.value = false;
-          mdResumeLoading.value = false;
-          generateResumeSuccess.value = false;
-          aiFailAsync({
-            serialNumber: serialNumber.value,
-            errorMsg: '处理Markdown流式数据出现错误'
-          });
-        }
-      }
-    });
+  const cancleGenerateResume = () => {
+    cancelRequested.value = true;
+    if (currentTaskId.value) {
+      cancelResumeTaskAsync(currentTaskId.value).catch(() => {
+        // 取消失败不影响本地关闭进度
+      });
+    }
+    if (taskStreamController.value) {
+      taskStreamController.value.abort();
+      taskStreamController.value = null;
+    }
+    resetGenerationState();
+    generateResumeSuccess.value = false;
+    generatedDraft.value = null;
+    generatedTaskId.value = '';
+    jdMatchReport.value = null;
+    resetRewriteState();
+    mdResume.value = false;
+    currentTaskId.value = '';
+    taskProgress.value = 0;
+    taskSections.value = defaultTaskSections();
+    sessionStorage.removeItem(pendingTaskStorageKey);
   };
+
+  const restorePendingTask = () => {
+    let raw: string | null = null;
+    try {
+      raw = sessionStorage.getItem(pendingTaskStorageKey);
+      if (!raw) return;
+      const payload = JSON.parse(raw);
+      if (!payload?.taskId) {
+        sessionStorage.removeItem(pendingTaskStorageKey);
+        return;
+      }
+      selectedOption.value = payload.mode === 'markdown' ? 'markdown' : 'template';
+      if (payload.mode === 'template' && payload.template) {
+        generateParams.value.template = payload.template;
+        selectTemplateId.value = payload.templateId || selectTemplateId.value;
+        HJNewJsonStore.value = payload.template;
+      }
+      if (payload.serialNumber) serialNumber.value = payload.serialNumber;
+      if (payload.model) generateParams.value.model = payload.model;
+      if (payload.keywords) generateParams.value.keyWords = payload.keywords;
+      active.value = lastActive.value;
+      currentTaskId.value = payload.taskId;
+      cancelRequested.value = false;
+      taskReconnectAttempts.value = 0;
+      taskFinalReceived.value = false;
+      taskProgress.value = 0;
+      generatedDraft.value = null;
+      generatedTaskId.value = '';
+      jdMatchReport.value = null;
+      resetRewriteState();
+      taskSections.value = defaultTaskSections();
+      isAiLoading.value = true;
+      mdResumeLoading.value = payload.mode === 'markdown';
+      mdResume.value = payload.mode === 'markdown';
+      generateResumeSuccess.value = false;
+      loadingMessage.value = '正在恢复生成任务...';
+      attachTaskStream(payload.taskId);
+    } catch {
+      sessionStorage.removeItem(pendingTaskStorageKey);
+    }
+  };
+
+  onMounted(() => {
+    restorePendingTask();
+  });
 
   // 前往编辑
   const router = useRouter();
@@ -981,5 +1587,288 @@
     right: 40px; /* 距离右侧 */
     z-index: 1000;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .ai-result-toolbox {
+    width: min(920px, 100%);
+    margin: 18px auto 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+  }
+
+  .jd-match-card {
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid #e3ecfb;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.08);
+
+    .jd-match-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .jd-match-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #303133;
+    }
+
+    .jd-match-score {
+      font-size: 20px;
+      font-weight: 800;
+      color: #3d6fe0;
+      line-height: 1;
+    }
+
+    .jd-match-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .jd-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      line-height: 1.6;
+      white-space: nowrap;
+
+      &.is-matched {
+        background: #eaf8f0;
+        color: #238a5c;
+      }
+
+      &.is-missing {
+        background: #fff6e8;
+        color: #b26a00;
+      }
+    }
+
+    .jd-match-tip {
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: #7b8799;
+      line-height: 1.6;
+    }
+  }
+
+  .ai-rewrite-card {
+    padding: 16px 18px;
+    border-radius: 16px;
+    border: 1px solid #e7edf9;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.08);
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &.is-busy {
+      border-color: #cbdafe;
+      box-shadow: 0 10px 28px rgba(102, 126, 234, 0.14);
+    }
+  }
+
+  .rewrite-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .rewrite-head-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .rewrite-spark {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 15px;
+    background: linear-gradient(135deg, #6e8cff, #9a6be8);
+    box-shadow: 0 4px 10px rgba(110, 140, 255, 0.28);
+  }
+
+  .rewrite-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #303133;
+    line-height: 1.4;
+  }
+
+  .rewrite-subtitle {
+    margin-top: 3px;
+    font-size: 12px;
+    color: #8f99a8;
+    line-height: 1.5;
+  }
+
+  .rewrite-rule-badge {
+    flex-shrink: 0;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #eef5ff;
+    color: #3b67d6;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .rewrite-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) auto;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .rewrite-control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+
+    label {
+      font-size: 12px;
+      color: #7b8799;
+      line-height: 1.4;
+    }
+  }
+
+  .rewrite-section-select,
+  .rewrite-direction-select {
+    width: 100%;
+  }
+
+  .rewrite-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-bottom: 1px;
+
+    .el-button {
+      min-width: 104px;
+      margin-left: 0 !important;
+      border-radius: 9px;
+    }
+
+    .el-button--primary {
+      border: none;
+      background: linear-gradient(135deg, #6e8cff 0%, #8467e8 100%);
+      box-shadow: 0 5px 14px rgba(110, 140, 255, 0.28);
+
+      &:hover:not(.is-disabled) {
+        background: linear-gradient(135deg, #5d7df8 0%, #7556dc 100%);
+      }
+    }
+  }
+
+  .jd-optimize-wrap {
+    display: inline-flex;
+  }
+
+  .rewrite-progress,
+  .rewrite-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .rewrite-progress {
+    background: #f2f7ff;
+    color: #3f63d4;
+  }
+
+  .rewrite-progress-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #5a7bf3;
+    animation: rewritePulse 1.1s ease-in-out infinite;
+  }
+
+  .rewrite-status {
+    background: #eefaf4;
+    color: #24845a;
+
+    &.is-error {
+      background: #fff2f0;
+      color: #c45656;
+    }
+
+    &.is-info {
+      background: #f5f7fb;
+      color: #7b8799;
+    }
+  }
+
+  .rewrite-status-text {
+    min-width: 0;
+  }
+
+  @keyframes rewritePulse {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(0.9);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.25);
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-result-toolbox {
+      width: 100%;
+      padding: 0 12px;
+    }
+
+    .ai-rewrite-card {
+      padding: 13px 12px;
+    }
+
+    .rewrite-card-head {
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rewrite-controls {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .rewrite-actions {
+      flex-direction: column;
+      align-items: stretch;
+      padding-bottom: 0;
+
+      .el-button,
+      .jd-optimize-wrap {
+        width: 100%;
+      }
+
+      .jd-optimize-wrap .el-button {
+        width: 100%;
+      }
+    }
   }
 </style>

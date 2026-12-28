@@ -140,30 +140,46 @@ const http: any = new Request({
   }
 });
 
+const readFetchErrorMessage = async (response: any): Promise<string> => {
+  let message = `请求失败（${response.status}）`;
+  try {
+    const text = await response.text();
+    if (text) {
+      try {
+        const body = JSON.parse(text);
+        const rawMessage =
+          body?.message ?? body?.msg ?? body?.error ?? body?.data?.message;
+        if (typeof rawMessage === 'string' && rawMessage.trim()) {
+          message = rawMessage.trim();
+        } else if (Array.isArray(rawMessage) && rawMessage.length) {
+          message = rawMessage.join('；');
+        }
+      } catch {
+        message = text.slice(0, 200) || message;
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return message;
+};
+
 /**
- * 流式请求方法
- * @param url 请求地址
- * @param data 请求数据
- * @param onMessage 接收到数据时的回调
- * @param onError 发生错误时的回调
- * @returns AbortController 用于取消请求
+ * 流式请求方法（兼容原有按行回调）
+ * 修复点：UTF-8 流式解码、跨 chunk 行缓冲、非 2xx 错误解析、取消不触发错误
  */
 http.streamRequest = (
   url: string,
   data: any,
-  onMessage: (chunk: string | object) => void,
+  onMessage: (chunk: string) => void,
   onError: (error: any) => void,
-  onComplete?: () => void // 新增完成回调
+  onComplete?: () => void
 ): AbortController => {
   const controller = new AbortController();
   const signal = controller.signal;
-
-  // 动态设置请求头
   const headers: Record<string, string> = {
     Authorization: `${appStore.useTokenStore.token}`
   };
-
-  // 判断数据类型，FormData不需要设置Content-Type（浏览器会自动添加）
   let body: BodyInit;
   if (data instanceof FormData) {
     body = data;
@@ -171,6 +187,31 @@ http.streamRequest = (
     headers['Content-Type'] = 'application/json';
     body = JSON.stringify(data);
   }
+
+  let finished = false;
+  let idleTimer: any = null;
+  const idleMs = 180000;
+  const clearTimer = () => {
+    if (idleTimer) {
+      clearTimeout(idleTimer);
+      idleTimer = null;
+    }
+  };
+  const fail = (error: any, force = false) => {
+    if (finished) return;
+    if (signal.aborted && !force) return;
+    finished = true;
+    clearTimer();
+    onError?.(error);
+  };
+  const resetTimer = () => {
+    clearTimer();
+    idleTimer = setTimeout(() => {
+      fail(new Error('AI 请求超时，请稍后重试'), true);
+      controller.abort();
+    }, idleMs);
+  };
+  resetTimer();
 
   fetch(`${CONFIG.serverAddress}${url}`, {
     method: 'POST',
@@ -180,30 +221,279 @@ http.streamRequest = (
   })
     .then(async (response) => {
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(await readFetchErrorMessage(response));
       }
-
       const reader = response.body?.getReader();
-      const decoder = new TextDecoder();
-
-      if (reader) {
-        try {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) {
-              onComplete?.(); // 流式传输结束时触发完成回调
-              break;
-            }
-            const chunk = decoder.decode(value);
-            onMessage(chunk);
+      if (!reader) {
+        throw new Error('当前浏览器不支持流式响应');
+      }
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        resetTimer();
+        buffer += decoder.decode(value, { stream: true });
+        let lineEnd = buffer.indexOf('\n');
+        while (lineEnd >= 0) {
+          const line = buffer.slice(0, lineEnd) + '\n';
+          buffer = buffer.slice(lineEnd + 1);
+          try {
+            onMessage?.(line);
+          } catch (error) {
+            console.error('处理流式数据失败:', error);
           }
-        } catch (error) {
-          onError(error);
+          lineEnd = buffer.indexOf('\n');
         }
       }
+      buffer += decoder.decode();
+      if (buffer.trim()) {
+        try {
+          onMessage?.(buffer);
+        } catch (error) {
+          console.error('处理流式数据失败:', error);
+        }
+      }
+      if (finished) return;
+      finished = true;
+      clearTimer();
+      onComplete?.();
     })
     .catch((error) => {
-      onError(error);
+      if (finished) {
+        clearTimer();
+        return;
+      }
+      if (signal.aborted) {
+        finished = true;
+        clearTimer();
+        return;
+      }
+      fail(error);
+    });
+
+  return controller;
+};
+
+/**
+ * SSE 事件流请求方法：按完整 SSE event 解析，返回结构化事件
+ * 事件协议：{ type: 'progress' | 'chunk' | 'complete' | 'error', ... }
+ */
+http.sseRequest = (
+  url: string,
+  data: any,
+  handlers: {
+    onEvent?: (event: any, eventName?: string) => void;
+    onError?: (error: any) => void;
+    onComplete?: () => void;
+  } = {},
+  idleMs = 180000,
+  method: 'GET' | 'POST' = 'POST'
+): AbortController => {
+  const { onEvent, onError, onComplete } = handlers;
+  const controller = new AbortController();
+  const signal = controller.signal;
+  const headers: Record<string, string> = {
+    Authorization: `${appStore.useTokenStore.token}`,
+    Accept: 'text/event-stream'
+  };
+  let body: BodyInit | undefined;
+  if (method !== 'GET') {
+    if (data instanceof FormData) {
+      body = data;
+    } else {
+      headers['Content-Type'] = 'application/json';
+      body = JSON.stringify(data);
+    }
+  }
+
+  let finished = false;
+  let receivedComplete = false;
+  let idleTimer: any = null;
+  const clearTimer = () => {
+    if (idleTimer) {
+      clearTimeout(idleTimer);
+      idleTimer = null;
+    }
+  };
+  const fail = (error: any, force = false) => {
+    if (finished) return;
+    if (signal.aborted && !force) return;
+    finished = true;
+    clearTimer();
+    onError?.(error);
+  };
+  const resetTimer = () => {
+    clearTimer();
+    idleTimer = setTimeout(() => {
+      fail(new Error('AI 生成超时，请稍后重试'), true);
+      controller.abort();
+    }, idleMs);
+  };
+  resetTimer();
+
+  const fetchOptions: any = {
+    method,
+    headers,
+    signal
+  };
+  if (method !== 'GET') {
+    fetchOptions.body = body;
+  }
+  fetch(`${CONFIG.serverAddress}${url}`, fetchOptions)
+    .then(async (response) => {
+      if (!response.ok) {
+        throw new Error(await readFetchErrorMessage(response));
+      }
+      const reader = response.body?.getReader();
+      if (!reader) {
+        throw new Error('当前浏览器不支持流式响应');
+      }
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+      let eventName = '';
+      let dataLines: string[] = [];
+
+      const dispatchEvent = (name: string, rawData: string) => {
+        if (!rawData || rawData.trim() === '' || rawData.trim() === '[DONE]') {
+          return;
+        }
+        let payload: any;
+        try {
+          payload = JSON.parse(rawData);
+        } catch {
+          payload = rawData;
+        }
+        if (
+          payload &&
+          typeof payload === 'object' &&
+          !Array.isArray(payload) &&
+          payload.type === undefined &&
+          payload.data &&
+          typeof payload.data === 'object' &&
+          typeof payload.data.type === 'string'
+        ) {
+          // 兼容后端全局 TransformInterceptor 对 SSE 消息的 { data: message } 包装
+          payload = payload.data;
+        }
+        let event: any;
+        if (
+          payload &&
+          typeof payload === 'object' &&
+          !Array.isArray(payload) &&
+          typeof payload.type === 'string'
+        ) {
+          event = payload;
+        } else {
+          const fallbackType =
+            name ||
+            (payload &&
+            typeof payload === 'object' &&
+            typeof payload.status === 'string'
+              ? payload.status
+              : 'message');
+          event = { type: fallbackType, data: payload };
+        }
+        if (name === 'error' && event.type !== 'error') {
+          event = {
+            ...event,
+            type: 'error',
+            message:
+              event.message ||
+              (typeof payload === 'string' ? payload : 'AI 服务返回错误')
+          };
+        }
+        if (event.type === 'error') {
+          fail(new Error(event.message || 'AI 生成失败'), true);
+          controller.abort();
+          return;
+        }
+        if (event.type === 'complete') {
+          receivedComplete = true;
+        }
+        try {
+          onEvent?.(event, name);
+        } catch (error) {
+          console.error('处理 SSE 事件失败:', error);
+        }
+      };
+
+      const flushBlock = () => {
+        if (!dataLines.length) {
+          eventName = '';
+          return;
+        }
+        const raw = dataLines.join('\n');
+        const name = eventName;
+        eventName = '';
+        dataLines = [];
+        dispatchEvent(name, raw);
+      };
+
+      const processLine = (rawLine: string) => {
+        const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
+        if (line === '') {
+          flushBlock();
+          return;
+        }
+        if (line.startsWith(':')) return;
+        const colonIndex = line.indexOf(':');
+        const field = colonIndex === -1 ? line : line.slice(0, colonIndex);
+        let value = colonIndex === -1 ? '' : line.slice(colonIndex + 1);
+        if (value.startsWith(' ')) value = value.slice(1);
+        if (field === 'event') {
+          eventName = value;
+        } else if (field === 'data') {
+          dataLines.push(value);
+        }
+      };
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        resetTimer();
+        buffer += decoder.decode(value, { stream: true });
+        let lineEnd = buffer.indexOf('\n');
+        while (lineEnd >= 0) {
+          const line = buffer.slice(0, lineEnd);
+          buffer = buffer.slice(lineEnd + 1);
+          processLine(line);
+          if (finished) {
+            try {
+              await reader.cancel();
+            } catch {
+              // ignore
+            }
+            return;
+          }
+          lineEnd = buffer.indexOf('\n');
+        }
+      }
+      buffer += decoder.decode();
+      if (buffer.trim()) {
+        processLine(buffer);
+      }
+      flushBlock();
+      if (finished) return;
+      if (!receivedComplete) {
+        fail(new Error('生成连接已中断，请重试'), true);
+        return;
+      }
+      finished = true;
+      clearTimer();
+      onComplete?.();
+    })
+    .catch((error) => {
+      if (finished) {
+        clearTimer();
+        return;
+      }
+      if (signal.aborted) {
+        finished = true;
+        clearTimer();
+        return;
+      }
+      fail(error);
     });
 
   return controller;

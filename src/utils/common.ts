@@ -67,18 +67,34 @@ export const getAssetsMaterialFile = (path: string, url: string) => {
 
 // 时间格式转化：['2015-5', '2019-6'] -> 2015.05 - 2019.06
 export const formatDate = (dataArray: Array<string> | string): string => {
-  if (Array.isArray(dataArray)) {
-    const startDate = moment(new Date(dataArray[0])).format('YYYY.MM').split('-').join('.');
-    let endDate;
-    if (dataArray[1] && !/^\d{4}-\d{1,2}$/.test(dataArray[1])) {
-      endDate = dataArray[1];
-    } else {
-      endDate = moment(new Date(dataArray[1])).format('YYYY.MM').split('-').join('.');
+  const formatSingle = (value: any): string => {
+    if (value === null || value === undefined || value === '') return '';
+    const text = String(value).trim();
+    if (!text) return '';
+    // 非日期文本（如“至今”“2022.07”）原样展示，避免出现 Invalid date
+    if (/^\d{4}\.\d{1,2}$/.test(text)) return text;
+    if (/^\d{4}[-/年]\d{1,2}月?$/.test(text)) {
+      return text.replace(/[-/年]/g, '.').replace(/月$/, '').replace(/\.(\d)$/, '.0$1');
     }
+    if (!/^\d{4}[-/年]?\d{0,2}/.test(text)) return text;
+    const parsed = moment(new Date(text));
+    return parsed.isValid() ? parsed.format('YYYY.MM') : text;
+  };
+
+  if (Array.isArray(dataArray)) {
+    const startDate = formatSingle(dataArray[0]);
+    const rawEnd = dataArray[1];
+    let endDate = '';
+    if (rawEnd !== null && rawEnd !== undefined && rawEnd !== '') {
+      const endText = String(rawEnd).trim();
+      const isDateLike = /^\d{4}[-/年]\d{1,2}([-/月]\d{1,2}日?)?$/.test(endText);
+      endDate = isDateLike ? formatSingle(endText) : endText;
+    }
+    if (!startDate && !endDate) return '';
+    if (!endDate) return startDate;
     return `${startDate}-${endDate}`;
-  } else {
-    return moment(new Date(dataArray)).format('YYYY.MM').split('-').join('.');
   }
+  return formatSingle(dataArray);
 };
 
 // 日期格式话 日期格式化为 某年某月某日格式
