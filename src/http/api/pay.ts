@@ -55,6 +55,15 @@ export const getMySourceLicensesAsync: any = () => {
   });
 };
 
+// 源码升级抵扣报价
+export const getSourceUpgradeQuoteAsync: any = (productCode: string) => {
+  return http.request({
+    url: '/huajian/pay/sourceUpgradeQuote',
+    method: 'get',
+    params: { productCode }
+  });
+};
+
 // 管理员订单列表
 export const getAdminPayOrdersAsync: any = (params: any = {}) => {
   return http.request({

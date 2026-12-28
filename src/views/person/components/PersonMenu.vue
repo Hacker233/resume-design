@@ -43,6 +43,13 @@
       freeUserNotShow: true // 全站免费用户是否不展示
     },
     {
+      index: 'PersonSourceLicense',
+      iconfont: 'icon-jifen',
+      title: '源码授权',
+      path: '/person/sourceLicense',
+      freeUserNotShow: false // 全站免费用户是否不展示
+    },
+    {
       index: 'AccountSetting',
       iconfont: 'icon-shezhi',
       title: '账号设置',

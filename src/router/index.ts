@@ -29,6 +29,7 @@ const WordPreview = () => import('@/views/wordPreview/index.vue');
 const PPT = () => import('@/views/ppt/index.vue');
 const PPTPreview = () => import('@/views/pptPreview/index.vue');
 const PersonIntegral = () => import('@/views/person/integralDetail/index.vue');
+const PersonSourceLicense = () => import('@/views/person/sourceLicense/index.vue');
 const OnlinePreview = () => import('@/views/onlinePreview/index.vue');
 const MyOnlineResume = () => import('@/views/person/onlineResume/index.vue');
 const WebCode = () => import('@/views/webCode/index.vue');
@@ -590,6 +591,19 @@ const routes: Array<RouteRecordRaw> = [
           requireAdmin: false
         },
         component: PersonIntegral
+      },
+      {
+        path: 'sourceLicense',
+        name: 'PersonSourceLicense',
+        meta: {
+          title: '源码授权',
+          keepAlive: true,
+          isShowComNav: true,
+          requireLogin: true,
+          showTitle: true,
+          requireAdmin: false
+        },
+        component: PersonSourceLicense
       },
       {
         path: 'accountSetting',

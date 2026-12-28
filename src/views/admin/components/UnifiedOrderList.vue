@@ -308,7 +308,13 @@
           <div class="detail-grid">
             <div class="detail-item"><span>支付渠道</span><strong>{{ channelLabel(detailOrder) }}</strong></div>
             <div class="detail-item"><span>渠道交易号</span><strong class="mono-text">{{ detailOrder.channelTradeNo || '-' }}</strong></div>
-            <div class="detail-item"><span>订单金额</span><strong class="money-text">￥{{ formatMoney(detailOrder.amount) }}</strong></div>
+            <div class="detail-item"><span>实付金额</span><strong class="money-text">￥{{ formatMoney(detailOrder.amount) }}</strong></div>
+            <div v-if="detailOrder.upgradeCreditCents > 0" class="detail-item">
+              <span>商品原价</span><strong>￥{{ formatMoney(detailOrder.originalAmount) }}</strong>
+            </div>
+            <div v-if="detailOrder.upgradeCreditCents > 0" class="detail-item">
+              <span>旧授权升级抵扣</span><strong class="money-text">-￥{{ formatMoney(detailOrder.upgradeCredit) }}</strong>
+            </div>
             <div class="detail-item"><span>支付时间</span><strong>{{ formatDateTime(detailOrder.paidAt) }}</strong></div>
             <div class="detail-item"><span>履约完成时间</span><strong>{{ formatDateTime(detailOrder.fulfilledAt) }}</strong></div>
             <div class="detail-item"><span>支付通知次数</span><strong>{{ detailOrder.notifyCount || 0 }} 次</strong></div>
