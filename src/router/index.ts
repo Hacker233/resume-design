@@ -91,12 +91,11 @@ const ArticleCategory = () => import('@/views/admin/ArticleManage/ArticleCategor
 const PublishSuccess = () =>
   import('@/views/admin/ArticleManage/AddArticle/pages/publishSuccess.vue');
 const PayList = () => import('@/views/admin/payStats/payList/index.vue');
-const YipayList = () => import('@/views/admin/payStats/yipayList/index.vue');
+const OrderCenter = () => import('@/views/admin/orderCenter/index.vue');
 const DeployDoc = () => import('@/views/deployDoc/index.vue');
 const ArticleDetail = () => import('@/views/deployDoc/pages/articleDetails.vue');
 const IntegralList = () => import('@/views/admin/integralManage/IntegralList/index.vue');
 const IntegralPayConfig = () => import('@/views/admin/integralManage/IntegralPayConfig/index.vue');
-const AliPayTradeList = () => import('@/views/admin/integralManage/AliPayTradeList/index.vue');
 const SoftShareManage = () => import('@/views/admin/SourceShare/softShare/index.vue');
 const SoftCategoryManage = () => import('@/views/admin/SourceShare/softCategory/index.vue');
 const WebsiteTypeManage = () => import('@/views/admin/SourceShare/websiteType/index.vue');
@@ -1090,16 +1089,24 @@ const routes: Array<RouteRecordRaw> = [
         component: PayList
       },
       {
-        path: 'yipayList',
-        name: 'YipayList',
+        path: 'orderList',
+        name: 'OrderCenter',
         meta: {
-          title: '易支付订单',
+          title: '订单管理',
           keepAlive: true,
           isShowComNav: false,
           requireLogin: true,
           requireAdmin: true
         },
-        component: YipayList
+        component: OrderCenter
+      },
+      {
+        path: 'yipayList',
+        name: 'YipayList',
+        redirect: (to) => ({
+          path: '/admin/orderList',
+          query: { ...to.query, tab: 'legacy-yipay' }
+        })
       },
       {
         path: 'integralList',
@@ -1128,14 +1135,10 @@ const routes: Array<RouteRecordRaw> = [
       {
         path: 'aliPayTradeList',
         name: 'AliPayTradeList',
-        meta: {
-          title: '当面付订单',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: AliPayTradeList
+        redirect: (to) => ({
+          path: '/admin/orderList',
+          query: { ...to.query, tab: 'legacy-alipay' }
+        })
       },
       {
         path: 'softShareManage',
