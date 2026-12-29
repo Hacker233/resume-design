@@ -78,11 +78,43 @@ export const useIndexMenuStore = defineStore('indexMenuStore', () => {
   }
 
   // 查询管理页菜单信息
+  // 优化「文章管理」菜单：文案更清晰，按「文章列表 → 发布文章 → 文章分类」排序
+  function normalizeArticleMenu(nodes: any[]): any[] {
+    const order: Record<string, number> = {
+      articleList: 1,
+      addArticle: 2,
+      articleCategory: 3
+    };
+    const walk = (list: any[]): any[] =>
+      (list || []).map((node) => {
+        if (!Array.isArray(node?.children) || !node.children.length) {
+          return node;
+        }
+        let children = walk(node.children);
+        if (node.name === 'article-manage' || node.title === '文章管理') {
+          children = children
+            .map((child) => {
+              if (child.name === 'addArticle') {
+                return { ...child, title: '发布文章' };
+              }
+              return child;
+            })
+            .sort((a, b) => {
+              const aOrder = order[a.name] ?? 99;
+              const bOrder = order[b.name] ?? 99;
+              return aOrder - bOrder || Number(a.index || 0) - Number(b.index || 0);
+            });
+        }
+        return { ...node, children };
+      });
+    return walk(nodes);
+  }
+
   async function getAdminMenuList() {
     const data = await getAdminMenuListAsync();
     if (data.data.status === 200) {
       const treeData = buildTree(data.data.data);
-      const normalizedMenu = mergeOrderMenuItems(treeData);
+      const normalizedMenu = normalizeArticleMenu(mergeOrderMenuItems(treeData));
       console.log('首页导航菜单', normalizedMenu);
       saveAdminMenu(normalizedMenu);
     } else {

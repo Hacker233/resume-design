@@ -5,3 +5,4 @@ Disallow: /person
 Disallow: /noPermission
 
 Sitemap: https://maobucv.com/sitemap.xml
+Sitemap: https://maobucv.com/huajian/article/public/sitemap.xml

@@ -67,6 +67,8 @@ const ResumeExamplesIndex = () => import('@/views/seo/ResumeExamplesIndex.vue');
 const ResumeExampleDetail = () => import('@/views/seo/ResumeExampleDetail.vue');
 const ResumeTemplatesIndex = () => import('@/views/seo/ResumeTemplatesIndex.vue');
 const ResumeTemplatesDetail = () => import('@/views/seo/ResumeTemplatesDetail.vue');
+const ArticleListPage = () => import('@/views/articles/index.vue');
+const ArticleDetailPage = () => import('@/views/articles/detail.vue');
 
 // 管理员界面
 const AdminIndex = () => import('@/views/admin/index.vue');
@@ -88,6 +90,7 @@ const PublishSuccess = () =>
 const PayList = () => import('@/views/admin/payStats/payList/index.vue');
 const OrderCenter = () => import('@/views/admin/orderCenter/index.vue');
 const DeployDoc = () => import('@/views/deployDoc/index.vue');
+const DeployDocDetail = () => import('@/views/deployDoc/detail.vue');
 const ArticleDetail = () => import('@/views/deployDoc/pages/articleDetails.vue');
 const IntegralList = () => import('@/views/admin/integralManage/IntegralList/index.vue');
 const IntegralPayConfig = () => import('@/views/admin/integralManage/IntegralPayConfig/index.vue');
@@ -267,6 +270,7 @@ const routes: Array<RouteRecordRaw> = [
     path: '/resumedetail/:id',
     name: 'ResumeContent',
     meta: {
+      selfSeo: true,
       title: '简历模版详情',
       keepAlive: true,
       isShowComNav: false,
@@ -448,6 +452,7 @@ const routes: Array<RouteRecordRaw> = [
     path: '/aiDiagnosticCV',
     name: 'AiDiagnosticCV',
     meta: {
+      selfSeo: true,
       title: 'AI智能诊断',
       keepAlive: true,
       isShowComNav: true,
@@ -508,13 +513,27 @@ const routes: Array<RouteRecordRaw> = [
     path: '/deployDoc',
     name: 'DeployDoc',
     meta: {
-      title: '部署指南',
+      selfSeo: true,
+      title: '项目文档',
       keepAlive: true,
       isShowComNav: true,
-      requireLogin: true,
+      requireLogin: false,
       requireAdmin: false
     },
     component: DeployDoc
+  },
+  {
+    path: '/deployDoc/:slug',
+    name: 'DeployDocDetail',
+    meta: {
+      selfSeo: true,
+      title: '项目文档',
+      keepAlive: false,
+      isShowComNav: true,
+      requireLogin: false,
+      requireAdmin: false
+    },
+    component: DeployDocDetail
   },
   {
     path: '/wordPreview/:id',
@@ -699,6 +718,45 @@ const routes: Array<RouteRecordRaw> = [
       requireAdmin: false
     },
     component: ArticleDetail
+  },
+  {
+    path: '/articles',
+    name: 'Articles',
+    meta: {
+      selfSeo: true,
+      title: '求职攻略',
+      keepAlive: true,
+      isShowComNav: true,
+      requireLogin: false,
+      requireAdmin: false
+    },
+    component: ArticleListPage
+  },
+  {
+    path: '/articles/:year(\\d{4})/:month(\\d{2})/:id(\\d+)',
+    name: 'LegacyArticleDetailPage',
+    meta: {
+      selfSeo: true,
+      title: '求职攻略',
+      keepAlive: false,
+      isShowComNav: true,
+      requireLogin: false,
+      requireAdmin: false
+    },
+    component: ArticleDetailPage
+  },
+  {
+    path: '/articles/:slug',
+    name: 'ArticleDetailPage',
+    meta: {
+      selfSeo: true,
+      title: '文章详情',
+      keepAlive: false,
+      isShowComNav: true,
+      requireLogin: false,
+      requireAdmin: false
+    },
+    component: ArticleDetailPage
   },
 
   // 管理员界面
@@ -1192,6 +1250,7 @@ const routes: Array<RouteRecordRaw> = [
     path: '/resume-examples',
     name: 'ResumeExamples',
     meta: {
+      selfSeo: true,
       title: '简历范文大全',
       description:
         '精选 76 个热门岗位简历范文，覆盖 31 个行业及应届生到 10 年经验各阶段，提供简历内容、技能关键词与写作建议。',
@@ -1207,6 +1266,7 @@ const routes: Array<RouteRecordRaw> = [
     path: '/resume-examples/:role/:level?',
     name: 'ResumeExampleDetail',
     meta: {
+      selfSeo: true,
       title: '岗位简历范文',
       description:
         '提供各岗位、各经验阶段的简历范文、工作经历与项目经验示例，支持在线套用模板制作简历。',
@@ -1222,6 +1282,7 @@ const routes: Array<RouteRecordRaw> = [
     path: '/resume-templates',
     name: 'ResumeTemplates',
     meta: {
+      selfSeo: true,
       title: '简历模板专题',
       description:
         '按行业与岗位选择在线简历模板，汇总 31 个行业、76 个岗位的精选简历模板与范文。',
@@ -1237,6 +1298,7 @@ const routes: Array<RouteRecordRaw> = [
     path: '/resume-templates/:industry/:role?',
     name: 'ResumeTemplatesDetail',
     meta: {
+      selfSeo: true,
       title: '行业岗位简历模板',
       description: '按行业和岗位查看精选简历模板推荐、范文与写作建议，支持在线编辑与导出 PDF。',
       keywords: '简历模板,行业简历模板,岗位简历模板,猫步简历',
@@ -1272,7 +1334,7 @@ router.beforeEach(async (to, from, next) => {
   const isTemplatePage = location.pathname.endsWith('.html'); // 是否直接访问的html
   // 设置标题、描述、关键词
   console.log('路由跳转 to:', to);
-  if (!isTemplatePage) {
+  if (!isTemplatePage && !to.meta?.selfSeo) {
     const canonicalPath = (to.meta?.canonical as string) || to.path || '/';
     useHead({
       title: '猫步简历 - ' + ((to.meta.title as string) || title),

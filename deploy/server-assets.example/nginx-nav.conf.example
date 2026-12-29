@@ -61,8 +61,31 @@ http {
             add_header Cache-Control "public, max-age=300, stale-while-revalidate=60";
         }
 
+        # sitemap 首页与静态页面地图，避免被爬虫预渲染规则拦截
+        location = /sitemap.xml {
+            default_type application/xml;
+            types { }
+            add_header Cache-Control "public, max-age=600";
+            try_files $uri =404;
+        }
+
+        location = /sitemap-pages.xml {
+            default_type application/xml;
+            types { }
+            add_header Cache-Control "public, max-age=3600";
+            try_files $uri =404;
+        }
+
+        location = /robots.txt {
+            default_type text/plain;
+            types { }
+            add_header Cache-Control "public, max-age=600";
+            try_files $uri =404;
+        }
+
         # 后端 API（地址改成你的后端服务器；如果后端也在同一台服务器可用 127.0.0.1 或 host 网桥 IP）
-        location /huajian {
+        # ^~ 让 /huajian/article/public/sitemap.xml 等接口不被静态文件正则拦截
+        location ^~ /huajian {
             proxy_pass http://<后端服务器IP>:3399/huajian;
             proxy_http_version 1.1;
             proxy_set_header Host $host;
@@ -72,6 +95,33 @@ http {
             proxy_connect_timeout 600s;
             proxy_read_timeout 600s;
             proxy_send_timeout 600s;
+        }
+
+        # 搜索引擎爬虫走动态预渲染，普通用户走上面的 SPA 静态入口
+        location / {
+            set $prerender 0;
+            if ($uri ~* \.(js|css|png|jpg|jpeg|gif|svg|woff|woff2|ico|webp|mp4|webm|mp3|ttf|eot)$) {
+                set $prerender 0;
+            }
+            if ($http_user_agent ~* (googlebot|bingbot|yandex|baiduspider|sogouspider|haosouspider|360spider|shenmaspider|sm|yahoo|msnbot|duckduckbot|exabot|facebot|ia_archiver|applebot|slurp|gigabot|teoma|twiceler|rogerbot|voilabot|findlinks|naverbot|mj12bot|ahrefsbot|semrushbot|zoombot|mail\.ru|seznambot|dotbot|bytespider|petalbot|yisouspider|brave|qwantify|curl|wget|python|java|httpclient|go-http|okhttp)) {
+                set $prerender 1;
+            }
+            if ($prerender = 1) {
+                error_page 500 502 503 504 = @fallback_to_static;
+                rewrite ^/(.*)$ /huajian/render/$1 break;
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+                proxy_read_timeout 120s;
+                proxy_pass http://<后端服务器IP>:3399;
+                break;
+            }
+            try_files $uri $uri/ /index.html;
+        }
+
+        location @fallback_to_static {
+            try_files $uri $uri/ /index.html;
         }
     }
 }

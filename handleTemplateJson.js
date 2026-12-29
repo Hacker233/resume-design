@@ -1,6 +1,5 @@
 const fs = require('fs');
 const path = require('path');
-const csv = require('csv-parser');
 
 // 设置文件路径
 const dataDir = path.join(__dirname, 'ssr-data');
@@ -150,16 +149,30 @@ const additionalPages = [
   { title: '首页', url: 'https://maobucv.com/' },
   { title: '简历定制服务', url: 'https://maobucv.com/resumeService' },
   { title: '在线制作模版列表', url: 'https://maobucv.com/resume' },
+  { title: '求职攻略', url: 'https://maobucv.com/articles/' },
+  { title: '项目文档', url: 'https://maobucv.com/deployDoc' },
   { title: 'AI简历智能生成', url: 'https://maobucv.com/generateAiResume' },
   { title: 'AI简历智能诊断', url: 'https://maobucv.com/aiDiagnosticCV' },
   { title: 'word简历模版列表', url: 'https://maobucv.com/word' },
   { title: 'ppt模版列表', url: 'https://maobucv.com/ppt' },
   { title: '整站部署方案', url: 'https://maobucv.com/webcode' },
   { title: '组织入驻', url: 'https://maobucv.com/orgSettled' },
-  { title: '项目文档', url: 'https://maobucv.com/deployDoc' },
   { title: '会员开通', url: 'https://maobucv.com/membership' },
   { title: '友链申请', url: 'https://maobucv.com/linksApply' }
 ];
+
+// 项目文档详情页（slug 与 content 目录下的 Markdown 文件名一致）
+const docsContentDir = path.join(__dirname, 'src', 'views', 'deployDoc', 'content');
+if (fs.existsSync(docsContentDir)) {
+  for (const file of fs.readdirSync(docsContentDir).sort()) {
+    if (!file.endsWith('.md')) continue;
+    const slug = file.replace(/\.md$/, '');
+    additionalPages.push({
+      title: slug,
+      url: `https://maobucv.com/deployDoc/${slug}`
+    });
+  }
+}
 
 // 读取程序化 SEO 数据（岗位简历范文、模板专题）并生成对应 sitemap 条目
 const seoIndexPath = path.join(__dirname, 'src', 'static', 'seo', 'index.json');
@@ -202,20 +215,12 @@ if (seoIndex) {
 }
 
 // 读取CSV文件中的URL
-const csvUrls = [];
-fs.createReadStream(path.join(dataDir, 'export-all-urls-.csv'))
-  .pipe(csv())
-  .on('data', (row) => {
-    if (row.URL) {
-      csvUrls.push({
-        title: row.Title,
-        url: row.URL
-      });
-    }
-  })
-  .on('end', () => {
-    // 生成sitemap内容
-    const sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>
+// 站点地图：根 sitemap.xml 为 sitemap index，静态页面写入 sitemap-pages.xml
+// 旧 WordPress 文章地址不再从旧 CSV 写入（改由原生文章模块的动态 sitemap 输出），避免已失效 URL 进入站点地图
+const pagesSitemapPath = path.join(__dirname, 'public', 'sitemap-pages.xml');
+const sitemapIndexPath = path.join(__dirname, 'public', 'sitemap.xml');
+
+const pagesSitemapContent = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset
     xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -233,20 +238,7 @@ fs.createReadStream(path.join(dataDir, 'export-all-urls-.csv'))
     `
       )
       .join('')}
-    
-    <!-- 文章页面 -->
-    ${csvUrls
-      .map(
-        (item) => `
-    <url>
-        <loc>${item.url}</loc>
-        <lastmod>${today}</lastmod>
-        <priority>0.7</priority>
-    </url>
-    `
-      )
-      .join('')}
-    
+
     <!-- 程序化 SEO：岗位简历范文与模板专题 -->
     ${seoUrls
       .map(
@@ -274,19 +266,30 @@ fs.createReadStream(path.join(dataDir, 'export-all-urls-.csv'))
       .join('')}
 </urlset>`;
 
-    fs.writeFileSync(sitemapPath, sitemapContent, { encoding: 'utf-8' });
+const sitemapIndexContent = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <sitemap>
+        <loc>https://maobucv.com/sitemap-pages.xml</loc>
+        <lastmod>${today}</lastmod>
+    </sitemap>
+    <sitemap>
+        <loc>https://maobucv.com/huajian/article/public/sitemap.xml</loc>
+        <lastmod>${today}</lastmod>
+    </sitemap>
+</sitemapindex>
+`;
 
-    console.log(`
-✅ 生成在线制作模版、在线制作word和在线制作ppt结果：
+fs.writeFileSync(pagesSitemapPath, pagesSitemapContent, { encoding: 'utf-8' });
+fs.writeFileSync(sitemapIndexPath, sitemapIndexContent, { encoding: 'utf-8' });
+
+console.log(`
+已生成在线制作模版、在线制作word和在线制作ppt结果：
   模版JSON文件: ${jsonOutputPath}
   模版JS模块: ${jsOutputPath}
   wordJSON文件: ${wordsJsonOutputPath}
   wordJS模块: ${wordsJsOutputPath}
   pptJSON文件: ${pptJsonOutputPath}
   pptJS模块: ${pptJsOutputPath}
-  sitemap.xml: ${sitemapPath}
+  sitemap-pages.xml: ${pagesSitemapPath}
+  sitemap.xml (index): ${sitemapIndexPath}
 `);
-  })
-  .on('error', (error) => {
-    console.error('读取CSV文件时出错:', error);
-  });

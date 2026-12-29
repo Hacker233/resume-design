@@ -84,6 +84,16 @@
         <h3 class="section-title">网站地图</h3>
         <ul class="sitemap-links">
           <li>
+            <a href="/articles/" class="sitemap-link">
+              <i class="icon-sitemap"></i> 求职攻略
+            </a>
+          </li>
+          <li>
+            <a href="/deployDoc" class="sitemap-link">
+              <i class="icon-sitemap"></i> 项目文档
+            </a>
+          </li>
+          <li>
             <a href="/resume-examples/" class="sitemap-link">
               <i class="icon-sitemap"></i> 岗位简历范文
             </a>

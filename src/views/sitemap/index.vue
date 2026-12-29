@@ -139,6 +139,7 @@
     { title: '首页', url: 'https://maobucv.com/' },
     { title: '简历定制服务', url: 'https://maobucv.com/resumeService' },
     { title: '在线制作模版列表', url: 'https://maobucv.com/resume' },
+    { title: '求职攻略', url: 'https://maobucv.com/articles/' },
     { title: 'AI简历智能生成', url: 'https://maobucv.com/generateAiResume' },
     { title: 'AI简历智能诊断', url: 'https://maobucv.com/aiDiagnosticCV' },
     { title: '岗位简历范文', url: 'https://maobucv.com/resume-examples/' },

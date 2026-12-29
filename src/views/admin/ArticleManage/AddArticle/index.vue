@@ -2,13 +2,22 @@
   <div class="add-article-box">
     <!-- 工具栏 -->
     <div class="add-article-toolbar-container">
-      <Toolbar :editor="editorRef" :default-config="toolbarConfig" :mode="mode" />
-      <publish-pop
-        :title="title"
-        :value-html="valueHtml"
-        :editor="editorRef"
-        :publish-info="publishInfo"
-      ></publish-pop>
+      <div class="toolbar-left">
+        <el-button link :icon="ArrowLeft" class="back-btn" @click="goBack">文章列表</el-button>
+        <span class="mode-badge" :class="{ edit: isEdit }">{{ isEdit ? '编辑文章' : '写新文章' }}</span>
+      </div>
+      <div class="toolbar-editor">
+        <Toolbar :editor="editorRef" :default-config="toolbarConfig" :mode="mode" />
+      </div>
+      <div class="toolbar-publish">
+        <publish-pop
+          :title="title"
+          :value-html="valueHtml"
+          :editor="editorRef"
+          :publish-info="publishInfo"
+          @saved="handleSaved"
+        ></publish-pop>
+      </div>
     </div>
 
     <div class="content-box">
@@ -17,14 +26,15 @@
 
       <!-- 编辑器 -->
       <div class="add-article-editor-container">
-        <div class="editor-box">
+        <div v-loading="loading" class="editor-box" element-loading-text="正在加载文章内容...">
           <div class="title-container">
             <el-input
               v-model.trim="title"
-              placeholder="请输入标题"
-              :maxlength="40"
+              placeholder="请输入文章标题（建议 20-32 字，包含核心搜索关键词）"
+              :maxlength="80"
               show-word-limit
               size="large"
+              :disabled="loading"
             ></el-input>
           </div>
           <Editor
@@ -39,76 +49,131 @@
     </div>
   </div>
 </template>
+
 <script setup lang="ts">
   import '@wangeditor/editor/dist/css/style.css'; // 引入 css
-  import { onBeforeUnmount, ref, shallowRef, onMounted } from 'vue';
+  import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+  import { useRoute, useRouter } from 'vue-router';
   import { Editor, Toolbar } from '@wangeditor/editor-for-vue';
+  import { ArrowLeft } from '@element-plus/icons-vue';
+  import { ElMessage } from 'element-plus';
   import PublishPop from './components/PublishPop.vue';
   import CONFIG from '@/config';
   import appStore from '@/store';
   import { getArticleInfoAsync } from '@/http/api/article';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
 
   const route = useRoute();
-  const { articleId } = route.query;
-  console.log('articleId', route.query);
+  const router = useRouter();
 
   // 模式
   const mode = ref<string>('default');
   // 标题
   const title = ref<string>('');
-
   // 编辑器实例，必须用 shallowRef
-  const editorRef = shallowRef();
-
+  const editorRef = shallowRef<any>();
   // 内容 HTML
   const valueHtml = ref<string>('');
   const catalogRef = ref<any>(null);
+  const loading = ref(false);
+  const articleId = computed(() => String(route.query.articleId || '').trim());
+  const isEdit = computed(() => Boolean(articleId.value));
+
   watch(
     () => valueHtml.value,
     () => {
-      catalogRef.value.getTitles();
+      catalogRef.value?.getTitles?.();
     },
     { deep: true }
   );
 
-  // 模拟 ajax 异步获取内容
-  const articleInfo = ref<any>('');
+  // 编辑文章时回填内容
+  const articleInfo = ref<any>(null);
   const publishInfo = ref<any>(null);
-  onMounted(async () => {
-    // 编辑文章
-    if (articleId) {
-      const data = await getArticleInfoAsync(articleId);
-      if (data.data.status === 200) {
-        articleInfo.value = data.data.data;
-        title.value = articleInfo.value.article_title;
-        valueHtml.value = articleInfo.value.article_html_content;
+
+  const loadArticle = async (id: string) => {
+    if (!id) return;
+    loading.value = true;
+    try {
+      const res = normalizeApiResponse(await getArticleInfoAsync(id));
+      if (res.status === 200 && res.data) {
+        const info = res.data;
+        articleInfo.value = info;
+        title.value = info.article_title || '';
+        valueHtml.value = info.article_html_content || '';
         publishInfo.value = {
-          id: articleInfo.value._id,
-          category: articleInfo.value.article_category, // 分类
-          abstract: articleInfo.value.article_abstract, // 摘要
-          imageUrl: articleInfo.value.article_cover, // 封面图
-          dynamicTags: articleInfo.value.article_tags, // 标签
-          isNeedAuth: articleInfo.value.article_code_buy_code
+          id: info._id,
+          category: info.article_category || '',
+          abstract: info.article_abstract || '',
+          imageUrl: info.article_cover || '',
+          dynamicTags: Array.isArray(info.article_tags) ? info.article_tags : [],
+          isNeedAuth: Boolean(info.article_code_buy_code),
+          isPublic:
+            info.article_seo_public !== undefined ? Boolean(info.article_seo_public) : true,
+          status: info.article_status || 'published',
+          slug: info.slug || '',
+          seoTitle: info.article_seo_title || '',
+          seoDescription: info.article_seo_description || '',
+          seoKeywords: Array.isArray(info.article_seo_keywords)
+            ? info.article_seo_keywords
+            : []
         };
         await nextTick();
-        catalogRef.value.getTitles();
+        catalogRef.value?.getTitles?.();
       } else {
-        ElMessage.error(data.data.message);
+        ElMessage.error(res.message || '获取文章信息失败');
       }
+    } catch (error: any) {
+      if (!error?.isNetworkError) {
+        ElMessage.error(error?.message || '获取文章信息失败');
+      }
+    } finally {
+      loading.value = false;
+    }
+  };
+
+  onMounted(async () => {
+    if (articleId.value) {
+      await loadArticle(articleId.value);
     }
   });
 
+  watch(
+    () => route.query.articleId,
+    (nextId, prevId) => {
+      if (nextId && nextId !== prevId) {
+        loadArticle(String(nextId));
+      } else if (!nextId && prevId) {
+        // 从编辑页切到新建时重置
+        title.value = '';
+        valueHtml.value = '';
+        publishInfo.value = null;
+        articleInfo.value = null;
+      }
+    }
+  );
+
+  const goBack = () => {
+    router.push('/admin/articleList');
+  };
+
+  const handleSaved = () => {
+    // 发布组件内已处理跳转，这里保留扩展点
+  };
+
   const toolbarConfig = {};
 
-  // 组件销毁时，也及时销毁编辑器
+  // 组件销毁时，及时销毁编辑器
   onBeforeUnmount(() => {
     const editor = editorRef.value;
     if (editor == null) return;
     editor.destroy();
   });
 
-  const handleCreated = (editor: any) => {
-    editorRef.value = editor; // 记录 editor 实例，重要！
+  const handleCreated = async (editor: any) => {
+    editorRef.value = editor; // 记录 editor 实例
+    await nextTick();
+    catalogRef.value?.getTitles?.();
   };
 
   const customCheckVideoFn = (src: string): boolean | string | undefined => {
@@ -116,66 +181,53 @@
       return;
     }
     return true;
-
-    // 返回值有三种选择：
-    // 1. 返回 true ，说明检查通过，编辑器将正常插入视频
-    // 2. 返回一个字符串，说明检查未通过，编辑器会阻止插入。会 alert 出错误信息（即返回的字符串）
-    // 3. 返回 undefined（即没有任何返回），说明检查未通过，编辑器会阻止插入。但不会提示任何信息
   };
 
-  // 自定义转换视频
   const customParseVideoSrc = (src: string): string => {
     return src;
   };
 
   // 编辑器配置
   const editorConfig = {
-    placeholder: '请输入内容',
+    placeholder: '请输入文章正文，支持标题、列表、引用、图片与视频...',
     scroll: false,
     MENU_CONF: {
       // 图片上传配置
       uploadImage: {
         server: CONFIG.serverAddress + '/huajian/upload/file/article',
         fieldName: 'file',
-        // 选择文件时的类型限制，默认为 ['image/*'] 。如不想限制，则设置为 []
         allowedFileTypes: ['image/*'],
-        // 将 meta 拼接到 url 参数中，默认 false
         metaWithUrl: false,
-        // 自定义增加 http  header
         headers: {
           Authorization: appStore.useTokenStore.token
         },
-        timeout: 20 * 1000, // 20 秒
-        maxFileSize: 1 * 1024 * 1024,
-        // 自定义插入图片
+        timeout: 30 * 1000,
+        maxFileSize: 5 * 1024 * 1024,
         customInsert(res: any, insertFn: any) {
-          console.log('服务端返回结果', res);
-          let url = res.data.data.fileUrl;
-          let alt = res.data.data.fileName;
-          let href = res.data.data.fileUrl;
-          insertFn(url, alt, href);
+          const data = res?.data?.data || res?.data || {};
+          const url = data.fileUrl || data.url || '';
+          const alt = data.fileName || '';
+          if (!url) {
+            ElMessage.error('图片上传失败：未返回图片地址');
+            return;
+          }
+          insertFn(url, alt, url);
         },
-        /*******回调函数********/
-        // 上传之前触发
         onBeforeUpload(files: any) {
-          console.log('上传之前触发', files);
           return files;
         },
-        // 单个文件上传失败
         onFailed(file: File, res: any) {
-          console.log(`${file.name} 上传失败`, res);
+          ElMessage.error(`${file.name} 上传失败，请检查图片大小后重试`);
+          console.error(`${file.name} 上传失败`, res);
         }
       },
       // 视频配置
       insertVideo: {
         onInsertedVideo(videoNode: HTMLVideoElement | null) {
           if (videoNode == null) return;
-
-          const { src } = videoNode;
-          console.log('inserted video', src);
         },
-        checkVideo: customCheckVideoFn, // 也支持 async 函数
-        parseVideoSrc: customParseVideoSrc // 也支持 async 函数
+        checkVideo: customCheckVideoFn,
+        parseVideoSrc: customParseVideoSrc
       }
     }
   };
@@ -186,19 +238,72 @@
     display: flex;
     flex-direction: column;
     width: 100%;
+
     .add-article-toolbar-container {
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background-color: #fff;
       position: sticky;
       top: -15px;
       z-index: 1000;
-      border-bottom: 1px solid #eee;
-      .toolbar-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border: 1px solid #edf1f5;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      box-sizing: border-box;
+
+      .toolbar-left {
         display: flex;
         align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+
+        .back-btn {
+          padding: 0 4px;
+          color: #52627a;
+          font-weight: 600;
+
+          &:hover {
+            color: #0f9d6f;
+          }
+        }
+
+        .mode-badge {
+          display: inline-flex;
+          align-items: center;
+          padding: 2px 8px;
+          border-radius: 999px;
+          background: #eef8f4;
+          color: #0f766e;
+          font-size: 11px;
+          font-weight: 700;
+          white-space: nowrap;
+
+          &.edit {
+            background: #eef4ff;
+            color: #2563eb;
+          }
+        }
+      }
+
+      .toolbar-editor {
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+
+        :deep(.toolbar-container) {
+          display: flex;
+          align-items: center;
+          min-width: max-content;
+          border-bottom: none;
+        }
+      }
+
+      .toolbar-publish {
+        flex-shrink: 0;
       }
     }
 
@@ -206,55 +311,160 @@
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      padding: 30px 20px;
+      gap: 18px;
+      padding: 22px 8px 32px;
       width: 100%;
+      box-sizing: border-box;
+
       :deep(.catalog-card) {
         width: 200px;
-        box-shadow: 0px 5 5 2px rgba(119, 136, 146, 0.54);
-        position: sticky;
-        top: 40px;
-        margin-left: 0;
         flex: none;
+        position: sticky;
+        top: 66px;
+        margin-left: 0;
+        border-radius: 12px;
+        border: 1px solid #eef2f5;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
       }
-      // 编辑器
+
       .add-article-editor-container {
+        flex: 1;
+        min-width: 0;
         display: flex;
-        padding: 0 20px;
         justify-content: center;
         align-items: flex-start;
+
         .editor-box {
           background-color: #fff;
-          width: 858px;
-          min-height: 1000px;
-          padding: 20px 50px 50px 50px;
-          border: 1px solid #e8e8e8;
-          box-shadow: 0 2px 10px rgb(0 0 0 / 12%);
+          width: 860px;
+          max-width: 100%;
+          min-height: 900px;
+          padding: 16px 42px 42px;
+          border: 1px solid #e6edf2;
+          border-radius: 14px;
+          box-shadow: 0 8px 26px rgba(15, 50, 40, 0.05);
+          box-sizing: border-box;
+
           .title-container {
-            padding: 20px 0;
-            border-bottom: 1px solid #e8e8e8;
+            padding: 14px 0 16px;
+            border-bottom: 1px solid #eef2f5;
+
             :deep(.el-input) {
               .el-input__wrapper {
                 border: none;
                 padding: 0;
                 box-shadow: none;
+                background: transparent;
+
                 .el-input__inner {
-                  font-size: 30px;
+                  height: auto;
+                  font-size: 26px;
+                  line-height: 1.4;
+                  font-weight: 700;
                   border: 0;
                   outline: none;
                   width: 100%;
-                  line-height: 1;
+                  color: #162033;
                 }
+              }
+
+              .el-input__count {
+                background: transparent;
+                color: #94a3b8;
+                font-size: 11px;
               }
             }
           }
+
           :deep(.w-e-scroll) {
-            min-height: 1000px;
+            min-height: 760px;
+
             #w-e-textarea-1 {
               min-height: 700px;
             }
           }
+
           :deep(.w-e-text-container) {
-            min-height: 1000px;
+            min-height: 760px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #334155;
+          }
+
+          :deep(.w-e-text-placeholder) {
+            top: 12px;
+            font-style: normal;
+            color: #a8b4c2;
+          }
+
+          :deep(.w-e-bar) {
+            background: #ffffff;
+          }
+        }
+      }
+    }
+  }
+
+  @media screen and (max-width: 1200px) {
+    .add-article-box {
+      .content-box {
+        :deep(.catalog-card) {
+          display: none;
+        }
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .add-article-box {
+      .add-article-toolbar-container {
+        top: -10px;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 10px;
+
+        .toolbar-left {
+          flex: 1;
+        }
+
+        .toolbar-editor {
+          order: 3;
+          flex: 1 1 100%;
+          padding-top: 4px;
+          border-top: 1px dashed #eef2f5;
+        }
+
+        .toolbar-publish {
+          order: 2;
+        }
+      }
+
+      .content-box {
+        padding: 14px 0 24px;
+
+        .add-article-editor-container {
+          .editor-box {
+            width: 100%;
+            min-height: 700px;
+            padding: 12px 14px 28px;
+            border-radius: 12px;
+
+            .title-container {
+              padding: 8px 0 12px;
+
+              :deep(.el-input .el-input__wrapper .el-input__inner) {
+                font-size: 20px;
+              }
+            }
+
+            :deep(.w-e-scroll),
+            :deep(.w-e-text-container) {
+              min-height: 600px;
+            }
+
+            :deep(.w-e-text-container) {
+              font-size: 14px;
+            }
           }
         }
       }

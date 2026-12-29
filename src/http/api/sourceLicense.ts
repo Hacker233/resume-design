@@ -17,6 +17,14 @@ export const getSourceLicensesAsync: any = (params: any = {}) => {
   });
 };
 
+export const lookupSourceLicenseUserAsync: any = (email: string) => {
+  return http.request({
+    url: '/huajian/source-license/admin/user-lookup',
+    method: 'get',
+    params: { email }
+  });
+};
+
 export const createSourceLicenseAsync: any = (data: any) => {
   return http.request({
     url: '/huajian/source-license/admin/licenses',
@@ -61,6 +69,13 @@ export const getSourceReleasesAsync: any = (params: any = {}) => {
     url: '/huajian/source-license/admin/releases',
     method: 'get',
     params
+  });
+};
+
+export const getSourceReleaseContextAsync: any = () => {
+  return http.request({
+    url: '/huajian/source-license/admin/release-context',
+    method: 'get'
   });
 };
 

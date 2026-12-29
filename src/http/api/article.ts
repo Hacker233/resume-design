@@ -77,6 +77,15 @@ export const articleUpdateAsync: any = (data: any) => {
   });
 };
 
+// 快速更新文章状态 / SEO 公开 / 推荐 / 分类
+export const articleQuickUpdateAsync: any = (data: any) => {
+  return http.request({
+    url: '/huajian/article/articleQuickUpdate',
+    method: 'post',
+    data: data
+  });
+};
+
 // 用户查询文章列表
 export const userGetArticleListAsync: any = (params: any) => {
   return http.request({
@@ -92,5 +101,37 @@ export const userGetArticleDetailAsync: any = (params: any) => {
     url: '/huajian/article/userGetArticleDetail',
     method: 'get',
     params: params
+  });
+};
+
+// ==================== 公开 SEO 文章接口 ====================
+export const getPublicArticleListAsync: any = (params: any = {}) => {
+  return http.request({
+    url: '/huajian/article/public/list',
+    method: 'get',
+    params
+  });
+};
+
+export const getPublicArticleDetailAsync: any = (slug: string) => {
+  return http.request({
+    url: `/huajian/article/public/detail/${encodeURIComponent(slug)}`,
+    method: 'get'
+  });
+};
+
+// ==================== 管理端 AI 文章接口 ====================
+export const getArticleAiStatusAsync: any = () => {
+  return http.request({
+    url: '/huajian/article/aiStatus',
+    method: 'get'
+  });
+};
+
+export const generateArticleByAiAsync: any = (data: any = {}) => {
+  return http.request({
+    url: '/huajian/article/aiGenerate',
+    method: 'post',
+    data
   });
 };

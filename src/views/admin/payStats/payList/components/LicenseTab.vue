@@ -235,7 +235,23 @@
     >
       <el-form ref="licenseFormRef" :model="licenseForm" :rules="licenseRules" label-width="100px">
         <el-form-item label="用户邮箱" prop="email">
-          <el-input v-model="licenseForm.email" :disabled="dialogMode === 'edit'" placeholder="buyer@example.com" />
+          <el-input
+            v-model="licenseForm.email"
+            :disabled="dialogMode === 'edit'"
+            placeholder="buyer@example.com"
+            @blur="lookupLicenseUser"
+            @keyup.enter="lookupLicenseUser"
+            @input="handleEmailInput"
+          >
+            <template v-if="dialogMode === 'add'" #append>
+              <el-button :loading="userLookupLoading" @click="lookupLicenseUser">
+                匹配用户
+              </el-button>
+            </template>
+          </el-input>
+          <div v-if="userLookupTip" class="form-tip" :class="{ 'is-warn': userLookupWarn }">
+            {{ userLookupTip }}
+          </div>
         </el-form-item>
         <el-form-item label="用户姓名">
           <el-input v-model="licenseForm.buyerName" placeholder="选填" />
@@ -297,6 +313,7 @@
   import {
     createSourceLicenseAsync,
     getSourceLicensesAsync,
+    lookupSourceLicenseUserAsync,
     migrateLegacySourceLicensesAsync,
     sendLatestSourceLicenseAsync,
     updateSourceLicenseAsync
@@ -519,6 +536,10 @@
   const dialogMode = ref<'add' | 'edit'>('add');
   const editingId = ref('');
   const saving = ref(false);
+  const userLookupLoading = ref(false);
+  const userLookupTip = ref('');
+  const userLookupWarn = ref(false);
+  let lastLookupEmail = '';
   const licenseFormRef = ref<FormInstance>();
   const licenseForm = reactive<any>({
     email: '',
@@ -550,7 +571,68 @@
       licenseForm.updateUntil = '';
     }
   };
+  const resetUserLookup = () => {
+    userLookupTip.value = '';
+    userLookupWarn.value = false;
+    lastLookupEmail = '';
+  };
+
+  const handleEmailInput = () => {
+    if (userLookupTip.value) {
+      const current = String(licenseForm.email || '').trim().toLowerCase();
+      if (current !== lastLookupEmail) resetUserLookup();
+    }
+  };
+
+  const lookupLicenseUser = async () => {
+    if (dialogMode.value !== 'add' || userLookupLoading.value) return;
+    const email = String(licenseForm.email || '').trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return;
+    }
+    if (email === lastLookupEmail && userLookupTip.value) return;
+    userLookupLoading.value = true;
+    try {
+      const res = normalizeApiResponse(await lookupSourceLicenseUserAsync(email));
+      if (res.status === 200 && res.data) {
+        lastLookupEmail = email;
+        const data = res.data;
+        const user = data.user;
+        if (data.found && user) {
+          if (!String(licenseForm.buyerName || '').trim() && user.name) {
+            licenseForm.buyerName = user.name;
+          }
+          if (!String(licenseForm.contact || '').trim() && user.phone) {
+            licenseForm.contact = user.phone;
+          }
+          const parts = [`已匹配站内用户：${user.name || user.email}`];
+          if (user.phone) parts.push(user.phone);
+          if (data.activeLicense) {
+            const licenseLabel = data.activeLicense.lifetime
+              ? '永久更新版'
+              : `${data.activeLicense.tierLabel}${
+                  data.activeLicense.updateUntil ? `（更新至 ${data.activeLicense.updateUntil}）` : ''
+                }`;
+            parts.push(`该用户已有有效授权：${licenseLabel}`);
+            userLookupWarn.value = true;
+          } else {
+            userLookupWarn.value = false;
+          }
+          userLookupTip.value = parts.join(' · ');
+        } else {
+          userLookupWarn.value = false;
+          userLookupTip.value = '未找到对应站内注册账号，可手动填写姓名和联系方式';
+        }
+      }
+    } catch (error) {
+      userLookupTip.value = '';
+    } finally {
+      userLookupLoading.value = false;
+    }
+  };
+
   const resetLicenseForm = () => {
+    resetUserLookup();
     licenseForm.email = '';
     licenseForm.buyerName = '';
     licenseForm.contact = '';
@@ -571,6 +653,7 @@
   const openEditDialog = (row: any) => {
     dialogMode.value = 'edit';
     editingId.value = row._id;
+    resetUserLookup();
     licenseForm.email = row.userEmail;
     licenseForm.buyerName = row.buyerName || '';
     licenseForm.contact = row.contact || '';
@@ -726,6 +809,10 @@
       font-size: 11px;
       color: #909399;
       line-height: 1.4;
+
+      &.is-warn {
+        color: #b45309;
+      }
     }
   }
 

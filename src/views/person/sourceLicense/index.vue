@@ -150,16 +150,17 @@
           <div class="section-head">
             <div>
               <h3>可下载的源码版本</h3>
-              <p class="section-desc">共 {{ data.releases.length }} 个已发布版本，下载后可按部署文档运行</p>
+              <p class="section-desc">共 {{ data.releases.length }} 个已发布版本，按版本倒序展示，下载后可按部署文档运行</p>
             </div>
           </div>
 
           <div v-if="data.releases.length" class="release-list">
-            <div v-for="release in data.releases" :key="release._id" class="release-card">
+            <div v-for="(release, index) in data.releases" :key="release._id" class="release-card">
               <div class="release-head">
                 <div class="release-info">
                   <div class="release-version">
                     <span class="version-tag">{{ release.version }}</span>
+                    <span v-if="index === 0" class="latest-badge">最新版本</span>
                     <span class="release-title">{{ release.title }}</span>
                   </div>
                   <div class="release-meta">
@@ -179,7 +180,17 @@
                 </a>
                 <el-tag v-else type="warning" effect="plain">联系客服获取</el-tag>
               </div>
-              <div v-if="release.changelog" class="release-changelog">{{ release.changelog }}</div>
+              <div v-if="release.changelog" class="release-changelog-box">
+                <div class="release-changelog-head">
+                  <span class="changelog-dot"></span>
+                  <span>更新说明</span>
+                </div>
+                <ChangelogContent
+                  :content="release.changelog"
+                  collapsible
+                  :collapse-length="200"
+                />
+              </div>
               <div v-if="release.checksum" class="release-checksum">
                 <span>SHA256：{{ release.checksum }}</span>
                 <button type="button" class="mini-copy" @click="copyText(release.checksum, '校验值已复制')">
@@ -278,6 +289,7 @@
   import { normalizeApiResponse } from '@/utils/apiResponse';
   import { getMySourceLicenseAsync } from '@/http/api/sourceLicense';
   import { formatListDate } from '@/utils/common';
+  import ChangelogContent from '@/components/ChangelogContent/index.vue';
 
   const router = useRouter();
   const loading = ref(true);
@@ -810,6 +822,16 @@
         font-weight: 800;
       }
 
+      .latest-badge {
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #4457d6, #6d4cd8);
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+
       .release-title {
         font-size: 14px;
         font-weight: 700;
@@ -846,17 +868,29 @@
       }
     }
 
-    .release-changelog {
+    .release-changelog-box {
       margin-top: 10px;
-      padding: 9px 11px;
+      padding: 10px 12px 8px;
       border-radius: 10px;
       background: #ffffff;
       border: 1px solid #edf2f8;
-      font-size: 12px;
-      line-height: 1.7;
-      color: #475569;
-      white-space: pre-wrap;
-      word-break: break-word;
+
+      .release-changelog-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 5px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #52627a;
+
+        .changelog-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: #5b6ee8;
+        }
+      }
     }
 
     .release-checksum {
