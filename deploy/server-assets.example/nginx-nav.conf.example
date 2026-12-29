@@ -97,13 +97,13 @@ http {
             proxy_send_timeout 600s;
         }
 
-        # 搜索引擎爬虫走动态预渲染，普通用户走上面的 SPA 静态入口
+        # 仅文章页面走 Node 服务端直出 HTML（不启动浏览器），其他页面统一走 SPA 静态入口
         location / {
             set $prerender 0;
             if ($uri ~* \.(js|css|png|jpg|jpeg|gif|svg|woff|woff2|ico|webp|mp4|webm|mp3|ttf|eot)$) {
                 set $prerender 0;
             }
-            if ($http_user_agent ~* (googlebot|bingbot|yandex|baiduspider|sogouspider|haosouspider|360spider|shenmaspider|sm|yahoo|msnbot|duckduckbot|exabot|facebot|ia_archiver|applebot|slurp|gigabot|teoma|twiceler|rogerbot|voilabot|findlinks|naverbot|mj12bot|ahrefsbot|semrushbot|zoombot|mail\.ru|seznambot|dotbot|bytespider|petalbot|yisouspider|brave|qwantify|curl|wget|python|java|httpclient|go-http|okhttp)) {
+            if ($uri ~* ^/articles(/|$)) {
                 set $prerender 1;
             }
             if ($prerender = 1) {
