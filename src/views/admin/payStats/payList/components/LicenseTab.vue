@@ -11,7 +11,7 @@
       <div class="summary-card is-primary">
         <div class="summary-label">有效授权</div>
         <div class="summary-value">{{ summary.activeCount }}</div>
-        <div class="summary-sub">含永久更新 {{ summary.lifetimeCount }} 个</div>
+        <div class="summary-sub">含永久更新 {{ summary.lifetimeCount }} 个 · 禁止推送 {{ summary.blacklistedCount || 0 }} 个</div>
       </div>
       <div class="summary-card is-warning">
         <div class="summary-label">更新期已过</div>
@@ -67,6 +67,12 @@
           <el-option label="否" value="false" />
         </el-select>
       </el-form-item>
+      <el-form-item label="推送权限：">
+        <el-select v-model="formInline.blacklisted" placeholder="全部" clearable style="width: 120px">
+          <el-option label="正常推送" value="false" />
+          <el-option label="禁止推送" value="true" />
+        </el-select>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="onSubmit">查询</el-button>
         <el-button @click="resetForm">重置</el-button>
@@ -94,6 +100,13 @@
           <div class="cell-main">{{ scope.row.userEmail || '-' }}</div>
           <div v-if="scope.row.buyerName" class="cell-sub">姓名：{{ scope.row.buyerName }}</div>
           <div v-if="scope.row.contact" class="cell-sub">联系方式：{{ scope.row.contact }}</div>
+          <el-tooltip
+            v-if="scope.row.blacklisted"
+            :content="scope.row.blacklistReason || '禁止推送任何源码版本'"
+            placement="top"
+          >
+            <el-tag type="danger" size="small" effect="plain" class="blacklist-tag">禁止推送</el-tag>
+          </el-tooltip>
         </template>
       </el-table-column>
       <el-table-column label="授权版本" width="140">
@@ -167,6 +180,7 @@
             link
             type="primary"
             size="small"
+            :disabled="scope.row.blacklisted"
             :loading="sendingId === scope.row._id"
             @click="sendLatest(scope.row)"
           >发送最新</el-button>
@@ -193,9 +207,12 @@
       <div v-for="item in tableData" :key="item._id" class="admin-mobile-card">
         <div class="admin-card-head">
           <div class="admin-card-title">{{ item.userEmail }}</div>
-          <el-tag :type="statusMap[item.status]?.tag || 'info'" size="small">
-            {{ statusMap[item.status]?.label || item.status }}
-          </el-tag>
+          <div class="admin-card-tags">
+            <el-tag v-if="item.blacklisted" type="danger" size="small" effect="plain">禁止推送</el-tag>
+            <el-tag :type="statusMap[item.status]?.tag || 'info'" size="small">
+              {{ statusMap[item.status]?.label || item.status }}
+            </el-tag>
+          </div>
         </div>
         <div class="admin-card-info">
           <div class="admin-card-row"><span class="admin-card-label">授权版本</span><span class="admin-card-value">{{ item.tierLabel }}{{ item.lifetime ? '（永久更新）' : '' }}</span></div>
@@ -208,7 +225,7 @@
         </div>
         <div class="admin-card-actions">
           <el-button link type="primary" size="small" @click="openEditDialog(item)">编辑</el-button>
-          <el-button v-if="item.status === 'active'" link type="primary" size="small" @click="sendLatest(item)">发送最新</el-button>
+          <el-button v-if="item.status === 'active'" link type="primary" size="small" :disabled="item.blacklisted" @click="sendLatest(item)">发送最新</el-button>
           <el-button v-if="item.status === 'active'" link type="danger" size="small" @click="changeStatus(item, 'revoked')">撤销</el-button>
           <el-button v-else link type="success" size="small" @click="changeStatus(item, 'active')">恢复</el-button>
         </div>
@@ -293,6 +310,22 @@
             <el-option label="已退款" value="refunded" />
           </el-select>
         </el-form-item>
+        <el-form-item label="推送黑名单">
+          <el-switch
+            v-model="licenseForm.blacklisted"
+            active-text="禁止推送源码"
+            inactive-text="正常推送"
+          />
+          <div class="form-tip">开启后个人中心仍保留当前授权版本展示，但不会收到更新邮件、无法发送最新版本，也不展示可下载源码版本</div>
+        </el-form-item>
+        <el-form-item v-if="licenseForm.blacklisted" label="黑名单原因">
+          <el-input
+            v-model="licenseForm.blacklistReason"
+            maxlength="200"
+            show-word-limit
+            placeholder="选填，仅管理员可见"
+          />
+        </el-form-item>
         <el-form-item label="备注">
           <el-input v-model="licenseForm.remark" type="textarea" :rows="3" maxlength="500" show-word-limit placeholder="选填，如成交渠道、升级说明等" />
         </el-form-item>
@@ -338,6 +371,7 @@
     onlineCount: 0,
     manualCount: 0,
     legacyCount: 0,
+    blacklistedCount: 0,
     paidAmount: 0
   });
   const summary = ref<any>(defaultSummary());
@@ -348,7 +382,8 @@
     tier: '',
     serviceType: '',
     status: '',
-    lifetime: ''
+    lifetime: '',
+    blacklisted: ''
   });
   const page = ref(1);
   const limit = ref(10);
@@ -378,6 +413,7 @@
         serviceType: formInline.serviceType || undefined,
         status: formInline.status || undefined,
         lifetime: formInline.lifetime || undefined,
+        blacklisted: formInline.blacklisted || undefined,
         page: page.value,
         limit: limit.value
       })
@@ -406,6 +442,7 @@
     formInline.serviceType = '';
     formInline.status = '';
     formInline.lifetime = '';
+    formInline.blacklisted = '';
     page.value = 1;
     currentPage.value = 1;
     getList();
@@ -458,6 +495,10 @@
   };
 
   const sendLatest = async (row: any) => {
+    if (row.blacklisted) {
+      ElMessage.warning('该授权已加入推送黑名单，无法发送源码');
+      return;
+    }
     try {
       await ElMessageBox.confirm(
         `确认向 ${row.userEmail} 发送最新已发布源码版本？`,
@@ -550,6 +591,8 @@
     amount: 399,
     updateUntil: '',
     status: 'active',
+    blacklisted: false,
+    blacklistReason: '',
     remark: ''
   });
   const tierPrices: Record<string, number> = {
@@ -613,7 +656,7 @@
               : `${data.activeLicense.tierLabel}${
                   data.activeLicense.updateUntil ? `（更新至 ${data.activeLicense.updateUntil}）` : ''
                 }`;
-            parts.push(`该用户已有有效授权：${licenseLabel}`);
+            parts.push(`该用户已有有效授权：${licenseLabel}${data.activeLicense.blacklisted ? '（已禁止推送）' : ''}`);
             userLookupWarn.value = true;
           } else {
             userLookupWarn.value = false;
@@ -641,6 +684,8 @@
     licenseForm.amount = 399;
     licenseForm.updateUntil = '';
     licenseForm.status = 'active';
+    licenseForm.blacklisted = false;
+    licenseForm.blacklistReason = '';
     licenseForm.remark = '';
     licenseFormRef.value?.clearValidate?.();
   };
@@ -662,6 +707,8 @@
     licenseForm.amount = Number(row.amount || 0);
     licenseForm.updateUntil = row.updateUntil || '';
     licenseForm.status = row.status || 'active';
+    licenseForm.blacklisted = Boolean(row.blacklisted);
+    licenseForm.blacklistReason = row.blacklistReason || '';
     licenseForm.remark = row.remark || '';
     dialogVisible.value = true;
   };
@@ -681,6 +728,8 @@
         serviceType: licenseForm.serviceType,
         amount: Number(licenseForm.amount) || 0,
         updateUntil: licenseForm.tier === 'lifetime' ? '' : licenseForm.updateUntil,
+        blacklisted: Boolean(licenseForm.blacklisted),
+        blacklistReason: licenseForm.blacklisted ? String(licenseForm.blacklistReason || '').trim() : '',
         remark: licenseForm.remark
       };
       let res;
@@ -803,6 +852,15 @@
     }
     .text-danger {
       color: #e56a54;
+    }
+    .blacklist-tag {
+      margin-top: 6px;
+    }
+    .admin-card-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .form-tip {
       margin-top: 4px;
