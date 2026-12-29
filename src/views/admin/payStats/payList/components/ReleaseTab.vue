@@ -189,7 +189,7 @@
               filterable
               clearable
               :loading="contextLoading"
-              placeholder="选择单个版本日志手动覆盖（默认自动汇总上次版本后的差异）"
+              placeholder="选择单个版本日志手动覆盖（默认按后端版本号汇总前后端更新）"
               class="log-select"
               @change="handleSelectLog"
             >
@@ -254,7 +254,7 @@
           <div class="auto-fill-tip">
             <template v-if="autoFillInfo">{{ autoFillInfo }}</template>
             <template v-else>
-              默认会对比上一个已创建版本，把之后新增的前端 / 后端 changelog 汇总为本次更新说明；首次发布从 2026 年 12 月起汇总。保存前仍可继续修改。
+              默认按后端 changelog.md 版本生成版本号，同时对比上一个已创建版本，把之后新增的前端 / 后端更新日志汇总为本次更新说明；首次发布从 2026 年 12 月起汇总。保存前仍可继续修改。
             </template>
             <span v-if="contextError" class="context-error">{{ contextError }}</span>
           </div>
@@ -761,15 +761,16 @@
     const prevTag = prev ? normalizeReleaseVersion(prev.version) : '';
     let version = '';
     if (!prev) {
-      version = frontendEntries[0]?.tag || serverEntries.value[0]?.tag || '';
+      // 源码版本按后端版本发布，同时汇总前后端更新日志
+      version = serverEntries.value[0]?.tag || frontendEntries[0]?.tag || '';
     } else {
-      const latestFrontendTag = frontendEntries[0]?.tag || '';
+      const latestServerTag = serverEntries.value[0]?.tag || '';
       if (
-        frontendNew.length &&
-        latestFrontendTag &&
-        compareReleaseVersions(latestFrontendTag, prevTag) > 0
+        serverNew.length &&
+        latestServerTag &&
+        compareReleaseVersions(latestServerTag, prevTag) > 0
       ) {
-        version = latestFrontendTag;
+        version = latestServerTag;
       } else {
         version = bumpPatchVersion(prevTag) || prevTag;
       }
