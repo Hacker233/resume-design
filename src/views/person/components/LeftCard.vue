@@ -1,10 +1,16 @@
 <template>
   <div class="left-card">
-    <!-- 用户信息区域 -->
-    <div class="user-info-section">
-      <!-- 头像 -->
-      <div class="avatar-container">
-        <div class="avatar-wrapper" :class="{ 'vip-avatar': isActiveMember }">
+    <div class="profile-cover">
+      <span class="cover-glow"></span>
+      <span v-if="isActiveMember" class="cover-badge">
+        <img src="@/assets/images/membership.svg" alt="会员" width="14" />
+        {{ isLifetime ? '永久会员' : 'VIP 会员' }}
+      </span>
+    </div>
+
+    <div class="profile-body">
+      <div class="profile-row">
+        <div class="avatar-wrap" :class="{ 'is-vip': isActiveMember }" v-loading="uploadLoading">
           <el-upload
             class="avatar-uploader"
             :action="uploadAddress()"
@@ -13,49 +19,48 @@
             :on-success="handleAvatarSuccess"
             :before-upload="beforeAvatarUpload"
           >
-            <img
-            v-if="appStore.useUserInfoStore.userInfo.photos.profilePic.url"
-            :src="appStore.useUserInfoStore.userInfo.photos.profilePic.url"
-            class="avatar"
-          />
-          <el-avatar v-else :size="80" class="default-avatar">
-            {{ appStore.useUserInfoStore.userInfo.name.split('')[0] }}
-          </el-avatar>
-            <!-- 相机图标 -->
-            <div class="camera-overlay">
-              <svg-icon icon-name="icon-xiangji1" class="camera-icon" color="#fff" size="16px"></svg-icon>
+            <img v-if="avatarUrl" :src="avatarUrl" class="avatar-img" alt="头像" />
+            <div v-else class="avatar-fallback">{{ initial }}</div>
+            <div class="avatar-edit">
+              <svg-icon icon-name="icon-xiangji1" color="#fff" size="13px"></svg-icon>
             </div>
           </el-upload>
-          <!-- VIP徽章 -->
-          <div v-if="isActiveMember" class="vip-badge">
-            <img 
-              src="@/assets/images/membership.svg" 
-              alt="会员" 
-              title="会员" 
-              width="16" 
-            />
-            <span>{{ appStore.useMembershipStore.membershipInfo.type === 'lifetime' ? '永久' : 'VIP' }}</span>
-          </div>
         </div>
-        
-        <!-- 用户信息 -->
-        <div class="user-details">
-          <h3 class="user-name">{{ appStore.useUserInfoStore.userInfo.name }}</h3>
-          <p class="user-surname">{{ appStore.useUserInfoStore.userInfo.surname || '未设置个性签名' }}</p>
-          <div v-if="isActiveMember" class="membership-status">
-            <span class="membership-level">{{ appStore.useMembershipStore.membershipInfo.type === 'lifetime' ? '永久会员' : '会员' }}</span>
-            <span v-if="appStore.useMembershipStore.membershipInfo.type !== 'lifetime'" class="membership-days">剩余{{ appStore.useMembershipStore.membershipInfo.daysRemaining }}天</span>
+
+        <div class="profile-info">
+          <h2 class="user-name">{{ displayName }}</h2>
+          <p class="user-signature">{{ signature }}</p>
+          <div class="profile-tags">
+            <span v-if="isAllFree" class="tag tag-free">全站免费</span>
+            <span v-else-if="isActiveMember" class="tag tag-vip">{{ isLifetime ? '永久会员' : 'VIP 会员' }}</span>
+            <span v-else class="tag tag-normal">{{ membershipStatus === 'expired' ? '会员已过期' : '普通用户' }}</span>
+            <span v-if="organization" class="tag tag-org">{{ organization }}</span>
           </div>
         </div>
       </div>
+
+      <div class="profile-email" :title="email">
+        <svg-icon icon-name="icon-youxiang" size="14px" color="#94a3b8"></svg-icon>
+        <span>{{ email || '未绑定邮箱' }}</span>
+      </div>
+
+      <button v-if="!isAllFree" class="membership-entry" type="button" @click="goMembership">
+        <div class="entry-left">
+          <span class="entry-label">会员权益</span>
+          <strong>{{ membershipSummary }}</strong>
+        </div>
+        <span class="entry-action">{{ isActiveMember ? '续费' : membershipStatus === 'expired' ? '续费' : '开通' }} →</span>
+      </button>
     </div>
-    
-    <!-- 菜单 -->
+
     <PersonMenuVue />
   </div>
 </template>
+
 <script lang="ts" setup>
-  import { ref, computed } from 'vue';
+  import { computed, ref } from 'vue';
+  import { useRouter } from 'vue-router';
+  import { storeToRefs } from 'pinia';
   import CONFIG from '@/config';
   import { updateUserAvatarAsync } from '@/http/api/user';
   import appStore from '@/store';
@@ -63,33 +68,50 @@
   import PersonMenuVue from './PersonMenu.vue';
   import { useMembershipAccess } from '@/hooks/useMembershipAccess';
 
-  const { isActiveMember } = useMembershipAccess();
+  const router = useRouter();
+  const { userInfo } = storeToRefs(appStore.useUserInfoStore);
+  const { isActiveMember, isAllFree, membershipInfo, membershipStatus } =
+    useMembershipAccess();
 
-  // 上传文件地址
-  const uploadAddress = () => {
-    return CONFIG.serverAddress + '/huajian/upload/file/avatar';
-  };
+  const uploadAddress = () => CONFIG.serverAddress + '/huajian/upload/file/avatar';
 
-  // 获取用户信息方法
+  const uploadLoading = ref(false);
+  const displayName = computed(() => userInfo.value?.name || '未设置昵称');
+  const signature = computed(
+    () => userInfo.value?.surname || '这个人很懒，还没有设置个性签名'
+  );
+  const email = computed(() => userInfo.value?.email || '');
+  const organization = computed(() => userInfo.value?.organization || '');
+  const avatarUrl = computed(() => userInfo.value?.photos?.profilePic?.url || '');
+  const initial = computed(() => String(displayName.value || '猫').slice(0, 1));
+  const isLifetime = computed(() => membershipInfo.value?.type === 'lifetime');
+  const membershipSummary = computed(() => {
+    if (isAllFree.value) return '全站免费使用';
+    if (!membershipInfo.value?.hasMembership) return '暂未开通会员';
+    if (isLifetime.value) return '永久会员 · 长期有效';
+    if (isActiveMember.value) {
+      return `会员有效期 · 剩余 ${membershipInfo.value.daysRemaining || 0} 天`;
+    }
+    return membershipStatus.value === 'expired' ? '会员已过期' : '暂未开通会员';
+  });
+
   const { getAndUpdateUserInfo } = appStore.useUserInfoStore;
 
-  // 上传加载状态
-  const uploadLoading = ref(false);
-
-  const handleAvatarSuccess: UploadProps['onSuccess'] = async (response) => {
+  const handleAvatarSuccess: UploadProps['onSuccess'] = async (response: any) => {
     uploadLoading.value = true;
     try {
-      appStore.useUserInfoStore.userInfo.photos.profilePic.url = response.data.data.fileUrl;
-      let params = {
-        avatar: response.data.data.fileUrl
-      };
-      const data = await updateUserAvatarAsync(params);
-      if (data.data.status === 200) {
-        ElMessage.success('更新成功');
-        // 更新用户信息
-        getAndUpdateUserInfo();
+      const fileUrl = response?.data?.data?.fileUrl || response?.data?.fileUrl;
+      if (!fileUrl) {
+        ElMessage.error('头像上传失败，请重试');
+        return;
+      }
+      const data = await updateUserAvatarAsync({ avatar: fileUrl });
+      const body = data?.data?.data || data?.data || data;
+      if (body?.status === 200 || data?.status === 200) {
+        ElMessage.success('头像更新成功');
+        await getAndUpdateUserInfo();
       } else {
-        ElMessage.error(data.data.message);
+        ElMessage.error(body?.message || data?.data?.message || '更新头像失败');
       }
     } catch (error) {
       ElMessage.error('上传失败，请重试');
@@ -101,299 +123,321 @@
 
   const beforeAvatarUpload: UploadProps['beforeUpload'] = (rawFile) => {
     if (rawFile.size / 1024 / 1024 > 5) {
-      ElMessage.error('头像大小不能大于5M');
+      ElMessage.error('头像大小不能大于 5MB');
+      return false;
+    }
+    const isImage = /^image\//.test(rawFile.type || '');
+    if (!isImage) {
+      ElMessage.error('请上传图片格式的头像');
       return false;
     }
     return true;
   };
+
+  const goMembership = () => router.push('/membership');
 </script>
+
 <style lang="scss" scoped>
   .left-card {
-    width: 320px;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
+    width: 300px;
     flex-shrink: 0;
-    min-height: 600px;
-    display: flex;
-    flex-direction: column;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 1px solid #e8eef6;
+    box-shadow: 0 10px 30px rgba(31, 45, 86, 0.06);
+    overflow: hidden;
+  }
 
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  .profile-cover {
+    position: relative;
+    height: 74px;
+    background: linear-gradient(135deg, #4457d6 0%, #6f4de0 100%);
+    overflow: hidden;
+
+    .cover-glow {
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      right: -50px;
+      top: -90px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.5), transparent 68%);
     }
 
-    .user-info-section {
-      padding: 30px 20px;
-      border-bottom: 1px solid #f0f0f0;
+    .cover-badge {
+      position: absolute;
+      right: 14px;
+      bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+  }
 
-      .avatar-container {
-          text-align: center;
-          position: relative;
+  .profile-body {
+    padding: 0 18px 16px;
+  }
 
-          .avatar-wrapper {
-            display: inline-block;
-            position: relative;
-            margin-bottom: 20px;
+  .profile-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: -30px;
+  }
 
-            &.vip-avatar {
-              animation: vipPulse 2s infinite;
+  .avatar-wrap {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 3px solid #ffffff;
+    background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+    box-shadow: 0 8px 18px rgba(68, 87, 214, 0.2);
+    overflow: visible;
 
-              .avatar,
-              .default-avatar {
-                border: 3px solid #ffd700;
-                box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
-              }
-            }
+    &.is-vip {
+      border-color: #fde68a;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.28);
+    }
 
-            .vip-badge {
-              position: absolute;
-              top: -10px;
-              right: -10px;
-              background: linear-gradient(135deg, #ffd700, #ffed4e);
-              color: #333;
-              border-radius: 12px;
-              padding: 4px 8px;
-              font-size: 12px;
-              font-weight: 600;
-              display: flex;
-              align-items: center;
-              gap: 4px;
-              box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
-              animation: slideIn 0.5s ease;
-            }
+    .avatar-uploader {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: visible;
 
-            .avatar-uploader {
-              display: inline-block;
-              position: relative;
-              height: 80px;
-              width: 80px;
-              :deep(.el-upload) {
-                cursor: pointer;
-                position: relative;
-                overflow: initial;
-                height: 80px;
-                width: 80px;
-                border: none;
-              }
+      :deep(.el-upload) {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        overflow: hidden;
+        cursor: pointer;
+      }
+    }
 
-              .avatar {
-                width: 80px;
-                height: 80px;
-                border-radius: 50%;
-                object-fit: cover;
-                border: 3px solid #f0f0f0;
-                transition: transform 0.3s ease, box-shadow 0.3s ease;
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      border-radius: 50%;
+    }
 
-                &:hover {
-                  transform: scale(1.05);
-                  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-                }
-              }
+    .avatar-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4457d6, #7c5ce6);
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 700;
+    }
 
-              .default-avatar {
-                width: 80px;
-                height: 80px;
-                font-size: 28px;
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                color: white;
-                border: 3px solid #f0f0f0;
-                transition: transform 0.3s ease, box-shadow 0.3s ease;
+    .avatar-edit {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: linear-gradient(135deg, #4457d6, #7c5ce6);
+      z-index: 2;
+    }
+  }
 
-                &:hover {
-                  transform: scale(1.05);
-                  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-                }
-              }
+  .profile-info {
+    min-width: 0;
+    padding-bottom: 2px;
+    flex: 1;
 
-              .camera-overlay {
-                position: absolute;
-                bottom: 0;
-                right: 0;
-                width: 28px;
-                height: 28px;
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border: 2px solid white;
-                cursor: pointer;
-                transition: all 0.3s ease;
+    .user-name {
+      margin: 0 0 4px;
+      font-size: 17px;
+      line-height: 1.35;
+      font-weight: 700;
+      color: #162033;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
-                &:hover {
-                  transform: scale(1.1);
-                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-                }
-              }
-            }
-          }
+    .user-signature {
+      margin: 0 0 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #8a97a8;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+  }
 
-          .user-details {
-            .user-name {
-              font-size: 18px;
-              font-weight: 600;
-              margin-bottom: 8px;
-              color: #333;
-              transition: color 0.3s ease;
-            }
+  .profile-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
 
-            .user-surname {
-              font-size: 14px;
-              color: #666;
-              line-height: 1.4;
-              transition: color 0.3s ease;
-              margin-bottom: 12px;
-            }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.5;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
 
-            .membership-status {
-              display: flex;
-              flex-direction: column;
-              align-items: center;
-              gap: 4px;
-              margin-top: 8px;
+      &-vip {
+        color: #92400e;
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+      }
 
-              .membership-level {
-                background: linear-gradient(135deg, #ffd700, #ffed4e);
-                color: #333;
-                padding: 4px 12px;
-                border-radius: 12px;
-                font-size: 12px;
-                font-weight: 600;
-                box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
-              }
+      &-normal {
+        color: #64748b;
+        background: #f1f5f9;
+      }
 
-              .membership-days {
-                font-size: 11px;
-                color: #999;
-                margin-top: 2px;
-              }
-            }
-          }
-        }
+      &-free {
+        color: #0f766e;
+        background: #ccfbf1;
+      }
 
-        @keyframes vipPulse {
-          0% {
-            box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4);
-          }
-          70% {
-            box-shadow: 0 0 0 10px rgba(255, 215, 0, 0);
-          }
-          100% {
-            box-shadow: 0 0 0 0 rgba(255, 215, 0, 0);
-          }
-        }
+      &-org {
+        color: #3158c9;
+        background: #eaf1ff;
+      }
+    }
+  }
 
-        @keyframes slideIn {
-          from {
-            transform: translateY(-10px);
-            opacity: 0;
-          }
-          to {
-            transform: translateY(0);
-            opacity: 1;
-          }
-        }
+  .profile-email {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #eef2f7;
+    font-size: 12px;
+    color: #64748b;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .membership-entry {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #fde7b0;
+    background: linear-gradient(135deg, #fffbeb 0%, #fff7e0 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+
+    &:hover {
+      border-color: #f6c453;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.12);
+    }
+
+    .entry-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .entry-label {
+      font-size: 10px;
+      color: #a16207;
+    }
+
+    strong {
+      font-size: 12px;
+      color: #713f12;
+      line-height: 1.4;
+    }
+
+    .entry-action {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #b45309;
     }
   }
 
   @media screen and (max-width: 1240px) {
     .left-card {
       width: 100%;
-      max-width: 400px;
+    }
+
+    .profile-cover {
+      height: 64px;
     }
   }
 
   @media screen and (max-width: 768px) {
     .left-card {
-      width: 100%;
-      max-width: 100%;
-      min-height: 0;
-      border-radius: 12px;
-      box-sizing: border-box;
+      border-radius: 16px;
+    }
 
-      &:hover {
-        transform: none;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    .profile-body {
+      padding: 0 14px 12px;
+    }
+
+    .profile-row {
+      margin-top: -26px;
+      gap: 10px;
+    }
+
+    .avatar-wrap {
+      width: 64px;
+      height: 64px;
+
+      .avatar-fallback {
+        font-size: 24px;
       }
+    }
 
-      .user-info-section {
-        padding: 14px 16px;
-        border-bottom: 1px solid #f0f0f0;
-
-        .avatar-container {
-          display: flex;
-          align-items: center;
-          gap: 14px;
-          text-align: left;
-
-          .avatar-wrapper {
-            flex-shrink: 0;
-            margin-bottom: 0;
-
-            .avatar-uploader {
-              height: 64px;
-              width: 64px;
-              margin-bottom: 0;
-
-              :deep(.el-upload) {
-                height: 64px;
-                width: 64px;
-              }
-
-              .avatar,
-              .default-avatar {
-                width: 64px;
-                height: 64px;
-                font-size: 22px;
-              }
-
-              .camera-overlay {
-                width: 22px;
-                height: 22px;
-
-                svg {
-                  width: 12px;
-                  height: 12px;
-                }
-              }
-            }
-          }
-
-          .user-details {
-            flex: 1;
-            min-width: 0;
-            text-align: left;
-
-            .user-name {
-              font-size: 17px;
-              margin-bottom: 4px;
-            }
-
-            .user-surname {
-              font-size: 13px;
-              margin-bottom: 6px;
-              white-space: nowrap;
-              overflow: hidden;
-              text-overflow: ellipsis;
-            }
-
-            .membership-status {
-              flex-direction: row;
-              align-items: center;
-              gap: 8px;
-              margin-top: 0;
-
-              .membership-level {
-                padding: 2px 10px;
-                margin: 0;
-              }
-            }
-          }
-        }
+    .profile-info {
+      .user-name {
+        font-size: 16px;
       }
+    }
+
+    .profile-email,
+    .membership-entry {
+      margin-top: 8px;
     }
   }
 </style>

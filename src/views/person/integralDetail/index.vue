@@ -1,107 +1,140 @@
 <template>
   <div class="my-integral-box">
-    <el-tabs v-model="activeName" class="integral-tabs" @tab-change="handleChange">
-      <el-tab-pane label="我的简币" name="myIntegral">
-        <div class="my-integral-info-box">
-          <div class="integral-card">
-            <div class="card-header">
-              <h3 class="card-title">我的简币</h3>
-              <div class="card-subtitle">您的资产余额</div>
-            </div>
-            <div class="card-body">
-              <div class="integral-amount">
-                <span class="amount-value">{{ appStore.useUserInfoStore.userIntegralInfo.integralTotal }}</span>
-                <span class="amount-unit"><img width="24" src="@/assets/images/jianB.png" alt="简币" /></span>
+    <!-- 资产头部 -->
+    <div class="asset-hero">
+      <div class="asset-hero-glow"></div>
+      <div class="asset-hero-main">
+        <span class="asset-label">我的简币余额</span>
+        <div class="asset-value">
+          <span>{{ appStore.useUserInfoStore.userIntegralInfo.integralTotal }}</span>
+          <img width="26" src="@/assets/images/jianB.png" alt="简币" />
+        </div>
+        <p>简币可用于 AI 简历生成、简历诊断、导出与资源下载等功能</p>
+      </div>
+      <div class="asset-hero-actions">
+        <button class="asset-btn primary" type="button" @click="switchTab('buyIntegral')">
+          充值简币
+        </button>
+        <button class="asset-btn ghost" type="button" @click="openGetDialog">
+          如何获取简币
+        </button>
+      </div>
+    </div>
+
+    <!-- 快捷入口 -->
+    <div class="asset-quick-grid">
+      <button class="quick-card" type="button" @click="switchTab('integralLog')">
+        <span class="quick-icon">📒</span>
+        <div>
+          <strong>简币明细</strong>
+          <small>查看每一笔收入与支出记录 →</small>
+        </div>
+      </button>
+      <button class="quick-card" type="button" @click="switchTab('orderList')">
+        <span class="quick-icon">🧾</span>
+        <div>
+          <strong>我的订单</strong>
+          <small>查看历史购买与支付记录 →</small>
+        </div>
+      </button>
+      <button
+        v-config:open_invite_register
+        class="quick-card"
+        type="button"
+        @click="openInvitationDialog"
+      >
+        <span class="quick-icon">🎁</span>
+        <div>
+          <strong>邀请有奖</strong>
+          <small>邀请好友注册，双方获得简币奖励 →</small>
+        </div>
+      </button>
+    </div>
+
+    <!-- 标签内容 -->
+    <div class="asset-tabs-card">
+      <el-tabs v-model="activeName" class="integral-tabs" @tab-change="handleChange">
+        <el-tab-pane label="简币概览" name="myIntegral">
+          <div class="overview-panel">
+            <div class="overview-card">
+              <div class="overview-icon">💰</div>
+              <div>
+                <h4>当前可用简币</h4>
+                <p>{{ appStore.useUserInfoStore.userIntegralInfo.integralTotal || 0 }} 简币</p>
               </div>
-              <div class="action-buttons">
-                <el-button type="primary" @click="openGetDialog" class="action-button get-integral">
-                  <svg-icon icon-name="icon-jiahao" size="16px" color="#fff" />
-                  获取简币
-                </el-button>
-              </div>
-            </div>
-          </div>
-          
-          <!-- 邀请注册 -->
-          <div v-config:open_invite_register class="invitation-card">
-            <div class="invitation-header">
-              <h4 class="invitation-title">邀请有奖</h4>
-              <p class="invitation-desc">邀请好友注册，双方都能获得简币奖励</p>
-            </div>
-            <div class="invitation-action">
-              <el-button type="info" @click="openInvitationDialog" class="invitation-button">
-                <svg-icon icon-name="icon-yaoqing" size="16px" color="#fff" />
-                立即邀请
+              <el-button type="primary" round @click="switchTab('buyIntegral')">
+                去充值
               </el-button>
             </div>
-          </div>
-        </div>
-      </el-tab-pane>
-      <el-tab-pane label="购买简币" name="buyIntegral">
-        <div class="buy-integral-container">
-          <buy-integral></buy-integral>
-        </div>
-      </el-tab-pane>
-      <el-tab-pane label="简币记录" name="integralLog">
-        <div v-if="!isShowSkeleton">
-          <div v-if="integralList.length" class="integral-log-box">
-            <div class="log-header">
-              <h4 class="log-title">简币交易记录</h4>
-              <p class="log-subtitle">最近的交易活动</p>
+            <div
+              v-config:open_invite_register
+              class="overview-card invite-card"
+            >
+              <div class="overview-icon">🎉</div>
+              <div>
+                <h4>邀请好友注册</h4>
+                <p>邀请好友注册，双方都能获得简币奖励</p>
+              </div>
+              <el-button round @click="openInvitationDialog">立即邀请</el-button>
             </div>
-            <div class="log-list">
-              <div v-for="(item, index) in integralList" :key="index" class="log-item">
-                <div class="log-item-left">
-                  <span class="log-time">{{ formatListDate(item.createDate) }}</span>
-                  <span class="log-reason">{{ item.integral_reason }}</span>
-                </div>
-                <div 
-                  :class="[
-                    'log-value',
-                    { 'add-integral': item.integral_value > 0 },
-                    { 'sub-integral': item.integral_value < 0 }
-                  ]"
-                >
-                  <span class="value-text">{{ getFormatIntegral(item.integral_value) }}</span>
-                  <span class="value-icon"><img src="@/assets/images/jianB.png" alt="" /></span>
+          </div>
+        </el-tab-pane>
+
+        <el-tab-pane label="充值简币" name="buyIntegral">
+          <div class="buy-integral-container">
+            <buy-integral></buy-integral>
+          </div>
+        </el-tab-pane>
+
+        <el-tab-pane label="简币明细" name="integralLog">
+          <div v-if="!isShowSkeleton">
+            <div v-if="integralList.length" class="integral-log-box">
+              <div class="log-list">
+                <div v-for="(item, index) in integralList" :key="index" class="log-item">
+                  <span class="log-type-dot" :class="item.integral_value > 0 ? 'is-add' : 'is-sub'">
+                    {{ item.integral_value > 0 ? '+' : '-' }}
+                  </span>
+                  <div class="log-item-left">
+                    <span class="log-reason">{{ item.integral_reason }}</span>
+                    <span class="log-time">{{ formatListDate(item.createDate) }}</span>
+                  </div>
+                  <div
+                    :class="[
+                      'log-value',
+                      { 'add-integral': item.integral_value > 0 },
+                      { 'sub-integral': item.integral_value < 0 }
+                    ]"
+                  >
+                    <span class="value-text">{{ getFormatIntegral(item.integral_value) }}</span>
+                    <img src="@/assets/images/jianB.png" alt="" />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-
-          <!-- 无数据页 -->
-          <template v-else>
-            <div class="audit-no-data-box">
-              <no-data-vue width="200px" height="200px"></no-data-vue>
+            <div v-else class="audit-no-data-box">
+              <no-data-vue width="180px" height="180px"></no-data-vue>
               <p class="no-data-text">暂无交易记录</p>
             </div>
-          </template>
-        </div>
-        <el-skeleton v-else :rows="5" animated />
+          </div>
+          <el-skeleton v-else :rows="5" animated />
 
-        <!-- 分页组件 -->
-        <Pagination
-          v-if="total > limit"
-          :limit="limit"
-          :total="total"
-          :current-page="currentPage"
-          @handle-current-change="handleCurrentChange"
-        ></Pagination>
-      </el-tab-pane>
-      <el-tab-pane label="订单信息" name="orderList">
-        <div class="order-list-container">
-          <order-list></order-list>
-        </div>
-      </el-tab-pane>
-    </el-tabs>
+          <Pagination
+            v-if="total > limit"
+            :limit="limit"
+            :total="total"
+            :current-page="currentPage"
+            @handle-current-change="handleCurrentChange"
+          ></Pagination>
+        </el-tab-pane>
 
-    <!-- 如何获取简币弹窗 -->
-    <!-- <get-integral-dialog
-      :dialog-get-integral-visible="dialogGetIntegralVisible"
-      @cancle="cancleDialog"
-    ></get-integral-dialog> -->
+        <el-tab-pane label="我的订单" name="orderList">
+          <div class="order-list-container">
+            <order-list></order-list>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
+    </div>
 
-    <!-- 警告弹窗 -->
     <pay-integral-dialog
       :dialog-get-integral-visible="dialogGetIntegralVisible"
       title="如何获取简币"
@@ -109,13 +142,13 @@
       @confirm="cancleDialog"
     ></pay-integral-dialog>
 
-    <!-- 邀请用户弹窗 -->
     <invitation-dialog
       :dialog-invitation-visible="dialogInvitationVisible"
       @cancle="cancleInvitationDialog"
     ></invitation-dialog>
   </div>
 </template>
+
 <script lang="ts" setup>
   import { getUserIntegralLogsAsync } from '@/http/api/integral';
   import appStore from '@/store';
@@ -135,15 +168,17 @@
     if (name) activeName.value = String(name);
     router.replace({ path: route.path, query: { ...route.query, tab: activeName.value } });
   };
+  const switchTab = (tab: string) => {
+    activeName.value = tab;
+    handleChange(tab);
+  };
 
-  // 查询用户简币信息
   const { getUserIntegralTotal } = appStore.useUserInfoStore;
   const { token } = appStore.useTokenStore;
   if (token) {
     getUserIntegralTotal();
   }
 
-  // 查询用户简币记录
   const integralList = ref<Array<any>>([]);
   const page = ref<number>(1);
   const limit = ref<number>(8);
@@ -151,10 +186,7 @@
   const currentPage = ref<number>(1);
   const isShowSkeleton = ref<boolean>(true);
   const getUserIntegralLogs = async () => {
-    let params = {
-      page: page.value,
-      limit: limit.value
-    };
+    const params = { page: page.value, limit: limit.value };
     const data = await getUserIntegralLogsAsync(params);
     const res = normalizeApiResponse(data);
     if (res.status === 200 && res.data) {
@@ -169,343 +201,435 @@
   };
   getUserIntegralLogs();
 
-  // 改变页码时
-  const handleCurrentChange = (currentPage: number) => {
-    page.value = currentPage;
+  const handleCurrentChange = (current: number) => {
+    page.value = current;
     getUserIntegralLogs();
   };
 
-  // 返回格式化后的简币展示
-  const getFormatIntegral = (value: number) => {
-    if (value > 0) {
-      return '+' + value;
-    } else {
-      return value;
-    }
-  };
+  const getFormatIntegral = (value: number) => (value > 0 ? '+' + value : String(value));
 
-  // 打开获取简币弹窗
   const dialogGetIntegralVisible = ref<boolean>(false);
   const openGetDialog = () => {
     dialogGetIntegralVisible.value = true;
   };
-
-  // 关闭弹窗
   const cancleDialog = () => {
     dialogGetIntegralVisible.value = false;
   };
 
-  // 打开邀请注册弹窗
   const dialogInvitationVisible = ref<boolean>(false);
   const openInvitationDialog = () => {
     dialogInvitationVisible.value = true;
   };
-
-  // 关闭邀请注册弹窗
   const cancleInvitationDialog = () => {
     dialogInvitationVisible.value = false;
   };
 </script>
+
 <style lang="scss" scoped>
   .my-integral-box {
-    padding: 20px;
-    
-    .integral-tabs {
-      :deep(.el-tabs__content) {
-        padding: 20px 0;
-      }
-      
-      :deep(.el-tabs__header) {
-        margin-bottom: 20px;
-        
-        .el-tabs__item {
-          font-size: 16px;
-          font-weight: 500;
-          padding: 0 20px;
-          
-          &.is-active {
-            color: #667eea;
-          }
-        }
-        
-        .el-tabs__active-bar {
-          background-color: #667eea;
-          height: 3px;
-        }
-      }
-    }
-    
-    .my-integral-info-box {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    .asset-hero {
+      position: relative;
       display: flex;
-      flex-direction: column;
-      gap: 20px;
-      
-      .integral-card {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border-radius: 16px;
-        padding: 30px;
-        color: white;
-        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
-        transition: all 0.3s ease;
-        
-        &:hover {
-          transform: translateY(-4px);
-          box-shadow: 0 12px 32px rgba(102, 126, 234, 0.4);
-        }
-        
-        .card-header {
-          margin-bottom: 20px;
-          
-          .card-title {
-            font-size: 20px;
-            font-weight: 700;
-            margin-bottom: 8px;
-          }
-          
-          .card-subtitle {
-            font-size: 14px;
-            opacity: 0.9;
-          }
-        }
-        
-        .card-body {
-          .integral-amount {
-            display: flex;
-            align-items: baseline;
-            gap: 10px;
-            margin-bottom: 30px;
-            
-            .amount-value {
-              font-size: 48px;
-              font-weight: 700;
-              line-height: 1;
-            }
-            
-            .amount-unit {
-              img {
-                vertical-align: middle;
-              }
-            }
-          }
-          
-          .action-buttons {
-            display: flex;
-            gap: 12px;
-            
-            .action-button {
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              gap: 8px;
-              padding: 14px 32px;
-              border-radius: 8px;
-              font-weight: 600;
-              transition: all 0.3s ease;
-              
-              &:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-              }
-              
-              &.get-integral {
-                background: rgba(255, 255, 255, 0.2);
-                border-color: rgba(255, 255, 255, 0.3);
-                
-                &:hover {
-                  background: rgba(255, 255, 255, 0.3);
-                }
-              }
-            }
-          }
-        }
-      }
-      
-      .invitation-card {
-        background: white;
-        border-radius: 12px;
-        padding: 24px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-        border: 1px solid #f0f0f0;
-        transition: all 0.3s ease;
-        
-        &:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-        }
-        
-        .invitation-header {
-          margin-bottom: 20px;
-          
-          .invitation-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 8px;
-          }
-          
-          .invitation-desc {
-            font-size: 14px;
-            color: #666;
-            line-height: 1.4;
-          }
-        }
-        
-        .invitation-action {
-          .invitation-button {
-            width: 100%;
-            padding: 12px 0;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-          }
-        }
-      }
-    }
-    
-    .buy-integral-container,
-    .order-list-container {
-      background: white;
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-      border: 1px solid #f0f0f0;
-    }
-    
-    .integral-log-box {
-      background: white;
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-      border: 1px solid #f0f0f0;
-      
-      .log-header {
-        margin-bottom: 20px;
-        
-        .log-title {
-          font-size: 18px;
-          font-weight: 600;
-          color: #333;
-          margin-bottom: 8px;
-        }
-        
-        .log-subtitle {
-          font-size: 14px;
-          color: #666;
-        }
-      }
-      
-      .log-list {
-        .log-item {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 16px 0;
-          border-bottom: 1px solid #f0f0f0;
-          transition: all 0.3s ease;
-          
-          &:last-child {
-            border-bottom: none;
-          }
-          
-          &:hover {
-            background-color: #f9fafb;
-            padding-left: 10px;
-            padding-right: 10px;
-            border-radius: 8px;
-          }
-          
-          .log-item-left {
-            flex: 1;
-            
-            .log-time {
-              display: block;
-              font-size: 12px;
-              color: #999;
-              margin-bottom: 4px;
-            }
-            
-            .log-reason {
-              font-size: 14px;
-              color: #333;
-              font-weight: 500;
-            }
-          }
-          
-          .log-value {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-            
-            .value-text {
-              font-size: 16px;
-            }
-            
-            .value-icon {
-              img {
-                width: 20px;
-              }
-            }
-            
-            &.add-integral {
-              color: #67c23a;
-            }
-            
-            &.sub-integral {
-              color: #f56c6c;
-            }
-          }
-        }
-      }
-    }
-    
-    .audit-no-data-box {
-      display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 60px 0;
-      
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px 24px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #2b3fa8 0%, #4b57d6 52%, #6d4cd8 100%);
+      color: #ffffff;
+      overflow: hidden;
+      box-shadow: 0 16px 34px rgba(43, 63, 168, 0.2);
+
+      .asset-hero-glow {
+        position: absolute;
+        right: -50px;
+        top: -100px;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(125, 211, 252, 0.42), transparent 68%);
+        pointer-events: none;
+      }
+
+      .asset-hero-main {
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+      }
+
+      .asset-label {
+        font-size: 12px;
+        color: rgba(229, 238, 255, 0.82);
+      }
+
+      .asset-value {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 4px 0 6px;
+
+        span {
+          font-size: 38px;
+          font-weight: 800;
+          line-height: 1.15;
+          letter-spacing: -1px;
+        }
+
+        img {
+          vertical-align: middle;
+        }
+      }
+
+      p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.6;
+        color: rgba(229, 238, 255, 0.82);
+      }
+
+      .asset-hero-actions {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .asset-btn {
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.22);
+        }
+
+        &.primary {
+          border-color: transparent;
+          background: #ffffff;
+          color: #2b3fa8;
+        }
+      }
+    }
+
+    .asset-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+
+      .quick-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 13px;
+        border: 1px solid #e8eef6;
+        background: #ffffff;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+          border-color: #c6d2f5;
+          box-shadow: 0 8px 18px rgba(31, 45, 86, 0.06);
+          transform: translateY(-1px);
+        }
+
+        .quick-icon {
+          width: 34px;
+          height: 34px;
+          flex-shrink: 0;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 10px;
+          background: #f1f5ff;
+          font-size: 16px;
+        }
+
+        div {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          min-width: 0;
+        }
+
+        strong {
+          font-size: 13px;
+          color: #162033;
+        }
+
+        small {
+          font-size: 11px;
+          color: #8a97a8;
+          line-height: 1.45;
+        }
+      }
+    }
+
+    .asset-tabs-card {
+      padding: 6px 16px 16px;
+      border-radius: 16px;
+      border: 1px solid #e8eef6;
+      background: #ffffff;
+    }
+
+    .integral-tabs {
+      :deep(.el-tabs__header) {
+        margin-bottom: 16px;
+      }
+
+      :deep(.el-tabs__nav-wrap::after) {
+        height: 1px;
+        background: #eef2f7;
+      }
+
+      :deep(.el-tabs__item) {
+        height: 44px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #7c8aa0;
+
+        &.is-active {
+          color: #4457d6;
+        }
+      }
+
+      :deep(.el-tabs__active-bar) {
+        background: linear-gradient(90deg, #4457d6, #7c5ce6);
+        height: 3px;
+        border-radius: 3px;
+      }
+    }
+
+    .overview-panel {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+
+      .overview-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        border-radius: 14px;
+        border: 1px solid #e8eef6;
+        background: #fbfcff;
+
+        .overview-icon {
+          width: 40px;
+          height: 40px;
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 12px;
+          background: #eef3ff;
+          font-size: 18px;
+        }
+
+        > div:not(.overview-icon) {
+          flex: 1;
+          min-width: 0;
+        }
+
+        h4 {
+          margin: 0 0 4px;
+          font-size: 13px;
+          color: #162033;
+        }
+
+        p {
+          margin: 0;
+          font-size: 12px;
+          line-height: 1.55;
+          color: #7c8aa0;
+        }
+
+        &.invite-card {
+          background: linear-gradient(135deg, #fffbeb, #fff8e8);
+          border-color: #f5e3b8;
+
+          .overview-icon {
+            background: #ffffff;
+          }
+        }
+      }
+    }
+
+    .integral-log-box {
+      .log-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .log-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 12px;
+        border-radius: 12px;
+        border: 1px solid #eef2f7;
+        background: #fbfcff;
+
+        .log-type-dot {
+          width: 28px;
+          height: 28px;
+          flex-shrink: 0;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 9px;
+          font-size: 14px;
+          font-weight: 800;
+
+          &.is-add {
+            background: #e8faf3;
+            color: #0f9d6f;
+          }
+
+          &.is-sub {
+            background: #fff1f1;
+            color: #e15b5b;
+          }
+        }
+
+        .log-item-left {
+          flex: 1;
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+        }
+
+        .log-reason {
+          font-size: 12.5px;
+          font-weight: 600;
+          color: #334155;
+          word-break: break-word;
+        }
+
+        .log-time {
+          font-size: 11px;
+          color: #94a3b8;
+        }
+
+        .log-value {
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 15px;
+          font-weight: 800;
+
+          img {
+            width: 16px;
+            height: 16px;
+          }
+
+          &.add-integral {
+            color: #0f9d6f;
+          }
+
+          &.sub-integral {
+            color: #e15b5b;
+          }
+        }
+      }
+    }
+
+    .audit-no-data-box {
+      padding: 40px 0;
+      text-align: center;
+
       .no-data-text {
-        margin-top: 16px;
-        font-size: 14px;
-        color: #999;
+        margin: 10px 0 0;
+        font-size: 13px;
+        color: #94a3b8;
+      }
+    }
+
+    .order-list-container {
+      min-width: 0;
+    }
+  }
+
+  @media screen and (max-width: 900px) {
+    .my-integral-box {
+      .asset-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .overview-panel {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
   }
-  
+
   @media screen and (max-width: 768px) {
     .my-integral-box {
-      padding: 15px;
-      
-      .my-integral-info-box {
-        .integral-card {
-          padding: 20px;
-          
-          .card-body {
-            .integral-amount {
-              .amount-value {
-                font-size: 36px;
-              }
-            }
-            
-            .action-buttons {
-              flex-direction: column;
-            }
+      gap: 12px;
+
+      .asset-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 18px;
+
+        .asset-value span {
+          font-size: 32px;
+        }
+
+        .asset-hero-actions {
+          width: 100%;
+
+          .asset-btn {
+            flex: 1;
           }
         }
-        
-        .invitation-card {
-          padding: 20px;
+      }
+
+      .asset-quick-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+
+        .quick-card {
+          padding: 10px 12px;
         }
       }
-      
-      .buy-integral-container,
-      .order-list-container,
-      .integral-log-box {
-        padding: 20px;
+
+      .asset-tabs-card {
+        padding: 2px 10px 12px;
+        border-radius: 14px;
+      }
+
+      .integral-tabs {
+        :deep(.el-tabs__item) {
+          padding: 0 10px;
+          height: 40px;
+          font-size: 12px;
+        }
+      }
+
+      .overview-panel .overview-card {
+        flex-wrap: wrap;
+        padding: 14px;
+
+        :deep(.el-button) {
+          width: 100%;
+        }
       }
     }
   }

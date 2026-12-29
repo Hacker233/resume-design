@@ -18,7 +18,6 @@
             <hj-button-1 text="免费制作专业简历" @click="freeMakeResume"></hj-button-1>
             <hj-button-1 text="免费 AI 诊断简历" @click="goToAiDiagnostic"></hj-button-1>
             <!-- <hj-button-1 text="AI智能生成简历" @click="generateAiResume"></hj-button-1> -->
-            <!-- <hj-button-1 v-config:open_jobzx text="AI面试助手" @click="toJobzx"></hj-button-1> -->
             <!-- <hj-button-1 text="私有部署" @click="resumeContact"></hj-button-1> -->
           </div>
           <div class="hero-seo-links">
@@ -85,7 +84,6 @@
   import { storeToRefs } from 'pinia';
   import { useRouter } from 'vue-router';
   import { onUnmounted } from 'vue';
-  // import { useToJobzxAi } from '@/hooks/useToJobzxAi';
 
   const emit = defineEmits(['freeMake', 'seeMore']);
 
@@ -118,9 +116,6 @@
   // };
 
   // 前往使用
-  // const toJobzx = () => {
-  //   useToJobzxAi();
-  // };
 
   const seeMore = () => {
     emit('seeMore');

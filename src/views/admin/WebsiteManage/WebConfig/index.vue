@@ -56,9 +56,6 @@
       <el-form-item label="是否开启小红书分享得简币:" prop="open_xiaohongshu_share">
         <el-switch v-model="ruleForm.open_xiaohongshu_share" />
       </el-form-item>
-      <!-- <el-form-item label="是否开启职行AI推广:" prop="open_jobzx">
-        <el-switch v-model="ruleForm.open_jobzx" />
-      </el-form-item> -->
       <el-form-item label="网站隐私协议:" prop="privacy_policy">
         <comm-editor v-model="ruleForm.privacy_policy" height="400px"></comm-editor>
       </el-form-item>
@@ -101,7 +98,6 @@
     open_invite_register: boolean;
     open_friend_circle_share: boolean;
     open_xiaohongshu_share: boolean;
-    open_jobzx: boolean;
     privacy_policy: string;
     service_agreement: string;
   }
@@ -120,7 +116,6 @@
     open_invite_register: false,
     open_friend_circle_share: true,
     open_xiaohongshu_share: true,
-    open_jobzx: false,
     privacy_policy: '',
     service_agreement: ''
   });
@@ -182,7 +177,6 @@
     ruleForm.open_invite_register = data.open_invite_register;
     ruleForm.open_friend_circle_share = data.open_friend_circle_share;
     ruleForm.open_xiaohongshu_share = data.open_xiaohongshu_share;
-    ruleForm.open_jobzx = data.open_jobzx;
     ruleForm.privacy_policy = data.privacy_policy;
     ruleForm.service_agreement = data.service_agreement;
   };

@@ -17,7 +17,7 @@
             <span>私有化部署属于你的简历平台</span>
           </h1>
           <p class="hero-lead">
-            完整前端 + 后端 + 数据库 + 部署文档；永久更新版支持一键部署、完整 SEO 与全套 AI 能力。正式上线强烈建议直接选择永久更新版，省部署、省维护、省时间。
+            目前仅售免费版与永久更新版。永久更新版包含完整前后端源码、一键部署、完整 SEO 与全套 AI 能力；历史版本用户仍可补差价升级。正式上线一步到位更省心。
           </p>
 
           <div class="hero-actions">
@@ -108,7 +108,7 @@
         <introduce-title-vue
           eyebrow="授权方案"
           title="选择适合你的源码版本"
-          subtitle="基础版（399）老版设计器、部署较麻烦；升级版（699）手动部署、无完整 SEO；永久更新版（899）一键部署、完整 SEO、永久更新，正式上线强烈建议一步到位。"
+          subtitle="目前仅售免费版与永久更新版；基础版（399）与升级版（699）已停止新购，历史用户仍可登录补差价升级。正式上线 / 长期运营建议直接选择永久更新版。"
           title-color="#0f172a"
           subtitle-color="#64748b"
         ></introduce-title-vue>
@@ -322,7 +322,7 @@
           <div class="final-cta-copy">
             <span class="final-eyebrow">开始构建你的简历平台</span>
             <h2>获取猫步简历整站源码</h2>
-            <p>399 / 699 适合预算有限或愿意自行折腾部署的用户；正式上线 / 长期运营强烈建议直接选择永久更新版：一键部署、完整 SEO、全套 AI 能力与永久更新。</p>
+            <p>目前仅售免费版与永久更新版；正式上线 / 长期运营强烈建议直接选择永久更新版：一键部署、完整 SEO、全套 AI 能力与永久更新，一步到位更省心。</p>
           </div>
           <div class="final-cta-actions">
             <button class="btn-primary is-light" @click="scrollToPricing">选择授权版本</button>
@@ -534,7 +534,7 @@
       iconfont: 'icon-wendang',
       title: '一键部署与部署文档',
       introduce:
-        '永久更新版提供一键部署脚本与完整文档，覆盖自动构建 / 上传 / 启动 / 健康检查以及备份、回滚、清理工具；基础版与升级版需按文档手动部署。'
+        '永久更新版提供一键部署脚本与完整文档，覆盖自动构建 / 上传 / 启动 / 健康检查以及备份、回滚、清理工具；历史老版本需按文档手动部署。'
     },
     {
       iconfont: 'icon-zhinan',
@@ -1811,6 +1811,23 @@
           font-size: 13px;
         }
       }
+    }
+  }
+</style>
+
+<style lang="scss">
+  .web-code-box {
+    p {
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+  }
+
+  .source-pay-dialog,
+  .source-success-dialog {
+    p {
+      word-break: normal;
+      overflow-wrap: break-word;
     }
   }
 </style>

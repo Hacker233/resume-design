@@ -1,80 +1,85 @@
 <template>
   <div class="right-content">
-    <!-- 页面标题 -->
-    <div class="page-header" v-if="showTitle">
-      <ContentTitleVue :title="(route.meta.title as string)" />
+    <div v-if="showTitle" class="page-header">
+      <ContentTitleVue :title="pageTitle" :subtitle="pageSubtitle" />
     </div>
-    
-    <!-- 内容区域 -->
+
     <div class="content-area">
       <router-view></router-view>
     </div>
   </div>
 </template>
+
 <script lang="ts" setup>
-  import { useRoute } from 'vue-router';
   import { computed } from 'vue';
+  import { useRoute } from 'vue-router';
   import ContentTitleVue from './ContentTitle.vue';
 
   const route = useRoute();
-  const showTitle = computed(() => {
-    return route.meta.showTitle;
-  });
+  const showTitle = computed(() => Boolean(route.meta.showTitle));
+  const pageTitle = computed(() => String(route.meta.title || '个人中心'));
+
+  const pageSubtitleMap: Record<string, string> = {
+    PersonDetail: '管理个人资料、会员状态与账号概览',
+    PersonIntegral: '查看简币余额、充值记录与历史订单',
+    PersonSourceLicense: '查看源码授权、下载版本与后端部署授权令牌',
+    AccountSetting: '管理登录邮箱与密码，保障账号安全',
+    MyResume: '查看和管理通过模板创建的简历',
+    MyOnlineResume: '管理对外展示的在线简历',
+    AiOptimizeLogs: '查看 AI 简历诊断历史与详细报告',
+    AiGenerateLogs: '查看 AI 简历生成记录与生成内容',
+    MyExportRecords: '查看 PDF / 图片导出文件及有效期限'
+  };
+  const pageSubtitle = computed(
+    () =>
+      pageSubtitleMap[String(route.name || '')] ||
+      '管理你的账户、内容与资产'
+  );
 </script>
+
 <style lang="scss" scoped>
   .right-content {
     flex: 1;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
+    min-width: 0;
     min-height: 600px;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 1px solid #e8eef6;
+    box-shadow: 0 10px 30px rgba(31, 45, 86, 0.06);
+    overflow: hidden;
+  }
 
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-    }
+  .page-header {
+    padding: 22px 28px 18px;
+    border-bottom: 1px solid #eef2f7;
+    background: linear-gradient(180deg, #fbfcff 0%, #ffffff 100%);
+  }
 
-    .page-header {
-      padding: 24px 30px;
-      border-bottom: 1px solid #f0f0f0;
-      background: #fafafa;
-      transition: background 0.3s ease;
-
-      &:hover {
-        background: #f5f7fa;
-      }
-    }
-
-    .content-area {
-      padding: 30px;
-      min-height: 500px;
-
-      @media screen and (max-width: 768px) {
-        padding: 20px;
-      }
-    }
+  .content-area {
+    padding: 24px 28px 30px;
+    min-height: 480px;
+    box-sizing: border-box;
   }
 
   @media screen and (max-width: 1240px) {
     .right-content {
       width: 100%;
-      margin-top: 20px;
+      min-height: 500px;
     }
   }
 
   @media screen and (max-width: 768px) {
     .right-content {
-      min-height: 500px;
+      min-height: 400px;
+      border-radius: 16px;
 
       .page-header {
-        padding: 20px 20px;
+        padding: 16px 16px 14px;
       }
 
       .content-area {
-        padding: 20px;
-        min-height: 400px;
+        padding: 16px 14px 22px;
+        min-height: 340px;
       }
     }
   }

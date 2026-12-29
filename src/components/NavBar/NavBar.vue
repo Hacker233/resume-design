@@ -329,15 +329,6 @@
       return;
     }
     if (item.path.includes('http')) {
-      if (item.path.includes('jobzx')) {
-        const { token } = appStore.useTokenStore;
-        let id = '';
-        if (token) {
-          id = appStore.useUserInfoStore.userInfo._id;
-        }
-        window.open(item.path + '&id=' + id, '_blank', 'noopener,noreferrer');
-        return;
-      }
       window.open(item.path, '_blank', 'noopener,noreferrer');
     } else {
       window.open(`https://maobucv.com${item.path}`, '_blank', 'noopener,noreferrer');

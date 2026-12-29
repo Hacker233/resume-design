@@ -30,14 +30,6 @@
     <div class="nav-center"> </div>
     <div class="nav-right">
       <!-- <el-button type="text" style="margin-right: 10px" @click="toOld">旧版入口</el-button> -->
-      <!-- <el-tooltip effect="dark" content="AI面试助手" placement="bottom">
-        <div class="ai-bot-container ai-optimize-box" @click="toJobzx"
-          ><img src="@/assets/images/home/ai-edit.svg" width="24" height="24" /><div
-            class="ai-bot-text"
-            >AI面试助手</div
-          >
-        </div>
-      </el-tooltip> -->
       <el-tooltip effect="dark" content="AI智能诊断" placement="bottom">
         <div class="ai-bot-container ai-optimize-box" @click="aiOptimize"
           ><img src="@/assets/images/home/ai-optimize.svg" width="24" height="24" /><div
@@ -255,7 +247,6 @@ import { ref, onMounted, watch, computed } from 'vue';
   import { title } from '@/config/seo';
   import { aiOptimizeResumeByPdfTextAsync, getAiDiagnosisResultAsync } from '@/http/api/ai';
   import { resumeJsonToMarkdown, cleanMarkdownForDiagnosis } from '@/utils/jsonToMd';
-  // import { useToJobzxAi } from '@/hooks/useToJobzxAi';
 
   const { HJNewJsonStore } = storeToRefs(appStore.useCreateTemplateStore);
   const emit = defineEmits([
@@ -639,11 +630,6 @@ import { ref, onMounted, watch, computed } from 'vue';
       })
       .catch(() => {});
   };
-
-  // 跳转至职行AI
-  // const toJobzx = () => {
-  //   useToJobzxAi();
-  // };
 
   // 打开AI诊断确认弹窗
   const dialogAiOptimizeVisible = ref<boolean>(false);

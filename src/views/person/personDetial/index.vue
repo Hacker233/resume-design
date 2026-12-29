@@ -1,119 +1,148 @@
 <template>
   <div class="person-detail">
-    <!-- 会员信息卡片 -->
-    <div class="membership-card" v-if="!isAllFree">
-      <div class="membership-content" @click="toMembershipReach">
-        <div class="membership-icon" :class="{ 'vip-glow': isActiveMember }">
-          <img 
-            src="@/assets/images/membership.svg" 
-            alt="会员" 
-            title="会员" 
-            width="32" 
-          />
-          <div v-if="isActiveMember" class="vip-glow-effect"></div>
-        </div>
-        <div class="membership-info">
-          <h3 class="membership-title">会员状态</h3>
-          <div class="membership-status-wrapper">
-            <p class="membership-status" :class="{ 'expired': membershipStatus === 'expired', 'active': isActiveMember }">
-              <span v-if="!membershipInfo.hasMembership" class="non-vip">非会员</span>
-              <span v-else-if="membershipInfo.type === 'lifetime'">
-                <span class="vip-badge lifetime">永久会员</span>
-                <span class="vip-desc">尊享永久特权</span>
-              </span>
-              <span v-else-if="membershipInfo.daysRemaining > 0">
-                <span class="vip-badge active">会员</span>
-                <span class="days-remaining">还剩{{ membershipInfo.daysRemaining }}天</span>
-                <span class="vip-desc">尊享会员特权</span>
-              </span>
-              <span v-else class="expired-status">已过期{{ membershipInfo.expiredDays }}天</span>
-            </p>
+    <div class="overview-grid">
+      <!-- 资料概览 -->
+      <div class="overview-card profile-overview">
+        <div class="overview-top">
+          <div class="overview-avatar">{{ initial }}</div>
+          <div class="overview-copy">
+            <span class="overview-label">个人资料</span>
+            <h3>{{ userInfo.name || '未设置昵称' }}</h3>
+            <p>{{ userInfo.surname || '还没有设置个性签名' }}</p>
           </div>
         </div>
-        <div class="membership-action">
-          <el-button 
-            type="primary" 
-            size="small" 
-            :plain="!isActiveMember"
-            :class="{ 'vip-button': isActiveMember }"
-          >
-            {{ !isActiveMember ? (membershipStatus === 'expired' ? '立即续费' : '立即开通') : '续费' }}
-          </el-button>
+        <div class="overview-meta">
+          <div class="meta-item">
+            <span>登录邮箱</span>
+            <strong :title="userInfo.email">{{ userInfo.email || '-' }}</strong>
+            <em v-if="emailVerified">已验证</em>
+          </div>
+          <div class="meta-item">
+            <span>生日</span>
+            <strong>{{ formatDateToYMD(userInfo.birthdaydate) || '未设置' }}</strong>
+          </div>
         </div>
+        <div class="overview-links">
+          <button type="button" @click="toAccountSetting">账号设置 →</button>
+          <button type="button" @click="toSourceLicense">源码授权 →</button>
+        </div>
+      </div>
+
+      <!-- 会员卡 -->
+      <div
+        v-if="!isAllFree"
+        class="overview-card membership-card"
+        :class="{ 'is-active': isActiveMember }"
+        @click="toMembershipReach"
+      >
+        <div class="membership-head">
+          <div class="membership-icon">
+            <img src="@/assets/images/membership.svg" alt="会员" width="26" />
+          </div>
+          <span class="membership-status-tag">
+            {{ isActiveMember ? (membershipInfo.type === 'lifetime' ? '永久会员' : 'VIP 会员') : membershipStatus === 'expired' ? '已过期' : '未开通' }}
+          </span>
+        </div>
+        <div class="membership-body">
+          <span class="overview-label">会员状态</span>
+          <h3>{{ membershipStatusText }}</h3>
+          <p>
+            {{
+              isActiveMember
+                ? 'AI 简历生成、诊断与更多高级功能不限次或更优惠使用'
+                : '开通会员解锁 AI 简历生成、简历诊断与更多高级权益'
+            }}
+          </p>
+        </div>
+        <button class="membership-btn" type="button">
+          {{ isActiveMember ? '续费会员' : membershipStatus === 'expired' ? '立即续费' : '立即开通' }}
+        </button>
       </div>
     </div>
 
-    <!-- 个人信息表单 -->
-    <div class="info-form-card">
+    <!-- 基础信息表单 -->
+    <div class="form-card">
+      <div class="form-card-head">
+        <div>
+          <h3>基础信息</h3>
+          <p>编辑昵称、个性签名和生日，保存后将同步更新到个人资料</p>
+        </div>
+        <div class="head-actions">
+          <el-button v-if="!isEdit" type="primary" @click="edit">
+            <svg-icon icon-name="icon-bianji" size="15px" color="#fff" />
+            编辑信息
+          </el-button>
+          <template v-else>
+            <el-button @click="cancle">取消</el-button>
+            <el-button type="primary" :loading="submitLoading" @click="submit(ruleFormRef)">
+              <svg-icon icon-name="icon-wancheng" size="15px" color="#fff" />
+              保存更改
+            </el-button>
+          </template>
+        </div>
+      </div>
+
       <el-form
         ref="ruleFormRef"
         :model="ruleForm"
         :rules="rules"
-        label-width="120px"
-        size="default"
-        label-position="left"
-        class="info-form"
+        label-position="top"
+        class="profile-form"
       >
-        <el-form-item label="昵称" prop="name">
-          <el-input 
-            v-if="isEdit" 
-            v-model="ruleForm.name" 
-            placeholder="请输入昵称"
-            class="form-input"
-          />
-          <div v-else class="form-value">{{ appStore.useUserInfoStore.userInfo.name }}</div>
-        </el-form-item>
-        
-        <el-form-item label="个性签名" prop="surname">
-          <el-input 
-            v-if="isEdit" 
-            v-model="ruleForm.surname" 
-            placeholder="请输入个性签名"
-            class="form-input"
-          />
-          <div v-else class="form-value">{{ appStore.useUserInfoStore.userInfo.surname || '未设置个性签名' }}</div>
-        </el-form-item>
-        
-        <el-form-item label="生日" prop="birthdaydate">
-          <el-date-picker
-            v-if="isEdit"
-            v-model="ruleForm.birthdaydate"
-            type="date"
-            placeholder="请选择你的生日"
-            style="width: 100%"
-            class="form-input"
-          />
-          <div v-else class="form-value">{{ formatDateToYMD(appStore.useUserInfoStore.userInfo.birthdaydate) || '未设置生日' }}</div>
-        </el-form-item>
-      </el-form>
+        <div class="form-grid">
+          <el-form-item label="昵称" prop="name">
+            <el-input
+              v-if="isEdit"
+              v-model="ruleForm.name"
+              placeholder="请输入昵称"
+              maxlength="24"
+              show-word-limit
+            />
+            <div v-else class="value-box">{{ userInfo.name || '未设置昵称' }}</div>
+          </el-form-item>
 
-      <!-- 操作按钮 -->
-      <div class="form-actions">
-        <el-button v-if="!isEdit" type="primary" @click="edit" class="action-button primary-button">
-          <svg-icon icon-name="icon-bianji" size="16px" color="#fff" />
-          编辑信息
-        </el-button>
-        <div v-else class="action-buttons">
-          <el-button @click="cancle" class="action-button secondary">
-            取消
-          </el-button>
-          <el-button type="primary" :loading="submitLoading" @click="submit(ruleFormRef)" class="action-button primary-button">
-            <svg-icon icon-name="icon-wancheng" size="16px" color="#fff" />
-            <span>保存更改</span>
-          </el-button>
+          <el-form-item label="生日" prop="birthdaydate">
+            <el-date-picker
+              v-if="isEdit"
+              v-model="ruleForm.birthdaydate"
+              type="date"
+              placeholder="请选择你的生日"
+              style="width: 100%"
+              value-format="YYYY-MM-DD"
+            />
+            <div v-else class="value-box">
+              {{ formatDateToYMD(userInfo.birthdaydate) || '未设置生日' }}
+            </div>
+          </el-form-item>
+
+          <el-form-item label="个性签名" prop="surname" class="span-2">
+            <el-input
+              v-if="isEdit"
+              v-model="ruleForm.surname"
+              placeholder="写一句个性签名，展示在你的个人资料中"
+              maxlength="60"
+              show-word-limit
+            />
+            <div v-else class="value-box">
+              {{ userInfo.surname || '未设置个性签名' }}
+            </div>
+          </el-form-item>
         </div>
-      </div>
+      </el-form>
     </div>
   </div>
 </template>
+
 <script lang="ts" setup>
+  import { computed, reactive, ref } from 'vue';
+  import { useRouter } from 'vue-router';
+  import { storeToRefs } from 'pinia';
+  import { FormInstance, FormRules } from 'element-plus';
   import { normalizeApiResponse } from '@/utils/apiResponse';
   import { updatePersonInfoAsync } from '@/http/api/user';
   import appStore from '@/store';
   import { formatDateToYMD } from '@/utils/common';
   import { useMembershipAccess } from '@/hooks/useMembershipAccess';
-  import { FormInstance, FormRules } from 'element-plus';
-  import { storeToRefs } from 'pinia';
 
   interface IPerson {
     name: string;
@@ -121,7 +150,6 @@
     birthdaydate: string;
   }
 
-  // 表单填写数据
   const ruleForm = reactive<IPerson>({
     name: '',
     surname: '',
@@ -134,451 +162,423 @@
     birthdaydate: [{ required: true, message: '请选择您的生日', trigger: 'change' }]
   });
 
-  // 获取用户信息
+  const router = useRouter();
   const { userInfo } = storeToRefs(appStore.useUserInfoStore);
+  const { membershipInfo, isActiveMember, isAllFree, membershipStatus, membershipStatusText } =
+    useMembershipAccess();
 
-  // 获取用户会员信息
-  const { membershipInfo } = storeToRefs(appStore.useMembershipStore);
-  const { isActiveMember, isAllFree, membershipStatus } = useMembershipAccess();
+  const initial = computed(() => String(userInfo.value?.name || '猫').slice(0, 1));
+  const emailVerified = computed(() => Boolean(userInfo.value?.auth?.email?.valid));
 
-  const isEdit = ref<boolean>(false);
+  const isEdit = ref(false);
+  const ruleFormRef = ref<FormInstance | any>();
+
   const edit = () => {
-    ruleForm.name = appStore.useUserInfoStore.userInfo.name;
-    ruleForm.surname = appStore.useUserInfoStore.userInfo.surname;
-    ruleForm.birthdaydate = appStore.useUserInfoStore.userInfo.birthdaydate;
+    ruleForm.name = userInfo.value?.name || '';
+    ruleForm.surname = userInfo.value?.surname || '';
+    ruleForm.birthdaydate = userInfo.value?.birthdaydate || '';
     isEdit.value = true;
   };
 
-  // 跳转会员充值
-  const router = useRouter();
-  const toMembershipReach = () => {
-    router.push('/membership');
-  };
-
-  // 取消更改
-  const ruleFormRef = ref<FormInstance | any>();
   const cancle = () => {
     isEdit.value = false;
-    ruleFormRef.value.resetFields();
+    ruleFormRef.value?.resetFields?.();
   };
 
-  // 保存更改
   const { getAndUpdateUserInfo } = appStore.useUserInfoStore;
-  const submitLoading = ref<boolean>(false);
+  const submitLoading = ref(false);
+
   const submit = async (formEl: FormInstance | undefined) => {
     if (!formEl) return;
-    await formEl.validate(async (valid, fields) => {
-      if (valid) {
-        submitLoading.value = true;
+    await formEl.validate(async (valid) => {
+      if (!valid) return;
+      submitLoading.value = true;
+      try {
         const data = await updatePersonInfoAsync(ruleForm);
         const res = normalizeApiResponse(data);
         if (res.status === 200) {
-          ElMessage.success('更新成功');
+          ElMessage.success('个人资料已更新');
           isEdit.value = false;
-          submitLoading.value = false;
-          getAndUpdateUserInfo(); // 查询用户信息
+          await getAndUpdateUserInfo();
         } else {
           ElMessage.error(res.message || '更新失败');
-          submitLoading.value = false;
         }
-      } else {
+      } finally {
         submitLoading.value = false;
-        console.log('error submit!', fields);
       }
     });
   };
+
+  const toMembershipReach = () => router.push('/membership');
+  const toAccountSetting = () => router.push('/person/accountSetting');
+  const toSourceLicense = () => router.push('/person/sourceLicense');
 </script>
+
 <style lang="scss" scoped>
   .person-detail {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 16px;
+  }
+
+  .overview-card {
+    border-radius: 16px;
+    padding: 18px;
+    border: 1px solid #e8eef6;
+    background: #ffffff;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .profile-overview {
+    background: linear-gradient(135deg, #f8faff 0%, #f3f6ff 100%);
+    border-color: #e0e8fb;
+
+    .overview-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .overview-avatar {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4457d6, #7c5ce6);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(68, 87, 214, 0.22);
+    }
+
+    .overview-copy {
+      min-width: 0;
+
+      h3 {
+        margin: 2px 0 3px;
+        font-size: 17px;
+        font-weight: 700;
+        color: #162033;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #7c8aa0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    .overview-label {
+      font-size: 11px;
+      color: #8a97a8;
+    }
+
+    .overview-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+
+      .meta-item {
+        min-width: 0;
+        padding: 10px 12px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.78);
+        border: 1px solid #e6edfb;
+
+        span {
+          display: block;
+          margin-bottom: 3px;
+          font-size: 11px;
+          color: #94a3b8;
+        }
+
+        strong {
+          display: block;
+          font-size: 12.5px;
+          color: #334155;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        em {
+          display: inline-block;
+          margin-top: 4px;
+          padding: 1px 6px;
+          border-radius: 999px;
+          font-style: normal;
+          font-size: 10px;
+          font-weight: 600;
+          color: #0f766e;
+          background: #ccfbf1;
+        }
+      }
+    }
+
+    .overview-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+
+      button {
+        border: 1px solid #dce4f5;
+        background: #ffffff;
+        color: #52627a;
+        font-size: 12px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.18s ease;
+
+        &:hover {
+          color: #3447c4;
+          border-color: #b9c6f4;
+          background: #f5f8ff;
+        }
+      }
+    }
   }
 
   .membership-card {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    border: 1px solid rgba(255, 215, 0, 0.2);
-    border-radius: 12px;
-    padding: 24px;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    position: relative;
-    overflow: hidden;
-
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
-      transition: left 0.6s ease;
-    }
-
-    &:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 24px rgba(255, 215, 0, 0.2);
-
-      &::before {
-        left: 100%;
-      }
-    }
-
-    .membership-content {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      position: relative;
-      z-index: 1;
-
-      &:hover {
-        transform: translateX(8px);
-      }
-
-      .membership-icon {
-        flex-shrink: 0;
-        transition: transform 0.3s ease;
-        position: relative;
-
-        &:hover {
-          transform: rotate(5deg) scale(1.1);
-        }
-
-        &.vip-glow {
-          animation: pulse 2s infinite;
-        }
-
-        .vip-glow-effect {
-          position: absolute;
-          top: -10px;
-          left: -10px;
-          right: -10px;
-          bottom: -10px;
-          background: radial-gradient(circle, rgba(255, 215, 0, 0.4) 0%, transparent 70%);
-          border-radius: 50%;
-          animation: glow 2s infinite;
-        }
-      }
-
-      .membership-info {
-        flex: 1;
-
-        .membership-title {
-          font-size: 18px;
-          font-weight: 700;
-          margin-bottom: 8px;
-          color: #333;
-          transition: color 0.3s ease;
-        }
-
-        .membership-status {
-          font-size: 16px;
-          color: #666;
-          transition: color 0.3s ease;
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-
-          &.active {
-            color: #ffd700;
-          }
-
-          &.expired {
-            color: #ff6b6b;
-          }
-
-          .vip-badge {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 14px;
-            font-weight: 600;
-            margin-right: 8px;
-            animation: slideIn 0.5s ease;
-
-            &.active {
-              background: linear-gradient(135deg, #ffd700, #ffed4e);
-              color: #333;
-              box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
-            }
-
-            &.lifetime {
-              background: linear-gradient(135deg, #ff9500, #ffd700);
-              color: #333;
-              box-shadow: 0 2px 8px rgba(255, 149, 0, 0.4);
-            }
-          }
-
-          .days-remaining {
-            font-size: 14px;
-            color: #666;
-            margin-left: 8px;
-          }
-
-          .vip-desc {
-            font-size: 12px;
-            color: #999;
-            margin-top: 4px;
-          }
-
-          .non-vip {
-            font-size: 14px;
-            color: #999;
-          }
-
-          .expired-status {
-            font-size: 14px;
-            color: #ff6b6b;
-          }
-        }
-      }
-
-      .membership-action {
-        flex-shrink: 0;
-
-        :deep(.el-button) {
-          transition: all 0.3s ease;
-          font-weight: 600;
-
-          &:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-          }
-
-          &.vip-button {
-            background: linear-gradient(135deg, #ffd700, #ffed4e);
-            border-color: #ffd700;
-            color: #333;
-            box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
-
-            &:hover {
-              background: linear-gradient(135deg, #ffed4e, #ffd700);
-              box-shadow: 0 4px 16px rgba(255, 215, 0, 0.4);
-            }
-          }
-        }
-      }
-    }
-  }
-
-  @keyframes pulse {
-    0% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale(1.05);
-    }
-    100% {
-      transform: scale(1);
-    }
-  }
-
-  @keyframes glow {
-    0% {
-      opacity: 0.5;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.1);
-    }
-    100% {
-      opacity: 0.5;
-      transform: scale(1);
-    }
-  }
-
-  @keyframes slideIn {
-    from {
-      transform: translateX(-20px);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0);
-      opacity: 1;
-    }
-  }
-
-  .info-form-card {
-    background: white;
-    border-radius: 10px;
-    padding: 30px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(135deg, #fffdf6 0%, #fff8e8 100%);
+    border-color: #f5e3b8;
 
     &:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 10px 24px rgba(180, 120, 20, 0.1);
     }
 
-    .info-form {
-      .form-input {
-        width: 100%;
-        max-width: 400px;
-        transition: all 0.3s ease;
-
-        &:focus {
-          box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
-        }
-      }
-
-      .form-value {
-        font-size: 14px;
-        color: #333;
-        padding: 0 10px;
-        transition: all 0.3s ease;
-        width: 100%;
-        max-width: 400px;
-        background: #fafafa;
-        border-radius: 4px;
-        border: 1px solid #e4e7ed;
-        box-sizing: border-box;
-        display: flex;
-        height: 40px;
-        align-items: center;
-      }
-
-      :deep(.el-input) {
-        width: 100%;
-        max-width: 400px;
-      }
-
-      :deep(.el-input__wrapper) {
-        min-height: 40px;
-        box-sizing: border-box;
-        width: 100%;
-      }
-
-      :deep(.el-date-picker) {
-        min-height: 40px;
-        box-sizing: border-box;
-        width: 100%;
-        max-width: 400px;
-      }
-
-      :deep(.el-form-item) {
-        margin-bottom: 20px;
-        transition: all 0.3s ease;
-        display: flex;
-        align-items: center;
-
-        .el-form-item__label {
-          font-weight: 600;
-          color: #333;
-          transition: color 0.3s ease;
-          margin-right: 20px;
-        }
-
-        .el-form-item__content {
-          display: flex;
-          align-items: center;
-          flex: 1;
-        }
-
-        .el-form-item__error {
-          font-size: 12px;
-          color: #ff6b6b;
-          transition: all 0.3s ease;
-        }
-      }
+    &.is-active {
+      background: linear-gradient(135deg, #fffaf0 0%, #ffedc4 100%);
+      border-color: #f3d28e;
     }
 
-    .form-actions {
+    .membership-head {
       display: flex;
-      justify-content: flex-end;
-      margin-top: 30px;
-      padding-top: 20px;
-      border-top: 1px solid #f0f0f0;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
 
-      .action-buttons {
-        display: flex;
-        gap: 10px;
+    .membership-icon {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 6px 14px rgba(180, 120, 20, 0.12);
+    }
+
+    .membership-status-tag {
+      display: inline-flex;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #92400e;
+      background: #fde68a;
+    }
+
+    .membership-body {
+      .overview-label {
+        font-size: 11px;
+        color: #a16207;
       }
 
-      .action-button {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        transition: all 0.3s ease;
-        
-        :deep(.svg-icon) {
-          margin-right: 8px;
-        }
-
-        &:hover {
-          transform: translateY(-1px);
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-        }
-
-        &.secondary {
-          border-color: #e4e7ed;
-          color: #606266;
-
-          &:hover {
-            border-color: #c6e2ff;
-            color: #667eea;
-          }
-        }
-
-        &.primary-button {
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          border-color: #667eea;
-          color: white;
-          font-weight: 600;
-
-          &:hover {
-            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-            border-color: #764ba2;
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-          }
-        }
+      h3 {
+        margin: 4px 0 6px;
+        font-size: 16px;
+        line-height: 1.45;
+        font-weight: 700;
+        color: #713f12;
       }
+
+      p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.65;
+        color: #a16207;
+      }
+    }
+
+    .membership-btn {
+      margin-top: 14px;
+      align-self: flex-start;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 16px rgba(217, 119, 6, 0.2);
+      transition: all 0.2s ease;
+
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px rgba(217, 119, 6, 0.26);
+      }
+    }
+  }
+
+  .form-card {
+    border-radius: 16px;
+    border: 1px solid #e8eef6;
+    background: #ffffff;
+    overflow: hidden;
+
+    .form-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      border-bottom: 1px solid #eef2f7;
+      background: #fbfcff;
+
+      h3 {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #162033;
+      }
+
+      p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #8a97a8;
+      }
+
+      .head-actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+    }
+  }
+
+  .profile-form {
+    padding: 18px;
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 16px;
+
+      .span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    :deep(.el-form-item) {
+      margin-bottom: 0;
+    }
+
+    :deep(.el-form-item__label) {
+      margin-bottom: 6px;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      line-height: 1.4;
+    }
+
+    .value-box {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 12px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #eef2f7;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #334155;
+      word-break: break-word;
+    }
+  }
+
+  @media screen and (max-width: 980px) {
+    .overview-grid {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
   @media screen and (max-width: 768px) {
-    .membership-content {
-      flex-direction: column;
-      align-items: flex-start;
+    .person-detail {
       gap: 12px;
+    }
 
-      &:hover {
-        transform: none;
-      }
+    .overview-card {
+      padding: 14px;
+      border-radius: 14px;
+    }
 
-      .membership-action {
-        width: 100%;
-        text-align: right;
+    .profile-overview {
+      .overview-meta {
+        gap: 8px;
+        margin-top: 12px;
+
+        .meta-item {
+          padding: 8px 10px;
+        }
       }
     }
 
-    .info-form-card {
-      padding: 20px;
+    .form-card {
+      border-radius: 14px;
 
-      .info-form {
-        :deep(.el-form-item__label) {
-          width: 100px;
-        }
+      .form-card-head {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 14px;
 
-        .form-input {
-          max-width: none;
+        .head-actions {
+          width: 100%;
+
+          :deep(.el-button) {
+            flex: 1;
+          }
         }
       }
+    }
 
-      .form-actions {
-        flex-direction: column;
-        gap: 10px;
+    .profile-form {
+      padding: 14px;
 
-        .action-buttons {
-          width: 100%;
-          justify-content: space-between;
+      .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
 
-          .action-button {
-            flex: 1;
-            justify-content: center;
-          }
+        .span-2 {
+          grid-column: span 1;
         }
       }
     }

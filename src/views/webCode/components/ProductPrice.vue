@@ -4,9 +4,9 @@
     <div class="recommend-banner">
       <div class="recommend-icon">★</div>
       <div class="recommend-copy">
-        <strong>选版本建议：正式上线 / 长期运营，强烈建议直接选择永久更新版</strong>
+        <strong>目前仅售免费版与永久更新版，正式上线 / 长期运营强烈建议直接选择永久更新版</strong>
         <p>
-          基础版仍是老版设计器，部署较麻烦；升级版部署也较复杂、没有完整 SEO 体系；永久更新版支持一键部署、完整 SEO、全套 AI 能力与永久更新，能省下大量部署和维护时间。
+          基础版（399）与升级版（699）已停止新购；历史购买老版本的用户登录后仍可补差价升级至永久更新版（按旧授权价值自动抵扣）。永久更新版支持一键部署、完整 SEO、全套 AI 能力与永久更新，省部署、省维护、省时间。
         </p>
       </div>
       <div class="recommend-tag">899 元 · 一步到位</div>
@@ -68,22 +68,22 @@
     <div class="compare-panel">
       <div class="compare-head">
         <div>
-          <h3>付费版本核心差异对比</h3>
-          <p>共 {{ compareRows.length }} 项差异对比：基础版 399 / 升级版 699 / 永久更新版 899</p>
+          <h3>免费版与永久更新版对比</h3>
+          <p>共 {{ compareRows.length }} 项对比：免费版 0 元 / 永久更新版 899 元（历史版本用户可补差价升级）</p>
         </div>
         <el-button text type="primary" @click="showAllFeatures = !showAllFeatures">
-          {{ showAllFeatures ? '收起差异对比' : `展开全部 ${compareRows.length} 项差异` }}
+          {{ showAllFeatures ? '收起对比' : `展开全部 ${compareRows.length} 项对比` }}
         </el-button>
       </div>
       <div class="compare-scroll">
         <table class="compare-table">
           <thead>
             <tr>
-              <th class="feature-col">差异项</th>
+              <th class="feature-col">对比项</th>
               <th
-                v-for="(plan, planIndex) in paidPlans"
+                v-for="plan in comparePlans"
                 :key="plan.title"
-                :class="{ 'is-recommended': plan.recommended, 'is-best-col': planIndex === 2 }"
+                :class="{ 'is-recommended': plan.recommended, 'is-best-col': plan.recommended }"
                 :style="{ '--plan-accent': plan.accentColor }"
               >
                 <span>{{ plan.title }}</span>
@@ -95,12 +95,12 @@
             <tr v-for="row in visibleCompareRows" :key="row.label">
               <td class="feature-col">{{ row.label }}</td>
               <td
-                v-for="(plan, planIndex) in paidPlans"
+                v-for="(plan, planIndex) in comparePlans"
                 :key="plan.title"
                 :class="[
                   'compare-cell',
                   `state-${row.values[planIndex]?.state || 'neutral'}`,
-                  { 'is-best-col': planIndex === 2 }
+                  { 'is-best-col': plan.recommended }
                 ]"
               >
                 <span class="cell-icon">{{ compareIcon(row.values[planIndex]?.state) }}</span>
@@ -346,9 +346,7 @@
   const showAllFeatures = ref(false);
 
   const compareRows = sourceComparisonRows;
-  const paidPlans = computed(() =>
-    displayPlans.value.filter((plan) => Boolean(plan.productCode))
-  );
+  const comparePlans = computed(() => displayPlans.value);
   const visibleCompareRows = computed(() =>
     showAllFeatures.value ? compareRows : compareRows.slice(0, 10)
   );
@@ -561,10 +559,11 @@
 
   .plans-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
     align-items: stretch;
-    margin-top: 24px;
+    max-width: 900px;
+    margin: 24px auto 0;
   }
 
   .plan-card {
@@ -813,7 +812,7 @@
 
   .compare-table {
     width: 100%;
-    min-width: 980px;
+    min-width: 760px;
     border-collapse: collapse;
     font-size: 13px;
 
@@ -1181,7 +1180,7 @@
 
   @media screen and (max-width: 1280px) {
     .plans-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 900px;
     }
   }
 
@@ -1206,6 +1205,7 @@
       grid-template-columns: minmax(0, 1fr);
       gap: 16px;
       margin-top: 18px;
+      max-width: 480px;
     }
 
     .plan-head {

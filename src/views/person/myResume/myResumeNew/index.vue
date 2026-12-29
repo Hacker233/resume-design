@@ -2,9 +2,16 @@
   <div class="my-resume-new">
     <div class="resume-stats">
       <div class="stat-item">
-        <span class="stat-value">{{ total }}</span>
-        <span class="stat-label">总简历数</span>
+        <span class="stat-label">已创建简历</span>
+        <div class="stat-number">
+          <strong class="stat-value">{{ total }}</strong>
+          <span class="stat-unit">份</span>
+        </div>
       </div>
+      <el-button type="primary" class="create-top-btn" @click="toTemplate">
+        <svg-icon icon-name="icon-jiahao" size="15px" color="#fff" />
+        新建简历
+      </el-button>
     </div>
     
     <div class="create-list-container" :class="{ 'loading': isLoading }">
@@ -123,36 +130,47 @@
   .my-resume-new {
     .resume-stats {
       display: flex;
-      gap: 20px;
-      margin-bottom: 30px;
-      
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+
       .stat-item {
-        background: white;
-        border-radius: 12px;
-        padding: 20px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-        border: 1px solid #f0f0f0;
-        flex: 1;
-        text-align: center;
-        transition: all 0.3s ease;
-        
-        &:hover {
-          transform: translateY(-4px);
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-        }
-        
-        .stat-value {
-          display: block;
-          font-size: 28px;
-          font-weight: 700;
-          color: #667eea;
-          margin-bottom: 8px;
-        }
-        
+        min-width: 150px;
+        padding: 14px 18px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #f5f8ff 0%, #f8f5ff 100%);
+        border: 1px solid #e3e9fb;
+
         .stat-label {
-          font-size: 14px;
-          color: #666;
+          display: block;
+          margin-bottom: 4px;
+          font-size: 11px;
+          color: #8a97a8;
         }
+
+        .stat-number {
+          display: flex;
+          align-items: baseline;
+          gap: 4px;
+        }
+
+        .stat-value {
+          font-size: 26px;
+          font-weight: 800;
+          line-height: 1.1;
+          color: #4457d6;
+        }
+
+        .stat-unit {
+          font-size: 12px;
+          color: #7c8aa0;
+        }
+      }
+
+      .create-top-btn {
+        border-radius: 10px;
+        font-weight: 600;
       }
     }
     
@@ -259,15 +277,9 @@
   @media screen and (max-width: 768px) {
     .my-resume-new {
       .resume-stats {
-        flex-direction: column;
-        gap: 12px;
-        
         .stat-item {
-          padding: 16px;
-          
-          .stat-value {
-            font-size: 24px;
-          }
+          min-width: 132px;
+          padding: 12px;
         }
       }
       

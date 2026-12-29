@@ -1,31 +1,5 @@
 import http from '../request';
 
-// 新增模板
-export const addTemplateAsync: any = (data: any) => {
-  return http.request({
-    url: '/huajian/resume/addTemplate',
-    method: 'post',
-    data: data
-  });
-};
-
-// 更新模板
-export const updateTemplateAsync: any = (data: any) => {
-  return http.request({
-    url: '/huajian/resume/updateTemplate',
-    method: 'put',
-    data: data
-  });
-};
-
-// 删除模板
-export const deleteTemplateAsync: any = (id: string) => {
-  return http.request({
-    url: `/huajian/resume/deleteTemplate/${id}`,
-    method: 'delete'
-  });
-};
-
 // 查询单个简历数据-有草稿则会返回草稿
 export const getTemplateInfoAsync: any = (id: string) => {
   return http.request({
@@ -38,15 +12,6 @@ export const getTemplateInfoAsync: any = (id: string) => {
 export const getUserResumeListAsync: any = (params: any) => {
   return http.request({
     url: '/huajian/userresume/templateList',
-    method: 'get',
-    params: params
-  });
-};
-
-// 查询模板列表全部数据
-export const getResumeListAllAsync: any = (params: any) => {
-  return http.request({
-    url: '/huajian/resume/templateListAll',
     method: 'get',
     params: params
   });
@@ -105,45 +70,4 @@ export const getPNGAsync: any = (params: any) => {
   });
 };
 
-// 审核模板
-export const auditTemplateAsync: any = (data: any) => {
-  return http.request({
-    url: '/huajian/resume/auditTemplate',
-    method: 'post',
-    data: data
-  });
-};
-
-// 管理员查询模板分类列表
-export const getTemplateCategoryListAsync: any = () => {
-  return http.request({
-    url: '/huajian/resume/getTemplateCategoryList',
-    method: 'get'
-  });
-};
-
-// 新增分类
-export const templateCategoryAddAsync: any = (data: any) => {
-  return http.request({
-    url: '/huajian/resume/templateCategoryAdd',
-    method: 'post',
-    data: data
-  });
-};
-
-// 修改分类
-export const templateCategoryUpdateAsync: any = (data: any) => {
-  return http.request({
-    url: '/huajian/resume/templateCategoryUpdate',
-    method: 'put',
-    data: data
-  });
-};
-
-// 删除分类
-export const templateCategoryDeleteAsync: any = (id: string) => {
-  return http.request({
-    url: `/huajian/resume/templateCategoryDelete/${id}`,
-    method: 'delete'
-  });
-};
+// 根据流水号查询简历数据

@@ -1,228 +1,254 @@
 <template>
   <div class="person-menu">
-    <ul class="menu-list">
-      <li 
-        v-for="(item, index) in menuListComputed" 
-        :key="index"
+    <div v-for="group in visibleGroups" :key="group.title" class="menu-group">
+      <div class="menu-group-title">{{ group.title }}</div>
+      <button
+        v-for="item in group.items"
+        :key="item.index"
+        type="button"
         class="menu-item"
-        :class="{ 'active': currentIndex === item.index }"
-        @click="toDetail(item.path, item.index)"
+        :class="{ active: currentIndex === item.index }"
+        @click="toDetail(item)"
       >
-        <div class="menu-icon">
+        <span class="menu-icon">
           <svg-icon
             :icon-name="item.iconfont"
-            size="20px"
-            :color="currentIndex === item.index ? '#667eea' : '#606266'"
+            size="18px"
+            :color="currentIndex === item.index ? '#4457d6' : '#7c8aa0'"
           ></svg-icon>
-        </div>
+        </span>
         <span class="menu-title">{{ item.title }}</span>
-        <div class="menu-indicator" v-if="currentIndex === item.index"></div>
-      </li>
-    </ul>
+        <span class="menu-arrow">›</span>
+        <span v-if="currentIndex === item.index" class="menu-indicator"></span>
+      </button>
+    </div>
   </div>
 </template>
+
 <script lang="ts" setup>
-  import { reactive, computed, ref } from 'vue';
+  import { computed, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
+  import { ref } from 'vue';
   import appStore from '@/store';
 
-  // 菜单列表
-  const menuList = reactive<Array<any>>([
+  const menuGroups = [
     {
-      index: 'PersonDetail',
-      iconfont: 'icon-jibenziliao',
-      title: '个人信息',
-      path: '/person/personDetail',
-      freeUserNotShow: false // 全站免费用户是否不展示
+      title: '账户',
+      items: [
+        {
+          index: 'PersonDetail',
+          iconfont: 'icon-jibenziliao',
+          title: '个人信息',
+          path: '/person/personDetail',
+          freeUserNotShow: false
+        },
+        {
+          index: 'AccountSetting',
+          iconfont: 'icon-shezhi',
+          title: '账号设置',
+          path: '/person/accountSetting',
+          freeUserNotShow: false
+        }
+      ]
     },
     {
-      index: 'PersonIntegral',
-      iconfont: 'icon-jifen',
-      title: '我的资产',
-      path: '/person/personIntegral',
-      freeUserNotShow: true // 全站免费用户是否不展示
+      title: '资产与权益',
+      items: [
+        {
+          index: 'PersonIntegral',
+          iconfont: 'icon-jifen',
+          title: '我的资产',
+          path: '/person/personIntegral',
+          freeUserNotShow: true
+        },
+        {
+          index: 'PersonSourceLicense',
+          iconfont: 'icon-daimashili',
+          title: '源码授权',
+          path: '/person/sourceLicense',
+          freeUserNotShow: false
+        },
+        {
+          index: 'MyExportRecords',
+          iconfont: 'icon-xiazai-wenjianxiazai-01',
+          title: '导出记录',
+          path: '/person/exportRecords',
+          freeUserNotShow: false
+        }
+      ]
     },
     {
-      index: 'PersonSourceLicense',
-      iconfont: 'icon-jifen',
-      title: '源码授权',
-      path: '/person/sourceLicense',
-      freeUserNotShow: false // 全站免费用户是否不展示
-    },
-    {
-      index: 'AccountSetting',
-      iconfont: 'icon-shezhi',
-      title: '账号设置',
-      path: '/person/accountSetting',
-      freeUserNotShow: false // 全站免费用户是否不展示
-    },
-    {
-      index: 'MyResume',
-      iconfont: 'icon-xiangmujingli-04',
-      title: '我的简历',
-      path: '/person/myResume',
-      freeUserNotShow: false // 全站免费用户是否不展示
-    },
-    {
-      index: 'AiOptimizeLogs',
-      iconfont: 'icon-zhinengyouhua',
-      title: 'AI诊断记录',
-      path: '/person/aiOptimizeLogs',
-      freeUserNotShow: false // 全站免费用户是否不展示
-    },
-    {
-      index: 'AiGenerateLogs',
-      iconfont: 'icon-zujian',
-      title: 'AI生成记录',
-      path: '/person/aiGenerateLogs',
-      freeUserNotShow: false // 全站免费用户是否不展示
-    },
-    {
-      index: 'MyExportRecords',
-      iconfont: 'icon-xiazai-wenjianxiazai-01',
-      title: '导出记录',
-      path: '/person/exportRecords',
-      freeUserNotShow: false // 全站免费用户是否不展示
+      title: '内容与记录',
+      items: [
+        {
+          index: 'MyResume',
+          iconfont: 'icon-xiangmujingli-04',
+          title: '我的简历',
+          path: '/person/myResume',
+          freeUserNotShow: false
+        },
+        {
+          index: 'MyOnlineResume',
+          iconfont: 'icon-yulan',
+          title: '在线简历',
+          path: '/person/myOnlineResume',
+          freeUserNotShow: false
+        },
+        {
+          index: 'AiOptimizeLogs',
+          iconfont: 'icon-zhinengyouhua',
+          title: 'AI 诊断记录',
+          path: '/person/aiOptimizeLogs',
+          freeUserNotShow: false
+        },
+        {
+          index: 'AiGenerateLogs',
+          iconfont: 'icon-zujian',
+          title: 'AI 生成记录',
+          path: '/person/aiGenerateLogs',
+          freeUserNotShow: false
+        }
+      ]
     }
-  ]);
+  ];
 
-  // 是否是免费用户
-  const menuListComputed = computed(() => {
-    const isAllFree = appStore.useUserInfoStore.userInfo.isAllFree;
-    return menuList.filter((item) => {
-      if (!isAllFree) {
-        return item;
-      } else {
-        return !item.freeUserNotShow;
-      }
-    });
+  const visibleGroups = computed(() => {
+    const isAllFree = Boolean(appStore.useUserInfoStore.userInfo?.isAllFree);
+    return menuGroups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => !isAllFree || !item.freeUserNotShow)
+      }))
+      .filter((group) => group.items.length > 0);
   });
 
   const route = useRoute();
   const router = useRouter();
-  // 选中的菜单index
   const currentIndex = ref<any>(route.name);
 
-  // 跳转详情
-  const toDetail = (path: string, index: string) => {
-    currentIndex.value = index;
-    router.push(path);
+  watch(
+    () => route.name,
+    (name) => {
+      currentIndex.value = name;
+    }
+  );
+
+  const toDetail = (item: any) => {
+    currentIndex.value = item.index;
+    if (route.path !== item.path) {
+      router.push(item.path);
+    }
   };
 </script>
+
 <style lang="scss" scoped>
   .person-menu {
-    padding: 20px 0;
-    flex: 1;
+    padding: 4px 12px 16px;
 
-    .menu-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
+    .menu-group {
+      padding-top: 10px;
+
+      &:first-child {
+        padding-top: 2px;
+      }
+    }
+
+    .menu-group-title {
+      padding: 0 10px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #a0adbf;
     }
 
     .menu-item {
+      position: relative;
+      width: 100%;
       display: flex;
       align-items: center;
-      padding: 14px 30px 14px 27px;
+      gap: 10px;
+      padding: 10px 10px;
+      margin-bottom: 2px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #4b5b70;
       cursor: pointer;
-      transition: all 0.3s ease;
-      position: relative;
-      border-left: 3px solid transparent;
-      overflow: hidden;
-
-      &::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, rgba(102, 126, 234, 0.1) 0%, transparent 100%);
-        transform: translateX(-100%);
-        transition: transform 0.3s ease;
-        z-index: 0;
-      }
-
-      &:hover {
-        background-color: #f5f7fa;
-        border-left-color: #667eea;
-        .menu-title {
-          color: #667eea;
-        }
-        .menu-icon svg {
-          color: #667eea;
-          transform: scale(1.1);
-        }
-        &::before {
-          transform: translateX(0);
-        }
-      }
-
-      &.active {
-        background-color: #f0f2ff;
-        border-left-color: #667eea;
-        .menu-title {
-          color: #667eea;
-          font-weight: 600;
-        }
-        .menu-icon svg {
-          color: #667eea;
-        }
-        &::before {
-          transform: translateX(0);
-        }
-      }
+      text-align: left;
+      transition: all 0.18s ease;
 
       .menu-icon {
-        margin-right: 16px;
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #f4f7fb;
         flex-shrink: 0;
-        transition: all 0.3s ease;
-        position: relative;
-        z-index: 1;
+        transition: all 0.18s ease;
       }
 
       .menu-title {
-        font-size: 14px;
-        color: #606266;
-        transition: all 0.3s ease;
-        position: relative;
-        z-index: 1;
+        flex: 1;
+        font-size: 13px;
+        line-height: 1.4;
+        white-space: nowrap;
+      }
+
+      .menu-arrow {
+        font-size: 16px;
+        color: #cbd5e1;
+        line-height: 1;
       }
 
       .menu-indicator {
         position: absolute;
-        right: 20px;
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background-color: #667eea;
-        transition: all 0.3s ease;
-        z-index: 1;
-        animation: pulse 2s infinite;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 18px;
+        border-radius: 0 4px 4px 0;
+        background: linear-gradient(180deg, #4457d6, #7c5ce6);
+      }
+
+      &:hover {
+        background: #f4f7fd;
+        color: #2d3f8f;
+
+        .menu-icon {
+          background: #e8edff;
+        }
+
+        .menu-arrow {
+          color: #7c8aa0;
+        }
+      }
+
+      &.active {
+        background: linear-gradient(90deg, #edf2ff 0%, #f5f7ff 100%);
+        color: #3447c4;
+        font-weight: 700;
+
+        .menu-icon {
+          background: #ffffff;
+          box-shadow: 0 4px 10px rgba(68, 87, 214, 0.12);
+        }
+
+        .menu-arrow {
+          color: #4457d6;
+        }
       }
     }
   }
 
-  @keyframes pulse {
-    0% {
-      transform: scale(1);
-      opacity: 1;
-    }
-    50% {
-      transform: scale(1.2);
-      opacity: 0.8;
-    }
-    100% {
-      transform: scale(1);
-      opacity: 1;
-    }
-  }
-
-  @media screen and (max-width: 768px) {
+  @media screen and (max-width: 1240px) {
     .person-menu {
-      width: 100%;
-      padding: 8px 10px 10px;
-      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px 10px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
@@ -231,56 +257,56 @@
         display: none;
       }
 
-      .menu-list {
+      .menu-group {
         display: flex;
-        gap: 8px;
-        width: max-content;
-        padding: 0 2px;
+        align-items: center;
+        gap: 4px;
+        padding-top: 0;
+        flex-shrink: 0;
+      }
+
+      .menu-group-title {
+        display: none;
       }
 
       .menu-item {
+        width: auto;
         flex-direction: column;
         justify-content: center;
-        min-width: 72px;
-        padding: 8px 10px;
         gap: 4px;
-        border-left: none;
-        border-bottom: 2px solid transparent;
-        border-radius: 8px;
-        overflow: visible;
-        box-sizing: border-box;
-
-        &::before {
-          display: none;
-        }
-
-        &:hover {
-          background-color: transparent;
-          border-left-color: transparent;
-        }
-
-        &.active {
-          background-color: #f0f2ff;
-          border-left-color: transparent;
-          border-bottom-color: #667eea;
-        }
+        min-width: 68px;
+        padding: 7px 8px;
+        margin-bottom: 0;
+        border-radius: 10px;
 
         .menu-icon {
-          margin-right: 0;
-
-          svg {
-            width: 18px;
-            height: 18px;
-          }
+          width: 26px;
+          height: 26px;
+          border-radius: 8px;
         }
 
         .menu-title {
-          font-size: 12px;
-          white-space: nowrap;
+          flex: initial;
+          font-size: 11px;
+          line-height: 1.2;
+        }
+
+        .menu-arrow {
+          display: none;
         }
 
         .menu-indicator {
-          display: none;
+          left: 50%;
+          top: auto;
+          bottom: 2px;
+          width: 14px;
+          height: 2px;
+          transform: translateX(-50%);
+          border-radius: 2px;
+        }
+
+        &.active {
+          background: #eef2ff;
         }
       }
     }

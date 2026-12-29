@@ -15,7 +15,6 @@ const ResetPassword = () => import('@/views/resetPassword/index.vue');
 const Person = () => import('@/views/person/index.vue');
 const PersonDetail = () => import('@/views/person/personDetial/index.vue');
 const AccountSetting = () => import('@/views/person/accountSetting/index.vue');
-const MyComment = () => import('@/views/person/myComment/index.vue');
 const MyResume = () => import('@/views/person/myResume/index.vue');
 const AiOptimizeLogs = () => import('@/views/person/aiOptimizeLogs/index.vue');
 const AiGenerateLogs = () => import('@/views/person/aiGenerateLogs/index.vue');
@@ -74,18 +73,13 @@ const AdminIndex = () => import('@/views/admin/index.vue');
 const Panel = () => import('@/views/admin/panel/index.vue');
 const VXQun = () => import('@/views/admin/WebsiteManage/VXQunManage/index.vue');
 const Links = () => import('@/views/admin/WebsiteManage/LinksManage/index.vue');
-const AddTemplate = () => import('@/views/admin/templateManage/addTemplate/index.vue');
-const TemplateList = () => import('@/views/admin/templateManage/templateList/index.vue');
-const TemplateCategory = () => import('@/views/admin/templateManage/templateCategory/index.vue');
 const UserList = () => import('@/views/admin/userManage/uerList/index.vue');
 const SponsorList = () => import('@/views/admin/userManage/sponsorList/index.vue');
 const ResumeList = () => import('@/views/admin/resumeManage/resumeList/index.vue');
-const TobeAudit = () => import('@/views/admin/templateManage/tobeAudit/index.vue');
 const WordTemplateList = () => import('@/views/admin/wordTemplate/templateList/index.vue');
 const WordCategoryList = () => import('@/views/admin/wordTemplate/categoryList/index.vue');
 const PPTCategoryList = () => import('@/views/admin/pptTemplate/categoryList/index.vue');
 const PPTTemplateList = () => import('@/views/admin/pptTemplate/templateList/index.vue');
-const CommentList = () => import('@/views/admin/commentManage/commentList/index.vue');
 const AddArticle = () => import('@/views/admin/ArticleManage/AddArticle/index.vue');
 const ArticleList = () => import('@/views/admin/ArticleManage/ArticleList/index.vue');
 const ArticleCategory = () => import('@/views/admin/ArticleManage/ArticleCategory/index.vue');
@@ -97,13 +91,6 @@ const DeployDoc = () => import('@/views/deployDoc/index.vue');
 const ArticleDetail = () => import('@/views/deployDoc/pages/articleDetails.vue');
 const IntegralList = () => import('@/views/admin/integralManage/IntegralList/index.vue');
 const IntegralPayConfig = () => import('@/views/admin/integralManage/IntegralPayConfig/index.vue');
-const SoftShareManage = () => import('@/views/admin/SourceShare/softShare/index.vue');
-const SoftCategoryManage = () => import('@/views/admin/SourceShare/softCategory/index.vue');
-const WebsiteTypeManage = () => import('@/views/admin/SourceShare/websiteType/index.vue');
-const WebsiteCategoryManage = () => import('@/views/admin/SourceShare/websiteCategory/index.vue');
-const WebsiteManage = () => import('@/views/admin/SourceShare/websiteShare/index.vue');
-const PanShareCategoryManage = () => import('@/views/admin/SourceShare/panCategory/index.vue');
-const PanShareManage = () => import('@/views/admin/SourceShare/panShare/index.vue');
 const IndexMenuManage = () => import('@/views/admin/MenuManage/IndexMenuManage/index.vue');
 const AdminMenuManage = () => import('@/views/admin/MenuManage/AdminMenuManage/index.vue');
 const OrgAdminMenuManage = () => import('@/views/admin/MenuManage/OrgAdminMenuManage/index.vue');
@@ -619,19 +606,6 @@ const routes: Array<RouteRecordRaw> = [
         component: AccountSetting
       },
       {
-        path: 'myComment',
-        name: 'MyComment',
-        meta: {
-          title: '我的评论',
-          keepAlive: true,
-          isShowComNav: true,
-          requireLogin: true,
-          showTitle: true,
-          requireAdmin: false
-        },
-        component: MyComment
-      },
-      {
         path: 'legoCreate',
         redirect: '/person/myResume'
       },
@@ -790,42 +764,6 @@ const routes: Array<RouteRecordRaw> = [
         component: WebConfig
       },
       {
-        path: 'addTemplate',
-        name: 'AddTemplate',
-        meta: {
-          title: '新增模板',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: AddTemplate
-      },
-      {
-        path: 'templateList',
-        name: 'TemplateList',
-        meta: {
-          title: '模板列表',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: TemplateList
-      },
-      {
-        path: 'templateCategory',
-        name: 'TemplateCategory',
-        meta: {
-          title: '模板分类',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: TemplateCategory
-      },
-      {
         path: 'templateStyle',
         name: 'TemplateStyle',
         meta: {
@@ -897,18 +835,6 @@ const routes: Array<RouteRecordRaw> = [
           requireAdmin: true
         },
         component: OrganizationManage
-      },
-      {
-        path: 'TobeAudit',
-        name: 'TobeAudit',
-        meta: {
-          title: '待审核模板',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: TobeAudit
       },
       {
         path: 'userList',
@@ -1031,18 +957,6 @@ const routes: Array<RouteRecordRaw> = [
         component: PPTTemplateList
       },
       {
-        path: 'commentList',
-        name: 'CommentList',
-        meta: {
-          title: '评论列表',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: CommentList
-      },
-      {
         path: 'addArticle',
         name: 'AddArticle',
         meta: {
@@ -1153,90 +1067,6 @@ const routes: Array<RouteRecordRaw> = [
           path: '/admin/orderList',
           query: { ...to.query, tab: 'legacy-alipay' }
         })
-      },
-      {
-        path: 'softShareManage',
-        name: 'SoftShareManage',
-        meta: {
-          title: '软件分享管理',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: SoftShareManage
-      },
-      {
-        path: 'softCategoryManage',
-        name: 'SoftCategoryManage',
-        meta: {
-          title: '软件分类管理',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: SoftCategoryManage
-      },
-      {
-        path: 'websiteTypeManage',
-        name: 'WebsiteTypeManage',
-        meta: {
-          title: '网站大类管理',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: WebsiteTypeManage
-      },
-      {
-        path: 'websiteCategoryManage',
-        name: 'WebsiteCategoryManage',
-        meta: {
-          title: '网站分类管理',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: WebsiteCategoryManage
-      },
-      {
-        path: 'websiteManage',
-        name: 'WebsiteManage',
-        meta: {
-          title: '网站分享管理',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: WebsiteManage
-      },
-      {
-        path: 'panShareCategoryManage',
-        name: 'PanShareCategoryManage',
-        meta: {
-          title: '网盘资源分类管理',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: PanShareCategoryManage
-      },
-      {
-        path: 'panShareManage',
-        name: 'PanShareManage',
-        meta: {
-          title: '网盘资源管理',
-          keepAlive: true,
-          isShowComNav: false,
-          requireLogin: true,
-          requireAdmin: true
-        },
-        component: PanShareManage
       },
       {
         path: 'indexMenuManage',

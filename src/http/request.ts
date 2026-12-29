@@ -17,6 +17,32 @@ const handleUnauthorized = () => {
   LoginDialog(true); // 显示登录对话框
 };
 
+
+// 请求错误提示去重：后端不可用时多个并发请求只提示一次
+const recentErrorToastMap = new Map<string, number>();
+const showErrorToastOnce = (message: string, key: string, interval = 3000) => {
+  const now = Date.now();
+  for (const [cacheKey, time] of recentErrorToastMap.entries()) {
+    if (now - time > 60000) recentErrorToastMap.delete(cacheKey);
+  }
+  const last = recentErrorToastMap.get(key) || 0;
+  if (now - last < interval) return;
+  recentErrorToastMap.set(key, now);
+  ElMessage.error({
+    message,
+    duration: 5000,
+    showClose: true,
+    grouping: true
+  });
+};
+
+const sanitizeServerMessage = (value: string) => {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  if (/^<!doctype|<html|<head|<body/i.test(text)) return '';
+  return text.slice(0, 200);
+};
+
 const http: any = new Request({
   baseURL: CONFIG.serverAddress,
   timeout: 1000 * 60 * 5,
@@ -41,13 +67,16 @@ const http: any = new Request({
       return response;
     },
     responseInterceptorsCatch: async (error: any) => {
-      // 错误处理
-      // 跳过取消请求的错误提示（axios 取消可能是 'canceled' 也可能是 'aborted'）
-      if (error.message === 'canceled' || error.code === 'ERR_CANCELED' || error.name === 'CanceledError') {
+      // 跳过取消请求的错误提示
+      if (
+        error?.message === 'canceled' ||
+        error?.code === 'ERR_CANCELED' ||
+        error?.name === 'CanceledError'
+      ) {
         return Promise.reject(error);
       }
 
-      const status = error.response?.status;
+      const status = error?.response?.status;
       const errorMessages: Record<number, string> = {
         400: '请求错误(400)',
         401: '请登录网站',
@@ -68,9 +97,11 @@ const http: any = new Request({
         if (typeof data === 'string') {
           try {
             const parsed = JSON.parse(data);
-            return typeof parsed?.message === 'string' ? parsed.message : data;
+            return sanitizeServerMessage(
+              typeof parsed?.message === 'string' ? parsed.message : data
+            );
           } catch {
-            return data;
+            return sanitizeServerMessage(data);
           }
         }
         if (typeof Blob !== 'undefined' && data instanceof Blob) {
@@ -79,60 +110,108 @@ const http: any = new Request({
             if (!text) return '';
             try {
               const parsed = JSON.parse(text);
-              return typeof parsed?.message === 'string' ? parsed.message : text;
+              return sanitizeServerMessage(
+                typeof parsed?.message === 'string' ? parsed.message : text
+              );
             } catch {
-              return text;
+              return sanitizeServerMessage(text);
             }
           } catch {
             return '';
           }
         }
-        if (typeof data?.message === 'string') return data.message;
+        if (typeof data?.message === 'string') {
+          return sanitizeServerMessage(data.message);
+        }
         return '';
       };
 
-      let errorMessage = '';
+      const rawMessage = String(error?.message || '');
+      const isTimeout =
+        error?.code === 'ETIMEDOUT' ||
+        error?.code === 'ECONNABORTED' ||
+        /timeout of \d+ms exceeded|timeout/i.test(rawMessage);
+      const isNetworkError =
+        !error?.response &&
+        !isTimeout &&
+        (error?.code === 'ERR_NETWORK' ||
+          /network error|networkerror|failed to fetch/i.test(rawMessage));
+
+      // 先统一处理断网 / 后端未启动 / 跨域连接失败等网络层错误
+      if (isNetworkError) {
+        const offline =
+          typeof navigator !== 'undefined' && navigator.onLine === false;
+        const message = offline
+          ? '当前网络已断开，请检查网络连接后重试'
+          : '后端服务暂时不可用，请稍后重试';
+        try {
+          error.message = message;
+          error.isNetworkError = true;
+        } catch {
+          // ignore
+        }
+        console.error('网络请求失败:', error);
+        showErrorToastOnce(message, offline ? 'offline' : 'network', 4000);
+        return Promise.reject(error);
+      }
+
+      if (isTimeout) {
+        const message = '请求超时，请稍后重试';
+        try {
+          error.message = message;
+          error.isTimeout = true;
+        } catch {
+          // ignore
+        }
+        console.error('请求超时:', error);
+        showErrorToastOnce(message, 'timeout', 4000);
+        return Promise.reject(error);
+      }
+
       if (status) {
         const serverMessage = await parseServerMessage(error.response?.data);
         // 检查是否是"您有正在进行的诊断任务"错误，如果是则不显示错误提示
         if (serverMessage && serverMessage.includes('您有正在进行的诊断任务')) {
-          // 这个错误由组件自己处理，不显示全局错误提示
           console.error('请求错误:', error);
           return Promise.reject(error);
         }
 
-        errorMessage = errorMessages[status as number] || `连接出错(${status || '服务端错误'})!`;
+        let errorMessage =
+          errorMessages[status as number] ||
+          `连接出错(${status || '服务端错误'})!`;
 
-        // 添加具体错误信息
         if (serverMessage) {
           errorMessage += `: ${serverMessage}`;
-          // 把解析出的服务端错误信息写入 error.message，便于调用方直接提示
           try {
             error.message = serverMessage;
           } catch {
             // ignore
           }
-        }
-
-        // 网络错误特殊处理
-        if (error.message === 'Network Error') {
-          errorMessage = '网络连接异常，请检查网络设置';
+        } else {
+          try {
+            error.message = errorMessage;
+          } catch {
+            // ignore
+          }
         }
 
         console.error('请求错误:', error);
-        ElMessage.error({
-          message: errorMessage,
-          duration: 5000,
-          showClose: true
-        });
+        // 401 由登录弹窗引导用户处理，避免同时叠加错误提示
+        if (status !== 401) {
+          showErrorToastOnce(
+            errorMessage,
+            `http:${status}:${serverMessage || ''}`,
+            2500
+          );
+        }
       } else {
-        // 非HTTP状态错误
-        errorMessage = error.message || '请求发生未知错误';
-        ElMessage.error({
-          message: errorMessage,
-          duration: 5000,
-          showClose: true
-        });
+        const errorMessage = rawMessage || '请求发生未知错误';
+        try {
+          error.message = errorMessage;
+        } catch {
+          // ignore
+        }
+        showErrorToastOnce(errorMessage, `unknown:${errorMessage}`, 3000);
       }
 
       return Promise.reject(error);
