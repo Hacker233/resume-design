@@ -328,10 +328,13 @@
       router.push(item.path);
       return;
     }
-    if (item.path.includes('http')) {
+    if (/^https?:\/\//i.test(item.path)) {
       window.open(item.path, '_blank', 'noopener,noreferrer');
-    } else {
-      window.open(`https://maobucv.com${item.path}`, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    const path = String(item.path || '').trim();
+    if (path) {
+      router.push(path.startsWith('/') ? path : `/${path}`);
     }
   };
 

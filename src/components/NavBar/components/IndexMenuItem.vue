@@ -20,7 +20,10 @@
 </template>
 
 <script lang="ts" setup>
+  import { useRouter } from 'vue-router';
   import appStore from '@/store';
+
+  const router = useRouter();
 
   interface MenuItem {
     name: string;
@@ -42,13 +45,15 @@
     }
   });
 
-  // 非路由跳转
+  // 非路由跳转：外部链接新开标签，站内路径直接使用前端路由跳转
   const toOtherweb = (item: { path: string }) => {
-    if (item.path.includes('http')) {
-      window.open(item.path, '_blank', 'noopener,noreferrer');
-    } else {
-      window.open(`https://maobucv.com${item.path}`, '_blank', 'noopener,noreferrer');
+    const path = String(item.path || '').trim();
+    if (!path) return;
+    if (/^https?:\/\//i.test(path)) {
+      window.open(path, '_blank', 'noopener,noreferrer');
+      return;
     }
+    router.push(path.startsWith('/') ? path : `/${path}`);
   };
 </script>
 <style lang="scss" scoped>

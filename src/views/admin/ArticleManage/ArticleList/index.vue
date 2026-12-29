@@ -916,8 +916,7 @@
 
   const viewArticle = (row: any) => {
     if (!row?.slug) return;
-    const url = `/articles/${encodeURIComponent(row.slug)}/`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    router.push(`/articles/${encodeURIComponent(row.slug)}/`);
   };
 
   const copyArticleLink = async (row: any) => {
