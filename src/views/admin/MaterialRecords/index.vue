@@ -35,6 +35,49 @@
         <span class="filter-count">共 {{ filteredRecords.length }} 条</span>
       </div>
 
+      <section v-if="trackedJob" class="publish-tracker">
+        <div class="tracker-head">
+          <div class="tracker-title">
+            <strong>发布进度{{ trackedRecordTitle ? ` · ${trackedRecordTitle}` : '' }}</strong>
+            <span class="status-tag" :class="trackerStatusClass(trackedJob.status)">
+              {{ jobStatusLabel(trackedJob.status) }}
+            </span>
+          </div>
+          <div class="tracker-actions">
+            <el-button size="small" :loading="trackerRefreshing" @click="refreshTrackedJob">
+              刷新进度
+            </el-button>
+            <el-button size="small" text @click="stopTracking('hide')">收起</el-button>
+          </div>
+        </div>
+        <el-progress
+          :percentage="Number(trackedJob.progress || 0)"
+          :status="trackedJob.status === 'failed' ? 'exception' : trackedJob.status === 'succeeded' ? 'success' : undefined"
+          :stroke-width="8"
+        />
+        <div class="tracker-meta">
+          <span>阶段：{{ trackedJob.stage || '-' }}</span>
+          <span v-if="trackedJob.jobId">任务：{{ trackedJob.jobId }}</span>
+          <span v-if="trackedJob.prUrl">
+            GitHub PR：
+            <a :href="trackedJob.prUrl" target="_blank" rel="noopener">
+              PR #{{ trackedJob.prNumber }} · 查看 PR
+            </a>
+          </span>
+        </div>
+        <p v-if="trackedJob.error" class="tracker-error">{{ trackedJob.error }}</p>
+        <p v-else-if="trackedJob.status === 'waiting_merge'" class="tracker-hint">
+          物料 PR 已创建，请到 GitHub 合并 PR；合并后 GitHub Actions 会自动构建部署前端并注册物料。
+        </p>
+        <p v-else-if="trackedJob.status === 'running'" class="tracker-hint is-running">
+          {{ trackedJob.stage === 'deploying' || trackedJob.stage === 'merged_waiting_deploy' ? 'PR 已合并，GitHub Actions 正在自动构建部署前端...' : '云端执行器正在写入物料并创建 PR...' }}
+        </p>
+        <p v-else-if="trackedJob.status === 'succeeded'" class="tracker-hint is-success">
+          {{ trackedJob.deployed ? '发布完成：物料已完成前端部署并注册到模板物料库。' : '发布任务已完成。' }}
+        </p>
+        <pre v-if="trackedJob.logsTail" class="tracker-logs">{{ trackedJob.logsTail }}</pre>
+      </section>
+
       <div v-if="loading" class="empty-box">正在加载生成记录...</div>
       <div v-else-if="!filteredRecords.length" class="empty-box">暂无符合条件的物料生成记录</div>
       <div v-else class="records-grid">
@@ -71,6 +114,25 @@
             <span v-if="record.params?.style">风格 {{ record.params.style }}</span>
             <span v-if="record.params?.industry">行业 {{ record.params.industry }}</span>
             <span v-if="record.params?.role">职位 {{ record.params.role }}</span>
+          </div>
+          <div v-if="record.publishJob" class="record-publish-line">
+            <span class="status-tag" :class="trackerStatusClass(record.publishJob.status)">
+              发布：{{ jobStatusLabel(record.publishJob.status) }}
+            </span>
+            <span class="publish-progress-text">{{ record.publishJob.progress || 0 }}%</span>
+            <span class="publish-stage-text">{{ record.publishJob.stage || '-' }}</span>
+            <a
+              v-if="record.publishJob.prUrl"
+              :href="record.publishJob.prUrl"
+              target="_blank"
+              rel="noopener"
+              @click.stop
+            >
+              PR #{{ record.publishJob.prNumber }}
+            </a>
+            <el-button link type="primary" size="small" @click.stop="trackRecordJob(record)">
+              查看发布进度
+            </el-button>
           </div>
           <p v-if="record.warnings?.length" class="record-warn">
             {{ record.warnings[0] }}
@@ -110,6 +172,13 @@
             <span v-if="detail.lastPublishJobId">最近发布任务：{{ detail.lastPublishJobId }}</span>
           </div>
           <div class="detail-actions">
+            <el-button
+              size="small"
+              v-if="detail.publishJob"
+              @click="trackRecordJob(detail)"
+            >
+              查看发布进度
+            </el-button>
             <el-button
               size="small"
               type="primary"
@@ -224,6 +293,50 @@
   const deletingId = ref('');
   const publishBusy = ref(false);
 
+  const trackedJob = ref<any>(null);
+  const trackedRecordId = ref('');
+  const trackedRecordTitle = ref('');
+  const trackerRefreshing = ref(false);
+  let trackingTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const jobStatusLabel = (status: string) => {
+    const map: Record<string, string> = {
+      pending: '排队中',
+      running: '执行中',
+      waiting_merge: '等待合并 PR',
+      succeeded: '已完成',
+      failed: '失败'
+    };
+    return map[status] || status || '-';
+  };
+  const trackerStatusClass = (status: string) => {
+    if (status === 'succeeded') return 'ready';
+    if (status === 'failed') return 'failed';
+    if (status === 'waiting_merge') return 'waiting';
+    if (status === 'running' || status === 'pending') return 'running';
+    return '';
+  };
+  const isActiveJob = (status: string) =>
+    ['pending', 'running', 'waiting_merge'].includes(String(status || ''));
+  const mapJobSummary = (job: any, fallbackId = '') => {
+    const result = job?.result || {};
+    return {
+      jobId: job?.jobId || job?.job_id || fallbackId || '',
+      status: job?.status || 'pending',
+      stage: job?.stage || '',
+      progress: Number(job?.progress) || 0,
+      error: job?.error || '',
+      logsTail: String(job?.logs || '').slice(-4000),
+      prUrl: result?.git?.prUrl || job?.prUrl || '',
+      prNumber: Number(result?.git?.prNumber || job?.prNumber) || 0,
+      branch: result?.git?.branch || job?.branch || '',
+      commitShort: result?.git?.commitShort || job?.commitShort || '',
+      deployed: Boolean(result?.deployed ?? job?.deployed),
+      prPendingMerge: Boolean(result?.prPendingMerge ?? job?.prPendingMerge),
+      finishedAt: job?.finishedAt || job?.finished_at || null
+    };
+  };
+
   const previewVisible = ref(false);
   const previewItem = ref<any>(null);
   const previewScale = ref(0.72);
@@ -334,12 +447,126 @@
     codeVisible.value = true;
   };
 
+  const stopTrackingTimer = () => {
+    if (trackingTimer) {
+      clearTimeout(trackingTimer);
+      trackingTimer = null;
+    }
+  };
+
+  const refreshTrackedJob = async (notify = false) => {
+    const jobId = trackedJob.value?.jobId;
+    if (!jobId) return;
+    if (notify) trackerRefreshing.value = true;
+    try {
+      const res = normalizeApiResponse(await getStudioPublishJobAsync(jobId));
+      const job = res?.data?.job;
+      if (!job) return;
+      const prevStatus = trackedJob.value?.status;
+      const next = mapJobSummary(job, jobId);
+      trackedJob.value = {
+        ...next,
+        _notified: ['succeeded', 'failed'].includes(String(prevStatus || ''))
+      };
+      if (isActiveJob(next.status)) {
+        publishBusy.value = true;
+      } else {
+        publishBusy.value = false;
+      }
+      if (
+        prevStatus !== next.status &&
+        ['succeeded', 'failed'].includes(next.status)
+      ) {
+        if (next.status === 'succeeded') {
+          ElMessage.success(
+            next.deployed
+              ? '发布完成：前端已部署，物料已注册到模板物料库'
+              : '发布任务已完成'
+          );
+        } else {
+          ElMessage.error(next.error || '物料发布失败');
+        }
+        await loadRecords();
+        if (detailVisible.value && detail.value?.recordId) {
+          await openDetail(detail.value.recordId);
+        }
+      }
+    } catch (error: any) {
+      if (notify) ElMessage.error(error?.message || '刷新发布进度失败');
+    } finally {
+      if (notify) trackerRefreshing.value = false;
+    }
+  };
+
+  const startTrackingPolling = () => {
+    stopTrackingTimer();
+    const tick = async () => {
+      if (!trackedJob.value || !isActiveJob(trackedJob.value.status)) return;
+      await refreshTrackedJob(false);
+      if (trackedJob.value && isActiveJob(trackedJob.value.status)) {
+        trackingTimer = setTimeout(tick, 4000);
+      }
+    };
+    trackingTimer = setTimeout(tick, 1200);
+  };
+
+  const trackRecordJob = (record: any) => {
+    if (!record?.publishJob) {
+      ElMessage.info('该记录暂无发布任务');
+      return;
+    }
+    trackedRecordId.value = record.recordId;
+    trackedRecordTitle.value = recordTitle(record);
+    trackedJob.value = {
+      ...record.publishJob,
+      _notified: ['succeeded', 'failed'].includes(
+        String(record.publishJob.status || '')
+      )
+    };
+    publishBusy.value = isActiveJob(record.publishJob.status);
+    if (isActiveJob(record.publishJob.status)) startTrackingPolling();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const stopTracking = (mode: 'hide' | 'stop' = 'stop') => {
+    stopTrackingTimer();
+    if (mode === 'hide') trackedJob.value = null;
+  };
+
   const loadRecords = async () => {
     loading.value = true;
     try {
       const res = normalizeApiResponse(await getMaterialStudioRecordsAsync(100));
       if (res.status === 200 && Array.isArray(res.data)) {
         records.value = res.data;
+        if (!trackedJob.value) {
+          const latestWithJob = res.data.find((item: any) => item.publishJob);
+          if (latestWithJob) {
+            trackedRecordId.value = latestWithJob.recordId;
+            trackedRecordTitle.value = recordTitle(latestWithJob);
+            trackedJob.value = {
+              ...latestWithJob.publishJob,
+              _notified: ['succeeded', 'failed'].includes(
+                String(latestWithJob.publishJob.status || '')
+              )
+            };
+            publishBusy.value = isActiveJob(latestWithJob.publishJob.status);
+            if (isActiveJob(latestWithJob.publishJob.status)) {
+              startTrackingPolling();
+            }
+          }
+        } else if (trackedRecordId.value) {
+          const matched = res.data.find(
+            (item: any) => item.recordId === trackedRecordId.value
+          );
+          if (matched?.publishJob && isActiveJob(trackedJob.value.status)) {
+            trackedJob.value = {
+              ...matched.publishJob,
+              _notified: trackedJob.value._notified
+            };
+            publishBusy.value = isActiveJob(matched.publishJob.status);
+          }
+        }
       } else {
         ElMessage.error(res.message || '加载物料生成记录失败');
       }
@@ -371,34 +598,32 @@
   const applyPublishJob = (data: any, label = '物料') => {
     if (!data?.jobId) throw new Error('创建发布任务失败');
     publishBusy.value = true;
-    const poll = async () => {
-      try {
-        const res = normalizeApiResponse(await getStudioPublishJobAsync(data.jobId));
-        const job = res?.data?.job;
-        if (job && ['succeeded', 'failed'].includes(job.status)) {
-          publishBusy.value = false;
-          if (job.status === 'succeeded') {
-            ElMessage.success(`${label}发布任务完成，已自动部署并注册`);
-          } else {
-            ElMessage.error(job.error || `${label}发布失败`);
-          }
-          loadRecords();
-          if (detailVisible.value && detail.value?.recordId) {
-            openDetail(detail.value.recordId);
-          }
-          return;
-        }
-      } catch (_) {
-        // ignore polling error
-      }
-      setTimeout(poll, 5000);
+    const recordId = data.recordId || detail.value?.recordId || '';
+    trackedRecordId.value = recordId;
+    const matchedRecord = records.value.find((item: any) => item.recordId === recordId);
+    if (matchedRecord) {
+      trackedRecordTitle.value = recordTitle(matchedRecord);
+    } else if (detail.value) {
+      trackedRecordTitle.value = recordTitle(detail.value);
+    }
+    trackedJob.value = {
+      ...mapJobSummary(data.job || {}, data.jobId),
+      _notified: false
     };
     ElMessage.success(
       data.executorMode === 'github'
         ? `已创建任务，云端执行器正在写入${label}并创建 PR...`
         : `已创建${label}发布任务`
     );
-    poll();
+    startTrackingPolling();
+    if (recordId) {
+      setTimeout(() => {
+        if (detailVisible.value && detail.value?.recordId === recordId) {
+          openDetail(recordId);
+        }
+      }, 1200);
+    }
+    loadRecords();
   };
 
   const publishRecord = async (recordId: string, materialIds?: string[]) => {
@@ -416,6 +641,7 @@
       if (res.status !== 200) {
         throw new Error(res.message || '发布物料失败');
       }
+      detailVisible.value = false;
       applyPublishJob(res.data, materialIds?.length === 1 ? '该物料' : '记录中的物料');
     } catch (error: any) {
       ElMessage.error(error?.message || '发布物料失败');
@@ -456,7 +682,7 @@
     detailVisible.value = false;
     router.push({
       path: '/admin/materialStudio',
-      query: { recordMode: record.mode || 'single' }
+      query: { retryRecord: record.recordId }
     });
   };
 
@@ -465,6 +691,7 @@
     window.addEventListener('resize', updatePreviewScale);
   });
   onBeforeUnmount(() => {
+    stopTrackingTimer();
     window.removeEventListener('resize', updatePreviewScale);
   });
 </script>
@@ -657,6 +884,135 @@
     font-size: 12px;
     line-height: 1.5;
     word-break: break-word;
+  }
+
+  .record-publish-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #eff6ff;
+    font-size: 12px;
+    color: #1d4ed8;
+
+    a {
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+  }
+
+  .publish-progress-text {
+    font-weight: 700;
+  }
+
+  .publish-stage-text {
+    color: #475569;
+    font-size: 11px;
+  }
+
+  .status-tag.waiting {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  .status-tag.running {
+    background: #fef3c7;
+    color: #b45309;
+  }
+
+  .publish-tracker {
+    margin-bottom: 18px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1px solid #bfdbfe;
+    background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tracker-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tracker-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    strong {
+      font-size: 14px;
+      color: #0f172a;
+    }
+  }
+
+  .tracker-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .tracker-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 12px;
+    color: #475569;
+
+    a {
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+  }
+
+  .tracker-error {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .tracker-hint {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 12px;
+    line-height: 1.6;
+
+    &.is-running {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    &.is-success {
+      background: #dcfce7;
+      color: #15803d;
+    }
+  }
+
+  .tracker-logs {
+    margin: 0;
+    max-height: 180px;
+    overflow: auto;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #cbd5e1;
+    font-size: 11px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-all;
   }
 
   .record-error {
