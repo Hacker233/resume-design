@@ -38,6 +38,7 @@ import { userAgent } from '@/utils/userAgent';
 
 import '@/style/article/github-markdown-light.css';
 import '@/style/mobile.scss';
+import '@/style/admin.scss';
 
 import contextmenu from 'v-contextmenu';
 import 'v-contextmenu/dist/themes/default.css';
