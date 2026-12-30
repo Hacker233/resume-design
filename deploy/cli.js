@@ -665,8 +665,8 @@ function ensureRemoteDynamicTemplateRoute(server, nginxConf) {
     'http://119.91.202.144:3399';
   const block = [
     `${indent}# 网页端新发布模板的动态 SEO 直出页：/template/<24位模板ID>.html`,
-    `${indent}location ~ ^/template/([a-f0-9]{24})\\.html$ {`,
-    `${indent}    rewrite ^/template/([a-f0-9]{24})\\.html$ /huajian/render/template/$1 break;`,
+    `${indent}location ~ "^/template/([a-f0-9]{24})\\.html$" {`,
+    `${indent}    rewrite "^/template/([a-f0-9]{24})\\.html$" /huajian/render/template/$1 break;`,
     `${indent}    proxy_set_header Host $host;`,
     `${indent}    proxy_set_header X-Real-IP $remote_addr;`,
     `${indent}    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`,

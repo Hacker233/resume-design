@@ -62,8 +62,8 @@ http {
         }
 
         # 网页端新发布模板的动态 SEO 直出页：/template/<24位模板ID>.html
-        location ~ ^/template/([a-f0-9]{24})\.html$ {
-            rewrite ^/template/([a-f0-9]{24})\.html$ /huajian/render/template/$1 break;
+        location ~ "^/template/([a-f0-9]{24})\.html$" {
+            rewrite "^/template/([a-f0-9]{24})\.html$" /huajian/render/template/$1 break;
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
