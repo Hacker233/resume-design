@@ -105,6 +105,9 @@ const MembershipConfigManage = () =>
 const TemplateStyle = () => import('@/views/admin/CreateTemplateManage/templateCategory/index.vue');
 // 模板列表管理
 const TemplateListNew = () => import('@/views/admin/CreateTemplateManage/templateList/index.vue');
+const TemplateStudio = () => import('@/views/admin/TemplateStudio/index.vue');
+const MaterialStudio = () => import('@/views/admin/MaterialStudio/index.vue');
+const MaterialRecords = () => import('@/views/admin/MaterialRecords/index.vue');
 const UserTemplateList = () =>
   import('@/views/admin/CreateTemplateManage/userTemplateList/index.vue');
 const AiModelList = () => import('@/views/admin/AI/AiModelList/index.vue');
@@ -832,6 +835,42 @@ const routes: Array<RouteRecordRaw> = [
           requireAdmin: true
         },
         component: TemplateStyle
+      },
+      {
+        path: 'templateStudio',
+        name: 'TemplateStudio',
+        meta: {
+          title: '模板工坊',
+          keepAlive: true,
+          isShowComNav: false,
+          requireLogin: true,
+          requireAdmin: true
+        },
+        component: TemplateStudio
+      },
+      {
+        path: 'materialStudio',
+        name: 'MaterialStudio',
+        meta: {
+          title: 'AI 物料工坊',
+          keepAlive: true,
+          isShowComNav: false,
+          requireLogin: true,
+          requireAdmin: true
+        },
+        component: MaterialStudio
+      },
+      {
+        path: 'materialRecords',
+        name: 'MaterialRecords',
+        meta: {
+          title: 'AI 物料记录',
+          keepAlive: true,
+          isShowComNav: false,
+          requireLogin: true,
+          requireAdmin: true
+        },
+        component: MaterialRecords
       },
       {
         path: 'templateListNew',

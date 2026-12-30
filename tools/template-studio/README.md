@@ -539,3 +539,40 @@ const palettes = [
   { id: 'my-color', name: '我的配色', primary: '#1f2937', primaryDark: '#111827', accent: '#0ea5e9', gold: '#bae6fd', paper: '#f8fafc', ink: '#1e293b', body: '#526071' }
 ];
 ```
+
+## AI 物料工坊（独立生成物料组件）
+
+管理后台 `/admin/materialStudio` 可单独用 AI 生成物料组件（不绑定模板）：选择物料类型与数量、风格/行业/职位/创意描述后生成多个 Vue 3 物料方案与预览，发布时由 `tools/template-studio/web-publish-materials.mjs` 写入 Vue 组件、schema、customCss、缩略图 PNG 并自动注册到物料系统，再走 PR 流程：合并 PR 后由 GitHub Actions 自动部署上线，物料进入模板编辑器物料库。
+
+## 管理端「模板工坊」全新物料发布（PR 流程）
+
+管理端选择「生成全新物料组件」后，由 `tools/template-studio/web-publish-job.mjs` 执行：
+
+1. 校验前端仓库为 Git 工作区、工作区干净、位于明确分支且与远程分支同步；
+2. 生成独立 Vue 模块物料、schema、customCSS、缩略图并更新注册映射；
+3. 创建 `template-studio/<jobId>` 功能分支，只提交本次生成的物料与注册文件；
+4. 推送功能分支到远程仓库，并通过 GitHub API 自动创建 PR（默认 PR 模式，不直接推送主分支、不自动部署）；
+5. PR 创建失败会清理远程临时分支、回滚本地分支与工作区，模板保持待审核草稿；
+6. 在 GitHub 合并 PR 后，GitHub Actions 工作流 `.github/workflows/template-studio-auto-deploy.yml` 自动构建前端镜像、推送到 ACR、部署前端服务器，并回调后端自动将模板上架（无需手动部署前端或手动上架）；
+7. 管理端可持续展示进度：生成物料 → 等待合并 PR → PR 已合并等待自动部署 → 自动构建部署中 → 部署完成并自动上架。
+
+构建执行器/代理所在机器需配置（不要提交到仓库）：
+
+```env
+TEMPLATE_STUDIO_GIT_PUSH=true
+TEMPLATE_STUDIO_GIT_REMOTE=origin
+TEMPLATE_STUDIO_PR_MODE=true
+TEMPLATE_STUDIO_GITHUB_TOKEN=ghp_xxx
+# 可选：远程不是 GitHub 地址或需要覆盖仓库时指定 owner/repo
+# TEMPLATE_STUDIO_GITHUB_REPO=Hacker233/resume-design
+# 可选：GitHub Enterprise API 地址
+# TEMPLATE_STUDIO_PR_API_BASE=https://api.github.com
+```
+
+生产环境推荐使用**云端 GitHub 执行器**：在后端环境变量配置 `TEMPLATE_STUDIO_FRONTEND_REPO_URL` 与 `TEMPLATE_STUDIO_GITHUB_TOKEN`（后端 Docker 镜像已内置 `git`）。后端没有本地前端目录时会自动浅克隆前端仓库、在临时目录生成物料、推送功能分支并创建 PR，任务结束后清理临时目录，无需常驻构建代理。后端部署脚本会自动把本地 `deploy/server.env` 中的 `TEMPLATE_STUDIO_*` 变量同步到服务器 `server.env`。
+
+如仍希望使用独立构建代理，可在构建机器运行：
+
+```bash
+AGENT_TOKEN=xxx BACKEND_URL=https://maobucv.com node tools/template-studio/web-publish-agent.mjs
+```

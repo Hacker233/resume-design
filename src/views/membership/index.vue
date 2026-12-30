@@ -1,273 +1,318 @@
 <template>
-  <div class="membership-box">
-    <!-- 背景图 -->
-    <div class="bg-box">
-      <img src="@/assets/images/membership/member-bgc.png" />
-    </div>
-    <!-- 内容区 -->
-    <div class="membership-content-box">
-      <!-- 头部区域 -->
-      <div class="head">
-        <div class="left">
-          <el-avatar
-            v-if="appStore.useUserInfoStore.userInfo?.photos?.profilePic?.url"
-            :size="43"
-            :src="appStore.useUserInfoStore.userInfo?.photos?.profilePic?.url"
-          />
-          <div class="membership-time">
-            <div class="user-info-box">
-              <h1>{{ appStore.useUserInfoStore.userInfo?.name || '未登录用户' }}</h1>
-              <div
-                v-if="!isActiveMember && membershipStatus !== 'expired'"
-                class="not-membership-img"
-              ></div>
-              <div v-else-if="isActiveMember" class="content-box">
-                <span>{{ membershipStatusText }}</span>
-              </div>
-              <div v-else class="content-box expiredDays">
-                <span>{{ membershipStatusText }}</span>
-              </div>
-            </div>
-            <p>
-              {{ headerDesc }}
-              <a
-                v-if="membershipStatus === 'none'"
-                href="/aiDiagnosticCV"
-                class="head-try-link"
-              >
-                先免费体验 AI 诊断 →
-              </a>
-            </p>
-          </div>
-        </div>
-        <div class="right"></div>
-      </div>
-
-      <el-alert
-        v-if="paymentSuccessVisible"
-        class="member-pay-success"
-        type="success"
-        show-icon
-        title="支付成功，会员权益已生效"
-        :description="paySuccessDesc"
-        @close="paymentSuccessVisible = false"
+  <div class="membership-page">
+    <div class="membership-container">
+      <MembershipHero
+        :user="userInfo"
+        :has-token="!!token"
+        :membership-info="membershipInfo"
+        :membership-status="membershipStatus"
+        :membership-status-text="membershipStatusText"
+        :is-active-member="isActiveMember"
+        :is-all-free="isAllFree"
+        :header-desc="headerDesc"
+        :refreshing="refreshingMembership"
+        @refresh="refreshState"
+        @orders="goOrders"
+        @choose="scrollToPlans"
       />
 
-      <!-- 会员充值区域 -->
-      <div class="pay-content-box" :class="{ 'is-owner': !canPurchase }">
-        <div v-if="isLoadingPlans && !plans.length" class="member-plans-state">
-          <el-skeleton :rows="3" animated />
+      <transition name="banner-fade">
+        <div v-if="paymentSuccessVisible" class="pay-success-banner">
+          <div class="success-icon">
+            <el-icon :size="22"><CircleCheckFilled /></el-icon>
+          </div>
+          <div class="success-copy">
+            <strong>支付成功，会员权益已生效</strong>
+            <p>{{ paySuccessDesc }}</p>
+          </div>
+          <button type="button" class="banner-close" aria-label="关闭提示" @click="paymentSuccessVisible = false">
+            <el-icon><Close /></el-icon>
+          </button>
         </div>
-        <div v-else-if="plansError && !plans.length" class="member-plans-state">
+      </transition>
+
+      <!-- 套餐选择 -->
+      <section id="membership-plans" class="membership-section plans-section">
+        <div class="section-heading">
+          <div>
+            <span class="section-eyebrow">MEMBERSHIP PLANS</span>
+            <h2>选择适合你的会员方案</h2>
+            <p>所有套餐均为一次性购买，不自动续费；有效期内续费自动顺延，升级高等级套餐支持按剩余时长抵扣。</p>
+          </div>
+          <div v-if="selectedPlan" class="heading-current">
+            <span>已选择</span>
+            <strong>{{ selectedPlan.label }}</strong>
+          </div>
+        </div>
+
+        <div v-if="isLoadingPlans && !plans.length" class="plans-skeleton">
+          <div v-for="index in 3" :key="index" class="plan-skeleton-card">
+            <el-skeleton animated>
+              <template #template>
+                <el-skeleton-item variant="circle" style="width: 42px; height: 42px" />
+                <el-skeleton-item variant="h3" style="width: 50%; margin-top: 18px" />
+                <el-skeleton-item variant="text" style="width: 80%; margin-top: 10px" />
+                <el-skeleton-item variant="h1" style="width: 45%; margin-top: 22px" />
+                <el-skeleton-item variant="text" style="width: 65%; margin-top: 12px" />
+                <el-skeleton-item variant="button" style="width: 100%; margin-top: 22px; height: 36px" />
+              </template>
+            </el-skeleton>
+          </div>
+        </div>
+
+        <div v-else-if="plansError && !plans.length" class="plans-state-card">
+          <el-icon :size="34" color="#f59e0b"><WarningFilled /></el-icon>
+          <strong>会员套餐加载失败</strong>
           <p>{{ plansError }}</p>
-          <el-button type="primary" plain size="small" @click="retryLoadPlans">
-            重新加载套餐
-          </el-button>
+          <el-button type="primary" plain @click="retryLoadPlans">重新加载套餐</el-button>
         </div>
-        <div v-else class="member-goods-container">
-          <div
+
+        <div v-else class="plans-grid">
+          <MembershipPlanCard
             v-for="plan in plans"
             :key="plan.type"
-            :class="[
-              'member-goods-item',
-              ['monthly', 'yearly', 'lifetime'].indexOf(plan.type) > -1 ? plan.type : 'monthly',
-              { active: selectedMembership === plan.type, recommended: plan.recommended }
-            ]"
-            @click="handleMembership(plan)"
-          >
-            <div v-if="plan.badge" class="plan-badge">{{ plan.badge }}</div>
-            <template v-if="['monthly', 'yearly', 'lifetime'].indexOf(plan.type) > -1">
-              <img
-                v-show="selectedMembership === plan.type"
-                :src="getAssetsImagesFile(`membership/${plan.type}.gif`)"
-                alt="会员预览"
-              />
-            </template>
-            <template v-else>
-              <div>
-                <img
-                  v-show="selectedMembership === plan.type"
-                  :src="getAssetsImagesFile('membership/monthly.gif')"
-                  alt="会员预览"
-                />
-              </div>
-            </template>
-            <div class="info-container">
-              <div :class="['goods-name', `name-${plan.type}`]">{{ plan.label }}</div>
-              <div :class="['goods-price', `name-${plan.type}`]">
-                <span class="rmb-icon"> ¥ </span>
-                <span class="price-num">{{ plan.price }}</span>
-              </div>
-              <div :class="['price-desc', `desc-${plan.type}`]">
-                <template v-if="plan.originalPrice > plan.price">
-                  原价<span class="price-line">{{ plan.originalPrice }}￥</span>
-                  <span v-if="plan.discountLabel" class="plan-discount">{{ plan.discountLabel }}</span>
-                </template>
-                <span v-else>{{ plan.description }}</span>
-              </div>
-              <div class="plan-perday">{{ formatPlanPerDay(plan) }}</div>
-            </div>
-          </div>
+            :plan="plan"
+            :selected="selectedMembership === plan.type"
+            :current="isCurrentPlan(plan)"
+            :expired="isExpiredPlan(plan)"
+            @select="handleMembership"
+          />
         </div>
-        <div class="join-membership-info-desc">
-          立即生效 · 续费天数自动累加
-        </div>
-        <div class="buy-know">
-          <div class="buy-know-title"> 购买须知： </div>
-          <div class="buy-know-item">
-            1. 会员有效期：以套餐标注的天数为准，在会员有效期内续费时，新增有效期会在原到期时间基础上顺延累加。
-          </div>
-          <div class="buy-know-item">
-            2. 会员权益：购买后立即生效，具体权益以页面下方权益对照表为准；会员不会自动续费。
-          </div>
-          <div class="buy-know-item">
-            3. 支付成功后如会员状态未及时更新，可点击「刷新会员状态」或到「个人中心 → 我的资产 → 订单信息」查看订单。
-          </div>
-        </div>
-        <div v-if="!canPurchase" class="member-owner-tip">
-          {{ ownerTip }}
-        </div>
-        <div v-else class="bottom-pay-wrapper">
-          <div class="pay-info">
-            应付金额
-            <span data-v-0be21c4c="" class="rmb-icon">¥ </span>
-            <span data-v-0be21c4c="" class="pay-info-num">{{ payablePrice }}</span>
-            <span v-if="upgradeCredit > 0" style="font-size: 12px; color: #ea580c; margin-left: 8px; font-weight: 600">
-              已抵扣 ¥{{ upgradeCredit }}（{{ upgradeQuote?.fromLabel || '当前会员' }}升级）
-            </span>
-            <span v-else-if="upgradeQuote?.blocked" style="font-size: 12px; color: #dc2626; margin-left: 8px">
-              {{ upgradeQuote.blockReason }}
-            </span>
-          </div>
-          <!-- 充值方式 -->
-          <div class="pay-way">
-            <h3>支付方式</h3>
-            <div class="pay-way-box">
-              <div
-                :class="['pay-way-zfb', { 'pay-active': payType === 'zfb' }]"
-                @click="selectPayWay('zfb')"
-              >
-                <img src="@/assets/images/pay/zfb1.png" alt="支付宝" />
-              </div>
-              <div
-                :class="['pay-way-wx', { 'pay-active': payType === 'wxpay' }]"
-                @click="selectPayWay('wxpay')"
-              >
-                <img src="@/assets/images/pay/wxpay.png" alt="微信支付" />
-              </div>
-            </div>
-          </div>
-          <div class="pay-btn" @click="getOrderQrcode">
-            <div class="pay-btn-text">{{ payButtonText }}</div>
-            <div class="pay-btn-light">
-              <img src="@/assets/images/membership/line.png" alt="购买按钮" />
-            </div>
-          </div>
-        </div>
-      </div>
-      <!-- 权益对比 -->
-      <div class="member-benefit">
-        <div class="title">
-          <span class="title-text">权益对比</span>
-          <div class="title-decoration"></div>
-        </div>
-        <div class="benefit-table">
-          <!-- 表头 -->
-          <div class="table-header">
-            <div class="header-cell feature-header">功能权益</div>
-            <div 
-              v-for="(membership, index) in memberships" 
-              :key="index"
-              class="header-cell membership-header"
-              :class="membership.class"
-            >
-              <div class="membership-name">
-                {{ membership.label }}
-                <span v-if="index > 0" class="info-icon" @mouseenter="showTooltip(index)" @mouseleave="hideTooltip">
-                  <el-icon :size="14"><QuestionFilled /></el-icon>
-                </span>
-              </div>
-              <div class="membership-desc">{{ membership.description }}</div>
-            </div>
-          </div>
-          
-          <!-- Tooltip -->
-          <div 
-            v-if="tooltipVisible"
-            class="tooltip"
-            :style="{ top: tooltipPosition.top + 'px', left: tooltipPosition.left + 'px' }"
-          >
-            <div class="tooltip-content">会员可无限制使用免费AI模型</div>
-            <div class="tooltip-arrow"></div>
-          </div>
-          
-          <!-- 表格内容 -->
-          <div class="table-body">
-            <div 
-              v-for="(benefit, rowIndex) in benefits" 
-              :key="rowIndex"
-              class="table-row"
-              :class="{ 'odd-row': rowIndex % 2 === 0 }"
-            >
-              <div class="cell feature-cell">{{ benefit.name }}</div>
-              <div 
-                v-for="(membership, colIndex) in memberships" 
-                :key="colIndex"
-                class="cell benefit-cell"
-              >
-                <el-icon v-if="membership.benefits[rowIndex].isCheck" :size="20" color="#52c41a">
-                  <CircleCheckFilled />
-                </el-icon>
-                <div v-else-if="membership.benefits[rowIndex].isCoin" class="coin-content">
-                  <img width="18" :src="jianBImage" alt="简币"/>
-                  <span class="coin-text">需消耗</span>
-                </div>
-                <span v-else v-dompurify-html="membership.benefits[rowIndex].content"></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- 会员帮助与订单 -->
-      <div class="member-help-section">
-        <div class="help-card">
-          <h3>会员服务</h3>
-          <p>
-            查看订单记录、刷新会员状态，或前往个人中心管理你的简币与会员权益。
-          </p>
-          <div class="help-actions">
-            <el-button @click="goOrders">查看我的订单</el-button>
-            <el-button :loading="refreshingMembership" @click="refreshState">
-              刷新会员状态
-            </el-button>
-            <el-button v-if="!isActiveMember && !isAllFree" type="primary" plain @click="openRenewPaywall">
-              {{ membershipStatus === 'expired' ? '立即续费' : '快捷开通会员' }}
-            </el-button>
+        <div class="plans-footnote">
+          <span><el-icon><CircleCheck /></el-icon>支付成功后立即生效</span>
+          <span><el-icon><CircleCheck /></el-icon>会员到期不影响已保存的简历数据</span>
+          <span><el-icon><CircleCheck /></el-icon>旗舰 AI 模型按次消耗简币</span>
+        </div>
+      </section>
+
+      <!-- 确认订单 -->
+      <section class="membership-section">
+        <div class="checkout-card">
+          <div class="checkout-main">
+            <div class="checkout-head">
+              <div>
+                <span class="section-eyebrow">CHECKOUT</span>
+                <h3>确认订单</h3>
+              </div>
+              <span v-if="selectedPlan" class="checkout-plan-pill">
+                {{ selectedPlan.label }}
+                <em v-if="selectedPlan.badge">{{ selectedPlan.badge }}</em>
+              </span>
+            </div>
+
+            <div v-if="!selectedPlan" class="checkout-empty">
+              请先在上方选择一个会员套餐
+            </div>
+
+            <template v-else>
+              <template v-if="canPurchase">
+              <div class="order-lines">
+                <div class="order-line">
+                  <span class="line-label">{{ selectedPlan.label }}套餐</span>
+                  <span class="line-value">¥{{ formatMoney(selectedPrice) }}</span>
+                </div>
+                <div v-if="upgradeCredit > 0" class="order-line is-credit">
+                  <span class="line-label">
+                    升级抵扣
+                    <em>{{ upgradeQuote?.fromLabel || '当前会员' }}剩余时长折算</em>
+                  </span>
+                  <span class="line-value">-¥{{ formatMoney(upgradeCredit) }}</span>
+                </div>
+                <div v-if="renewalHint" class="order-tip is-renewal">
+                  <el-icon><InfoFilled /></el-icon>
+                  <span>{{ renewalHint }}</span>
+                </div>
+                <div v-if="upgradeQuoteLoading" class="order-tip is-loading">
+                  <el-icon class="is-loading"><Loading /></el-icon>
+                  <span>正在计算升级抵扣，请稍候...</span>
+                </div>
+                <div v-else-if="upgradeQuote?.blocked" class="order-tip is-warning">
+                  <el-icon><WarningFilled /></el-icon>
+                  <span>{{ upgradeQuote.blockReason || '当前会员等级暂不可购买该套餐' }}</span>
+                </div>
+                <div v-else-if="upgradeQuoteError" class="order-tip is-muted">
+                  <el-icon><InfoFilled /></el-icon>
+                  <span>暂未获取到升级抵扣信息，本次将按套餐原价计算</span>
+                </div>
+              </div>
+
+              <div class="order-total">
+                <div class="total-label">
+                  <span>应付金额</span>
+                  <em v-if="upgradeCredit > 0">已抵扣 ¥{{ formatMoney(upgradeCredit) }}</em>
+                </div>
+                <div class="total-price">
+                  <span class="currency">¥</span>
+                  <strong>{{ formatMoney(payablePrice) }}</strong>
+                </div>
+              </div>
+
+              <div class="pay-methods">
+                <div class="pay-methods-title">支付方式</div>
+                <div class="pay-methods-grid">
+                  <button
+                    type="button"
+                    class="pay-method-btn"
+                    :class="{ active: payType === 'zfb' }"
+                    @click="selectPayWay('zfb')"
+                  >
+                    <img src="@/assets/images/pay/zfb1.png" alt="支付宝" />
+                    <span class="method-name">支付宝</span>
+                    <span class="method-radio"><i></i></span>
+                  </button>
+                  <button
+                    type="button"
+                    class="pay-method-btn"
+                    :class="{ active: payType === 'wxpay' }"
+                    @click="selectPayWay('wxpay')"
+                  >
+                    <img src="@/assets/images/pay/wxpay.png" alt="微信支付" />
+                    <span class="method-name">微信支付</span>
+                    <span class="method-radio"><i></i></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="pay-action">
+                <el-button
+                  class="pay-submit-btn"
+                  type="primary"
+                  size="large"
+                  :disabled="payButtonDisabled"
+                  @click="getOrderQrcode"
+                >
+                  {{ payButtonText }}
+                </el-button>
+                <div class="pay-safe-tip">
+                  <el-icon><Lock /></el-icon>
+                  <span>支付过程由官方渠道加密处理，扫码后请在手机上确认付款</span>
+                </div>
+              </div>
+              </template>
+              <div v-else class="owner-tip-card">
+                <el-icon :size="20"><CircleCheckFilled /></el-icon>
+                <span>{{ ownerTip }}</span>
+              </div>
+            </template>
           </div>
-          <div class="benefit-links">
-            <span class="benefit-links-label">权益快捷入口</span>
-            <router-link to="/aiDiagnosticCV">AI 简历诊断</router-link>
-            <router-link to="/resume">选择模板制作简历</router-link>
-            <router-link to="/person/aiOptimizeLogs">AI 诊断记录</router-link>
-            <router-link to="/person/exportRecords">导出记录</router-link>
+
+          <aside class="checkout-side">
+            <div class="side-title">
+              <el-icon><Document /></el-icon>
+              <span>购买须知</span>
+            </div>
+            <ol class="side-list">
+              <li>
+                <strong>有效期如何计算？</strong>
+                <p>会员自支付成功起立即生效，到期时间以本页显示为准；有效期内续费，新增天数自动顺延。</p>
+              </li>
+              <li>
+                <strong>升级如何抵扣？</strong>
+                <p>月度升级年度或永久时，系统会按旧会员剩余时长与实付金额折算抵扣，最终应付金额以结算页为准。</p>
+              </li>
+              <li>
+                <strong>会员与简币的区别？</strong>
+                <p>会员期内可免费使用会员 AI 模型并无限导出；旗舰 AI 模型按次消耗简币，适合按需使用。</p>
+              </li>
+              <li>
+                <strong>支付后未生效？</strong>
+                <p>先点击「刷新状态」；如仍未生效，可到「我的订单」查看订单，或联系客服并提供支付截图。</p>
+              </li>
+            </ol>
+            <div class="side-actions">
+              <el-button size="small" @click="goOrders">查看我的订单</el-button>
+              <el-button size="small" :loading="refreshingMembership" @click="refreshState">
+                刷新会员状态
+              </el-button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 权益对比 -->
+      <section class="membership-section benefits-section">
+        <div class="section-heading">
+          <div>
+            <span class="section-eyebrow">BENEFITS</span>
+            <h2>会员权益对比</h2>
+            <p>免费用户可按次使用简币解锁部分能力；开通会员后，核心 AI 与导出能力在有效期内免费使用。</p>
           </div>
         </div>
-        <div class="help-card faq-card">
-          <h3>常见问题</h3>
-          <details
-            v-for="(item, index) in membershipFaqs"
-            :key="index"
-            :open="index === 0"
-          >
-            <summary>{{ item.q }}</summary>
-            <p>{{ item.a }}</p>
-          </details>
+        <MembershipBenefitMatrix
+          :benefits="benefits"
+          :memberships="memberships"
+          :selected-type="selectedMembership || selectedPlan?.type || ''"
+          :current-type="isActiveMember ? membershipInfo?.type || '' : ''"
+          :is-active-member="isActiveMember"
+        />
+      </section>
+
+      <!-- 常见问题与快捷入口 -->
+      <section class="membership-section support-section">
+        <div class="support-main">
+          <div class="section-heading compact">
+            <div>
+              <span class="section-eyebrow">FAQ</span>
+              <h2>常见问题</h2>
+            </div>
+          </div>
+          <MembershipFaq :faqs="membershipFaqs" />
         </div>
-      </div>
+        <aside class="support-side">
+          <div class="support-card">
+            <div class="support-card-head">
+              <div class="support-icon">
+                <el-icon :size="22"><Service /></el-icon>
+              </div>
+              <div>
+                <h3>会员帮助与快捷入口</h3>
+                <p>查看使用记录、订单与权益说明</p>
+              </div>
+            </div>
+            <div class="quick-links">
+              <router-link to="/aiDiagnosticCV" class="quick-link">
+                <span class="quick-link-icon"><el-icon><MagicStick /></el-icon></span>
+                <span class="quick-link-text">
+                  <strong>AI 简历诊断</strong>
+                  <em>一键检测简历问题与优化建议</em>
+                </span>
+                <el-icon class="quick-link-arrow"><ArrowRight /></el-icon>
+              </router-link>
+              <router-link to="/resume" class="quick-link">
+                <span class="quick-link-icon"><el-icon><Files /></el-icon></span>
+                <span class="quick-link-text">
+                  <strong>选择模板制作简历</strong>
+                  <em>会员免费下载 Word / PPT 模板</em>
+                </span>
+                <el-icon class="quick-link-arrow"><ArrowRight /></el-icon>
+              </router-link>
+              <router-link to="/person/aiOptimizeLogs" class="quick-link">
+                <span class="quick-link-icon"><el-icon><Clock /></el-icon></span>
+                <span class="quick-link-text">
+                  <strong>AI 优化记录</strong>
+                  <em>查看历史优化与生成记录</em>
+                </span>
+                <el-icon class="quick-link-arrow"><ArrowRight /></el-icon>
+              </router-link>
+              <router-link to="/person/exportRecords" class="quick-link">
+                <span class="quick-link-icon"><el-icon><Download /></el-icon></span>
+                <span class="quick-link-text">
+                  <strong>导出记录</strong>
+                  <em>查看 PDF / 图片导出历史</em>
+                </span>
+                <el-icon class="quick-link-arrow"><ArrowRight /></el-icon>
+              </router-link>
+            </div>
+            <div class="support-note">
+              如遇重复支付、支付异常等退款问题，可点击页面右下角客服入口或通过页脚微信联系客服。
+            </div>
+          </div>
+        </aside>
+      </section>
     </div>
 
-    <!-- 充值弹窗 -->
+    <!-- 支付宝扫码弹窗 -->
     <buy-qr-code-dialog
       :model-value="dialogQrcodeVisible"
       :product-code="selectedProductCode"
@@ -275,9 +320,9 @@
       :subject="paySubject"
       @pay-success="handlePaySuccess"
       @cancel="handleCancel"
-    ></buy-qr-code-dialog>
+    />
 
-    <!-- 微信充值二维码弹窗 -->
+    <!-- 微信扫码弹窗 -->
     <w-x-buy-qr-code-dialog
       :model-value="dialogWXQrcodeVisible"
       :product-code="selectedProductCode"
@@ -286,7 +331,7 @@
       :subject="paySubject"
       @pay-success="handleWXPaySuccess"
       @cancel="handleWXCancel"
-    ></w-x-buy-qr-code-dialog>
+    />
 
     <!-- 客服组件 -->
     <customer-service></customer-service>
@@ -294,24 +339,41 @@
 
   <footer-com />
 </template>
+
 <script setup lang="ts">
-  import jianBImage from '@/assets/images/jianB.png';
-  import { computed, ref, watch } from 'vue';
+  import { computed, onBeforeUnmount, ref, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import { storeToRefs } from 'pinia';
+  import { ElMessage } from 'element-plus';
+  import {
+    ArrowRight,
+    CircleCheck,
+    CircleCheckFilled,
+    Clock,
+    Close,
+    Document,
+    Download,
+    Files,
+    InfoFilled,
+    Loading,
+    Lock,
+    MagicStick,
+    Service,
+    WarningFilled
+  } from '@element-plus/icons-vue';
   import appStore from '@/store';
-  import { getAssetsImagesFile } from '@/utils/common';
   import BuyQrCodeDialog from '@/components/BuyQrcodeDialog/index.vue';
   import WXBuyQrCodeDialog from '@/components/WXBuyQrcodeDialog/index.vue';
   import LoginDialog from '@/components/LoginDialog/LoginDialog';
-  import { QuestionFilled, CircleCheckFilled } from '@element-plus/icons-vue';
+  import MembershipHero from './components/MembershipHero.vue';
+  import MembershipPlanCard from './components/MembershipPlanCard.vue';
+  import MembershipBenefitMatrix from './components/MembershipBenefitMatrix.vue';
+  import MembershipFaq from './components/MembershipFaq.vue';
   import {
     MEMBERSHIP_BENEFITS,
     MEMBERSHIP_FAQS,
-    PAYWALL_PRESETS,
     buildMembershipBenefitTable,
     formatMembershipDate,
-    formatPlanPerDay,
     type MembershipPlan
   } from '@/config/membership';
   import { useMembershipAccess } from '@/hooks/useMembershipAccess';
@@ -333,25 +395,20 @@
     refreshingMembership
   } = storeToRefs(membershipStore);
   const { token } = storeToRefs(appStore.useTokenStore);
-  const { isActiveMember, isAllFree, membershipStatus, membershipStatusText, openPaywall } =
+  const { userInfo } = storeToRefs(appStore.useUserInfoStore);
+  const { isActiveMember, isAllFree, membershipStatus, membershipStatusText } =
     useMembershipAccess();
 
-  // 支付方式
-  const payType = ref<string>('zfb');
-  const selectPayWay = (type: string) => {
-    payType.value = type;
-  };
+  const pageSource = computed(() => String(route.query.from || 'membership_page'));
 
-  // 支付成功后的页面内提示（不再强制刷新页面）
-  const paymentSuccessVisible = ref(false);
-
+  // ========== 头部状态 ==========
   const headerDesc = computed(() => {
     if (isAllFree.value) return '当前账号已开启全站免费 / 纯净模式，可直接使用全部功能';
     if (isActiveMember.value) {
       if (membershipInfo.value?.type === 'lifetime') return '永久会员权益生效中，感谢支持猫步简历';
       const date = formatMembershipDate(membershipInfo.value?.expiresAt);
       return date
-        ? `会员有效期至 ${date}，续费天数会自动累加`
+        ? `会员有效期至 ${date}，续费天数会自动顺延`
         : `会员权益生效中，还剩 ${membershipInfo.value?.daysRemaining || 0} 天`;
     }
     if (membershipStatus.value === 'expired') {
@@ -370,7 +427,17 @@
     return '会员权益已开通，可点击「刷新会员状态」或稍等片刻。';
   });
 
-  // 选择套餐
+  const paymentSuccessVisible = ref(false);
+  let successTimer: ReturnType<typeof setTimeout> | null = null;
+  const showPaymentSuccess = () => {
+    paymentSuccessVisible.value = true;
+    if (successTimer) clearTimeout(successTimer);
+    successTimer = setTimeout(() => {
+      paymentSuccessVisible.value = false;
+    }, 8000);
+  };
+
+  // ========== 套餐选择 ==========
   const selectedMembership = ref<string>('');
   const selectedPlan = computed<MembershipPlan | null>(() => {
     if (!plans.value.length) return null;
@@ -386,48 +453,7 @@
     const type = selectedMembership.value || selectedPlan.value?.type || '';
     return type ? `membership_${type}` : '';
   });
-  const upgradeQuote = ref<any>(null);
-  const upgradeQuoteLoading = ref(false);
-  const payablePrice = computed(() => {
-    const quote = upgradeQuote.value;
-    if (quote && !quote.blocked && Number(quote.creditCents) > 0) {
-      return Number(quote.payableCents || Math.round(selectedPrice.value * 100)) / 100;
-    }
-    return selectedPrice.value;
-  });
-  const upgradeCredit = computed(() => {
-    const quote = upgradeQuote.value;
-    if (!quote || quote.blocked) return 0;
-    return Number(quote.creditCents || 0) / 100;
-  });
-  let upgradeQuoteSeq = 0;
-  const loadUpgradeQuote = async () => {
-    const seq = ++upgradeQuoteSeq;
-    upgradeQuote.value = null;
-    if (!token.value || !selectedProductCode.value) {
-      upgradeQuoteLoading.value = false;
-      return;
-    }
-    upgradeQuoteLoading.value = true;
-    try {
-      const res = normalizeApiResponse(
-        await getMembershipUpgradeQuoteAsync(selectedProductCode.value)
-      );
-      if (seq !== upgradeQuoteSeq) return;
-      upgradeQuote.value =
-        res.status === 200 && res.data ? res.data : null;
-    } catch (_) {
-      if (seq === upgradeQuoteSeq) upgradeQuote.value = null;
-    } finally {
-      if (seq === upgradeQuoteSeq) upgradeQuoteLoading.value = false;
-    }
-  };
-  watch([selectedProductCode, token], () => {
-    loadUpgradeQuote();
-  });
-  const paySubject = computed(
-    () => `购买猫步简历会员-${selectedPlan.value?.label || '会员'}`
-  );
+
   const isLifetimeMember = computed(
     () => isActiveMember.value && membershipInfo.value?.type === 'lifetime'
   );
@@ -442,20 +468,18 @@
     return '';
   });
 
-  const payButtonText = computed(() => {
-    if (isLifetimeMember.value) return '已开通永久会员';
-    if (isAllFree.value) return '当前账号免费使用';
-    if (isActiveMember.value || membershipStatus.value === 'expired') return '立即续费';
-    return '立即购买';
-  });
-
-  const handleMembership = (plan: MembershipPlan) => {
-    selectedMembership.value = plan.type;
-    trackMembershipEvent('plan_select', {
-      source: String(route.query.from || 'membership_page'),
-      plan: plan.type,
-      price: plan.price
-    });
+  const isCurrentPlan = (plan: MembershipPlan) => {
+    return (
+      isActiveMember.value &&
+      String(membershipInfo.value?.type || '') === String(plan.type || '')
+    );
+  };
+  const isExpiredPlan = (plan: MembershipPlan) => {
+    return (
+      !isActiveMember.value &&
+      membershipStatus.value === 'expired' &&
+      String(membershipInfo.value?.type || '') === String(plan.type || '')
+    );
   };
 
   const chooseDefaultPlan = () => {
@@ -470,7 +494,10 @@
     ) {
       preferred = 'lifetime';
     }
-    if (!selectedMembership.value || !plans.value.some((plan) => plan.type === selectedMembership.value)) {
+    if (
+      !selectedMembership.value ||
+      !plans.value.some((plan) => plan.type === selectedMembership.value)
+    ) {
       selectedMembership.value = preferred;
     }
   };
@@ -486,54 +513,121 @@
     () => chooseDefaultPlan()
   );
   watch(isLifetimeMember, (val) => {
-    // 会员状态异步刷新为永久会员后，同步选中永久套餐
     if (val && !route.query.plan && plans.value.some((plan) => plan.type === 'lifetime')) {
       selectedMembership.value = 'lifetime';
     }
   });
 
-  // 初始化会员状态与套餐配置
-  if (token.value) {
-    membershipStore.refreshMembershipState();
-  }
-  loadPlans();
-  trackMembershipEvent('view', {
-    source: String(route.query.from || 'membership_page')
+  const handleMembership = (plan: MembershipPlan) => {
+    selectedMembership.value = plan.type;
+    trackMembershipEvent('plan_select', {
+      source: pageSource.value,
+      plan: plan.type,
+      price: plan.price
+    });
+  };
+
+  const scrollToPlans = () => {
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById('membership-plans');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  // ========== 升级报价 ==========
+  const upgradeQuote = ref<any>(null);
+  const upgradeQuoteLoading = ref(false);
+  const upgradeQuoteError = ref(false);
+  let upgradeQuoteSeq = 0;
+
+  const payablePrice = computed(() => {
+    const quote = upgradeQuote.value;
+    if (quote && !quote.blocked && Number(quote.creditCents) > 0) {
+      return Number(quote.payableCents || Math.round(selectedPrice.value * 100)) / 100;
+    }
+    return selectedPrice.value;
+  });
+  const upgradeCredit = computed(() => {
+    const quote = upgradeQuote.value;
+    if (!quote || quote.blocked) return 0;
+    return Number(quote.creditCents || 0) / 100;
   });
 
-  // Tooltip 相关
-  const tooltipVisible = ref<boolean>(false);
-  const tooltipPosition = ref<{ top: number; left: number }>({ top: 0, left: 0 });
-  let hideTooltipTimer: ReturnType<typeof setTimeout> | null = null;
-
-  const showTooltip = (index: number) => {
-    if (hideTooltipTimer) {
-      clearTimeout(hideTooltipTimer);
-      hideTooltipTimer = null;
+  const loadUpgradeQuote = async () => {
+    const seq = ++upgradeQuoteSeq;
+    upgradeQuote.value = null;
+    upgradeQuoteError.value = false;
+    if (!token.value || !selectedProductCode.value) {
+      upgradeQuoteLoading.value = false;
+      return;
     }
-    const headerCells = document.querySelectorAll('.membership-header');
-    if (headerCells[index]) {
-      const tableRect = document.querySelector('.benefit-table')?.getBoundingClientRect();
-      if (tableRect) {
-        const cellWidth = (tableRect.width - 200) / 4;
-        tooltipPosition.value = {
-          top: 108,
-          left: 200 + index * cellWidth + cellWidth / 2 - 80
-        };
-        tooltipVisible.value = true;
+    upgradeQuoteLoading.value = true;
+    try {
+      const res = normalizeApiResponse(
+        await getMembershipUpgradeQuoteAsync(selectedProductCode.value)
+      );
+      if (seq !== upgradeQuoteSeq) return;
+      if (res.status === 200 && res.data) {
+        upgradeQuote.value = res.data;
+      } else {
+        upgradeQuoteError.value = true;
       }
+    } catch (_) {
+      if (seq === upgradeQuoteSeq) {
+        upgradeQuote.value = null;
+        upgradeQuoteError.value = true;
+      }
+    } finally {
+      if (seq === upgradeQuoteSeq) upgradeQuoteLoading.value = false;
     }
   };
+  watch([selectedProductCode, token], () => {
+    loadUpgradeQuote();
+  });
 
-  const hideTooltip = () => {
-    hideTooltipTimer = setTimeout(() => {
-      tooltipVisible.value = false;
-    }, 100);
+  const renewalHint = computed(() => {
+    if (!isActiveMember.value || !selectedPlan.value) return '';
+    if (selectedPlan.value.type === 'lifetime') return '';
+    if (String(membershipInfo.value?.type || '') !== String(selectedPlan.value.type)) return '';
+    const days = Number(selectedPlan.value.durationDays || 0);
+    return days > 0
+      ? `续费成功后，有效期将在原到期时间基础上自动顺延 ${days} 天`
+      : '续费成功后，有效期将在原到期时间基础上自动顺延';
+  });
+
+  const paySubject = computed(
+    () => `购买猫步简历会员-${selectedPlan.value?.label || '会员'}`
+  );
+
+  const payButtonDisabled = computed(() => {
+    if (!canPurchase.value) return true;
+    if (!selectedPlan.value) return true;
+    if (upgradeQuoteLoading.value) return true;
+    if (upgradeQuote.value?.blocked) return true;
+    return false;
+  });
+
+  const payButtonText = computed(() => {
+    if (!token.value) return '登录后开通会员';
+    if (upgradeQuoteLoading.value) return '正在计算优惠...';
+    if (upgradeQuote.value?.blocked) return '当前套餐不可购买';
+    const amount = formatMoney(payablePrice.value);
+    if (isActiveMember.value) {
+      if (upgradeCredit.value > 0) return `立即升级 · ¥${amount}`;
+      if (renewalHint.value) return `立即续费 · ¥${amount}`;
+      return `立即购买 · ¥${amount}`;
+    }
+    if (membershipStatus.value === 'expired') return `立即续费 · ¥${amount}`;
+    return `立即开通 · ¥${amount}`;
+  });
+
+  // ========== 支付 ==========
+  const payType = ref<string>('zfb');
+  const selectPayWay = (type: string) => {
+    payType.value = type;
   };
-
-  // 点击充值按钮
   const dialogQrcodeVisible = ref<boolean>(false);
   const dialogWXQrcodeVisible = ref<boolean>(false);
+
   const getOrderQrcode = async () => {
     if (!token.value) {
       LoginDialog(true, '', () => {
@@ -563,9 +657,9 @@
       return;
     }
     trackMembershipEvent('pay_start', {
-      source: String(route.query.from || 'membership_page'),
+      source: pageSource.value,
       plan: plan.type,
-      price: plan.price,
+      price: payablePrice.value,
       payType: payType.value
     });
     if (payType.value === 'zfb') {
@@ -577,36 +671,30 @@
 
   const afterPaySuccess = async () => {
     await membershipStore.refreshMembershipState();
-    paymentSuccessVisible.value = true;
+    await loadUpgradeQuote();
+    showPaymentSuccess();
     trackMembershipEvent('pay_success', {
-      source: String(route.query.from || 'membership_page'),
+      source: pageSource.value,
       plan: selectedPlan.value?.type || selectedMembership.value,
       price: payablePrice.value
     });
     emit('paySuccess');
   };
 
-  // 支付成功
   const handlePaySuccess = async () => {
     dialogQrcodeVisible.value = false;
     await afterPaySuccess();
   };
-
-  // 取消订单
   const handleCancel = () => {
     dialogQrcodeVisible.value = false;
     emit('cancel');
   };
-
-  // 微信支付成功
   const handleWXPaySuccess = async () => {
-    dialogWXQrcodeVisible.value = false;
+    dialogWXQRcodeVisible.value = false;
     await afterPaySuccess();
   };
-
-  // 微信取消订单
   const handleWXCancel = () => {
-    dialogWXQrcodeVisible.value = false;
+    dialogWXQRcodeVisible.value = false;
     emit('cancel');
   };
 
@@ -616,27 +704,13 @@
 
   const refreshState = async () => {
     await membershipStore.refreshMembershipState();
+    await loadUpgradeQuote();
     ElMessage.success('会员状态已刷新');
   };
 
-  const openRenewPaywall = () => {
-    const preset =
-      membershipStatus.value === 'expired'
-        ? PAYWALL_PRESETS.expiryNotice
-        : PAYWALL_PRESETS.general;
-    openPaywall({
-      source: String(route.query.from || 'membership_page'),
-      preferredPlan: selectedMembership.value || 'yearly',
-      title: preset.title,
-      description: preset.description,
-      benefits: preset.benefits
-    });
-  };
-
-  // 权益对比与套餐展示数据来自 config/membership.ts
-
+  // ========== 权益矩阵 & FAQ ==========
   const benefits = ref(
-    MEMBERSHIP_BENEFITS.map((row) => ({ name: row.name, special: false }))
+    MEMBERSHIP_BENEFITS.map((row) => ({ name: row.name }))
   );
   const memberships = ref(buildMembershipBenefitTable());
   const membershipFaqs = ref(MEMBERSHIP_FAQS);
@@ -649,8 +723,7 @@
         }
         if (Array.isArray(res.data.benefitRows) && res.data.benefitRows.length) {
           benefits.value = res.data.benefitRows.map((row: any) => ({
-            name: row.name,
-            special: false
+            name: row.name
           }));
         }
         if (Array.isArray(res.data.faqs) && res.data.faqs.length) {
@@ -661,1117 +734,821 @@
       // 使用本地默认配置
     }
   };
+
+  const formatMoney = (value: any) => {
+    const num = Number(value || 0);
+    if (!Number.isFinite(num)) return '0.00';
+    return num.toFixed(2);
+  };
+
+  // 初始化
+  if (token.value) {
+    membershipStore.refreshMembershipState();
+  }
+  loadPlans();
   loadEntitlementMatrix();
+  loadUpgradeQuote();
+  trackMembershipEvent('view', {
+    source: pageSource.value
+  });
+
+  onBeforeUnmount(() => {
+    if (successTimer) clearTimeout(successTimer);
+  });
 </script>
+
 <style lang="scss" scoped>
-  .membership-box {
+  .membership-page {
     width: 100%;
-    position: relative;
+    min-height: 100vh;
+    padding: 26px 0 40px;
+    background:
+      radial-gradient(circle at 8% 0%, rgba(45, 212, 191, 0.12), transparent 28%),
+      radial-gradient(circle at 96% 4%, rgba(250, 204, 21, 0.14), transparent 24%),
+      linear-gradient(180deg, #f3f7f6 0%, #f6f8fb 42%, #f7f9fc 100%);
+    box-sizing: border-box;
+  }
+
+  .membership-container {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 18px;
+    box-sizing: border-box;
+  }
+
+  .pay-success-banner {
     display: flex;
-    justify-content: center;
-    .bg-box {
-      width: 100%;
-      height: 403px;
-      position: absolute;
-      top: 0;
-      z-index: 0;
-      img {
-        width: 100%;
-        height: 100%;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #ecfdf5 0%, #f0fdfa 100%);
+    border: 1px solid #a7f3d0;
+    box-shadow: 0 10px 24px rgba(16, 185, 129, 0.08);
+
+    .success-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #d1fae5;
+      color: #059669;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .success-copy {
+      flex: 1;
+      min-width: 0;
+      strong {
         display: block;
-      }
-    }
-    .membership-content-box {
-      width: 1024px;
-      position: relative;
-      z-index: 1;
-      .head {
-        width: 1010px;
-        height: 50px;
-        font-family: PingFang SC;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin: 30px 0px 18px;
-        .left {
-          display: flex;
-          align-items: center;
-          .membership-time {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            margin-left: 8px;
-            .user-info-box {
-              display: flex;
-              align-items: center;
-              margin-bottom: 2px;
-              h1 {
-                display: flex;
-                align-items: center;
-                font-size: 18px;
-                font-weight: 500;
-                color: #fff;
-                margin-right: 8px;
-              }
-              .content-box {
-                padding: 2px 10px;
-                background-color: #83ffd1;
-                border-radius: 15px;
-                font-size: 13px;
-              }
-              .not-membership-img {
-                width: 65px;
-                height: 20px;
-                position: relative;
-                background-size: contain !important;
-                cursor: pointer;
-                background: url(@/assets/images/membership/not-membership.png) 100% / cover
-                  no-repeat;
-                &::before {
-                  content: '';
-                  position: absolute;
-                  left: 6px;
-                  top: 1px;
-                  width: 59px;
-                  height: 16px;
-                  border-radius: 17px;
-                  background: linear-gradient(
-                    135deg,
-                    hsla(0, 0%, 100%, 0) 30%,
-                    hsla(0, 0%, 100%, 0.8) 50%,
-                    hsla(0, 0%, 100%, 0) 70%
-                  );
-                  background-size: 100px 100%;
-                  background-repeat: no-repeat;
-                  background-position: -100px top;
-                  animation: titleAnim 6.5s ease-in-out infinite;
-                }
-              }
-              @keyframes titleAnim {
-                0% {
-                  background-position: -100px top;
-                }
-
-                30%,
-                100% {
-                  background-position: 240px top;
-                }
-              }
-            }
-            p {
-              font-size: 13px;
-              margin-top: 2px;
-              font-weight: 400;
-              color: hsla(0, 0%, 100%, 0.4);
-            }
-          }
-        }
-      }
-      .pay-content-box {
-        width: 100%;
-        min-height: 600px;
-        height: auto;
-        background-color: #fffaf0;
-        border-radius: 20px;
-        padding: 30px 20px;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-        .member-goods-container {
-          display: grid;
-          grid-template-columns: repeat(4, 235px); /* 每行4列，每列235px */
-          grid-column-gap: 15px; /* 行间距和列间距均为20px */
-          box-sizing: border-box;
-          .member-goods-item {
-            border: 1.5px solid transparent;
-            width: 235px;
-            height: 150px;
-            padding: 26px 0 0 25px;
-            border-radius: 12px;
-            background-repeat: no-repeat;
-            background-size: cover;
-            position: relative;
-            cursor: pointer;
-            transition: all 0.3s;
-            flex-shrink: 0;
-            img {
-              width: 94px;
-              height: 94px;
-              position: absolute;
-              right: 16px;
-              top: 14px;
-              z-index: 1;
-            }
-            .info-container {
-              box-sizing: border-box;
-              .goods-name {
-                font-size: 20px;
-                font-weight: 600;
-                line-height: 28px;
-              }
-              .goods-price {
-                margin: 0;
-                padding: 0;
-                border: 0;
-                font-size: 100%;
-                font-weight: 400;
-                vertical-align: baseline;
-                .rmb-icon {
-                  font-size: 20px;
-                  font-weight: 600;
-                  line-height: 28px;
-                }
-                .price-num {
-                  font-size: 40px;
-                  font-weight: 600;
-                  line-height: 56px;
-                }
-              }
-              .price-desc {
-                font-size: 14px;
-                letter-spacing: 1px;
-                font-weight: 400;
-                .price-line {
-                  text-decoration: line-through;
-                }
-              }
-              .name-monthly {
-                background: linear-gradient(70.95deg, #3974af 29.76%, #2d537a 71.28%);
-                background-clip: text;
-                -webkit-text-fill-color: transparent;
-              }
-              .name-yearly {
-                background: linear-gradient(83.16deg, #af764c 19.01%, #774d26 88.14%);
-                background-clip: text;
-                -webkit-text-fill-color: transparent;
-              }
-              .name-lifetime {
-                background: linear-gradient(83.16deg, #4c50af 19.01%, #3b2677 88.14%);
-                background-clip: text;
-                -webkit-text-fill-color: transparent;
-              }
-              .desc-monthly {
-                color: #6face1;
-              }
-              .desc-yearly {
-                color: #c99b68;
-              }
-              .desc-lifetime {
-                color: #746dbb;
-              }
-            }
-          }
-          .active {
-            border: 1.5px solid #2d537a;
-          }
-          .monthly {
-            background-image: url(@/assets/images/membership/membership-monthly.png);
-          }
-          .yearly {
-            background-image: url(@/assets/images/membership/membership-yearly.png);
-          }
-          .lifetime {
-            background-image: url(@/assets/images/membership/membership-lifetime.png);
-          }
-        }
-        .join-membership-info-desc {
-          font-size: 13px;
-          font-weight: 400;
-          color: #5286bc;
-          padding: 15px 0;
-          height: 44px;
-          color: #5856c4;
-        }
-        .buy-know {
-          font-size: 13px;
-          margin-top: 15px;
-          line-height: 23px;
-          .buy-know-title {
-            font-weight: 500;
-          }
-          .buy-know-item {
-            color: #666;
-            font-weight: 400;
-          }
-        }
-        .bottom-pay-wrapper {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          .pay-info {
-            font-size: 15px;
-            font-weight: 500;
-            color: #333;
-            text-align: center;
-            height: 70px;
-            margin-top: 20px;
-            .rmb-icon {
-              font-size: 25px;
-              font-weight: 600;
-              color: #fa5c2d;
-            }
-            .pay-info-num {
-              font-size: 50px;
-              font-weight: 600;
-              color: #fa5c2d;
-            }
-          }
-          .pay-way {
-            height: 100px;
-            width: 100%;
-            display: flex;
-            align-items: center;
-            border-bottom: 1px solid #eee;
-            h3 {
-              font-size: 18px;
-              margin-right: 30px;
-            }
-            .pay-way-box {
-              display: flex;
-              align-items: center;
-              .pay-way-zfb {
-                width: 116px;
-                height: 40px;
-                margin-right: 20px;
-                border: 2px solid transparent;
-                border-radius: 5px;
-                padding: 3px 2px;
-                cursor: pointer;
-                user-select: none;
-                transition: all 0.3s;
-                img {
-                  width: 100%;
-                  height: 100%;
-                }
-              }
-              .pay-way-wx {
-                width: 116px;
-                height: 40px;
-                border: 2px solid transparent;
-                border-radius: 5px;
-                padding: 1px;
-                cursor: pointer;
-                user-select: none;
-                transition: all 0.3s;
-                padding: 4px;
-                img {
-                  width: 100%;
-                  height: 100%;
-                }
-              }
-              .pay-active {
-                border-color: #00c091;
-              }
-            }
-          }
-          .pay-btn {
-            position: relative;
-            width: 220px;
-            line-height: 40px;
-            text-align: center;
-            background: linear-gradient(90.64deg, #f5e4cb 1.32%, #e7b77a 108.92%);
-            font-weight: 500;
-            font-size: 17px;
-            border-radius: 34px;
-            margin: 0 auto;
-            margin-top: 30px;
-            cursor: pointer;
-            .pay-btn-text {
-              background: linear-gradient(218.83deg, #622900 22.3%, #9e6237 84.49%);
-              background-clip: text;
-              -webkit-background-clip: text;
-              -webkit-text-fill-color: transparent;
-            }
-            .pay-btn-light {
-              position: absolute;
-              top: 0;
-              animation: lightMove 4s linear infinite;
-              img {
-                width: 63px;
-                height: 40px;
-                display: block;
-              }
-            }
-            @keyframes lightMove {
-              0% {
-                visibility: visible;
-                left: -4px;
-              }
-
-              20% {
-                left: 78%;
-              }
-              21% {
-                left: 78%;
-                visibility: hidden;
-              }
-              100% {
-                left: 100%;
-                visibility: hidden;
-              }
-            }
-          }
-        }
-      }
-      .member-benefit {
-        min-height: 500px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        margin-bottom: 60px;
-        margin-top: 50px;
-        padding: 0 20px;
-        
-        .title {
-          font-size: 32px;
-          font-weight: 600;
-          line-height: 40px;
-          letter-spacing: 0;
-          color: #000;
-          margin-bottom: 50px;
-          position: relative;
-          display: flex;
-          align-items: center;
-          gap: 20px;
-          
-          .title-text {
-            background: linear-gradient(135deg, #2f80ed 0%, #56ccf2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            font-weight: 700;
-          }
-          
-          .title-decoration {
-            width: 80px;
-            height: 4px;
-            background: linear-gradient(90deg, #2f80ed 0%, #56ccf2 100%);
-            border-radius: 2px;
-            position: relative;
-            
-            &::after {
-              content: '';
-              position: absolute;
-              right: 0;
-              top: 50%;
-              transform: translateY(-50%);
-              width: 10px;
-              height: 10px;
-              background: #2f80ed;
-              border-radius: 50%;
-              box-shadow: 0 0 15px rgba(47, 128, 237, 0.8);
-            }
-          }
-        }
-        
-        .benefit-table {
-          width: 100%;
-          max-width: 1200px;
-          background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
-          border-radius: 20px;
-          overflow: hidden;
-          box-shadow: 0 10px 40px rgba(47, 128, 237, 0.12);
-          border: 1px solid rgba(47, 128, 237, 0.15);
-          position: relative;
-          
-          &::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            border-radius: 20px;
-            padding: 2px;
-            background: linear-gradient(135deg, 
-              rgba(86, 204, 242, 0.4) 0%, 
-              rgba(47, 128, 237, 0.4) 100%);
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            pointer-events: none;
-          }
-          
-          .table-header {
-            display: grid;
-            grid-template-columns: 200px repeat(4, 1fr);
-            background: linear-gradient(135deg, #2f80ed 0%, #56ccf2 100%);
-            position: relative;
-            z-index: 1;
-            
-            .header-cell {
-              padding: 24px 16px;
-              text-align: center;
-              display: flex;
-              flex-direction: column;
-              align-items: center;
-              justify-content: center;
-              gap: 8px;
-              position: relative;
-              
-              &:not(:last-child)::after {
-                content: '';
-                position: absolute;
-                right: 0;
-                top: 20%;
-                bottom: 20%;
-                width: 1px;
-                background: rgba(255, 255, 255, 0.3);
-              }
-              
-              &.feature-header {
-                background: rgba(255, 255, 255, 0.15);
-                backdrop-filter: blur(10px);
-                font-size: 16px;
-                font-weight: 600;
-                color: #fff;
-                border-radius: 20px 0 0 0;
-              }
-              
-              &.membership-header {
-                color: #fff;
-                
-                .membership-name {
-                  font-size: 18px;
-                  font-weight: 700;
-                  letter-spacing: 0.5px;
-                  display: flex;
-                  align-items: center;
-                  gap: 6px;
-                  
-                  .info-icon {
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    cursor: pointer;
-                    transition: all 0.3s ease;
-                    opacity: 0.8;
-                    color: #fff;
-                    
-                    &:hover {
-                      opacity: 1;
-                      transform: scale(1.1);
-                    }
-                  }
-                }
-                
-                .membership-desc {
-                  font-size: 13px;
-                  opacity: 0.9;
-                  font-weight: 400;
-                }
-              }
-            }
-          }
-          
-          .tooltip {
-            position: absolute;
-            z-index: 100;
-            animation: tooltipFadeIn 0.3s ease;
-            
-            .tooltip-content {
-              background: linear-gradient(135deg, #2f80ed 0%, #56ccf2 100%);
-              color: #fff;
-              padding: 12px 16px;
-              border-radius: 8px;
-              font-size: 13px;
-              font-weight: 500;
-              box-shadow: 0 4px 16px rgba(47, 128, 237, 0.3);
-              white-space: nowrap;
-              position: relative;
-            }
-            
-            .tooltip-arrow {
-              position: absolute;
-              top: -6px;
-              left: 50%;
-              transform: translateX(-50%);
-              width: 0;
-              height: 0;
-              border-left: 6px solid transparent;
-              border-right: 6px solid transparent;
-              border-bottom: 6px solid #56ccf2;
-            }
-          }
-          
-          @keyframes tooltipFadeIn {
-            from {
-              opacity: 0;
-              transform: translateY(-10px);
-            }
-            to {
-              opacity: 1;
-              transform: translateY(0);
-            }
-          }
-          
-          .table-body {
-            position: relative;
-            z-index: 1;
-            
-            .table-row {
-              display: grid;
-              grid-template-columns: 200px repeat(4, 1fr);
-              transition: all 0.3s ease;
-              border-bottom: 1px solid rgba(47, 128, 237, 0.08);
-              
-              &:last-child {
-                border-bottom: none;
-              }
-              
-              &:hover {
-                background: rgba(86, 204, 242, 0.05);
-              }
-              
-              &.odd-row {
-                background: rgba(86, 204, 242, 0.02);
-              }
-              
-              .cell {
-                padding: 20px 16px;
-                text-align: center;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 14px;
-                color: #4a5568;
-                line-height: 1.6;
-                position: relative;
-                
-                &:not(:last-child)::after {
-                  content: '';
-                  position: absolute;
-                  right: 0;
-                  top: 15%;
-                  bottom: 15%;
-                  width: 1px;
-                  background: rgba(47, 128, 237, 0.1);
-                }
-                
-                &.feature-cell {
-                  font-weight: 600;
-                  color: #2f80ed;
-                  font-size: 15px;
-                  background: rgba(47, 128, 237, 0.03);
-                  justify-content: flex-start;
-                  padding-left: 24px;
-                }
-                
-                &.benefit-cell {
-                  .coin-content {
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    gap: 6px;
-                    
-                    .coin-text {
-                      font-size: 13px;
-                      font-weight: 600;
-                      color: #ff9500;
-                      background: linear-gradient(135deg, rgba(255, 149, 0, 0.1) 0%, rgba(255, 149, 0, 0.05) 100%);
-                      padding: 4px 10px;
-                      border-radius: 10px;
-                      border: 1px solid rgba(255, 149, 0, 0.2);
-                      transition: all 0.3s ease;
-                    }
-                  }
-                  
-                  &:hover {
-                    .coin-content .coin-text {
-                      background: linear-gradient(135deg, rgba(255, 149, 0, 0.15) 0%, rgba(255, 149, 0, 0.08) 100%);
-                      border-color: rgba(255, 149, 0, 0.3);
-                      transform: scale(1.05);
-                    }
-                  }
-                  
-                  img {
-                    vertical-align: middle;
-                    margin-left: 4px;
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  @media screen and (max-width: 1080px) {
-    .membership-box {
-      .membership-content-box {
-        width: 100%;
-        padding: 0 12px;
-        box-sizing: border-box;
-
-        .head {
-          width: 100%;
-          padding: 0 8px;
-          box-sizing: border-box;
-        }
-
-        .pay-content-box {
-          height: auto;
-          padding: 20px 12px;
-
-          .member-goods-container {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-
-            .member-goods-item {
-              width: 100%;
-              box-sizing: border-box;
-              padding: 18px 0 0 16px;
-              height: 140px;
-
-              img {
-                width: 76px;
-                height: 76px;
-                right: 10px;
-                top: 12px;
-              }
-            }
-          }
-
-          .join-membership-info-desc {
-            height: auto;
-            padding: 12px 0;
-          }
-
-          .buy-know {
-            font-size: 12px;
-            line-height: 1.7;
-          }
-
-          .bottom-pay-wrapper {
-            .pay-way {
-              height: auto;
-              flex-wrap: wrap;
-              gap: 10px;
-              padding: 14px 0;
-            }
-
-            .pay-info {
-              height: auto;
-              margin-top: 14px;
-            }
-          }
-        }
-
-        .member-benefit {
-          margin-top: 30px;
-          padding: 0;
-
-          .title {
-            margin-bottom: 24px;
-            font-size: 24px;
-            gap: 10px;
-
-            .title-decoration {
-              width: 44px;
-            }
-          }
-
-          .benefit-table {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-
-            .table-header,
-            .table-body {
-              min-width: 680px;
-            }
-
-            .table-header,
-            .table-row {
-              grid-template-columns: 130px repeat(4, 1fr);
-            }
-
-            .cell {
-              padding: 14px 8px;
-              font-size: 12px;
-
-              &.feature-cell {
-                padding-left: 12px;
-                font-size: 13px;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  @media screen and (max-width: 768px) {
-    .membership-box {
-      .bg-box {
-        height: 260px;
-      }
-
-      .membership-content-box {
-        .head {
-          height: auto;
-          margin: 16px 0;
-
-          .left {
-            .membership-time .user-info-box {
-              flex-wrap: wrap;
-            }
-          }
-        }
-
-        .pay-content-box {
-          border-radius: 14px;
-
-          .member-goods-container {
-            grid-template-columns: 1fr;
-
-            .member-goods-item {
-              height: 120px;
-              padding-top: 14px;
-
-              .info-container {
-                .goods-price .price-num {
-                  font-size: 32px;
-                  line-height: 44px;
-                }
-              }
-            }
-          }
-
-          .bottom-pay-wrapper {
-            .pay-btn {
-              width: 100%;
-              max-width: 260px;
-            }
-          }
-        }
-
-        .member-benefit {
-          .benefit-table {
-            border-radius: 12px;
-            -webkit-overflow-scrolling: touch;
-
-            .table-header,
-            .table-body {
-              min-width: 720px;
-            }
-
-            .header-cell.feature-header,
-            .cell.feature-cell {
-              position: sticky;
-              left: 0;
-              z-index: 2;
-            }
-
-            .header-cell.feature-header {
-              background: #3b8eef;
-            }
-
-            .cell.feature-cell {
-              background: #f4f9ff;
-              box-shadow: 4px 0 8px rgba(47, 128, 237, 0.06);
-            }
-          }
-        }
-      }
-    }
-  }
-</style>
-
-<style lang="scss" scoped>
-  .membership-box {
-    .membership-content-box {
-      .head {
-        height: auto;
-
-        .membership-time {
-          p {
-            .head-try-link {
-              margin-left: 6px;
-              color: #d1fae5;
-              font-weight: 600;
-              text-decoration: underline;
-              cursor: pointer;
-              white-space: nowrap;
-
-              &:hover {
-                color: #ffffff;
-              }
-            }
-          }
-        }
-      }
-
-      .member-pay-success {
-        max-width: 1000px;
-        margin: 0 auto 16px;
-        border-radius: 12px;
-      }
-
-      .member-plans-state {
-        min-height: 150px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        color: #6b7280;
         font-size: 14px;
+        color: #065f46;
       }
+      p {
+        margin: 3px 0 0;
+        font-size: 12.5px;
+        color: #047857;
+        line-height: 1.5;
+      }
+    }
 
-      .member-owner-tip {
-        margin-top: 20px;
-        padding: 18px 20px;
-        border-radius: 12px;
-        background: #f0fdf4;
-        border: 1px solid #bbf7d0;
-        color: #166534;
+    .banner-close {
+      border: none;
+      background: transparent;
+      color: #059669;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      &:hover {
+        background: #d1fae5;
+      }
+    }
+  }
+
+  .banner-fade-enter-active,
+  .banner-fade-leave-active {
+    transition: all 0.25s ease;
+  }
+  .banner-fade-enter-from,
+  .banner-fade-leave-to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  .membership-section {
+    margin-top: 34px;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 18px;
+
+    &.compact {
+      margin-bottom: 14px;
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      color: #0f9f7f;
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: 0.2px;
+    }
+
+    p {
+      margin: 8px 0 0;
+      max-width: 720px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: #64748b;
+    }
+
+    .heading-current {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      padding: 9px 14px;
+      border-radius: 13px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+      span {
+        font-size: 11px;
+        color: #94a3b8;
+      }
+      strong {
         font-size: 14px;
-        font-weight: 500;
-        text-align: center;
-        line-height: 1.6;
+        color: #0f766e;
+      }
+    }
+  }
+
+  .plans-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .plans-skeleton {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+
+    .plan-skeleton-card {
+      background: #fff;
+      border: 1px solid #e8edf4;
+      border-radius: 18px;
+      padding: 20px 18px;
+    }
+  }
+
+  .plans-state-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 40px 20px;
+    background: #fff;
+    border-radius: 18px;
+    border: 1px solid #e8edf4;
+    color: #64748b;
+    font-size: 13px;
+
+    strong {
+      font-size: 15px;
+      color: #1e293b;
+    }
+    p {
+      margin: 0 0 6px;
+    }
+  }
+
+  .plans-footnote {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    margin-top: 14px;
+    font-size: 12px;
+    color: #64748b;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      .el-icon {
+        color: #0f9f7f;
+      }
+    }
+  }
+
+  /* 结算卡片 */
+  .checkout-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    border-radius: 22px;
+    background: #fff;
+    border: 1px solid #e6edf4;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.07);
+    overflow: hidden;
+  }
+
+  .checkout-main {
+    padding: 24px 26px 26px;
+    min-width: 0;
+  }
+
+  .checkout-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #0f9f7f;
+      margin-bottom: 4px;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 20px;
+      color: #0f172a;
+      font-weight: 700;
+    }
+  }
+
+  .checkout-plan-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0f766e;
+    white-space: nowrap;
+
+    em {
+      font-style: normal;
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #0f9f7f;
+      color: #fff;
+    }
+  }
+
+  .checkout-empty {
+    padding: 28px 16px;
+    text-align: center;
+    font-size: 13px;
+    color: #94a3b8;
+    background: #f8fafc;
+    border-radius: 12px;
+  }
+
+  .order-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1px solid #edf2f7;
+
+    .order-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+
+      .line-label {
+        color: #475569;
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+
+        em {
+          font-style: normal;
+          font-size: 11.5px;
+          color: #94a3b8;
+        }
       }
 
-      .pay-content-box {
-        &.is-owner {
-          min-height: auto;
-        }
-
-        .member-goods-container {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 15px;
-
-          .member-goods-item {
-            width: 100%;
-            height: auto;
-            min-height: 168px;
-            padding: 24px 0 14px 20px;
-            overflow: visible;
-
-            .plan-badge {
-              position: absolute;
-              top: -10px;
-              left: 16px;
-              z-index: 2;
-              padding: 2px 10px;
-              border-radius: 999px;
-              background: linear-gradient(135deg, #f97316, #ef4444);
-              color: #fff;
-              font-size: 11px;
-              font-weight: 700;
-              line-height: 1.6;
-              white-space: nowrap;
-              box-shadow: 0 3px 8px rgba(239, 68, 68, 0.25);
-            }
-
-            .price-desc {
-              .plan-discount {
-                margin-left: 6px;
-                padding: 1px 5px;
-                border-radius: 4px;
-                background: rgba(255, 255, 255, 0.7);
-                color: #c2410c;
-                font-size: 12px;
-                font-weight: 600;
-                text-decoration: none;
-              }
-            }
-
-            .plan-perday {
-              margin-top: 4px;
-              font-size: 12px;
-              line-height: 1.5;
-              color: #7c5a2b;
-              opacity: 0.9;
-            }
-
-            &.active {
-              border-color: #2d537a;
-              box-shadow: 0 6px 16px rgba(45, 83, 122, 0.16);
-
-              &.monthly {
-                border-color: #2d537a;
-              }
-
-              &.yearly {
-                border-color: #a86a35;
-                box-shadow: 0 6px 16px rgba(168, 106, 53, 0.18);
-              }
-
-              &.lifetime {
-                border-color: #5546b8;
-                box-shadow: 0 6px 16px rgba(85, 70, 184, 0.18);
-              }
-            }
-          }
-        }
+      .line-value {
+        font-weight: 600;
+        color: #1e293b;
+        white-space: nowrap;
       }
 
-      .member-help-section {
-        max-width: 1200px;
-        margin: 0 auto 60px;
-        padding: 0 20px;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-        gap: 20px;
-        align-items: start;
-        box-sizing: border-box;
+      &.is-credit {
+        .line-label,
+        .line-value {
+          color: #d97706;
+        }
+      }
+    }
 
-        .help-card {
-          padding: 22px 24px;
-          border-radius: 16px;
-          background: #fff;
-          border: 1px solid #e5e7eb;
-          box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    .order-tip {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.6;
 
-          h3 {
-            margin: 0 0 10px;
-            font-size: 17px;
-            font-weight: 700;
-            color: #111827;
-          }
+      .el-icon {
+        margin-top: 2px;
+        flex-shrink: 0;
+      }
 
-          > p {
-            margin: 0 0 14px;
-            font-size: 13px;
-            line-height: 1.8;
-            color: #6b7280;
-          }
+      &.is-renewal {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+      }
+      &.is-loading {
+        background: #f0fdfa;
+        color: #0f766e;
+        border: 1px solid #99f6e4;
+      }
+      &.is-warning {
+        background: #fff7ed;
+        color: #c2410c;
+        border: 1px solid #fed7aa;
+      }
+      &.is-muted {
+        background: #f1f5f9;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+      }
+    }
+  }
 
-          .help-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-          }
+  .order-total {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 14px;
+    padding: 0 4px 14px;
+    border-bottom: 1px dashed #e2e8f0;
 
-          .benefit-links {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-            margin-top: 14px;
-            padding-top: 12px;
-            border-top: 1px dashed #e5e7eb;
-            font-size: 12px;
+    .total-label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      span {
+        font-size: 13.5px;
+        color: #475569;
+        font-weight: 600;
+      }
+      em {
+        font-style: normal;
+        font-size: 11.5px;
+        color: #d97706;
+      }
+    }
 
-            .benefit-links-label {
-              color: #9ca3af;
-              flex-shrink: 0;
-            }
+    .total-price {
+      display: flex;
+      align-items: baseline;
+      color: #e11d48;
+      .currency {
+        font-size: 18px;
+        font-weight: 700;
+      }
+      strong {
+        font-size: 38px;
+        line-height: 1;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+    }
+  }
 
-            a {
-              padding: 3px 9px;
-              border-radius: 999px;
-              background: #f0f7ff;
-              color: #1d4ed8;
-              text-decoration: none;
-              line-height: 1.6;
+  .pay-methods {
+    margin-top: 16px;
 
-              &:hover {
-                background: #dbeafe;
-              }
-            }
-          }
+    .pay-methods-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 8px;
+    }
 
-          &.faq-card {
-            details {
-              border-bottom: 1px solid #f1f5f9;
+    .pay-methods-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+  }
 
-              &:last-child {
-                border-bottom: none;
-              }
+  .pay-method-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: inherit;
 
-              summary {
-                cursor: pointer;
-                list-style: none;
-                padding: 10px 0;
-                font-size: 14px;
-                font-weight: 600;
-                color: #374151;
-                line-height: 1.6;
+    img {
+      height: 26px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
 
-                &::-webkit-details-marker {
-                  display: none;
-                }
+    .method-name {
+      font-size: 13px;
+      color: #334155;
+      font-weight: 500;
+      flex: 1;
+      text-align: left;
+    }
 
-                &::before {
-                  content: 'Q ';
-                  color: #2f80ed;
-                  font-weight: 700;
-                }
-              }
+    .method-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
 
-              p {
-                margin: 0 0 10px;
-                padding-left: 18px;
-                font-size: 13px;
-                line-height: 1.8;
-                color: #6b7280;
-              }
-            }
-          }
+      i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: transparent;
+      }
+    }
+
+    &:hover {
+      border-color: #99f6e4;
+    }
+
+    &.active {
+      border-color: #0f9f7f;
+      background: #f0fdfa;
+      box-shadow: 0 0 0 3px rgba(15, 159, 127, 0.1);
+
+      .method-name {
+        color: #0f766e;
+        font-weight: 600;
+      }
+
+      .method-radio {
+        border-color: #0f9f7f;
+        i {
+          background: #0f9f7f;
         }
       }
     }
   }
 
-  @media screen and (max-width: 1080px) {
-    .membership-box .membership-content-box {
-      .pay-content-box .member-goods-container {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+  .pay-action {
+    margin-top: 18px;
+  }
 
-        .member-goods-item {
-          min-height: 150px;
-          padding: 18px 0 12px 16px;
+  .pay-submit-btn {
+    width: 100%;
+    height: 46px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    border: none;
+    background: linear-gradient(120deg, #0f9f7f 0%, #0d9488 55%, #0e7490 100%);
+    box-shadow: 0 10px 22px rgba(13, 148, 136, 0.24);
 
-          .plan-perday {
-            font-size: 11px;
-          }
+    &:hover:not(.is-disabled) {
+      filter: brightness(1.05);
+    }
+    &.is-disabled {
+      background: #cbd5e1;
+      box-shadow: none;
+      color: #fff;
+    }
+  }
+
+  .pay-safe-tip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: #94a3b8;
+  }
+
+  .owner-tip-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 13px 14px;
+    border-radius: 13px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #166534;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  .checkout-side {
+    padding: 24px 24px 22px;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(15, 159, 127, 0.16), transparent 38%),
+      linear-gradient(160deg, #0f2e2a 0%, #13453c 100%);
+    color: #e6fffa;
+    display: flex;
+    flex-direction: column;
+
+    .side-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .side-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+
+      li {
+        font-size: 12.5px;
+        line-height: 1.7;
+        color: rgba(236, 253, 245, 0.82);
+
+        strong {
+          display: block;
+          color: #fff;
+          font-size: 13px;
+          margin-bottom: 2px;
+        }
+        p {
+          margin: 0;
+          color: rgba(236, 253, 245, 0.72);
         }
       }
+    }
 
-      .member-help-section {
-        grid-template-columns: minmax(0, 1fr);
-        padding: 0 12px;
+    .side-actions {
+      margin-top: auto;
+      padding-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+
+      :deep(.el-button) {
+        margin-left: 0;
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.22);
+        color: #ecfdf5;
+        &:hover {
+          background: rgba(255, 255, 255, 0.18);
+          border-color: rgba(255, 255, 255, 0.4);
+          color: #fff;
+        }
       }
     }
   }
 
-  @media screen and (max-width: 768px) {
-    .membership-box .membership-content-box {
-      .head .membership-time p {
-        line-height: 1.6;
+  /* 支持区 */
+  .support-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 20px;
+    align-items: start;
+    margin-bottom: 10px;
+  }
 
-        .head-try-link {
-          display: inline-block;
-          margin-left: 0;
-        }
+  .support-card {
+    padding: 20px;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid #e6edf4;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+  }
+
+  .support-card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+
+    .support-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ccfbf1 0%, #fef3c7 100%);
+      color: #0f766e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: #64748b;
+    }
+  }
+
+  .quick-links {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .quick-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #edf2f7;
+    background: #fbfcfe;
+    text-decoration: none;
+    transition: all 0.18s ease;
+
+    .quick-link-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      color: #0f9f7f;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .quick-link-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      strong {
+        font-size: 13px;
+        color: #1e293b;
+        font-weight: 600;
       }
-
-      .pay-content-box .member-goods-container {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
-
-        .member-goods-item {
-          min-height: 128px;
-          padding: 16px 0 12px 16px;
-        }
+      em {
+        font-style: normal;
+        font-size: 11.5px;
+        color: #94a3b8;
       }
+    }
 
-      .member-help-section {
-        margin-bottom: 40px;
-        gap: 12px;
+    .quick-link-arrow {
+      color: #cbd5e1;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
 
-        .help-card {
-          padding: 16px;
-
-          h3 {
-            font-size: 15px;
-          }
-        }
+    &:hover {
+      border-color: #99f6e4;
+      background: #f0fdfa;
+      transform: translateX(2px);
+      .quick-link-arrow {
+        color: #0f9f7f;
       }
+    }
+  }
+
+  .support-note {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #92400e;
+  }
+
+  @media (max-width: 1024px) {
+    .membership-page {
+      padding-top: 18px;
+    }
+    .checkout-card {
+      grid-template-columns: 1fr;
+    }
+    .checkout-side {
+      order: 2;
+    }
+    .support-section {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .plans-grid,
+    .plans-skeleton {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .section-heading {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 10px;
+      h2 {
+        font-size: 21px;
+      }
+      .heading-current {
+        align-items: flex-start;
+        flex-direction: row;
+        gap: 6px;
+      }
+    }
+  }
+
+  @media (max-width: 640px) {
+    .membership-page {
+      padding: 12px 0 28px;
+    }
+    .membership-container {
+      padding: 0 12px;
+    }
+    .membership-section {
+      margin-top: 24px;
+    }
+    .checkout-main {
+      padding: 18px 14px 18px;
+    }
+    .checkout-side {
+      padding: 18px 16px;
+    }
+    .order-total .total-price strong {
+      font-size: 32px;
+    }
+    .pay-method-btn {
+      padding: 9px 10px;
+      img {
+        height: 22px;
+      }
+      .method-name {
+        font-size: 12px;
+      }
+    }
+    .support-card {
+      padding: 16px;
     }
   }
 </style>

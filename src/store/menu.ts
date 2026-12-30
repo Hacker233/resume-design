@@ -110,11 +110,91 @@ export const useIndexMenuStore = defineStore('indexMenuStore', () => {
     return walk(nodes);
   }
 
+  // 确保网页版「模板工坊」入口出现在模板管理菜单中（无需修改数据库菜单配置）
+  function ensureTemplateStudioMenu(nodes: any[]): any[] {
+    const studioItem = {
+      name: 'templateStudio',
+      title: '模板工坊',
+      path: '/admin/templateStudio',
+      iconfont: 'icon-moban',
+      status: 1,
+      index: 0
+    };
+    const materialStudioItem = {
+      name: 'materialStudio',
+      title: 'AI 物料工坊',
+      path: '/admin/materialStudio',
+      iconfont: 'icon-moban',
+      status: 1,
+      index: 0
+    };
+    const materialRecordsItem = {
+      name: 'materialRecords',
+      title: 'AI 物料记录',
+      path: '/admin/materialRecords',
+      iconfont: 'icon-moban',
+      status: 1,
+      index: 0
+    };
+
+    let inserted = false;
+    const walk = (list: any[]): any[] => {
+      const result: any[] = [];
+      for (const node of list || []) {
+        const nextNode = { ...node };
+        if (Array.isArray(node?.children) && node.children.length) {
+          nextNode.children = walk(node.children);
+          const isTemplateParent =
+            node.name === 'create-template' ||
+            node.title === '模板管理' ||
+            nextNode.children.some(
+              (child: any) => child?.path === '/admin/templateListNew'
+            );
+          if (isTemplateParent) {
+            const exists = nextNode.children.some(
+              (child: any) => child?.path === '/admin/templateStudio'
+            );
+            if (!exists) {
+              nextNode.children = [studioItem, ...nextNode.children];
+            }
+            const extraItems = [materialStudioItem, materialRecordsItem];
+            for (const item of extraItems) {
+              const exists = nextNode.children.some(
+                (child: any) => child?.path === item.path
+              );
+              if (!exists) {
+                const studioIndex = nextNode.children.findIndex(
+                  (child: any) => child?.path === '/admin/templateStudio'
+                );
+                const insertAt = studioIndex >= 0 ? studioIndex + 1 : 0;
+                nextNode.children = [
+                  ...nextNode.children.slice(0, insertAt),
+                  item,
+                  ...nextNode.children.slice(insertAt)
+                ];
+              }
+            }
+            inserted = true;
+          }
+        }
+        result.push(nextNode);
+      }
+      return result;
+    };
+    const walked = walk(nodes);
+    if (!inserted) {
+      walked.unshift(studioItem, materialStudioItem, materialRecordsItem);
+    }
+    return walked;
+  }
+
   async function getAdminMenuList() {
     const data = await getAdminMenuListAsync();
     if (data.data.status === 200) {
       const treeData = buildTree(data.data.data);
-      const normalizedMenu = normalizeArticleMenu(mergeOrderMenuItems(treeData));
+      const normalizedMenu = ensureTemplateStudioMenu(
+        normalizeArticleMenu(mergeOrderMenuItems(treeData))
+      );
       console.log('首页导航菜单', normalizedMenu);
       saveAdminMenu(normalizedMenu);
     } else {

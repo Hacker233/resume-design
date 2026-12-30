@@ -28,10 +28,11 @@
     console.log('pageName', pageName);
 
     const buildMode = import.meta.env.VITE_BUILD_MODE || 'spa';
-    if (import.meta.env.MODE !== 'development' && buildMode !== 'spa' && pageName) {
-      window.open(`/template/${pageName}`, '_blank');
+    if (import.meta.env.MODE !== 'development' && buildMode !== 'spa') {
+      // 静态快照模板使用 /template/template-N.html，网页端新发布模板使用动态 SEO 页 /template/<id>.html
+      const target = pageName ? `/template/${pageName}` : `/template/${item._id}.html`;
+      window.open(target, '_blank');
     } else {
-      // 新发布模板在静态模板数据重新生成前可能还没有 pageName，统一回退到 SPA 模板详情路由
       router.push({
         path: `/resumedetail/${item._id}`
       });

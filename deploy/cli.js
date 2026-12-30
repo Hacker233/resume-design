@@ -637,6 +637,107 @@ function uploadServerAssets(server, targetRoot, assetsDir) {
   console.log(s.green('[OK]') + ` 服务器初始化文件已上传到 ${targetRoot}`);
 }
 
+function ensureRemoteDynamicTemplateRoute(server, nginxConf) {
+  if (!nginxConf) return false;
+  const sshOpts = { encoding: 'utf8', timeout: 30000, maxBuffer: 20 * 1024 * 1024 };
+  const read = spawnSync('ssh', ['-o', 'ConnectTimeout=15', server, `cat ${shellQuote(nginxConf)}`], sshOpts);
+  if (read.error || read.status !== 0) {
+    console.log(s.yellow(`[Nginx] 无法读取远程配置 ${nginxConf}，跳过动态模板路由检查`));
+    return false;
+  }
+  const content = String(read.stdout || '');
+  if (content.includes('/huajian/render/template/')) {
+    console.log(s.dim(`[Nginx] 动态模板路由已存在：${nginxConf}`));
+    return false;
+  }
+  const anchor =
+    content.match(/\n([ \t]*)location\s*=\s*\/template\/\s*\{/) ||
+    content.match(/\n([ \t]*)location\s*\/\s*\{/);
+  if (!anchor) {
+    console.log(s.yellow(`[Nginx] 未在 ${nginxConf} 中找到可插入动态模板路由的位置，请手动更新 Nginx 配置`));
+    return false;
+  }
+  const indent = anchor[1] || '        ';
+  const proxyMatches = Array.from(content.matchAll(/proxy_pass\s+(http:\/\/[^;\s]+);/g)).map((m) => m[1]);
+  const backend =
+    proxyMatches.find((url) => /:3399(?:\/|$)/.test(url)) ||
+    proxyMatches[0] ||
+    'http://119.91.202.144:3399';
+  const block = [
+    `${indent}# 网页端新发布模板的动态 SEO 直出页：/template/<24位模板ID>.html`,
+    `${indent}location ~ ^/template/([a-f0-9]{24})\\.html$ {`,
+    `${indent}    rewrite ^/template/([a-f0-9]{24})\\.html$ /huajian/render/template/$1 break;`,
+    `${indent}    proxy_set_header Host $host;`,
+    `${indent}    proxy_set_header X-Real-IP $remote_addr;`,
+    `${indent}    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`,
+    `${indent}    proxy_set_header X-Forwarded-Proto $scheme;`,
+    `${indent}    proxy_connect_timeout 60s;`,
+    `${indent}    proxy_read_timeout 60s;`,
+    `${indent}    proxy_send_timeout 60s;`,
+    `${indent}    proxy_pass ${backend};`,
+    `${indent}    add_header Cache-Control "public, max-age=300";`,
+    `${indent}    add_header X-Robots-Tag "index, follow";`,
+    `${indent}}`,
+  ].join('\n');
+  const patched = content.slice(0, anchor.index) + '\n' + block + content.slice(anchor.index);
+  const backup = `${nginxConf}.bak.${timestamp()}`;
+  const writeRemote = (text) => {
+    const res = spawnSync(
+      'ssh',
+      ['-o', 'ConnectTimeout=15', server, `cat > ${shellQuote(nginxConf)}`],
+      { input: text, encoding: 'utf8', timeout: 30000 }
+    );
+    if (res.error) throw new Error(res.error.message);
+    if (res.status !== 0) throw new Error(`写入远程 Nginx 配置失败（退出码 ${res.status}）`);
+  };
+  const backupRes = spawnSync(
+    'ssh',
+    ['-o', 'ConnectTimeout=15', server, `cp ${shellQuote(nginxConf)} ${shellQuote(backup)}`],
+    sshOpts
+  );
+  if (backupRes.error || backupRes.status !== 0) {
+    throw new Error('备份远程 Nginx 配置失败，已取消自动修改');
+  }
+  try {
+    writeRemote(patched);
+    const test = spawnSync(
+      'ssh',
+      [
+        '-o',
+        'ConnectTimeout=15',
+        server,
+        "if docker ps --format '{{.Names}}' | grep -qx resume-web; then docker exec resume-web nginx -t; fi",
+      ],
+      sshOpts
+    );
+    if (test.error || test.status !== 0) {
+      throw new Error(String(test.stderr || test.stdout || 'nginx -t 校验失败').trim());
+    }
+    const reload = spawnSync(
+      'ssh',
+      [
+        '-o',
+        'ConnectTimeout=15',
+        server,
+        "if docker ps --format '{{.Names}}' | grep -qx resume-web; then docker exec resume-web nginx -s reload; fi",
+      ],
+      sshOpts
+    );
+    if (reload.error || reload.status !== 0) {
+      console.log(s.yellow('[Nginx] 配置已更新，但即时重载失败；重启前端容器后配置会生效'));
+    }
+  } catch (err) {
+    try {
+      writeRemote(content);
+    } catch (_) {
+      // ignore restore error
+    }
+    throw new Error(`自动更新 Nginx 动态模板路由失败，已恢复原配置：${err.message}`);
+  }
+  console.log(s.green('[OK]') + ` 已自动更新远程 Nginx 动态模板路由（备份: ${backup}）`);
+  return true;
+}
+
 function buildRemotePlan(paths) {
   return ['docker-compose.yml', 'deploy.sh', 'web.env'];
 }
@@ -716,6 +817,11 @@ async function remoteDeploy(opts = {}) {
       console.log(`[注意] 服务器检查失败: ${err.message}（继续尝试上传并部署）`);
     }
   }
+  try {
+    ensureRemoteDynamicTemplateRoute(server, paths.nginxConf);
+  } catch (error) {
+    console.log(s.yellow(`[Nginx] ${error.message}`));
+  }
   let tag = opts.tag && opts.tag !== true ? opts.tag : undefined;
   if (!opts['skip-build']) {
     const result = buildPush({ tag, skipLogin: Boolean(opts._skipLogin) });
@@ -764,6 +870,11 @@ async function remoteBuildAndDeploy(opts = {}) {
   if (!server) throw new Error('缺少服务器地址');
   const paths = getWebPaths(env);
   const remoteDir = opts.remoteDir || paths.remoteDir;
+  try {
+    ensureRemoteDynamicTemplateRoute(server, paths.nginxConf);
+  } catch (error) {
+    console.log(s.yellow(`[Nginx] ${error.message}`));
+  }
   const tag = opts.tag || timestamp();
   const archive = createSourceArchive();
   const remoteTar = `${remoteDir}/${path.basename(archive.tarPath)}`;

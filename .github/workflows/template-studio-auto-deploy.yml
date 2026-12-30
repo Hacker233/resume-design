@@ -1,0 +1,128 @@
+name: Template Studio Auto Deploy
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: template-studio-frontend-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >
+      github.event.pull_request.merged == true &&
+      startsWith(github.event.pull_request.head.ref, 'template-studio/')
+    runs-on: ubuntu-latest
+    env:
+      PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+      BACKEND_URL: https://maobucv.com
+      AGENT_TOKEN: ${{ secrets.TS_AGENT_TOKEN }}
+    steps:
+      - name: Notify backend deploy start
+        continue-on-error: true
+        run: |
+          payload=$(jq -n \
+            --arg branch "$PR_BRANCH" \
+            --argjson prNumber "$PR_NUMBER" \
+            --arg stage "deploying" \
+            --argjson progress 78 \
+            --arg message "PR 已合并，GitHub Actions 开始自动构建并部署前端" \
+            '{branch:$branch, prNumber:$prNumber, stage:$stage, progress:$progress, message:$message}')
+          curl -sS --fail-with-body --retry 3 --retry-delay 5 \
+            -X POST "$BACKEND_URL/huajian/createTemplate/studioAgent/deploy/progress" \
+            -H "Content-Type: application/json" \
+            -H "x-build-agent-token: $AGENT_TOKEN" \
+            -d "$payload"
+
+      - name: Checkout merged code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          fetch-depth: 1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Detect Chrome for prerender
+        run: |
+          set -euo pipefail
+          CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$CHROME_BIN" ]; then
+            sudo apt-get update
+            sudo apt-get install -y chromium-browser
+            CHROME_BIN="$(command -v chromium-browser || command -v chromium)"
+          fi
+          echo "Using Chrome: $CHROME_BIN"
+          echo "PUPPETEER_EXECUTABLE_PATH=$CHROME_BIN" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        env:
+          HUSKY: '0'
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+          PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: 'true'
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Prepare deploy config and SSH
+        env:
+          TS_WEB_ENV: ${{ secrets.TS_WEB_ENV }}
+          TS_SSH_PRIVATE_KEY: ${{ secrets.TS_SSH_PRIVATE_KEY }}
+          TS_SSH_KNOWN_HOSTS: ${{ secrets.TS_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$TS_WEB_ENV" | tr -d '\r' > deploy/web.env
+          chmod 600 deploy/web.env
+          printf '%s\n' "$TS_SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$TS_SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          node -e "const fs=require('fs');const lines=fs.readFileSync('deploy/web.env','utf8').split(/\r?\n/);const map={};for(const line of lines){const i=line.indexOf('=');if(i>0)map[line.slice(0,i).trim()]=line.slice(i+1).trim()}if(!map.DEPLOY_SERVER)throw new Error('missing DEPLOY_SERVER');console.log('部署目标:',map.DEPLOY_SERVER,'镜像仓库:',map.ACR_REGISTRY+'/'+map.ACR_NAMESPACE+'/'+map.ACR_REPOSITORY)"
+
+      - name: Build and deploy frontend
+        env:
+          NODE_OPTIONS: --max_old_space_size=4096
+          PRERENDER_CONCURRENCY: '2'
+        run: pnpm run deploy:local
+
+      - name: Notify backend deploy success
+        if: success()
+        run: |
+          payload=$(jq -n \
+            --arg branch "$PR_BRANCH" \
+            --argjson prNumber "$PR_NUMBER" \
+            --arg commit "$MERGE_SHA" \
+            --arg message "GitHub Actions 自动构建部署前端成功" \
+            '{branch:$branch, prNumber:$prNumber, success:true, commit:$commit, message:$message}')
+          curl -sS --fail-with-body --retry 3 --retry-delay 5 \
+            -X POST "$BACKEND_URL/huajian/createTemplate/studioAgent/deploy/complete" \
+            -H "Content-Type: application/json" \
+            -H "x-build-agent-token: $AGENT_TOKEN" \
+            -d "$payload"
+
+      - name: Notify backend deploy failure
+        if: failure()
+        run: |
+          payload=$(jq -n \
+            --arg branch "$PR_BRANCH" \
+            --argjson prNumber "$PR_NUMBER" \
+            --arg message "GitHub Actions 自动部署前端失败，请查看 Actions 日志并重新运行工作流" \
+            '{branch:$branch, prNumber:$prNumber, success:false, error:$message}')
+          curl -sS --retry 3 --retry-delay 5 \
+            -X POST "$BACKEND_URL/huajian/createTemplate/studioAgent/deploy/complete" \
+            -H "Content-Type: application/json" \
+            -H "x-build-agent-token: $AGENT_TOKEN" \
+            -d "$payload" || true

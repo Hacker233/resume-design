@@ -61,6 +61,21 @@ http {
             add_header Cache-Control "public, max-age=300, stale-while-revalidate=60";
         }
 
+        # 网页端新发布模板的动态 SEO 直出页：/template/<24位模板ID>.html
+        location ~ ^/template/([a-f0-9]{24})\.html$ {
+            rewrite ^/template/([a-f0-9]{24})\.html$ /huajian/render/template/$1 break;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_connect_timeout 60s;
+            proxy_read_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_pass http://<后端服务器IP>:3399;
+            add_header Cache-Control "public, max-age=300";
+            add_header X-Robots-Tag "index, follow";
+        }
+
         # sitemap 首页与静态页面地图，避免被爬虫预渲染规则拦截
         location = /sitemap.xml {
             default_type application/xml;

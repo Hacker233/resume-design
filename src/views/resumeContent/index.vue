@@ -245,7 +245,9 @@
   });
 
   const getTemplateHref = (item: any) => {
-    if (item.page && isPrerender.value) return `/template/${item.page}`;
+    if (isPrerender.value) {
+      return item.page ? `/template/${item.page}` : `/template/${item.id}.html`;
+    }
     return `/resumedetail/${item.id}`;
   };
 
@@ -264,7 +266,7 @@
       : '猫步简历在线简历模板详情页。';
     const canonical = staticInfo
       ? absoluteUrl(`/template/${staticInfo.page}`)
-      : absoluteUrl(`/resumedetail/${route.params.id}`);
+      : absoluteUrl(`/template/${route.params.id}.html`);
     const faq = templateFaqs.value;
     return {
       title: pageTitle,

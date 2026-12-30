@@ -8,4 +8,8 @@
         <loc>https://maobucv.com/huajian/article/public/sitemap.xml</loc>
         <lastmod>2026-12-26</lastmod>
     </sitemap>
+    <sitemap>
+        <loc>https://maobucv.com/huajian/createTemplate/public/template-sitemap.xml</loc>
+        <lastmod>2026-12-30</lastmod>
+    </sitemap>
 </sitemapindex>

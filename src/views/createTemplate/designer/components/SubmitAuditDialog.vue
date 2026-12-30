@@ -29,10 +29,10 @@
           clearable
         >
           <el-option
-            v-for="(item, index) in categoryList"
+            v-for="(item, index) in styleOptions"
             :key="index"
-            :label="item.label"
-            :value="item.label"
+            :label="item"
+            :value="item"
           />
         </el-select>
       </el-form-item>
@@ -113,9 +113,17 @@
   import CONFIG from '@/config';
   import { FormInstance, FormRules, UploadProps } from 'element-plus';
   import appStore from '@/store';
-  import { getTemplateStyleListAsync, templateAddAsync } from '@/http/api/createTemplate';
+  import {
+    getTemplateStyleListAsync,
+    templateAddAsync,
+    templateStyleAddAsync
+  } from '@/http/api/createTemplate';
   import { normalizeApiResponse } from '@/utils/apiResponse';
-  import { templateUseList, templatePostList } from '@/dictionary/createTemplate';
+  import {
+    templateUseList,
+    templatePostList,
+    templateStyleList
+  } from '@/dictionary/createTemplate';
   import { storeToRefs } from 'pinia';
 
   const { HJNewJsonStore } = storeToRefs(appStore.useCreateTemplateStore);
@@ -203,6 +211,15 @@
         if (ruleForm.handle === 'edit') {
           params.id = id.value;
         }
+        // 若使用了内置扩展风格且后台尚无该分类，则自动补建分类，便于模板库筛选
+        const style = String(ruleForm.templateStyle || '').trim();
+        if (style && !categoryList.value.some((item: any) => item.label === style)) {
+          try {
+            await templateStyleAddAsync({ category_label: style, category_value: style });
+          } catch (_) {
+            // 分类补建失败不阻断提交
+          }
+        }
         const res = normalizeApiResponse(await templateAddAsync(params));
         if (res.status === 200) {
           submitLoading.value = false;
@@ -243,6 +260,14 @@
     }
   };
   getCategoryList();
+
+  // 全面风格可选：后台分类 + 内置扩展风格
+  const styleOptions = computed(() => {
+    const serverLabels = categoryList.value
+      .map((item: any) => String(item.label || '').trim())
+      .filter(Boolean);
+    return Array.from(new Set([...serverLabels, ...templateStyleList]));
+  });
 
   // 上传文件地址
   const uploadAddress = () => {
