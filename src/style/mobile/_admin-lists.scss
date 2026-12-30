@@ -193,7 +193,19 @@
   }
 
   .admin-box {
+    /* 有移动端卡片列表的页面隐藏宽表格；没有卡片列表的页面保留表格并允许横向滚动 */
     .admin-desktop-table {
+      display: block;
+      width: 100%;
+      overflow-x: auto;
+
+      .el-table__header,
+      .el-table__body {
+        min-width: 720px;
+      }
+    }
+
+    .content:has(.admin-mobile-cards) .admin-desktop-table {
       display: none !important;
     }
 
