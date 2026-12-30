@@ -9,8 +9,7 @@
         </div>
       </div>
       <div class="coin-hero-right">
-        <span>充值即时到账</span>
-        <span>1 元 = 10 简币</span>
+        <span>充值即时到账 · 简币多买多送</span>
       </div>
     </div>
 
@@ -38,6 +37,7 @@
           <span class="package-price"><small>¥</small>{{ formatPrice(item.price) }}</span>
           <span class="package-coins">{{ item.coinAmount }}<small>简币</small></span>
           <span class="package-unit">约 ¥{{ formatUnitPrice(item) }}/简币</span>
+          <span v-if="item.description" class="package-desc">{{ item.description }}</span>
           <span class="package-check" aria-hidden="true">✓</span>
         </button>
       </div>
@@ -132,11 +132,11 @@
   const emit = defineEmits(['paySuccess', 'cancel']);
 
   const fallbackPackages = [
-    { code: 'coins_10', price: 1, coinAmount: 10, recommended: false },
-    { code: 'coins_50', price: 5, coinAmount: 50, recommended: false },
-    { code: 'coins_100', price: 10, coinAmount: 100, recommended: true },
-    { code: 'coins_200', price: 20, coinAmount: 200, recommended: false },
-    { code: 'coins_300', price: 30, coinAmount: 300, recommended: false }
+    { code: 'coins_10', price: 1, coinAmount: 10, recommended: false, description: '适合单次下载或体验 AI 功能' },
+    { code: 'coins_50', price: 5, coinAmount: 55, recommended: false, description: '加赠 5 简币' },
+    { code: 'coins_100', price: 10, coinAmount: 115, recommended: true, description: '加赠 15 简币' },
+    { code: 'coins_200', price: 20, coinAmount: 240, recommended: false, description: '加赠 40 简币' },
+    { code: 'coins_300', price: 30, coinAmount: 375, recommended: false, description: '加赠 75 简币' }
   ];
   const packageList = ref<any[]>([]);
   const loadingProducts = ref(false);
@@ -438,6 +438,17 @@
     color: #a0aabb;
     line-height: 1.3;
     white-space: nowrap;
+  }
+
+  .package-desc {
+    font-size: 9px;
+    color: #94a3b8;
+    line-height: 1.3;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
 
   .package-check {

@@ -77,6 +77,14 @@ export const deleteMembershipConfigAsync: any = (id: string) => {
   });
 };
 
+// 用户获取会员权益矩阵（服务端统一配置）
+export const getMembershipEntitlementMatrixAsync: any = () => {
+  return http.request({
+    url: '/huajian/common/getMembershipEntitlementMatrix',
+    method: 'get'
+  });
+};
+
 // 用户获取会员配置列表
 export const getMembershipConfigsByUserAsync: any = () => {
   return http.request({

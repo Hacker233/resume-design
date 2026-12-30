@@ -91,6 +91,15 @@
 </template>
 
 <script setup lang="ts">
+  import resumeStyleImage from '@/assets/images/resumeService/resume-style.svg';
+  import resumeContentImage from '@/assets/images/resumeService/resume-content.svg';
+  import resumeCreateImage from '@/assets/images/resumeService/resume-create.svg';
+
+  const images: any = {
+    '@/assets/images/resumeService/resume-style.svg': resumeStyleImage,
+    '@/assets/images/resumeService/resume-content.svg': resumeContentImage,
+    '@/assets/images/resumeService/resume-create.svg': resumeCreateImage
+  };
   import HjButton1 from '@/components/HjButton/HjButton1/index.vue';
   import IntroduceTitleVue from '@/views/index/components/IntroduceTitle.vue';
   import ContactDialog from './components/ContactDialog.vue';
@@ -131,20 +140,7 @@
     { title: '3 大求职阶段', description: '实习/校招/在职跳槽全覆盖' }
   ];
 
-  const images: any = {
-    '@/assets/images/resumeService/resume-style.svg': new URL(
-      '@/assets/images/resumeService/resume-style.svg',
-      import.meta.url
-    ).href,
-    '@/assets/images/resumeService/resume-content.svg': new URL(
-      '@/assets/images/resumeService/resume-content.svg',
-      import.meta.url
-    ).href,
-    '@/assets/images/resumeService/resume-create.svg': new URL(
-      '@/assets/images/resumeService/resume-create.svg',
-      import.meta.url
-    ).href
-  };
+  
 
   const handleMouseEnter = (index: number) => {
     showPrices.value[index] = false;

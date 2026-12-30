@@ -24,6 +24,15 @@
   </div>
 </template>
 <script lang="ts" setup>
+  import resumeStyleImage from '@/assets/images/resumeService/resume-style.svg';
+  import resumeContentImage from '@/assets/images/resumeService/resume-content.svg';
+  import resumeCreateImage from '@/assets/images/resumeService/resume-create.svg';
+
+  const images: any = {
+    '@/assets/images/resumeService/resume-style.svg': resumeStyleImage,
+    '@/assets/images/resumeService/resume-content.svg': resumeContentImage,
+    '@/assets/images/resumeService/resume-create.svg': resumeCreateImage
+  };
   import IntroduceTitleVue from './IntroduceTitle.vue';
   import HjButton1 from '@/components/HjButton/HjButton1/index.vue';
 
@@ -54,20 +63,7 @@
     }
   ];
 
-  const images: any = {
-    '@/assets/images/resumeService/resume-style.svg': new URL(
-      '@/assets/images/resumeService/resume-style.svg',
-      import.meta.url
-    ).href,
-    '@/assets/images/resumeService/resume-content.svg': new URL(
-      '@/assets/images/resumeService/resume-content.svg',
-      import.meta.url
-    ).href,
-    '@/assets/images/resumeService/resume-create.svg': new URL(
-      '@/assets/images/resumeService/resume-create.svg',
-      import.meta.url
-    ).href
-  };
+  
 
   // 立即咨询
   const router = useRouter();

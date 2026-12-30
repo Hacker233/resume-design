@@ -107,12 +107,9 @@
           <!-- 相关网站 -->
           <correl-website :website-list="websiteList"></correl-website>
           <!-- 评论组件 -->
-          <comment-com
-            v-config:open_comment
-            width="100%"
+          <div v-config:open_comment><comment-com width="100%"
             :comment-type-id="websiteId"
-            comment-type="website"
-          ></comment-com>
+            comment-type="website"></comment-com></div>
         </div>
         <div class="bottom-right">
           <!-- 同类热门 -->

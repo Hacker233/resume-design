@@ -14,8 +14,8 @@
     </template>
   </el-sub-menu>
   <template v-else>
-    <el-menu-item v-if="item.isRouter === 1" :index="item.path">{{ item.title }}</el-menu-item>
-    <el-menu-item v-else @click="toOtherweb(item)">{{ item.title }}</el-menu-item>
+    <el-menu-item v-if="item.isRouter === 1" :index="item.path || item.name || String(keyIndex)">{{ item.title }}</el-menu-item>
+    <el-menu-item v-else :index="item.path || item.name || String(keyIndex)" @click="toOtherweb(item)">{{ item.title }}</el-menu-item>
   </template>
 </template>
 

@@ -86,14 +86,7 @@
 
       <main class="admin-content">
         <div class="content">
-          <router-view v-slot="{ Component }">
-            <transition name="admin-fade" mode="out-in">
-              <component
-                :is="Component"
-                :key="`${route.fullPath}-${renderVersion}`"
-              />
-            </transition>
-          </router-view>
+          <router-view :key="`${route.fullPath}-${renderVersion}`"></router-view>
         </div>
       </main>
     </section>
@@ -194,19 +187,6 @@
       transform: scaleX(0.86);
       opacity: 1;
     }
-  }
-
-  .admin-fade-enter-active,
-  .admin-fade-leave-active {
-    transition: opacity 0.14s ease, transform 0.14s ease;
-  }
-  .admin-fade-enter-from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  .admin-fade-leave-to {
-    opacity: 0;
-    transform: translateY(-2px);
   }
 
   .admin-sidebar {

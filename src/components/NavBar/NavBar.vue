@@ -124,7 +124,7 @@
               alt="简币"
               title="简币 - 您的专属虚拟货币"
             />
-            <span>{{ appStore.useUserInfoStore.userIntegralInfo.integralTotal || 0 }}</span>
+            <span>{{ appStore.useUserInfoStore.userIntegralInfo?.integralTotal || 0 }}</span>
           </div>
         </div>
       </template>
@@ -138,6 +138,7 @@
         </div>
         <div
           v-else
+          v-config:open_person_in
           :class="[
             'user-avatar-box',
             { 'user-avatar-box-vip': isActiveMember }
@@ -150,17 +151,17 @@
           >
             <img src="@/assets/images/membership.svg" alt="会员" title="会员" width="18" />
           </div>
-          <el-dropdown v-config:open_person_in :teleported="false">
+          <el-dropdown :teleported="false">
             <span class="el-dropdown-link">
               <el-avatar
-                v-if="appStore.useUserInfoStore.userInfo.photos.profilePic.url"
+                v-if="appStore.useUserInfoStore.userInfo?.photos?.profilePic?.url"
                 :size="45"
-                :src="appStore.useUserInfoStore.userInfo.photos.profilePic.url"
+                :src="appStore.useUserInfoStore.userInfo?.photos?.profilePic?.url"
                 alt="用户头像"
                 title="用户个人头像"
               />
               <el-avatar v-else :size="45">
-                {{ appStore.useUserInfoStore.userInfo.name.split('')[0] }}
+                {{ appStore.useUserInfoStore.userInfo?.name?.slice(0, 1) || '用' }}
               </el-avatar>
             </span>
             <template #dropdown>
@@ -173,6 +174,7 @@
                 <el-dropdown-item
                   v-if="
                     appStore.useUserInfoStore.userInfo &&
+                    Array.isArray(appStore.useUserInfoStore.userInfo.roles) &&
                     appStore.useUserInfoStore.userInfo.roles.indexOf('Admin') !== -1
                   "
                   @click="toAdmin"
@@ -183,6 +185,7 @@
                 <el-dropdown-item
                   v-if="
                     appStore.useUserInfoStore.userInfo &&
+                    Array.isArray(appStore.useUserInfoStore.userInfo.roles) &&
                     appStore.useUserInfoStore.userInfo.roles.indexOf('OrgAdmin') !== -1
                   "
                   @click="toOrgAdmin"

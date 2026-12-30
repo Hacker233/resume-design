@@ -12,7 +12,7 @@
           <el-avatar
             v-if="appStore.useUserInfoStore.userInfo?.photos?.profilePic?.url"
             :size="43"
-            :src="appStore.useUserInfoStore.userInfo.photos.profilePic.url"
+            :src="appStore.useUserInfoStore.userInfo?.photos?.profilePic?.url"
           />
           <div class="membership-time">
             <div class="user-info-box">
@@ -129,9 +129,15 @@
         </div>
         <div v-else class="bottom-pay-wrapper">
           <div class="pay-info">
-            支付金额
+            应付金额
             <span data-v-0be21c4c="" class="rmb-icon">¥ </span>
-            <span data-v-0be21c4c="" class="pay-info-num">{{ selectedPrice }}</span>
+            <span data-v-0be21c4c="" class="pay-info-num">{{ payablePrice }}</span>
+            <span v-if="upgradeCredit > 0" style="font-size: 12px; color: #ea580c; margin-left: 8px; font-weight: 600">
+              已抵扣 ¥{{ upgradeCredit }}（{{ upgradeQuote?.fromLabel || '当前会员' }}升级）
+            </span>
+            <span v-else-if="upgradeQuote?.blocked" style="font-size: 12px; color: #dc2626; margin-left: 8px">
+              {{ upgradeQuote.blockReason }}
+            </span>
           </div>
           <!-- 充值方式 -->
           <div class="pay-way">
@@ -265,7 +271,7 @@
     <buy-qr-code-dialog
       :model-value="dialogQrcodeVisible"
       :product-code="selectedProductCode"
-      :total-amount="selectedPrice"
+      :total-amount="payablePrice"
       :subject="paySubject"
       @pay-success="handlePaySuccess"
       @cancel="handleCancel"
@@ -275,7 +281,7 @@
     <w-x-buy-qr-code-dialog
       :model-value="dialogWXQrcodeVisible"
       :product-code="selectedProductCode"
-      :total-amount="selectedPrice"
+      :total-amount="payablePrice"
       pay-type="wxpay"
       :subject="paySubject"
       @pay-success="handleWXPaySuccess"
@@ -289,6 +295,7 @@
   <footer-com />
 </template>
 <script setup lang="ts">
+  import jianBImage from '@/assets/images/jianB.png';
   import { computed, ref, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import { storeToRefs } from 'pinia';
@@ -309,6 +316,9 @@
   } from '@/config/membership';
   import { useMembershipAccess } from '@/hooks/useMembershipAccess';
   import { trackMembershipEvent } from '@/utils/membershipTracking';
+  import { getMembershipUpgradeQuoteAsync } from '@/http/api/pay';
+  import { getMembershipEntitlementMatrixAsync } from '@/http/api/membership';
+  import { normalizeApiResponse } from '@/utils/apiResponse';
 
   const emit = defineEmits(['paySuccess', 'cancel']);
   const route = useRoute();
@@ -375,6 +385,45 @@
   const selectedProductCode = computed(() => {
     const type = selectedMembership.value || selectedPlan.value?.type || '';
     return type ? `membership_${type}` : '';
+  });
+  const upgradeQuote = ref<any>(null);
+  const upgradeQuoteLoading = ref(false);
+  const payablePrice = computed(() => {
+    const quote = upgradeQuote.value;
+    if (quote && !quote.blocked && Number(quote.creditCents) > 0) {
+      return Number(quote.payableCents || Math.round(selectedPrice.value * 100)) / 100;
+    }
+    return selectedPrice.value;
+  });
+  const upgradeCredit = computed(() => {
+    const quote = upgradeQuote.value;
+    if (!quote || quote.blocked) return 0;
+    return Number(quote.creditCents || 0) / 100;
+  });
+  let upgradeQuoteSeq = 0;
+  const loadUpgradeQuote = async () => {
+    const seq = ++upgradeQuoteSeq;
+    upgradeQuote.value = null;
+    if (!token.value || !selectedProductCode.value) {
+      upgradeQuoteLoading.value = false;
+      return;
+    }
+    upgradeQuoteLoading.value = true;
+    try {
+      const res = normalizeApiResponse(
+        await getMembershipUpgradeQuoteAsync(selectedProductCode.value)
+      );
+      if (seq !== upgradeQuoteSeq) return;
+      upgradeQuote.value =
+        res.status === 200 && res.data ? res.data : null;
+    } catch (_) {
+      if (seq === upgradeQuoteSeq) upgradeQuote.value = null;
+    } finally {
+      if (seq === upgradeQuoteSeq) upgradeQuoteLoading.value = false;
+    }
+  };
+  watch([selectedProductCode, token], () => {
+    loadUpgradeQuote();
   });
   const paySubject = computed(
     () => `购买猫步简历会员-${selectedPlan.value?.label || '会员'}`
@@ -496,6 +545,14 @@
       ElMessage.info('您已开通永久会员，无需重复购买');
       return;
     }
+    if (upgradeQuoteLoading.value) {
+      ElMessage.info('正在计算会员升级优惠，请稍候再试');
+      return;
+    }
+    if (upgradeQuote.value?.blocked) {
+      ElMessage.warning(upgradeQuote.value.blockReason || '当前会员暂不可购买该套餐');
+      return;
+    }
     if (isAllFree.value) {
       ElMessage.info('当前账号已开启全站免费 / 纯净模式，无需开通会员');
       return;
@@ -524,7 +581,7 @@
     trackMembershipEvent('pay_success', {
       source: String(route.query.from || 'membership_page'),
       plan: selectedPlan.value?.type || selectedMembership.value,
-      price: selectedPrice.value
+      price: payablePrice.value
     });
     emit('paySuccess');
   };
@@ -576,11 +633,35 @@
     });
   };
 
-  // 数据结构化：权益表与套餐展示共用 config/membership.ts
-  const jianBImage = new URL('@/assets/images/jianB.png', import.meta.url).href;
-  const benefits = MEMBERSHIP_BENEFITS.map((row) => ({ name: row.name, special: false }));
-  const memberships = buildMembershipBenefitTable();
-  const membershipFaqs = MEMBERSHIP_FAQS;
+  // 权益对比与套餐展示数据来自 config/membership.ts
+
+  const benefits = ref(
+    MEMBERSHIP_BENEFITS.map((row) => ({ name: row.name, special: false }))
+  );
+  const memberships = ref(buildMembershipBenefitTable());
+  const membershipFaqs = ref(MEMBERSHIP_FAQS);
+  const loadEntitlementMatrix = async () => {
+    try {
+      const res = normalizeApiResponse(await getMembershipEntitlementMatrixAsync());
+      if (res.status === 200 && res.data) {
+        if (Array.isArray(res.data.benefits) && res.data.benefits.length) {
+          memberships.value = res.data.benefits;
+        }
+        if (Array.isArray(res.data.benefitRows) && res.data.benefitRows.length) {
+          benefits.value = res.data.benefitRows.map((row: any) => ({
+            name: row.name,
+            special: false
+          }));
+        }
+        if (Array.isArray(res.data.faqs) && res.data.faqs.length) {
+          membershipFaqs.value = res.data.faqs;
+        }
+      }
+    } catch (_) {
+      // 使用本地默认配置
+    }
+  };
+  loadEntitlementMatrix();
 </script>
 <style lang="scss" scoped>
   .membership-box {

@@ -55,6 +55,15 @@ export const getMySourceLicensesAsync: any = () => {
   });
 };
 
+// 会员升级抵扣报价
+export const getMembershipUpgradeQuoteAsync: any = (productCode: string) => {
+  return http.request({
+    url: '/huajian/pay/membershipUpgradeQuote',
+    method: 'get',
+    params: { productCode }
+  });
+};
+
 // 源码升级抵扣报价
 export const getSourceUpgradeQuoteAsync: any = (productCode: string) => {
   return http.request({
@@ -77,6 +86,24 @@ export const getAdminPayOrdersAsync: any = (params: any = {}) => {
 export const syncAdminPayOrderAsync: any = (data: any) => {
   return http.request({
     url: '/huajian/pay/admin/syncOrder',
+    method: 'post',
+    data
+  });
+};
+
+// 管理员重新发放待发放订单权益
+export const retryAdminPayOrderFulfillAsync: any = (data: any) => {
+  return http.request({
+    url: '/huajian/pay/admin/retryFulfill',
+    method: 'post',
+    data
+  });
+};
+
+// 管理员重试退款订单权益回收
+export const retryAdminPayOrderRevokeAsync: any = (data: any) => {
+  return http.request({
+    url: '/huajian/pay/admin/retryRevoke',
     method: 'post',
     data
   });

@@ -1402,14 +1402,26 @@ router.beforeEach(async (to, from, next) => {
         }
       }
 
-      const emailVerify = JSON.parse(userInfo as string).auth.email.valid;
-      if (emailVerify || !CONFIG.isEmailVerify) {
+      let emailValid = false;
+      try {
+        const parsedUserInfo = JSON.parse(String(userInfo || '{}'));
+        emailValid = Boolean(parsedUserInfo?.auth?.email?.valid);
+      } catch (_) {
+        emailValid = false;
+      }
+      if (emailValid || !CONFIG.isEmailVerify) {
         next();
       } else {
+        let email = '';
+        try {
+          email = JSON.parse(String(userInfo || '{}'))?.email || '';
+        } catch (_) {
+          email = '';
+        }
         router.push({
           path: '/emailVerify',
           query: {
-            email: JSON.parse(userInfo as string).email
+            email
           }
         });
         closeGlobalLoading(); // 关闭全局等待层

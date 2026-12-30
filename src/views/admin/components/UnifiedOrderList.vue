@@ -172,6 +172,20 @@
             size="small"
             @click="refundOrder(scope.row)"
           >退款</el-button>
+          <el-button
+            v-if="canRetryFulfill(scope.row)"
+            link
+            type="warning"
+            size="small"
+            @click="retryFulfill(scope.row)"
+          >补发权益</el-button>
+          <el-button
+            v-if="canRetryRevoke(scope.row)"
+            link
+            type="warning"
+            size="small"
+            @click="retryRevoke(scope.row)"
+          >重试回收</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -231,6 +245,8 @@
           <el-button link type="primary" size="small" @click="openDetail(item)">详情</el-button>
           <el-button v-if="canSync(item)" link type="primary" size="small" @click="syncOrder(item)">同步订单</el-button>
           <el-button v-if="canRefund(item)" link type="danger" size="small" @click="refundOrder(item)">退款</el-button>
+          <el-button v-if="canRetryFulfill(item)" link type="warning" size="small" @click="retryFulfill(item)">补发权益</el-button>
+          <el-button v-if="canRetryRevoke(item)" link type="warning" size="small" @click="retryRevoke(item)">重试回收</el-button>
         </div>
       </div>
     </div>
@@ -360,6 +376,20 @@
             :loading="refunding"
             @click="refundOrder(detailOrder)"
           >整单退款</el-button>
+          <el-button
+            v-if="detailOrder && canRetryFulfill(detailOrder)"
+            type="warning"
+            plain
+            :loading="syncing"
+            @click="retryFulfill(detailOrder)"
+          >补发权益</el-button>
+          <el-button
+            v-if="detailOrder && canRetryRevoke(detailOrder)"
+            type="warning"
+            plain
+            :loading="refunding"
+            @click="retryRevoke(detailOrder)"
+          >重试权益回收</el-button>
           <el-button type="primary" @click="detailVisible = false">关闭</el-button>
         </div>
       </template>
@@ -371,7 +401,9 @@
   import {
     getAdminPayOrdersAsync,
     refundAdminPayOrderAsync,
-    syncAdminPayOrderAsync
+    syncAdminPayOrderAsync,
+    retryAdminPayOrderFulfillAsync,
+    retryAdminPayOrderRevokeAsync
   } from '@/http/api/pay';
   import { getOrgListAsync } from '@/http/api/organization';
   import { formatListDate } from '@/utils/common';
@@ -451,6 +483,10 @@
   const canSync = (row: any) =>
     ['pending', 'paid', 'closed', 'failed', 'fulfilled'].includes(row?.status);
   const canRefund = (row: any) => ['paid', 'fulfilled'].includes(row?.status);
+  const canRetryFulfill = (row: any) => row?.status === 'paid';
+  const canRetryRevoke = (row: any) =>
+    row?.status === 'refunded' &&
+    ['pending', 'failed'].includes(String(row?.revokeStatus || ''));
   const productSummary = (row: any) => {
     if (!row) return [];
     const meta = row.productMeta || {};
@@ -586,6 +622,42 @@
       }
     } finally {
       syncing.value = false;
+    }
+  };
+
+  const retryFulfill = async (row: any) => {
+    if (!row?.orderNo || syncing.value) return;
+    syncing.value = true;
+    try {
+      const res = normalizeApiResponse(
+        await retryAdminPayOrderFulfillAsync({ orderNo: row.orderNo })
+      );
+      if (res.status === 200) {
+        ElMessage.success('权益补发成功');
+        await getOrderList();
+      } else {
+        ElMessage.error(res.message || '权益补发失败');
+      }
+    } finally {
+      syncing.value = false;
+    }
+  };
+
+  const retryRevoke = async (row: any) => {
+    if (!row?.orderNo || refunding.value) return;
+    refunding.value = true;
+    try {
+      const res = normalizeApiResponse(
+        await retryAdminPayOrderRevokeAsync({ orderNo: row.orderNo })
+      );
+      if (res.status === 200) {
+        ElMessage.success('权益回收成功');
+        await getOrderList();
+      } else {
+        ElMessage.error(res.message || '权益回收失败');
+      }
+    } finally {
+      refunding.value = false;
     }
   };
 

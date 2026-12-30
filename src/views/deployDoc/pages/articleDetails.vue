@@ -69,12 +69,9 @@
         </div>
 
         <div ref="commentRef">
-          <comment-com
-            v-config:open_comment
-            width="820px"
+          <div v-config:open_comment><comment-com width="820px"
             :comment-type-id="articleId"
-            comment-type="article"
-          ></comment-com>
+            comment-type="article"></comment-com></div>
         </div>
       </div>
 

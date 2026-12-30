@@ -99,12 +99,9 @@
     </div>
 
     <!-- 评论组件 -->
-    <comment-com
-      v-config:open_comment
-      width="1200px"
+    <div v-config:open_comment><comment-com width="1200px"
       :comment-type-id="id"
-      comment-type="pptTemplate"
-    ></comment-com>
+      comment-type="pptTemplate"></comment-com></div>
 
     <!-- 下载警告弹窗 -->
     <pay-integral-dialog

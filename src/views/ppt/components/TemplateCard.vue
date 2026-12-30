@@ -18,12 +18,10 @@
         <span :title="cardData.name">{{ cardData.name }}</span>
       </div>
       <div class="icon-box">
-        <svg-icon
-          v-config:open_comment
-          icon-name="icon-pinglun1"
+        <span v-config:open_comment class="v-config-inline"><svg-icon icon-name="icon-pinglun1"
           color="#a3abb1"
           size="19px"
-        ></svg-icon>
+        >></svg-icon></span>
         <span v-config:open_comment class="number comment-icon">{{ cardData.commentCount }}</span>
         <svg-icon icon-name="icon-liulanliang1" color="#a3abb1" size="19px"></svg-icon>
         <span class="number">{{ cardData.views }}</span>

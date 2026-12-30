@@ -44,12 +44,9 @@
     </div>
 
     <!-- 评论组件 -->
-    <comment-com
-      v-config:open_comment
-      width="100%"
+    <div v-config:open_comment><comment-com width="100%"
       :comment-type-id="sourceId"
-      comment-type="soft"
-    ></comment-com>
+      comment-type="soft"></comment-com></div>
   </div>
 </template>
 <script lang="ts" setup>

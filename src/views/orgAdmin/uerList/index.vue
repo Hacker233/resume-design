@@ -362,7 +362,7 @@
           updateDate: item.updateDate || '-',
           email: item.email,
           name: item.name,
-          profilePic: item.photos.profilePic.url,
+          profilePic: { url: item.photos?.profilePic?.url || '' },
           roles: item.roles,
           integral: item.integral,
           accountStatus: item.auth.accountStatus,

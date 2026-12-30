@@ -15,3 +15,8 @@
 @use './mobile/admin-panel';
 @use './mobile/admin-lists';
 @use './mobile/admin-integral';
+
+.v-config-inline {
+  display: inline-flex;
+  align-items: center;
+}

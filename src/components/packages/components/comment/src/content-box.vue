@@ -36,7 +36,7 @@
             <div class="username">
               <span class="name" style="max-width: 10em">{{ data.username }}</span>
               <span blank="true" class="rank">
-                <u-icon v-dompurify-html="level(data.level)" size="24"></u-icon>
+                <span v-dompurify-html="level(data.level)"></span>
               </span>
             </div>
           </a>
@@ -44,7 +44,7 @@
             <div class="username">
               <span class="name" style="max-width: 10em">{{ data.username }}</span>
               <span blank="true" class="rank">
-                <u-icon v-dompurify-html="level(data.level)" size="24"></u-icon>
+                <span v-dompurify-html="level(data.level)"></span>
               </span>
             </div>
           </a>

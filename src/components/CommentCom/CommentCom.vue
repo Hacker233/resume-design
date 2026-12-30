@@ -79,7 +79,7 @@
       config.user = {
         id: userInfo._id,
         username: userInfo.name,
-        avatar: userInfo.photos.profilePic.url,
+        avatar: userInfo?.photos?.profilePic?.url || '',
         likeIds: []
       };
       return true;
