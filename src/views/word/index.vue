@@ -504,8 +504,8 @@
     window.open(href, '_blank', 'noopener');
   };
 
-  onMounted(async () => {
-    await loadMeta();
+  onMounted(() => {
+    loadMeta();
     fetchList();
   });
 
