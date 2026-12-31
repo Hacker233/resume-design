@@ -16,6 +16,7 @@ import InternshipExperience_10 from './InternshipExperience_10';
 import InternshipExperience_11 from './InternshipExperience_11';
 import InternshipExperience_13 from './InternshipExperience_13';
 import InternshipExperience_14 from './InternshipExperience_14';
+import InternshipExperience_15 from './InternshipExperience_15';
 
 const internship_experience = {
   id: 'internshipExperience', // 模块id
@@ -39,7 +40,8 @@ const internship_experience = {
     InternshipExperience_11,
     InternshipExperience_12,
     InternshipExperience_13,
-    InternshipExperience_14
+    InternshipExperience_14,
+    InternshipExperience_15
   ]
 };
 

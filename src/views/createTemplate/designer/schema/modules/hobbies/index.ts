@@ -17,6 +17,7 @@ import Hobbies_11 from './Hobbies_11';
 import Hobbies_12 from './Hobbies_12';
 import Hobbies_14 from './Hobbies_14';
 import Hobbies_15 from './Hobbies_15';
+import Hobbies_16 from './Hobbies_16';
 
 const hobbies = {
   id: 'hobbies', // 模块id
@@ -41,7 +42,8 @@ const hobbies = {
     Hobbies_12,
     Hobbies_13,
     Hobbies_14,
-    Hobbies_15
+    Hobbies_15,
+    Hobbies_16
   ]
 };
 

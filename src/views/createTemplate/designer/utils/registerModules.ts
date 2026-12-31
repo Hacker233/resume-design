@@ -210,6 +210,20 @@ import Awards_15 from '../modules/Awards/Awards_15.vue';
 import Hobbies_15 from '../modules/Hobbies/Hobbies_15.vue';
 import SelfEvaluation_13 from '../modules/SelfEvaluation/SelfEvaluation_13.vue';
 import WorksDisplay_13 from '../modules/WorksDisplay/WorksDisplay_13.vue';
+import ResumeTitle_6 from '../modules/ResumeTitle/ResumeTitle_6.vue';
+import BaseInfo_17 from '../modules/BaseInfo/BaseInfo_17.vue';
+import EduBackground_16 from '../modules/EduBackground/EduBackground_16.vue';
+import JobIntention_14 from '../modules/JobIntention/JobIntention_14.vue';
+import SkillSpecialties_20 from '../modules/SkillSpecialties/SkillSpecialties_20.vue';
+import CampusExperience_15 from '../modules/CampusExperience/CampusExperience_15.vue';
+import InternshipExperience_15 from '../modules/InternshipExperience/InternshipExperience_15.vue';
+import WorkExperience_15 from '../modules/WorkExperience/WorkExperience_15.vue';
+import Awards_16 from '../modules/Awards/Awards_16.vue';
+import ProjectExperience_15 from '../modules/ProjectExperience/ProjectExperience_15.vue';
+import Hobbies_16 from '../modules/Hobbies/Hobbies_16.vue';
+import SelfEvaluation_14 from '../modules/SelfEvaluation/SelfEvaluation_14.vue';
+import WorksDisplay_14 from '../modules/WorksDisplay/WorksDisplay_14.vue';
+import Image_2 from '../modules/Image/Image_2.vue';
 
 // 定义页面组件列表
 const moduleComponents: any = {
@@ -420,5 +434,20 @@ const moduleComponents: any = {
   Hobbies_15,
   SelfEvaluation_13,
   WorksDisplay_13,
+  ResumeTitle_6,
+  BaseInfo_17,
+  EduBackground_16,
+  JobIntention_14,
+  SkillSpecialties_20,
+  CampusExperience_15,
+  InternshipExperience_15,
+  WorkExperience_15,
+  Awards_16,
+  ProjectExperience_15,
+  Hobbies_16,
+  SelfEvaluation_14,
+  WorksDisplay_14,
+  Image_2,
+
 };
 export default moduleComponents;

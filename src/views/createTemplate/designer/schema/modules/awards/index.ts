@@ -17,6 +17,7 @@ import Awards_11 from './Awards_11';
 import Awards_12 from './Awards_12';
 import Awards_14 from './Awards_14';
 import Awards_15 from './Awards_15';
+import Awards_16 from './Awards_16';
 
 const edu_background = {
   id: 'awards', // 模块id
@@ -41,7 +42,8 @@ const edu_background = {
     Awards_12,
     Awards_13,
     Awards_14,
-    Awards_15
+    Awards_15,
+    Awards_16
   ]
 };
 
