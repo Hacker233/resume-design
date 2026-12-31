@@ -416,7 +416,7 @@ function resolveScreenshotChromium() {
   return '';
 }
 
-function makeRealMaterialScreenshot(previewHtml, width = 794, height = 520) {
+function makeRealMaterialScreenshot(previewHtml, cssWidth = 698, width = 1222) {
   const html = String(previewHtml || '').trim();
   if (!html) return null;
   const chromium = resolveScreenshotChromium();
@@ -425,13 +425,34 @@ function makeRealMaterialScreenshot(previewHtml, width = 794, height = 520) {
   const htmlFile = path.join(tmpDir, 'preview.html');
   const pngFile = path.join(tmpDir, 'preview.png');
   try {
-    const htmlWithViewport = /<\/head>/i.test(html)
-      ? html.replace(
-          /<\/head>/i,
-          `<style>html,body{width:${width}px!important;min-width:${width}px!important;max-width:${width}px!important;overflow-x:hidden!important;background:#fff!important;} body{padding:26px 26px!important;min-height:${height}px!important;} .ai-preview-page{max-width:100%!important;}</style></head>`
-        )
-      : html;
-    fs.writeFileSync(htmlFile, htmlWithViewport, 'utf8');
+    const zoom = width / cssWidth;
+    const style = `<style>html,body{margin:0!important;padding:0!important;background:#fff!important;width:${cssWidth}px!important;min-width:${cssWidth}px!important;max-width:${cssWidth}px!important;overflow:hidden!important;}.ai-preview-page{width:${cssWidth}px!important;max-width:${cssWidth}px!important;zoom:${zoom};transform-origin:top left;}</style>`;
+    const measureScript = `<script>(function(){try{var el=document.querySelector('.ai-preview-page');var h=el?Math.ceil(el.getBoundingClientRect().height):360;document.documentElement.setAttribute('data-shot-height',String(Math.max(80,Math.min(1200,h))));}catch(e){document.documentElement.setAttribute('data-shot-height','360');}})();</script>`;
+    const htmlWithMeasure = html
+      .replace(/<\/head>/i, `${style}</head>`)
+      .replace(/<\/body>/i, `${measureScript}</body>`);
+    fs.writeFileSync(htmlFile, htmlWithMeasure, 'utf8');
+    const fileUrl = pathToFileURL(htmlFile).href;
+    const domRes = spawnSync(
+      chromium,
+      [
+        '--headless=new',
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-gpu',
+        '--hide-scrollbars',
+        '--disable-dev-shm-usage',
+        '--virtual-time-budget=1500',
+        '--dump-dom',
+        fileUrl
+      ],
+      { encoding: 'utf8', timeout: 30000, maxBuffer: 10 * 1024 * 1024 }
+    );
+    let height = 360;
+    const matched = /data-shot-height="(\d+)"/.exec(String(domRes.stdout || ''));
+    if (matched?.[1]) {
+      height = Math.max(80, Math.min(1200, Number(matched[1]) || 360));
+    }
     const result = spawnSync(
       chromium,
       [
@@ -444,7 +465,7 @@ function makeRealMaterialScreenshot(previewHtml, width = 794, height = 520) {
         '--force-device-scale-factor=1',
         `--window-size=${width},${height}`,
         `--screenshot=${pngFile}`,
-        pathToFileURL(htmlFile).href
+        fileUrl
       ],
       { encoding: 'utf8', timeout: 30000 }
     );

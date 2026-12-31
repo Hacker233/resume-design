@@ -6,11 +6,11 @@
       <div v-for="(item, index) in module.dataSource.list.value" :key="index" class="timeline-item">
         <div class="timeline-dot"></div>
         <div class="timeline-content">
-          <div class="date">{{ formatDate(item.date?.value) }}</div>
-          <div class="title">{{ item.campusBriefly?.value }}</div>
-          <div class="description">
-            <p v-if="item.campusDuty?.value" class="duty">{{ item.campusDuty.value }}</p>
-            <div v-if="item.campusContent?.value" class="content" v-dompurify-html="item.campusContent.value"></div>
+          <div v-if="showField('date')" class="date">{{ formatDate(item.date?.value) }}</div>
+          <div v-if="showField('campusBriefly')" class="title">{{ item.campusBriefly?.value }}</div>
+          <div v-if="showField('campusDuty') || showField('campusContent')" class="description">
+            <p v-if="showField('campusDuty') && item.campusDuty?.value" class="duty">{{ item.campusDuty.value }}</p>
+            <div v-if="showField('campusContent') && item.campusContent?.value" class="content" v-dompurify-html="item.campusContent.value"></div>
           </div>
         </div>
       </div>
@@ -23,6 +23,7 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const showField = (key: string) => (props.module?.props as any)?.[key]?.show !== false;
 const formatDate = (value: any) => {
   if (Array.isArray(value)) {
     return value.filter(Boolean).join(' - ');

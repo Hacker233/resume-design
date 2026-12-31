@@ -2,11 +2,13 @@
 <template>
   <div :style="boxStyle" class="mat-self-evaluation">
     <slot name="module-title"></slot>
-    <div v-if="module.dataSource.content?.value" class="quote-card">
-      <div class="quote-content" v-dompurify-html="module.dataSource.content.value"></div>
-      <div class="quote-line"></div>
-    </div>
-    <div v-else class="empty-placeholder">请填写自我评价内容</div>
+    <template v-if="showField('content')">
+      <div v-if="module.dataSource.content?.value" class="quote-card">
+        <div class="quote-content" v-dompurify-html="module.dataSource.content.value"></div>
+        <div class="quote-line"></div>
+      </div>
+      <div v-else class="empty-placeholder">请填写自我评价内容</div>
+    </template>
   </div>
 </template>
 <script setup lang="ts">
@@ -15,6 +17,7 @@ import { useGetBoxStyle } from '../../hooks/useGetStyle';
 
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const showField = (key: string) => (props.module?.props as any)?.[key]?.show !== false;
 </script>
 <style scoped>
 .mat-self-evaluation {

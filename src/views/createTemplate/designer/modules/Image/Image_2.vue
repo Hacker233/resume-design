@@ -4,9 +4,11 @@
     <slot name="module-title"></slot>
     <div class="gallery-container">
       <div v-for="(item, index) in module.dataSource.list?.value || []" :key="index" class="polaroid">
-        <img v-if="item.image?.value" :src="item.image.value" alt="作品图片" class="image-content" />
-        <div v-else class="image-placeholder" :style="{ backgroundColor: `#${(index * 5923).toString(16).slice(-6)}` }"></div>
-        <div class="caption">{{ item.caption?.value || '无描述' }}</div>
+        <template v-if="showField('image')">
+          <img v-if="item.image?.value" :src="item.image.value" alt="作品图片" class="image-content" />
+          <div v-else class="image-placeholder" :style="{ backgroundColor: `#${(index * 5923).toString(16).slice(-6)}` }"></div>
+        </template>
+        <div v-if="showField('caption')" class="caption">{{ item.caption?.value || '无描述' }}</div>
       </div>
     </div>
   </div>
@@ -16,6 +18,7 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const showField = (key: string) => (props.module?.props as any)?.[key]?.show !== false;
 </script>
 <style scoped>
 .mat-image-gallery {

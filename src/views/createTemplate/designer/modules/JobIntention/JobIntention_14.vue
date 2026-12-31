@@ -2,23 +2,23 @@
 <template>
   <div :style="boxStyle" class="mat-job-intention">
     <slot name="module-title"></slot>
-    <div class="intention-item">
+    <div v-if="showField('intendedPositions')" class="intention-item">
       <span class="label">意向岗位：</span>
       <span>{{ module.dataSource.intendedPositions?.value || '未填写' }}</span>
     </div>
-    <div class="intention-item">
+    <div v-if="showField('intendedCity')" class="intention-item">
       <span class="label">意向城市：</span>
       <span>{{ module.dataSource.intendedCity?.value || '未填写' }}</span>
     </div>
-    <div class="intention-item">
+    <div v-if="showField('expectSalary')" class="intention-item">
       <span class="label">期望薪资：</span>
       <span>{{ module.dataSource.expectSalary?.value || '未填写' }}</span>
     </div>
-    <div class="intention-item">
+    <div v-if="showField('jobStatus')" class="intention-item">
       <span class="label">工作状态：</span>
       <span>{{ module.dataSource.jobStatus?.value || '未填写' }}</span>
     </div>
-    <div class="intention-item">
+    <div v-if="showField('jobSearchType')" class="intention-item">
       <span class="label">求职类型：</span>
       <span>{{ module.dataSource.jobSearchType?.value || '未填写' }}</span>
     </div>
@@ -31,6 +31,7 @@ import { useGetBoxStyle } from '../../hooks/useGetStyle';
 
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const showField = (key: string) => (props.module?.props as any)?.[key]?.show !== false;
 </script>
 
 <style scoped>

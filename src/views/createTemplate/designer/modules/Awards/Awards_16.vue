@@ -6,13 +6,13 @@
       <div v-for="(item, index) in module.dataSource.list?.value || []" :key="index" class="award-card">
         <div class="card-header">
           <span class="badge-number">{{ index + 1 }}</span>
-          <h3>{{ item.awardsName?.value || '未命名奖项' }}</h3>
-          <span v-if="formatDate(item.date?.value)" class="award-date">{{ formatDate(item.date?.value) }}</span>
+          <h3 v-if="showField('awardsName')">{{ item.awardsName?.value || '未命名奖项' }}</h3>
+          <span v-if="showField('date') && formatDate(item.date?.value)" class="award-date">{{ formatDate(item.date?.value) }}</span>
         </div>
         <div class="card-content">
-          <p v-if="item.awardsGrade?.value"><strong>等级：</strong>{{ item.awardsGrade.value }}</p>
-          <p v-if="item.awardsAbstract?.value" class="award-abstract" v-dompurify-html="item.awardsAbstract.value"></p>
-          <p v-if="!item.awardsGrade?.value && !item.awardsAbstract?.value" class="empty">暂无奖项详情</p>
+          <p v-if="showField('awardsGrade') && item.awardsGrade?.value"><strong>等级：</strong>{{ item.awardsGrade.value }}</p>
+          <p v-if="showField('awardsAbstract') && item.awardsAbstract?.value" class="award-abstract" v-dompurify-html="item.awardsAbstract.value"></p>
+          <p v-if="showField('awardsGrade') && showField('awardsAbstract') && !item.awardsGrade?.value && !item.awardsAbstract?.value" class="empty">暂无奖项详情</p>
         </div>
       </div>
     </div>
@@ -23,6 +23,7 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const showField = (key: string) => (props.module?.props as any)?.[key]?.show !== false;
 
 const formatDate = (value: any) => {
   if (Array.isArray(value)) {

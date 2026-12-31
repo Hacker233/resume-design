@@ -2,7 +2,7 @@
 <template>
   <div :style="boxStyle" class="mat-hobbies">
     <slot name="module-title"></slot>
-    <div class="tag-cloud">
+    <div v-if="showField('content')" class="tag-cloud">
       <span v-for="(hobby, index) in hobbyTags" :key="index" :class="{ 'tag': true, 'highlight': index % 3 === 0 }">{{ hobby }}</span>
     </div>
   </div>
@@ -13,6 +13,7 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const showField = (key: string) => (props.module?.props as any)?.[key]?.show !== false;
 const hobbyTags = computed(() => {
   const raw = String(props.module?.dataSource?.content?.value || '');
   const list = raw

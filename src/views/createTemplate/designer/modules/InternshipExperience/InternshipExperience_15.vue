@@ -3,17 +3,19 @@
   <div :style="boxStyle" class="mat-internship-timeline">
     <slot name="module-title"></slot>
     <div v-for="(item, index) in module.dataSource.list?.value || []" :key="index" class="timeline-item">
-      <div class="date-badge">{{ formatDate(item.date?.value) }}</div>
+      <div v-if="showField('date')" class="date-badge">{{ formatDate(item.date?.value) }}</div>
       <div class="content">
-        <div class="company-line">
-          <h3>{{ item.companyName?.value }}</h3>
-          <span v-if="item.contentTtile?.value" class="content-tag">{{ item.contentTtile.value }}</span>
+        <div v-if="showField('companyName') || (showField('contentTtile') && item.contentTtile?.value)" class="company-line">
+          <h3 v-if="showField('companyName')">{{ item.companyName?.value }}</h3>
+          <span v-if="showField('contentTtile') && item.contentTtile?.value" class="content-tag">{{ item.contentTtile.value }}</span>
         </div>
-        <p class="position">{{ item.posts?.value }}</p>
-        <ul v-if="getJobLines(item).length" class="job-content">
-          <li v-for="(line, lineIndex) in getJobLines(item)" :key="lineIndex" v-dompurify-html="line"></li>
-        </ul>
-        <p v-else class="job-content empty">暂无实习内容</p>
+        <p v-if="showField('posts')" class="position">{{ item.posts?.value }}</p>
+        <template v-if="showField('jobContent')">
+          <ul v-if="getJobLines(item).length" class="job-content">
+            <li v-for="(line, lineIndex) in getJobLines(item)" :key="lineIndex" v-dompurify-html="line"></li>
+          </ul>
+          <p v-else class="job-content empty">暂无实习内容</p>
+        </template>
       </div>
     </div>
   </div>
@@ -23,6 +25,7 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const showField = (key: string) => (props.module?.props as any)?.[key]?.show !== false;
 
 const formatDate = (value: any) => {
   if (Array.isArray(value)) {

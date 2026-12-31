@@ -1,12 +1,12 @@
 <!-- 由 AI 物料工坊自动生成的独立物料：前端开发简历标题 -->
 <template>
   <div :style="boxStyle" class="mat-title">
-    <div class="title-container">
-      <h1 class="name" v-dompurify-html="module.dataSource.title?.value || '个人简历'"></h1>
+    <div v-if="showField('title') || module.dataSource.jobPosition?.value" class="title-container">
+      <h1 v-if="showField('title')" class="name" v-dompurify-html="module.dataSource.title?.value || '个人简历'"></h1>
       <p v-if="module.dataSource.jobPosition?.value" class="job-position">
         应聘岗位：{{ module.dataSource.jobPosition.value }}
       </p>
-      <div class="title-line"></div>
+      <div v-if="showField('title')" class="title-line"></div>
     </div>
   </div>
 </template>
@@ -15,6 +15,7 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const showField = (key: string) => (props.module?.props as any)?.[key]?.show !== false;
 </script>
 <style scoped>
 .mat-title {

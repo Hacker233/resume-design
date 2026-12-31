@@ -4,19 +4,21 @@
     <slot name="module-title"></slot>
     <div class="cards-container">
       <div v-for="(item, index) in module.dataSource.list?.value || []" :key="index" class="card">
-        <div class="card-header">
-          <span class="date">{{ formatDate(item.date?.value) }}</span>
-          <span class="company-name">{{ item.companyName?.value }}</span>
+        <div v-if="showField('date') || showField('companyName')" class="card-header">
+          <span v-if="showField('date')" class="date">{{ formatDate(item.date?.value) }}</span>
+          <span v-if="showField('companyName')" class="company-name">{{ item.companyName?.value }}</span>
         </div>
         <div class="card-body">
-          <h3 class="post-title">
-            {{ item.posts?.value }}
-            <em v-if="item.contentTtile?.value" class="content-title">{{ item.contentTtile.value }}</em>
+          <h3 v-if="showField('posts') || (showField('contentTtile') && item.contentTtile?.value)" class="post-title">
+            <template v-if="showField('posts')">{{ item.posts?.value }}</template>
+            <em v-if="showField('contentTtile') && item.contentTtile?.value" class="content-title">{{ item.contentTtile.value }}</em>
           </h3>
-          <ul v-if="getJobLines(item).length" class="job-content">
-            <li v-for="(line, lineIndex) in getJobLines(item)" :key="lineIndex" v-dompurify-html="line"></li>
-          </ul>
-          <p v-else class="job-content empty">暂无工作内容</p>
+          <template v-if="showField('jobContent')">
+            <ul v-if="getJobLines(item).length" class="job-content">
+              <li v-for="(line, lineIndex) in getJobLines(item)" :key="lineIndex" v-dompurify-html="line"></li>
+            </ul>
+            <p v-else class="job-content empty">暂无工作内容</p>
+          </template>
         </div>
       </div>
     </div>
@@ -27,6 +29,7 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const showField = (key: string) => (props.module?.props as any)?.[key]?.show !== false;
 
 const formatDate = (value: any) => {
   if (Array.isArray(value)) {

@@ -906,6 +906,8 @@
     Refresh
   } from '@element-plus/icons-vue';
   import StudioPreview from './StudioPreview.vue';
+  import moduleComponents from '@/views/createTemplate/designer/utils/registerModules';
+  import pageComponents from '@/views/createTemplate/designer/utils/registerPages';
   import appStore from '@/store';
   import { normalizeApiResponse } from '@/utils/apiResponse';
   import {
@@ -1848,6 +1850,29 @@
       await ensureStyleCategory();
       const templateJson = buildTemplateJson();
       const status = mode === 'draft' ? 3 : Number(form.templateStatus) === 1 ? 1 : 3;
+
+      // 使用现有物料时校验所有组件均已注册，避免发布后前台无法渲染
+      if (!needNewMaterials.value) {
+        const tree = Array.isArray(templateJson?.componentsTree) ? templateJson.componentsTree : [];
+        const unknownModules = Array.from(
+          new Set(
+            tree
+              .map((item: any) => String(item?.componentName || '').trim())
+              .filter((name: string) => name && !moduleComponents[name])
+          )
+        );
+        const pageName = String(templateJson?.props?.pageName || 'BasePage');
+        if (unknownModules.length || !pageComponents[pageName]) {
+          const detail = [
+            unknownModules.length ? `未注册物料：${unknownModules.join('、')}` : '',
+            !pageComponents[pageName] ? `未注册页面：${pageName}` : ''
+          ]
+            .filter(Boolean)
+            .join('；');
+          ElMessage.error(`模板包含当前前端不存在的组件（${detail}），请勾选「生成全新物料组件」后再发布`);
+          return;
+        }
+      }
 
       // 生成全新 Vue 物料组件：交给后端任务 + 构建执行器 / 构建代理处理
       if (needNewMaterials.value) {

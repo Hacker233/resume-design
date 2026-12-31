@@ -4,15 +4,15 @@
     <slot name="module-title"></slot>
     <div class="card-container">
       <div v-for="(item, index) in module.dataSource.list.value" :key="index" class="card">
-        <div class="card-header">
+        <div v-if="showField('schoolName')" class="card-header">
           <span class="badge">{{ index + 1 }}</span>
           <h3>{{ item.schoolName?.value }}</h3>
         </div>
         <div class="card-body">
-          <p><strong>专业:</strong> {{ item.specialized?.value }}</p>
-          <p><strong>学位:</strong> {{ item.degree?.value }}</p>
-          <p><strong>时间:</strong> {{ formatDate(item.date?.value) }}</p>
-          <div class="major-course">
+          <p v-if="showField('specialized')"><strong>专业:</strong> {{ item.specialized?.value }}</p>
+          <p v-if="showField('degree')"><strong>学位:</strong> {{ item.degree?.value }}</p>
+          <p v-if="showField('date')"><strong>时间:</strong> {{ formatDate(item.date?.value) }}</p>
+          <div v-if="showField('majorCourse')" class="major-course">
             <strong>主要课程:</strong>
             <div class="course-content" v-dompurify-html="item.majorCourse?.value || ''"></div>
           </div>
@@ -26,6 +26,7 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const showField = (key: string) => (props.module?.props as any)?.[key]?.show !== false;
 const formatDate = (value: any) => {
   if (Array.isArray(value)) {
     return value.filter(Boolean).join(' - ');

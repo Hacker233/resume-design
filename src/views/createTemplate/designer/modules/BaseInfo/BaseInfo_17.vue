@@ -3,7 +3,7 @@
   <div :style="boxStyle" class="mat-personal-info">
     <slot name="module-title"></slot>
     <div class="info-card">
-      <div class="avatar-container">
+      <div v-if="showField('avatar')" class="avatar-container">
         <img
           v-if="module.dataSource.avatar?.value"
           :src="module.dataSource.avatar.value"
@@ -13,17 +13,17 @@
         <div v-else class="avatar avatar-placeholder">{{ avatarText }}</div>
       </div>
       <div class="info-section">
-        <div class="name-line">
-          <h2>{{ module.dataSource.name?.value || '姓名' }}</h2>
-          <span v-if="module.dataSource.degree?.value" class="degree">{{ module.dataSource.degree.value }}</span>
+        <div v-if="showField('name') || (showField('degree') && module.dataSource.degree?.value)" class="name-line">
+          <h2 v-if="showField('name')">{{ module.dataSource.name?.value || '姓名' }}</h2>
+          <span v-if="showField('degree') && module.dataSource.degree?.value" class="degree">{{ module.dataSource.degree.value }}</span>
         </div>
-        <p v-if="module.dataSource.abstract?.value" class="abstract">{{ module.dataSource.abstract.value }}</p>
-        <ul class="contact-list">
-          <li v-if="module.dataSource.age?.value"><span>年龄</span>{{ module.dataSource.age.value }}</li>
-          <li v-if="module.dataSource.address?.value"><span>地址</span>{{ module.dataSource.address.value }}</li>
-          <li v-if="module.dataSource.workService?.value"><span>工作年限</span>{{ module.dataSource.workService.value }}</li>
-          <li v-if="module.dataSource.phoneNumber?.value"><span>电话</span>{{ module.dataSource.phoneNumber.value }}</li>
-          <li v-if="module.dataSource.email?.value"><span>邮箱</span>{{ module.dataSource.email.value }}</li>
+        <p v-if="showField('abstract') && module.dataSource.abstract?.value" class="abstract">{{ module.dataSource.abstract.value }}</p>
+        <ul v-if="contactVisible" class="contact-list">
+          <li v-if="showField('age') && module.dataSource.age?.value"><span>年龄</span>{{ module.dataSource.age.value }}</li>
+          <li v-if="showField('address') && module.dataSource.address?.value"><span>地址</span>{{ module.dataSource.address.value }}</li>
+          <li v-if="showField('workService') && module.dataSource.workService?.value"><span>工作年限</span>{{ module.dataSource.workService.value }}</li>
+          <li v-if="showField('phoneNumber') && module.dataSource.phoneNumber?.value"><span>电话</span>{{ module.dataSource.phoneNumber.value }}</li>
+          <li v-if="showField('email') && module.dataSource.email?.value"><span>邮箱</span>{{ module.dataSource.email.value }}</li>
         </ul>
       </div>
     </div>
@@ -35,6 +35,15 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const showField = (key: string) => (props.module?.props as any)?.[key]?.show !== false;
+const contactVisible = computed(
+  () =>
+    (showField('age') && Boolean(props.module?.dataSource?.age?.value)) ||
+    (showField('address') && Boolean(props.module?.dataSource?.address?.value)) ||
+    (showField('workService') && Boolean(props.module?.dataSource?.workService?.value)) ||
+    (showField('phoneNumber') && Boolean(props.module?.dataSource?.phoneNumber?.value)) ||
+    (showField('email') && Boolean(props.module?.dataSource?.email?.value))
+);
 const avatarText = computed(() => {
   const name = String(props.module?.dataSource?.name?.value || '猫步');
   return name.slice(0, 1) || '猫';

@@ -5,11 +5,11 @@
     <div class="works-grid" v-if="module.dataSource.list?.value && module.dataSource.list.value.length > 0">
       <div class="work-item" v-for="(item, index) in module.dataSource.list.value" :key="index">
         <div class="work-card">
-          <div class="work-header">
-            <span class="work-title">{{ item.worksName?.value || '未命名作品' }}</span>
-            <a :href="item.worksLink?.value || '#'">查看项目</a>
+          <div v-if="showField('worksName') || (showField('worksLink') && item.worksLink?.value)" class="work-header">
+            <span v-if="showField('worksName')" class="work-title">{{ item.worksName?.value || '未命名作品' }}</span>
+            <a v-if="showField('worksLink') && item.worksLink?.value" :href="item.worksLink.value">查看项目</a>
           </div>
-          <div class="work-content" v-dompurify-html="item.worksIntroduce?.value || '无描述'"></div>
+          <div v-if="showField('worksIntroduce')" class="work-content" v-dompurify-html="item.worksIntroduce?.value || '无描述'"></div>
         </div>
       </div>
     </div>
@@ -21,6 +21,7 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const showField = (key: string) => (props.module?.props as any)?.[key]?.show !== false;
 </script>
 <style scoped>
 .mat-works {

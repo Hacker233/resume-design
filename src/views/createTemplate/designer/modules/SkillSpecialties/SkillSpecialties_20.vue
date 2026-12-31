@@ -21,6 +21,7 @@
         <g v-for="(item, index) in skillItems" :key="`point-${index}`">
           <circle :cx="pointAt(index, levelRadius(item)).x" :cy="pointAt(index, levelRadius(item)).y" r="4" fill="#0078d4" />
           <text
+            v-if="showField('skillName')"
             :x="pointAt(index, 140).x"
             :y="pointAt(index, 140).y"
             text-anchor="middle"
@@ -34,14 +35,14 @@
       </svg>
       <div class="skill-list">
         <div v-for="(item, index) in skillItems" :key="index" class="skill-row">
-          <div class="skill-head">
-            <span class="skill-name">{{ item.name }}</span>
-            <span class="skill-level">{{ item.label }}</span>
+          <div v-if="showField('skillName') || showField('proficiency')" class="skill-head">
+            <span v-if="showField('skillName')" class="skill-name">{{ item.name }}</span>
+            <span v-if="showField('proficiency')" class="skill-level">{{ item.label }}</span>
           </div>
-          <div class="skill-bar">
+          <div v-if="showField('proficiency')" class="skill-bar">
             <span :style="{ width: `${Math.round(item.level * 100)}%` }"></span>
           </div>
-          <p v-if="item.introduce" class="skill-intro">{{ item.introduce }}</p>
+          <p v-if="showField('introduce') && item.introduce" class="skill-intro">{{ item.introduce }}</p>
         </div>
       </div>
     </div>
@@ -53,6 +54,7 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const showField = (key: string) => (props.module?.props as any)?.[key]?.show !== false;
 
 const parseLevel = (value: any) => {
   if (typeof value === 'number' && Number.isFinite(value)) {
