@@ -1,5 +1,20 @@
 # 更新日志
 
+## [2.7.15] - 2026.12.31
+### 新增与优化
+* Word 简历模板列表页 `/word` 重构
+  - 页面直接渲染 Word 模板解析后的简历 HTML 内容（A4 文档缩略展示），首屏即可看到真实简历文字与排版，提升 SEO 收录效果；保留模板卡片分类、标签、搜索、排序、分页与 URL 筛选参数同步
+  - 新增 Word 专属 Hero、热门搜索、筛选区、SEO 说明与 FAQ 内容，接入 `useSeoHead` 输出标题、描述、关键词、canonical 及 CollectionPage / ItemList / BreadcrumbList / FAQPage 结构化数据
+  - 新增 `WordDocumentPreview` 通用组件，按容器宽度自适应缩放 A4 文档预览并支持完整模式展示，统一 sanitize Word HTML 内容
+* Word 模板详情页 `/wordPreview/:id` 直接渲染 Word 内容
+  - 当模板存在 `htmlContent` 时，主预览区直接展示完整简历渲染内容，预览图作为无 HTML 时的兜底；保留下载、简币/会员与评论流程
+  - 详情页动态补充 description/keywords 等 SEO 元信息
+* 后台 Word 模板管理页 `/admin/wordTemplateList` 重构
+  - 全新卡片式模板管理界面：统计卡片（全部/已上架/已下架/已渲染 HTML）、关键词/分类/状态筛选、文档渲染预览弹窗、上下架、编辑、下载与删除
+  - 上传 `.docx` 后自动调用 `aiAnalyze` 解析模板信息并替换示例姓名/电话/邮箱等关键信息，前端自动生成 A4 封面并上传，完成后自动上架，无需手动填写模板信息
+  - 新增「补齐历史渲染」按钮调用 `wordBackfillHtml` 为旧模板补齐 HTML；修复上传流程中重置状态误清空待上传文件的问题
+* 部署脚本新增远程 Nginx Word 直出路由自动检查与注入（`/word`、`/wordPreview/:id` 走 Node 服务端直出），并同步更新 `deploy/server-assets/nginx-nav.conf`
+
 ## [2.7.14] - 2026.12.30
 ### 新增与优化
 * 会员中心 `/membership` 全方面重构：

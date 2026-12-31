@@ -79,11 +79,17 @@
           </section>
 
           <div class="preview-grid">
-            <!-- 预览查看器 -->
+            <!-- 预览查看器：Word 直接渲染简历内容，PPT 仍使用预览图 -->
             <section class="viewer-card">
-              <div class="viewer-main">
+              <div class="viewer-main" :class="{ 'is-word-html': hasWordHtml }">
+                <WordDocumentPreview
+                  v-if="hasWordHtml"
+                  :html="info.htmlContent"
+                  mode="full"
+                  class="word-html-viewer"
+                />
                 <el-image
-                  v-if="previewList.length && bigPreviewUrl"
+                  v-else-if="previewList.length && bigPreviewUrl"
                   class="viewer-image"
                   :src="bigPreviewUrl"
                   :preview-src-list="previewUrls"
@@ -105,7 +111,7 @@
                 </div>
               </div>
 
-              <div v-if="previewList.length > 1" class="viewer-thumbs">
+              <div v-if="!hasWordHtml && previewList.length > 1" class="viewer-thumbs">
                 <button
                   v-for="(item, index) in previewList"
                   :key="index"
@@ -119,7 +125,11 @@
                 </button>
               </div>
 
-              <div v-if="previewList.length" class="viewer-tip">
+              <div v-if="hasWordHtml" class="viewer-tip">
+                <el-icon><Document /></el-icon>
+                <span>以上内容由 Word 模板文件直接解析渲染，实际下载文件可在 Word / WPS 中编辑</span>
+              </div>
+              <div v-else-if="previewList.length" class="viewer-tip">
                 <el-icon><ZoomIn /></el-icon>
                 <span>共 {{ previewList.length }} 页预览，点击大图可放大查看</span>
               </div>
@@ -266,6 +276,7 @@
   } from '@element-plus/icons-vue';
   import appStore from '@/store';
   import FooterCom from '@/components/FooterCom/FooterCom.vue';
+  import WordDocumentPreview from '@/components/WordDocumentPreview/WordDocumentPreview.vue';
   import LoginDialog from '@/components/LoginDialog/LoginDialog';
   import { normalizeApiResponse } from '@/utils/apiResponse';
   import { downloadFileUtil } from '@/utils/common';
@@ -309,6 +320,9 @@
   const confirmTip = ref('');
 
   const previewUrls = computed(() => previewList.value.map((item) => item.url));
+  const hasWordHtml = computed(
+    () => isWord.value && Boolean(String(info.value?.htmlContent || '').trim())
+  );
   const categoryLabels = computed(() => {
     const categories = Array.isArray(info.value?.category)
       ? info.value.category
@@ -390,7 +404,28 @@
         previewList.value = parsePreviewList(res.data.previewUrl);
         currentIndex.value = 0;
         bigPreviewUrl.value = previewList.value[0]?.url || '';
-        useHead({ title: info.value.name || defaultSeoTitle });
+        const pageTitle = `${info.value.name || 'Word 简历模板'} - 在线预览与下载 | 猫步简历`;
+        const headMeta: any[] = [];
+        if (isWord.value) {
+          const desc = String(
+            info.value.profile ||
+              info.value.htmlExcerpt ||
+              `在线预览并下载可编辑的 ${info.value.name || 'Word 简历模板'}`
+          ).slice(0, 160);
+          headMeta.push({ name: 'description', content: desc });
+          headMeta.push({
+            name: 'keywords',
+            content: [info.value.name, 'Word简历模板', '简历模板', '可编辑简历模板', '猫步简历']
+              .filter(Boolean)
+              .join(',')
+          });
+          useHead({
+            title: pageTitle,
+            meta: headMeta
+          });
+        } else {
+          useHead({ title: info.value.name || defaultSeoTitle });
+        }
       } else {
         error.value = res.message || '模板不存在或已下架';
       }
@@ -699,6 +734,17 @@
     background:
       radial-gradient(circle at 50% 0%, rgba(109, 93, 252, 0.08), transparent 42%),
       #f3f2fb;
+  }
+
+  .viewer-main.is-word-html {
+    align-items: flex-start;
+    padding: 12px;
+    background: #eef2f7;
+    overflow: auto;
+  }
+
+  .word-html-viewer {
+    width: 100%;
   }
 
   .viewer-image {

@@ -637,6 +637,47 @@ function uploadServerAssets(server, targetRoot, assetsDir) {
   console.log(s.green('[OK]') + ` 服务器初始化文件已上传到 ${targetRoot}`);
 }
 
+function ensureRemoteWordSsrRoute(server, nginxConf) {
+  if (!nginxConf) return false;
+  const sshOpts = { encoding: 'utf8', timeout: 30000, maxBuffer: 20 * 1024 * 1024 };
+  const read = spawnSync('ssh', ['-o', 'ConnectTimeout=15', server, `cat ${shellQuote(nginxConf)}`], sshOpts);
+  if (read.error || read.status !== 0) {
+    console.log(s.yellow(`[Nginx] 无法读取远程配置 ${nginxConf}，跳过 Word 直出路由检查`));
+    return false;
+  }
+  const content = String(read.stdout || '');
+  if (content.includes('^/wordPreview/')) {
+    console.log(s.dim(`[Nginx] Word 直出路由已存在：${nginxConf}`));
+    return false;
+  }
+  const anchor = /([ \t]*)if\s*\(\$uri\s*~\*\s*\^\/articles\(\/\|\$\)\)\s*\{\s*set \$prerender 1;\s*\}/.exec(content);
+  if (!anchor) {
+    console.log(s.yellow(`[Nginx] 未在 ${nginxConf} 中找到可插入 Word 直出路由的位置，请手动更新 Nginx 配置`));
+    return false;
+  }
+  const indent = anchor[1] || '            ';
+  const addition = `\n${indent}if ($uri ~* ^/word(/|$)) {\n${indent}    set $prerender 1;\n${indent}}\n${indent}if ($uri ~* ^/wordPreview/) {\n${indent}    set $prerender 1;\n${indent}}`;
+  const patched = content.slice(0, anchor.index + anchor[0].length) + addition + content.slice(anchor.index + anchor[0].length);
+  const backup = `${nginxConf}.bak.${timestamp()}`;
+  const backupRes = spawnSync('ssh', ['-o', 'ConnectTimeout=15', server, `cp ${shellQuote(nginxConf)} ${shellQuote(backup)}`], sshOpts);
+  if (backupRes.error || backupRes.status !== 0) {
+    throw new Error('备份远程 Nginx 配置失败，取消自动修改');
+  }
+  try {
+    const writeRes = spawnSync('ssh', ['-o', 'ConnectTimeout=15', server, `cat > ${shellQuote(nginxConf)}`], { input: patched, encoding: 'utf8', timeout: 30000 });
+    if (writeRes.error || writeRes.status !== 0) throw new Error('写入远程 Nginx 配置失败');
+    const test = spawnSync('ssh', ['-o', 'ConnectTimeout=15', server, "if docker ps --format '{{.Names}}' | grep -qx resume-web; then docker exec resume-web nginx -t; fi"], sshOpts);
+    if (test.error || test.status !== 0) throw new Error(String(test.stderr || test.stdout || 'nginx -t 校验失败').trim());
+    const reload = spawnSync('ssh', ['-o', 'ConnectTimeout=15', server, "if docker ps --format '{{.Names}}' | grep -qx resume-web; then docker exec resume-web nginx -s reload; fi"], sshOpts);
+    if (reload.error || reload.status !== 0) throw new Error(String(reload.stderr || reload.stdout || 'nginx reload 失败').trim());
+    console.log(s.green(`[Nginx] 已自动补充 Word 直出路由并重载：${nginxConf}`));
+    return true;
+  } catch (error) {
+    spawnSync('ssh', ['-o', 'ConnectTimeout=15', server, `cp ${shellQuote(backup)} ${shellQuote(nginxConf)}`], sshOpts);
+    throw error;
+  }
+}
+
 function ensureRemoteDynamicTemplateRoute(server, nginxConf) {
   if (!nginxConf) return false;
   const sshOpts = { encoding: 'utf8', timeout: 30000, maxBuffer: 20 * 1024 * 1024 };
@@ -822,6 +863,11 @@ async function remoteDeploy(opts = {}) {
   } catch (error) {
     console.log(s.yellow(`[Nginx] ${error.message}`));
   }
+  try {
+    ensureRemoteWordSsrRoute(server, paths.nginxConf);
+  } catch (error) {
+    console.log(s.yellow(`[Nginx] ${error.message}`));
+  }
   let tag = opts.tag && opts.tag !== true ? opts.tag : undefined;
   if (!opts['skip-build']) {
     const result = buildPush({ tag, skipLogin: Boolean(opts._skipLogin) });
@@ -872,6 +918,11 @@ async function remoteBuildAndDeploy(opts = {}) {
   const remoteDir = opts.remoteDir || paths.remoteDir;
   try {
     ensureRemoteDynamicTemplateRoute(server, paths.nginxConf);
+  } catch (error) {
+    console.log(s.yellow(`[Nginx] ${error.message}`));
+  }
+  try {
+    ensureRemoteWordSsrRoute(server, paths.nginxConf);
   } catch (error) {
     console.log(s.yellow(`[Nginx] ${error.message}`));
   }
