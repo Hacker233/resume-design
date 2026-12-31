@@ -81,15 +81,9 @@
           <div class="preview-grid">
             <!-- 预览查看器：Word 直接渲染简历内容，PPT 仍使用预览图 -->
             <section class="viewer-card">
-              <div class="viewer-main" :class="{ 'is-word-html': hasWordHtml }">
-                <WordDocumentPreview
-                  v-if="hasWordHtml"
-                  :html="info.htmlContent"
-                  mode="full"
-                  class="word-html-viewer"
-                />
+              <div class="viewer-main" :class="{ 'is-word-html': hasWordHtml && !previewList.length }">
                 <el-image
-                  v-else-if="previewList.length && bigPreviewUrl"
+                  v-if="previewList.length && bigPreviewUrl"
                   class="viewer-image"
                   :src="bigPreviewUrl"
                   :preview-src-list="previewUrls"
@@ -105,13 +99,19 @@
                     </div>
                   </template>
                 </el-image>
+                <WordDocumentPreview
+                  v-else-if="hasWordHtml"
+                  :html="info.htmlContent"
+                  mode="full"
+                  class="word-html-viewer"
+                />
                 <div v-else class="viewer-empty">
                   <el-icon :size="34"><Picture /></el-icon>
                   <span>暂无预览图</span>
                 </div>
               </div>
 
-              <div v-if="!hasWordHtml && previewList.length > 1" class="viewer-thumbs">
+              <div v-if="previewList.length > 1" class="viewer-thumbs">
                 <button
                   v-for="(item, index) in previewList"
                   :key="index"
@@ -125,14 +125,22 @@
                 </button>
               </div>
 
-              <div v-if="hasWordHtml" class="viewer-tip">
+              <div v-if="hasWordHtml && previewList.length" class="viewer-tip">
+                <el-icon><Picture /></el-icon>
+                <span>以上为 Word 实际排版截图，共 {{ previewList.length }} 页，点击大图可放大查看；下载后可在 Word / WPS 中编辑</span>
+              </div>
+              <div v-else-if="hasWordHtml" class="viewer-tip">
                 <el-icon><Document /></el-icon>
-                <span>以上内容由 Word 模板文件直接解析渲染，实际下载文件可在 Word / WPS 中编辑</span>
+                <span>以上内容由 Word 模板文件解析渲染，实际下载文件可在 Word / WPS 中编辑</span>
               </div>
               <div v-else-if="previewList.length" class="viewer-tip">
                 <el-icon><ZoomIn /></el-icon>
                 <span>共 {{ previewList.length }} 页预览，点击大图可放大查看</span>
               </div>
+              <details v-if="hasWordHtml" class="word-text-details">
+                <summary>查看文字版简历内容</summary>
+                <div class="word-text-content" v-html="info.htmlContent"></div>
+              </details>
             </section>
 
             <!-- 操作与信息 -->
@@ -745,6 +753,49 @@
 
   .word-html-viewer {
     width: 100%;
+  }
+
+  .word-text-details {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    font-size: 12.5px;
+    color: #475569;
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .word-text-content {
+      margin-top: 10px;
+      max-height: 420px;
+      overflow: auto;
+      padding: 12px;
+      border-radius: 8px;
+      background: #fff;
+      color: #1f2937;
+      line-height: 1.75;
+
+      :deep(img) {
+        max-width: 100%;
+        height: auto;
+      }
+
+      :deep(table) {
+        border-collapse: collapse;
+        width: 100%;
+      }
+
+      :deep(td),
+      :deep(th) {
+        border: 1px solid #cbd5e1;
+        padding: 4px 6px;
+      }
+    }
   }
 
   .viewer-image {

@@ -238,10 +238,21 @@
     <!-- 文档渲染预览 -->
     <el-dialog v-model="previewVisible" :title="`文档渲染预览 · ${previewItem?.name || ''}`" width="86%" top="4vh">
       <div v-if="previewItem" class="preview-dialog-body">
-        <div v-if="previewItem.htmlContent" class="word-a4-preview" v-html="previewItem.htmlContent"></div>
+        <div v-if="previewUrls(previewItem).length" class="word-real-preview-list">
+          <el-image
+            v-for="(url, idx) in previewUrls(previewItem)"
+            :key="`${previewItem._id}-${idx}`"
+            class="real-preview-img"
+            :src="url"
+            :preview-src-list="previewUrls(previewItem)"
+            :initial-index="idx"
+            fit="contain"
+            :preview-teleported="true"
+          />
+        </div>
+        <div v-else-if="previewItem.htmlContent" class="word-a4-preview" v-html="previewItem.htmlContent"></div>
         <div v-else class="preview-fallback">
-          <el-image v-if="previewUrls(previewItem).length" :src="previewUrls(previewItem)[0]" :preview-src-list="previewUrls(previewItem)" />
-          <p>该模板暂未生成 HTML 渲染内容，可点击「编辑」重新上传解析，或运行历史模板补全。</p>
+          <p>该模板暂未生成预览内容，可点击「编辑」重新上传解析，或运行历史模板补全。</p>
         </div>
       </div>
       <template #footer>
@@ -1410,6 +1421,23 @@
     background: #e2e8f0;
     padding: 20px;
     border-radius: 12px;
+  }
+
+  .word-real-preview-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .real-preview-img {
+    width: 100%;
+    max-width: 794px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
   }
 
   .word-a4-preview {

@@ -133,18 +133,18 @@
         <div class="resource-grid">
           <article v-for="item in items" :key="item._id" class="word-card" @click="openDetail(item)">
             <div class="card-cover">
-              <WordDocumentPreview
-                v-if="item.htmlContent"
-                :html="item.htmlContent"
-                mode="thumb"
-                class="card-doc-thumb"
-              />
               <img
-                v-else-if="coverUrl(item)"
+                v-if="coverUrl(item)"
                 class="card-fallback-img"
                 :src="coverUrl(item)"
                 :alt="item.name || 'Word简历模板'"
                 loading="lazy"
+              />
+              <WordDocumentPreview
+                v-else-if="item.htmlContent"
+                :html="item.htmlContent"
+                mode="thumb"
+                class="card-doc-thumb"
               />
               <div v-else class="cover-fallback">
                 <el-icon :size="34"><Document /></el-icon>
