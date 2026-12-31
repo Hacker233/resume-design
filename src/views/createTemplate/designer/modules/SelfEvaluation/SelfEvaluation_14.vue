@@ -3,9 +3,7 @@
   <div :style="boxStyle" class="mat-self-evaluation">
     <slot name="module-title"></slot>
     <div v-if="module.dataSource.content?.value" class="quote-card">
-      <div class="quote-content">
-        {{ module.dataSource.content.value }}
-      </div>
+      <div class="quote-content" v-dompurify-html="module.dataSource.content.value"></div>
       <div class="quote-line"></div>
     </div>
     <div v-else class="empty-placeholder">请填写自我评价内容</div>

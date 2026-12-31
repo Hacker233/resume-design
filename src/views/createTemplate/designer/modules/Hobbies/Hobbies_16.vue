@@ -3,15 +3,24 @@
   <div :style="boxStyle" class="mat-hobbies">
     <slot name="module-title"></slot>
     <div class="tag-cloud">
-      <span v-for="(hobby, index) in module.dataSource.content?.value.split(',')" :key="index" :class="{ 'tag': true, 'highlight': index % 3 === 0 }">{{ hobby.trim() }}</span>
+      <span v-for="(hobby, index) in hobbyTags" :key="index" :class="{ 'tag': true, 'highlight': index % 3 === 0 }">{{ hobby }}</span>
     </div>
   </div>
 </template>
 <script setup lang="ts">
+import { computed } from 'vue';
 import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const hobbyTags = computed(() => {
+  const raw = String(props.module?.dataSource?.content?.value || '');
+  const list = raw
+    .split(/[,，、;；\n]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return list.length ? list : raw.trim() ? [raw.trim()] : ['暂无兴趣爱好'];
+});
 </script>
 <style scoped>
 .mat-hobbies {

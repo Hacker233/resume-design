@@ -1,5 +1,17 @@
 # 更新日志
 
+## [2.7.16] - 2026.12.31
+### 修复与优化
+* 修复已上线 AI 物料组件在模板编辑器中预览错误与展示异常
+  - 修复 `WorkExperience_15` / `InternshipExperience_15` / `ProjectExperience_15` 直接输出 `jobContent.value` 原始 JSON 数组的问题，按真实数据结构遍历渲染每条 `content.value`，并修复 `contentTtile` 字段拼写
+  - 修复 `Awards_16` 奖项日期按数组下标读取导致显示异常的问题，兼容字符串日期显示
+  - 修复 `BaseInfo_17` 头像为空时仍渲染空 `img` 及有头像时不显示真实图片的问题，补充无头像占位与模块标题插槽
+  - 修复 `SkillSpecialties_20` 熟练度为文本导致雷达图计算异常的问题，按文本熟练度映射并重绘雷达图与技能列表
+  - 修复 `ResumeTitle_6` 展示不存在的 `jobPosition` 字段问题；`JobIntention_14` 补充模块标题插槽
+  - `EduBackground_16` / `CampusExperience_15` / `SelfEvaluation_14` / `WorksDisplay_14` 富文本字段改用 `v-dompurify-html` 渲染；`Hobbies_16` 支持中英文顿号/逗号/换行拆分标签；`Image_2` 支持真实图片展示
+* 重新生成 14 个已发布 AI 物料组件的真实渲染缩略图，替换原先的占位缩略图；管理端生成记录中的预览 HTML 同步更新
+* 优化 `tools/template-studio/web-publish-materials.mjs`：发布物料时优先使用 Chromium 对真实渲染的 `previewHtml` 截图生成组件缩略图，截图失败时才回退到占位图
+
 ## [2.7.15] - 2026.12.31
 ### 新增与优化
 * Word 简历模板列表页 `/word` 重构

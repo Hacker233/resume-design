@@ -11,8 +11,11 @@
         <div class="card-body">
           <p><strong>专业:</strong> {{ item.specialized?.value }}</p>
           <p><strong>学位:</strong> {{ item.degree?.value }}</p>
-          <p><strong>主要课程:</strong> {{ item.majorCourse?.value }}</p>
-          <p><strong>时间:</strong> {{ item.date?.value?.[0] }} - {{ item.date?.value?.[1] || '至今' }}</p>
+          <p><strong>时间:</strong> {{ formatDate(item.date?.value) }}</p>
+          <div class="major-course">
+            <strong>主要课程:</strong>
+            <div class="course-content" v-dompurify-html="item.majorCourse?.value || ''"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -23,6 +26,12 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const formatDate = (value: any) => {
+  if (Array.isArray(value)) {
+    return value.filter(Boolean).join(' - ');
+  }
+  return value ? String(value) : '';
+};
 </script>
 <style scoped>
 .mat-education {
@@ -70,9 +79,18 @@ const boxStyle = useGetBoxStyle(props);
   color: #0078d4;
 }
 
-.card-body p {
-  font-size: 14px;
+.card-body p,
+.major-course {
+  font-size: 13px;
   color: #323130;
   margin: 5px 0;
+}
+.major-course .course-content {
+  margin-top: 3px;
+  line-height: 1.6;
+  color: #475569;
+}
+.course-content :deep(p) {
+  margin: 0 0 3px;
 }
 </style>

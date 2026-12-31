@@ -1,69 +1,132 @@
 <!-- 由 AI 物料工坊自动生成的独立物料：个人信息卡片 -->
 <template>
   <div :style="boxStyle" class="mat-personal-info">
-    <div class="avatar-container">
-      <svg v-if="module.dataSource.avatar?.value" width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100" height="100" fill="#f3f2f1"/>
-      </svg>
-      <img v-else src="" alt="Avatar Placeholder" class="avatar" />
-    </div>
-    <div class="info-section">
-      <h2>{{ module.dataSource.name?.value }}</h2>
-      <p class="abstract">{{ module.dataSource.abstract?.value || '无简介' }}</p>
-      <ul class="contact-list">
-        <li>年龄: {{ module.dataSource.age?.value || '未填写' }}</li>
-        <li>地址: {{ module.dataSource.address?.value || '未填写' }}</li>
-        <li>工作年限: {{ module.dataSource.workService?.value || '未填写' }}</li>
-        <li>电话: {{ module.dataSource.phoneNumber?.value || '未填写' }}</li>
-        <li>邮箱: {{ module.dataSource.email?.value || '未填写' }}</li>
-        <li>学历: {{ module.dataSource.degree?.value || '未填写' }}</li>
-      </ul>
+    <slot name="module-title"></slot>
+    <div class="info-card">
+      <div class="avatar-container">
+        <img
+          v-if="module.dataSource.avatar?.value"
+          :src="module.dataSource.avatar.value"
+          alt="头像"
+          class="avatar"
+        />
+        <div v-else class="avatar avatar-placeholder">{{ avatarText }}</div>
+      </div>
+      <div class="info-section">
+        <div class="name-line">
+          <h2>{{ module.dataSource.name?.value || '姓名' }}</h2>
+          <span v-if="module.dataSource.degree?.value" class="degree">{{ module.dataSource.degree.value }}</span>
+        </div>
+        <p v-if="module.dataSource.abstract?.value" class="abstract">{{ module.dataSource.abstract.value }}</p>
+        <ul class="contact-list">
+          <li v-if="module.dataSource.age?.value"><span>年龄</span>{{ module.dataSource.age.value }}</li>
+          <li v-if="module.dataSource.address?.value"><span>地址</span>{{ module.dataSource.address.value }}</li>
+          <li v-if="module.dataSource.workService?.value"><span>工作年限</span>{{ module.dataSource.workService.value }}</li>
+          <li v-if="module.dataSource.phoneNumber?.value"><span>电话</span>{{ module.dataSource.phoneNumber.value }}</li>
+          <li v-if="module.dataSource.email?.value"><span>邮箱</span>{{ module.dataSource.email.value }}</li>
+        </ul>
+      </div>
     </div>
   </div>
 </template>
 <script setup lang="ts">
+import { computed } from 'vue';
 import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const avatarText = computed(() => {
+  const name = String(props.module?.dataSource?.name?.value || '猫步');
+  return name.slice(0, 1) || '猫';
+});
 </script>
 <style scoped>
 .mat-personal-info {
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
+  width: 100%;
+  max-width: 100%;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
+}
+.info-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid #dbe3ec;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
 }
 .avatar-container {
   flex-shrink: 0;
   position: relative;
 }
 .avatar {
-  width: 100px;
-  height: 100px;
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
   object-fit: cover;
+  display: block;
+  border: 2px solid #dbeafe;
+  background: #eff6ff;
+}
+.avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 700;
+  color: #0078d4;
 }
 .info-section {
-  flex-grow: 1;
+  flex: 1;
+  min-width: 0;
+}
+.name-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
 }
 h2 {
   font-size: 18px;
   color: #0078d4;
-  margin-bottom: 10px;
+  margin: 0;
+}
+.degree {
+  font-size: 11px;
+  color: #0078d4;
+  background: #eff6ff;
+  border-radius: 999px;
+  padding: 1px 8px;
 }
 .abstract {
   color: #605e5c;
-  font-size: 14px;
-  margin-bottom: 15px;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
 }
 .contact-list {
-  list-style-type: disc;
-  padding-left: 20px;
-  line-height: 1.5;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 4px 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #334155;
 }
 .contact-list li {
-  margin-bottom: 5px;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.contact-list li span {
+  color: #94a3b8;
+  flex-shrink: 0;
 }
 </style>

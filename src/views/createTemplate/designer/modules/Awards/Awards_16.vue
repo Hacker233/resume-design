@@ -3,15 +3,16 @@
   <div :style="boxStyle" class="mat-awards">
     <slot name="module-title"></slot>
     <div class="grid-container">
-      <div v-for="(item, index) in module.dataSource.list.value" :key="index" class="award-card">
+      <div v-for="(item, index) in module.dataSource.list?.value || []" :key="index" class="award-card">
         <div class="card-header">
           <span class="badge-number">{{ index + 1 }}</span>
           <h3>{{ item.awardsName?.value || '未命名奖项' }}</h3>
+          <span v-if="formatDate(item.date?.value)" class="award-date">{{ formatDate(item.date?.value) }}</span>
         </div>
         <div class="card-content">
-          <p><strong>等级：</strong>{{ item.awardsGrade?.value || '无等级信息' }}</p>
-          <p><strong>日期：</strong>{{ item.date?.value?.[0] }} - {{ item.date?.value?.[1] || '至今' }}</p>
-          <p><strong>摘要：</strong>{{ item.awardsAbstract?.value || '暂无描述' }}</p>
+          <p v-if="item.awardsGrade?.value"><strong>等级：</strong>{{ item.awardsGrade.value }}</p>
+          <p v-if="item.awardsAbstract?.value" class="award-abstract" v-dompurify-html="item.awardsAbstract.value"></p>
+          <p v-if="!item.awardsGrade?.value && !item.awardsAbstract?.value" class="empty">暂无奖项详情</p>
         </div>
       </div>
     </div>
@@ -22,6 +23,13 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+
+const formatDate = (value: any) => {
+  if (Array.isArray(value)) {
+    return value.filter(Boolean).join(' - ');
+  }
+  return value ? String(value) : '';
+};
 </script>
 <style scoped>
 .mat-awards {
@@ -32,13 +40,15 @@ const boxStyle = useGetBoxStyle(props);
 }
 .grid-container {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
 }
 .award-card {
   background: #ffffff;
   border: 1px solid #e5e5e5;
-  padding: 20px;
+  border-top: 3px solid #f4cf4a;
+  border-radius: 6px;
+  padding: 14px 16px;
   position: relative;
   overflow-wrap: anywhere;
   min-width: 0;
@@ -47,24 +57,41 @@ const boxStyle = useGetBoxStyle(props);
 .card-header {
   display: flex;
   align-items: center;
-  margin-bottom: 10px;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
 }
 .badge-number {
-  background: #ffc90e;
-  color: #fff;
-  padding: 2px 6px;
+  background: #fff7d6;
+  color: #7c5a00;
+  border: 1px solid #f4cf4a;
+  padding: 1px 7px;
   border-radius: 50%;
   font-size: 12px;
-  margin-right: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 .card-header h3 {
-  font-size: 16px;
+  font-size: 15px;
   color: #323130;
   margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.award-date {
+  font-size: 12px;
+  color: #605e5c;
 }
 .card-content p {
-  font-size: 14px;
+  font-size: 13px;
   color: #605e5c;
-  margin: 5px 0;
+  margin: 4px 0;
+  line-height: 1.6;
+}
+.award-abstract {
+  color: #334155 !important;
+}
+.empty {
+  color: #94a3b8 !important;
 }
 </style>

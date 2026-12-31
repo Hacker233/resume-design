@@ -3,8 +3,9 @@
   <div :style="boxStyle" class="mat-image-gallery">
     <slot name="module-title"></slot>
     <div class="gallery-container">
-      <div v-for="(item, index) in module.dataSource.list.value" :key="index" class="polaroid">
-        <div class="image-placeholder" :style="{ backgroundColor: `#${(index * 5923).toString(16).slice(-6)}` }"></div>
+      <div v-for="(item, index) in module.dataSource.list?.value || []" :key="index" class="polaroid">
+        <img v-if="item.image?.value" :src="item.image.value" alt="作品图片" class="image-content" />
+        <div v-else class="image-placeholder" :style="{ backgroundColor: `#${(index * 5923).toString(16).slice(-6)}` }"></div>
         <div class="caption">{{ item.caption?.value || '无描述' }}</div>
       </div>
     </div>
@@ -44,9 +45,14 @@ const boxStyle = useGetBoxStyle(props);
   text-align: center;
 }
 
-.image-placeholder {
+.image-placeholder,
+.image-content {
   width: 100%;
   height: 150px;
+  display: block;
+  object-fit: cover;
+}
+.image-placeholder {
   background: linear-gradient(to bottom, #e0e0e0, #c0c0c0);
 }
 

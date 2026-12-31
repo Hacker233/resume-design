@@ -2,16 +2,25 @@
 <template>
   <div :style="boxStyle" class="mat-project-experience">
     <slot name="module-title"></slot>
-    <div v-for="(item, index) in module.dataSource.list.value" :key="index" class="project-card">
-      <div class="card-header">
-        <span class="badge">{{ index + 1 }}</span>
-        <h3>{{ item.contentTitle?.value }}</h3>
-        <p class="company-name">{{ item.companyName?.value }}</p>
-        <p class="date-range">{{ item.date?.value?.[0] }} - {{ item.date?.value?.[1] || '至今' }}</p>
+    <div v-for="(item, index) in module.dataSource.list?.value || []" :key="index" class="project-card">
+      <div class="project-rail">
+        <span class="badge">{{ String(index + 1).padStart(2, '0') }}</span>
       </div>
-      <div class="card-content">
-        <p class="job-content">{{ item.jobContent?.value }}</p>
-        <p class="posts">{{ item.posts?.value }}</p>
+      <div class="project-main">
+        <div class="card-header">
+          <h3>
+            {{ item.companyName?.value || item.contentTtile?.value || '项目经历' }}
+          </h3>
+          <span class="date-range">{{ formatDate(item.date?.value) }}</span>
+        </div>
+        <div class="meta-line">
+          <span v-if="item.posts?.value" class="role">{{ item.posts.value }}</span>
+          <span v-if="item.contentTtile?.value" class="content-title">{{ item.contentTtile.value }}</span>
+        </div>
+        <ul v-if="getJobLines(item).length" class="job-content">
+          <li v-for="(line, lineIndex) in getJobLines(item)" :key="lineIndex" v-dompurify-html="line"></li>
+        </ul>
+        <p v-else class="job-content empty">暂无项目内容</p>
       </div>
     </div>
   </div>
@@ -21,6 +30,32 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+
+const formatDate = (value: any) => {
+  if (Array.isArray(value)) {
+    const [start, end] = value;
+    if (!start && !end) return '';
+    return `${start || ''}${end ? ` - ${end}` : ''}`;
+  }
+  return value ? String(value) : '';
+};
+
+const getJobLines = (item: any) => {
+  const value = item?.jobContent?.value;
+  if (Array.isArray(value)) {
+    return value
+      .map((entry: any) => {
+        if (typeof entry === 'string') return entry;
+        if (entry && typeof entry === 'object') {
+          return entry.content?.value ?? entry.value ?? entry.text ?? '';
+        }
+        return '';
+      })
+      .map((line: any) => String(line ?? '').trim())
+      .filter(Boolean);
+  }
+  return value ? [String(value)] : [];
+};
 </script>
 <style scoped>
 .mat-project-experience {
@@ -30,45 +65,86 @@ const boxStyle = useGetBoxStyle(props);
   print-color-adjust: exact;
 }
 .project-card {
+  display: flex;
+  gap: 14px;
   background-color: #ffffff;
-  border: 1px solid #eaeaea;
-  margin-bottom: 20px;
-  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
   overflow-wrap: anywhere;
   min-width: 0;
   box-sizing: border-box;
-  display: grid;
-  grid-template-columns: 1fr;
+}
+.project-rail {
+  flex-shrink: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background-color: #fff7d6;
+  color: #7c5a00;
+  font-weight: 700;
+  border: 1px solid #f4cf4a;
+  border-radius: 50%;
+}
+.project-main {
+  flex: 1;
+  min-width: 0;
 }
 .card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
-}
-.badge {
-  background-color: #ffc90e;
-  color: #323130;
-  font-weight: bold;
-  padding: 4px 8px;
-  border-radius: 4px;
-  margin-right: 10px;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
 }
 h3 {
-  font-size: 16px;
-  font-weight: bold;
+  font-size: 15px;
+  font-weight: 700;
   margin: 0;
-}
-.company-name, .date-range, .job-content, .posts {
-  color: #323130;
-  font-size: 14px;
-  line-height: 1.5;
-  margin: 0;
+  color: #1f2937;
 }
 .date-range {
   color: #605e5c;
+  font-size: 12px;
 }
-.job-content, .posts {
-  margin-top: 10px;
+.meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.role {
+  font-size: 12px;
+  color: #0078d4;
+  font-weight: 600;
+}
+.content-title {
+  font-size: 12px;
+  color: #475569;
+  background: #f1f5f9;
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.job-content {
+  list-style: disc;
+  margin: 0;
+  padding-left: 18px;
+  color: #323130;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.job-content li {
+  margin-bottom: 2px;
+}
+.job-content.empty {
+  list-style: none;
+  padding-left: 0;
+  color: #94a3b8;
 }
 </style>

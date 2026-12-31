@@ -6,11 +6,11 @@
       <div v-for="(item, index) in module.dataSource.list.value" :key="index" class="timeline-item">
         <div class="timeline-dot"></div>
         <div class="timeline-content">
-          <div class="date">{{ item.date?.value?.[0] }} - {{ item.date?.value?.[1] }}</div>
+          <div class="date">{{ formatDate(item.date?.value) }}</div>
           <div class="title">{{ item.campusBriefly?.value }}</div>
           <div class="description">
-            <p>{{ item.campusDuty?.value }}</p>
-            <p>{{ item.campusContent?.value }}</p>
+            <p v-if="item.campusDuty?.value" class="duty">{{ item.campusDuty.value }}</p>
+            <div v-if="item.campusContent?.value" class="content" v-dompurify-html="item.campusContent.value"></div>
           </div>
         </div>
       </div>
@@ -23,6 +23,12 @@ import { IModule } from '@/views/createTemplate/types/IHJNewSchema';
 import { useGetBoxStyle } from '../../hooks/useGetStyle';
 const props = defineProps<{ module: IModule }>();
 const boxStyle = useGetBoxStyle(props);
+const formatDate = (value: any) => {
+  if (Array.isArray(value)) {
+    return value.filter(Boolean).join(' - ');
+  }
+  return value ? String(value) : '';
+};
 </script>
 
 <style scoped>
@@ -81,10 +87,19 @@ const boxStyle = useGetBoxStyle(props);
   margin-bottom: 10px;
 }
 
-.description p {
+.description .duty {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0078d4;
+  margin: 0 0 4px;
+}
+.description .content {
   font-size: 12px;
   color: #323130;
-  line-height: 1.5;
+  line-height: 1.6;
   overflow-wrap: anywhere;
+}
+.description .content :deep(p) {
+  margin: 0 0 3px;
 }
 </style>

@@ -1,6 +1,7 @@
 <!-- 由 AI 物料工坊自动生成的独立物料：求职意向胶囊 -->
 <template>
   <div :style="boxStyle" class="mat-job-intention">
+    <slot name="module-title"></slot>
     <div class="intention-item">
       <span class="label">意向岗位：</span>
       <span>{{ module.dataSource.intendedPositions?.value || '未填写' }}</span>

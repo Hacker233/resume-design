@@ -9,9 +9,7 @@
             <span class="work-title">{{ item.worksName?.value || '未命名作品' }}</span>
             <a :href="item.worksLink?.value || '#'">查看项目</a>
           </div>
-          <div class="work-content">
-            {{ item.worksIntroduce?.value || '无描述' }}
-          </div>
+          <div class="work-content" v-dompurify-html="item.worksIntroduce?.value || '无描述'"></div>
         </div>
       </div>
     </div>

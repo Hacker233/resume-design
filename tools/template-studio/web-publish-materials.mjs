@@ -4,10 +4,11 @@
 //       提交并推送功能分支，自动创建 GitHub PR；合并后由 GitHub Actions 自动部署上线。
 // 用法：node tools/template-studio/web-publish-materials.mjs --job <job.json> --result <result.json>
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -384,6 +385,81 @@ function pngChunk(type, data) {
   const crcBuf = Buffer.alloc(4);
   crcBuf.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])), 0);
   return Buffer.concat([len, typeBuf, data, crcBuf]);
+}
+
+function resolveScreenshotChromium() {
+  const candidates = [
+    process.env.PUPPETEER_EXECUTABLE_PATH,
+    process.env.CHROME_BIN,
+    process.env.CHROMIUM_PATH,
+    '/usr/bin/chromium-browser',
+    '/usr/bin/chromium',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe'
+  ].filter(Boolean);
+  for (const candidate of candidates) {
+    try {
+      if (candidate.includes('/') || candidate.includes('\\')) {
+        if (fs.existsSync(candidate)) return candidate;
+      } else {
+        const probe = spawnSync(candidate, ['--version'], { encoding: 'utf8', timeout: 8000 });
+        if (probe.status === 0) return candidate;
+      }
+    } catch (_) {
+      // try next candidate
+    }
+  }
+  return '';
+}
+
+function makeRealMaterialScreenshot(previewHtml, width = 794, height = 520) {
+  const html = String(previewHtml || '').trim();
+  if (!html) return null;
+  const chromium = resolveScreenshotChromium();
+  if (!chromium) return null;
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'material-shot-'));
+  const htmlFile = path.join(tmpDir, 'preview.html');
+  const pngFile = path.join(tmpDir, 'preview.png');
+  try {
+    const htmlWithViewport = /<\/head>/i.test(html)
+      ? html.replace(
+          /<\/head>/i,
+          `<style>html,body{width:${width}px!important;min-width:${width}px!important;max-width:${width}px!important;overflow-x:hidden!important;background:#fff!important;} body{padding:26px 26px!important;min-height:${height}px!important;} .ai-preview-page{max-width:100%!important;}</style></head>`
+        )
+      : html;
+    fs.writeFileSync(htmlFile, htmlWithViewport, 'utf8');
+    const result = spawnSync(
+      chromium,
+      [
+        '--headless=new',
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-gpu',
+        '--hide-scrollbars',
+        '--disable-dev-shm-usage',
+        '--force-device-scale-factor=1',
+        `--window-size=${width},${height}`,
+        `--screenshot=${pngFile}`,
+        pathToFileURL(htmlFile).href
+      ],
+      { encoding: 'utf8', timeout: 30000 }
+    );
+    if (result.error || result.status !== 0) return null;
+    if (!fs.existsSync(pngFile) || fs.statSync(pngFile).size < 1000) return null;
+    return fs.readFileSync(pngFile);
+  } catch (_) {
+    return null;
+  } finally {
+    try {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    } catch (_) {
+      // ignore
+    }
+  }
 }
 
 function makeMaterialThumbnailPng(themeColor, variant = 0) {
@@ -766,6 +842,7 @@ function validateMaterial(raw) {
       ? raw.keywords.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 8)
       : ['AI物料'],
     themeColor: normalizeHex(raw?.themeColor),
+    previewHtml: String(raw?.previewHtml || ''),
     vue,
     customCss: Array.isArray(raw?.customCss) ? raw.customCss.slice(0, 12) : []
   };
@@ -849,9 +926,10 @@ function applyMaterials(materials, job) {
       `export default ${JSON.stringify(material.customCss || [], null, 2)};\n`
     );
     ensureDir(shotFile);
+    const realShot = makeRealMaterialScreenshot(material.previewHtml);
     fs.writeFileSync(
       shotFile,
-      makeMaterialThumbnailPng(material.themeColor, created.length)
+      realShot || makeMaterialThumbnailPng(material.themeColor, created.length)
     );
     files.push(rel(vueFile), rel(schemaFile), rel(cssFile), rel(shotFile));
 
