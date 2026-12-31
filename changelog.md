@@ -15,6 +15,7 @@
   - 新增「补齐历史渲染」按钮调用 `wordBackfillHtml` 为旧模板补齐 HTML；修复上传流程中重置状态误清空待上传文件的问题
 * 部署脚本新增远程 Nginx Word 直出路由自动检查与注入（`/word`、`/wordPreview/:id` 走 Node 服务端直出），并同步更新 `deploy/server-assets/nginx-nav.conf`
 * 优化 `/word` 页面分类标签元数据与模板列表并发加载，避免标签接口较慢时阻塞模板内容展示
+* 优化后台 Word 模板列表加载：列表接口不再返回完整正文，打开预览/编辑时按需请求 `wordDetail` 获取完整 HTML，提升管理页首屏速度
 
 ## [2.7.14] - 2026.12.30
 ### 新增与优化

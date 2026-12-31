@@ -73,8 +73,8 @@
               <div v-else class="cover-placeholder">
                 <span>DOCX</span>
               </div>
-              <span class="html-badge" :class="{ ok: item.htmlContent }">
-                {{ item.htmlContent ? '已渲染 HTML' : '暂无渲染' }}
+              <span class="html-badge" :class="{ ok: item.hasHtml }">
+                {{ item.hasHtml ? '已渲染 HTML' : '暂无渲染' }}
               </span>
             </div>
             <div class="card-body">
@@ -324,6 +324,7 @@
     analyzeWordTemplateAsync,
     deleteWordAsync,
     getWordCategoryListAsync,
+    getWordTemplateDetailAsync,
     updateWordAsync,
     wordAddAsync,
     wordBackfillHtmlAsync,
@@ -532,25 +533,42 @@
     }
   };
 
+  const fetchFullWord = async (item: any) => {
+    if (!item?._id) return item;
+    try {
+      const res = normalizeApiResponse(await getWordTemplateDetailAsync(item._id));
+      if (res.status === 200 && res.data) return { ...item, ...res.data };
+    } catch (_) {
+      // ignore
+    }
+    return item;
+  };
+
   const openPreview = async (item: any) => {
-    previewItem.value = item;
+    previewItem.value = { ...item, htmlContent: '' };
     previewVisible.value = true;
+    if (!item?.hasHtml && !item?.htmlContent) return;
+    const detail = await fetchFullWord(item);
+    if (previewVisible.value && previewItem.value?._id === item._id) {
+      previewItem.value = detail;
+    }
   };
   const editFromPreview = () => {
     if (!previewItem.value) return;
     openEdit(previewItem.value);
   };
-  const openEdit = (item: any) => {
+  const openEdit = async (item: any) => {
+    const detail = item?.htmlContent !== undefined ? item : await fetchFullWord(item);
     Object.assign(editForm, {
-      id: item._id,
-      name: item.name || '',
-      profile: item.profile || '',
-      category: Array.isArray(item.category) ? [...item.category] : [],
-      tags: Array.isArray(item.tags) ? [...item.tags] : [],
-      PASS_AUDIT: Number(item.PASS_AUDIT) === 1 ? 1 : 0,
-      htmlContent: item.htmlContent || '',
-      previewUrl: item.previewUrl || '',
-      fileUrl: item.fileUrl || ''
+      id: detail._id,
+      name: detail.name || '',
+      profile: detail.profile || '',
+      category: Array.isArray(detail.category) ? [...detail.category] : [],
+      tags: Array.isArray(detail.tags) ? [...detail.tags] : [],
+      PASS_AUDIT: Number(detail.PASS_AUDIT) === 1 ? 1 : 0,
+      htmlContent: detail.htmlContent || '',
+      previewUrl: detail.previewUrl || '',
+      fileUrl: detail.fileUrl || ''
     });
     editVisible.value = true;
   };
