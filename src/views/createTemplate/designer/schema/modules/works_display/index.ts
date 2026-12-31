@@ -15,6 +15,7 @@ import WorksDisplay_9 from './WorksDisplay_9';
 import WorksDisplay_10 from './WorksDisplay_10';
 import WorksDisplay_12 from './WorksDisplay_12';
 import WorksDisplay_13 from './WorksDisplay_13';
+import WorksDisplay_14 from './WorksDisplay_14';
 
 const works_display = {
   id: 'works_display', // 模块id
@@ -37,7 +38,8 @@ const works_display = {
     WorksDisplay_10,
     WorksDisplay_11,
     WorksDisplay_12,
-    WorksDisplay_13
+    WorksDisplay_13,
+    WorksDisplay_14
   ]
 };
 

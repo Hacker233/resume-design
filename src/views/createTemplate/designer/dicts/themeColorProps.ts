@@ -848,7 +848,64 @@ const themeColorProps: any = {
   WorksDisplay_13: {
     css: [],
     customCss: {}
-  }
+  },
+  ResumeTitle_6: {
+    css: [],
+    customCss: {}
+  },
+  BaseInfo_17: {
+    css: [],
+    customCss: {}
+  },
+  EduBackground_16: {
+    css: [],
+    customCss: {}
+  },
+  JobIntention_14: {
+    css: [],
+    customCss: {}
+  },
+  SkillSpecialties_20: {
+    css: [],
+    customCss: {}
+  },
+  CampusExperience_15: {
+    css: [],
+    customCss: {}
+  },
+  InternshipExperience_15: {
+    css: [],
+    customCss: {}
+  },
+  WorkExperience_15: {
+    css: [],
+    customCss: {}
+  },
+  Awards_16: {
+    css: [],
+    customCss: {}
+  },
+  ProjectExperience_15: {
+    css: [],
+    customCss: {}
+  },
+  Hobbies_16: {
+    css: [],
+    customCss: {}
+  },
+  SelfEvaluation_14: {
+    css: [],
+    customCss: {}
+  },
+  WorksDisplay_14: {
+    css: [],
+    customCss: {}
+  },
+  Image_2: {
+    css: [],
+    customCss: {}
+  },
+
 };
 
 // 模块标题主题色配置
