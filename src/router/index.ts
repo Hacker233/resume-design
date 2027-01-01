@@ -261,7 +261,11 @@ const routes: Array<RouteRecordRaw> = [
     path: '/resume',
     name: 'Resume',
     meta: {
-      title: '在线制作模版列表',
+      selfSeo: true,
+      title: '精选简历模板',
+      description:
+        '精选免费在线简历模板，覆盖校招、社招、实习、留学等求职场景，支持在线编辑、AI润色与高清PDF导出。',
+      keywords: '简历模板,免费简历模板,简历模板在线制作,个人简历模板,求职简历模板,猫步简历',
       keepAlive: true,
       isShowComNav: true,
       requireLogin: false,
@@ -1362,6 +1366,10 @@ const router = createRouter({
     // 如果有保存的滚动位置，则滚动到该位置
     if (savedPosition) {
       return savedPosition;
+    }
+    // 同一页面仅 query 变化（筛选、排序、分页）时保持当前滚动位置
+    if (to.path === from.path) {
+      return false;
     }
     // 跳转到新的页面时，滚动到顶部
     return { top: 0 };
