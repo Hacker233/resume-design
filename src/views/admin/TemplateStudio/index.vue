@@ -225,6 +225,7 @@
               </div>
               <div class="ai-result-meta">
                 <span>配色：{{ aiPlan.palette?.name }}</span>
+                <span v-if="aiLayoutSummary">版式：{{ aiLayoutSummary }}</span>
                 <span>示例内容：{{ aiPlan.content?.targetRole }} · {{ aiPlan.content?.name }}</span>
                 <span v-if="aiPlan.keywords?.length">关键词：{{ aiPlan.keywords.join(' / ') }}</span>
               </div>
@@ -563,9 +564,9 @@
             <div>
               <h3><span class="step-index">Live</span>实时预览</h3>
               <p>
-                {{ selectedPreset?.name || '请选择预设' }}
+                {{ previewTitleLabel }}
                 <template v-if="generatedResult">
-                  · {{ generatedResult.layoutVariant?.variant || 'standard' }}
+                  · {{ layoutLabel }}
                 </template>
               </p>
             </div>
@@ -937,7 +938,9 @@
     describeContentSource,
     loadWebBaseTemplates,
     generateTemplateFromPreset,
-    formatTemplateJsonSize
+    formatTemplateJsonSize,
+    normalizeStudioLayoutDesign,
+    STUDIO_LAYOUT_LABELS
   } from '@/utils/templateStudioGenerator';
 
   const router = useRouter();
@@ -987,6 +990,43 @@
   const customPalette = ref<any>(null);
   const useAiPalette = ref(false);
   const aiRevision = ref(0);
+  const AI_RECENT_STORAGE_KEY = 'maobu_template_studio_ai_recent_v1';
+  const readRecentAiDesigns = (): any[] => {
+    try {
+      const raw = localStorage.getItem(AI_RECENT_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.slice(0, 6) : [];
+    } catch (_) {
+      return [];
+    }
+  };
+  const rememberAiDesign = (design: any) => {
+    if (!design || typeof design !== 'object') return;
+    try {
+      const layoutDesign = normalizeStudioLayoutDesign(design.layoutDesign);
+      const entry = {
+        title: String(design.title || '').trim(),
+        archetypeId: String(design.archetypeId || '').trim(),
+        paletteName: String(design.palette?.name || '').trim(),
+        layoutDesign: layoutDesign || undefined,
+        ts: Date.now()
+      };
+      if (!entry.title && !entry.archetypeId) return;
+      const rest = readRecentAiDesigns().filter(
+        (item: any) =>
+          !(
+            String(item?.title || '').trim() === entry.title &&
+            String(item?.archetypeId || '').trim() === entry.archetypeId
+          )
+      );
+      localStorage.setItem(
+        AI_RECENT_STORAGE_KEY,
+        JSON.stringify([entry, ...rest].slice(0, 6))
+      );
+    } catch (_) {
+      // 本地记录失败不影响生成
+    }
+  };
 
   const form = reactive({
     archetypeId: 'songlan-material',
@@ -1125,6 +1165,9 @@
   const layoutLabel = computed(() => {
     const variant = generatedResult.value?.layoutVariant;
     if (!variant) return '-';
+    if (variant.label) {
+      return variant.layoutName ? `${variant.layoutName}（${variant.label}）` : variant.label;
+    }
     const map: Record<string, string> = {
       'right-sidebar': '右侧栏',
       'left-sidebar': '左侧栏',
@@ -1133,7 +1176,27 @@
       'campus-internship-swapped': '校园/实习互换',
       standard: '标准'
     };
-    return map[variant.variant] || variant.variant;
+    return map[variant.variant] || variant.variant || '-';
+  });
+
+  const previewTitleLabel = computed(() => {
+    if (aiPlan.value?.title && generatedResult.value?.layoutVariant?.recipe) {
+      return `AI 原创 · ${aiPlan.value.title}`;
+    }
+    return selectedPreset.value?.name || '请选择预设';
+  });
+
+  const aiLayoutSummary = computed(() => {
+    const design = normalizeStudioLayoutDesign(aiPlan.value?.layoutDesign);
+    if (!design) return '';
+    const parts = [
+      STUDIO_LAYOUT_LABELS.header[design.headerStyle],
+      STUDIO_LAYOUT_LABELS.title[design.titleStyle],
+      STUDIO_LAYOUT_LABELS.surface[design.surfaceStyle],
+      STUDIO_LAYOUT_LABELS.background[design.backgroundStyle],
+      STUDIO_LAYOUT_LABELS.density[design.density]
+    ].filter(Boolean);
+    return design.layoutName ? `${design.layoutName} · ${parts.join(' / ')}` : parts.join(' / ');
   });
 
   // 发布表单可选项（内置全面分类，并合并后台已有风格分类）
@@ -1384,6 +1447,7 @@
     }
     aiPlan.value = {
       ...design,
+      layoutDesign: normalizeStudioLayoutDesign(design.layoutDesign) || undefined,
       modelUsed,
       generatedAt: Date.now()
     };
@@ -1423,13 +1487,15 @@
             id: item.id,
             name: item.name,
             description: item.description
-          }))
+          })),
+          recentDesigns: readRecentAiDesigns()
         })
       );
       if (res.status !== 200 || !res.data?.design) {
         throw new Error(res.message || 'AI 方案生成失败');
       }
       applyAiDesign(res.data.design, res.data.model || aiForm.model);
+      rememberAiDesign(res.data.design);
       ElMessage.success('AI 原创方案已生成并应用到右侧预览');
     } catch (error: any) {
       aiError.value = error?.message || 'AI 方案生成失败，请稍后重试';
@@ -1636,17 +1702,21 @@
       if (seq !== generateSeq) return;
       const preset = findPreset();
       if (!preset) throw new Error('请选择完整的版式、配色与字体');
+      const usingAiContent = form.contentMode === 'ai' && Boolean(aiContent.value);
+      const aiLayoutDesign = normalizeStudioLayoutDesign(aiPlan.value?.layoutDesign);
       const result = generateTemplateFromPreset({
         presetId: preset.id,
-        contentRole: form.contentMode === 'library' ? form.roleId : undefined,
-        contentYears: form.years,
+        contentRole: usingAiContent ? undefined : form.roleId,
+        contentYears: usingAiContent
+          ? Number(aiPlan.value?.content?.workService ?? aiForm.years)
+          : form.years,
         title: form.templateTitle || preset.templateTitle,
         variantAttempt: form.variantAttempt,
         baseMap: map || undefined,
         paletteOverride:
           useAiPalette.value && customPalette.value ? customPalette.value : undefined,
-        contentOverride:
-          form.contentMode === 'ai' && aiContent.value ? aiContent.value : undefined
+        contentOverride: usingAiContent ? aiContent.value : undefined,
+        layoutDesign: aiLayoutDesign || undefined
       });
       if (seq !== generateSeq) return;
       store.changeResumeJsonData(result.template);
@@ -2993,6 +3063,7 @@
     min-height: 360px;
     max-height: 640px;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     border-radius: 14px;
     background: #eef2f6;
 

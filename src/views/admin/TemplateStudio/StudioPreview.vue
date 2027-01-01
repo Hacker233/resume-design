@@ -52,19 +52,25 @@
   const scaledHeight = ref(1160);
   let resizeObserver: ResizeObserver | null = null;
   let measureTimer: ReturnType<typeof setTimeout> | null = null;
+  let lastViewportWidth = 0;
 
   const updateScale = () => {
-    const width = viewportRef.value?.clientWidth || 0;
+    const el = viewportRef.value;
+    if (!el) return;
+    const width = el.clientWidth || el.getBoundingClientRect().width || 0;
     if (!width) return;
-    const next = Math.min(1, Math.max(0.42, (width - 24) / 820));
-    scale.value = Number(next.toFixed(4));
+    lastViewportWidth = width;
+    const next = Number(Math.min(1, Math.max(0.42, (width - 24) / 820)).toFixed(4));
+    if (Math.abs(next - scale.value) < 0.0005) return;
+    scale.value = next;
   };
 
   const updateHeight = () => {
     const el = pageRef.value;
     if (!el) return;
     const height = Math.max(1160, el.scrollHeight || 1160);
-    scaledHeight.value = Math.ceil(height * scale.value);
+    const next = Math.ceil(height * scale.value);
+    if (next !== scaledHeight.value) scaledHeight.value = next;
   };
 
   const scheduleMeasure = () => {
@@ -86,6 +92,10 @@
     scheduleMeasure();
     if (typeof ResizeObserver !== 'undefined' && viewportRef.value) {
       resizeObserver = new ResizeObserver(() => {
+        const width = viewportRef.value?.clientWidth || 0;
+        // 预览区垂直滚动条出现/消失会改变 clientWidth，若跟着重算 scale 会造成抖动；
+        // 这里只在面板真实宽度变化时更新，且忽略亚像素抖动。
+        if (!width || Math.abs(width - lastViewportWidth) < 0.5) return;
         updateScale();
         updateHeight();
       });
@@ -130,7 +140,6 @@
   .studio-preview-scaler {
     position: relative;
     flex: none;
-    transition: height 0.2s ease;
   }
 
   .studio-preview-page {

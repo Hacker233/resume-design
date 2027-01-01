@@ -9,7 +9,11 @@
     <template v-for="(item, index) in list" :key="index">
       <div v-if="hasFields" :style="rowStyle">
         <span v-if="showName" :style="nameCell">{{ item.worksName?.value }}</span>
-        <span v-if="showLink" :style="linkCell">{{ item.worksLink?.value }}</span>
+        <span v-if="showLink" :style="linkCell">{{
+          /^https?:\/\/[^\s]+$/i.test(String(item.worksLink?.value || '').trim())
+            ? item.worksLink.value
+            : ''
+        }}</span>
         <span v-if="showDesc" :style="descCell">{{ item.worksIntroduce?.value }}</span>
       </div>
     </template>

@@ -3,9 +3,12 @@
     <template v-for="(item, index) in module.dataSource.list.value" :key="index">
       <li :style="worksDisplayLi" :class="[{ 'odd-li': isOddLi(index + 1) }]">
         <p v-show="module.props.worksName.show" :style="worksName">{{ item.worksName.value }}</p>
-        <a v-show="module.props.worksLink.show" :style="worksLink" :href="item.worksLink.value">{{
-          item.worksLink.value
-        }}</a>
+        <a
+          v-show="module.props.worksLink.show && isValidLink(item.worksLink.value)"
+          :style="worksLink"
+          :href="isValidLink(item.worksLink.value) ? item.worksLink.value : undefined"
+          >{{ isValidLink(item.worksLink.value) ? item.worksLink.value : '' }}</a
+        >
         <p
           v-show="module.props.worksIntroduce.show"
           v-dompurify-html="item.worksIntroduce.value"
@@ -34,6 +37,7 @@
 
   // 作品链接样式
   const worksLink = useGetCustomStyle(props.module, 'worksLink');
+  const isValidLink = (value: any) => /^https?:\/\/[^\s]+$/i.test(String(value || '').trim());
 
   // 作品简介样式
   const worksIntroduce = useGetCustomStyle(props.module, 'worksIntroduce');
