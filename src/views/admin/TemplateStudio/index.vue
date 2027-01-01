@@ -1684,6 +1684,58 @@
     }, delay);
   };
 
+  // 等待节点内图片加载完成，避免截图时图片缺失
+  const waitForCoverImages = async (root: HTMLElement) => {
+    const images = Array.from(root.querySelectorAll('img') || []);
+    await Promise.all(
+      images.map(
+        (img: any) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise<void>((resolve) => {
+                const done = () => resolve();
+                img.onload = done;
+                img.onerror = done;
+                setTimeout(done, 8000);
+              })
+      )
+    );
+  };
+
+  // 在离屏舞台中克隆一份 1:1 的模板 DOM 用于封面截图：
+  // 1. 不受预览区 transform 缩放和 Vue 重渲染影响，避免截图被整体缩小或错位；
+  // 2. html2canvas 不识别静态定位元素（如 flex 子项）上的 z-index，这里改为 relative 还原浏览器层级。
+  const createCoverCaptureStage = (sourceEl: HTMLElement) => {
+    const stage = document.createElement('div');
+    stage.setAttribute('data-cover-capture-stage', 'true');
+    stage.style.cssText = [
+      'position:fixed',
+      'left:-10000px',
+      'top:0',
+      'width:820px',
+      'background:#ffffff',
+      'pointer-events:none',
+      'z-index:-1'
+    ].join(';');
+    const page = document.createElement('div');
+    page.style.cssText = 'position:relative;width:820px;background:#ffffff;';
+    const clone = sourceEl.cloneNode(true) as HTMLElement;
+    page.appendChild(clone);
+    stage.appendChild(page);
+    document.body.appendChild(stage);
+    const nodes = [clone, ...Array.from(clone.querySelectorAll('*'))].filter(
+      (node): node is HTMLElement => node instanceof HTMLElement
+    );
+    for (const node of nodes) {
+      const style = getComputedStyle(node);
+      const zIndex = style.zIndex;
+      if (zIndex && zIndex !== 'auto' && style.position === 'static') {
+        node.style.position = 'relative';
+      }
+    }
+    return { stage, clone };
+  };
+
   const captureCover = async (silent = false) => {
     if (!generatedResult.value) {
       if (!silent) ElMessage.warning('请先生成模板预览');
@@ -1695,40 +1747,27 @@
     try {
       await nextTick();
       if (document.fonts?.ready) await document.fonts.ready;
-      await new Promise((resolve) => setTimeout(resolve, 380));
+      await new Promise((resolve) => setTimeout(resolve, 120));
       const el =
         previewRef.value?.getCaptureElement?.() ||
         previewRef.value?.getPageElement?.();
       if (!el) throw new Error('未找到可截图的预览区域');
-      const images = Array.from(el.querySelectorAll('img') || []);
-      await Promise.all(
-        images.map(
-          (img: any) =>
-            img.complete
-              ? Promise.resolve()
-              : new Promise<void>((resolve) => {
-                  img.onload = () => resolve();
-                  img.onerror = () => resolve();
-                })
-        )
-      );
+      await waitForCoverImages(el);
       const html2canvas = (await import('html2canvas')).default;
-      // 预览容器为了自适应缩放使用了 transform，截图前临时还原为 1:1 真实尺寸，避免 html2canvas 计算错位
-      const scaleWrap = previewRef.value?.getPageElement?.();
-      const previousTransform = scaleWrap?.style?.transform || '';
-      if (scaleWrap) scaleWrap.style.transform = 'none';
-      await nextTick();
-      await new Promise((resolve) => setTimeout(resolve, 40));
-      const captureWidth = Math.max(820, el.offsetWidth || 820);
-      const captureHeight = Math.max(
-        el.scrollHeight || 0,
-        el.offsetHeight || 0,
-        1160
-      );
+      const backgroundColor =
+        generatedResult.value.template?.css?.background || '#ffffff';
+      const { stage, clone } = createCoverCaptureStage(el);
       let canvas: HTMLCanvasElement;
       try {
-        canvas = await html2canvas(el, {
-          backgroundColor: generatedResult.value.template?.css?.background || '#ffffff',
+        await waitForCoverImages(clone);
+        const captureWidth = Math.max(820, clone.offsetWidth || 820);
+        const captureHeight = Math.max(
+          clone.scrollHeight || 0,
+          clone.offsetHeight || 0,
+          1160
+        );
+        canvas = await html2canvas(clone, {
+          backgroundColor,
           scale: 2,
           useCORS: true,
           logging: false,
@@ -1740,7 +1779,7 @@
           scrollY: 0
         });
       } finally {
-        if (scaleWrap) scaleWrap.style.transform = previousTransform;
+        stage.remove();
       }
       const sourceW = canvas.width;
       const sourceH = canvas.height;
