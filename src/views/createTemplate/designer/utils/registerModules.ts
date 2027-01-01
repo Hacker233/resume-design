@@ -224,6 +224,13 @@ import Hobbies_16 from '../modules/Hobbies/Hobbies_16.vue';
 import SelfEvaluation_14 from '../modules/SelfEvaluation/SelfEvaluation_14.vue';
 import WorksDisplay_14 from '../modules/WorksDisplay/WorksDisplay_14.vue';
 import Image_2 from '../modules/Image/Image_2.vue';
+import BaseInfo_18 from '../modules/BaseInfo/BaseInfo_18.vue';
+import JobIntention_15 from '../modules/JobIntention/JobIntention_15.vue';
+import WorkExperience_16 from '../modules/WorkExperience/WorkExperience_16.vue';
+import ProjectExperience_16 from '../modules/ProjectExperience/ProjectExperience_16.vue';
+import EduBackground_17 from '../modules/EduBackground/EduBackground_17.vue';
+import SkillSpecialties_21 from '../modules/SkillSpecialties/SkillSpecialties_21.vue';
+import SelfEvaluation_15 from '../modules/SelfEvaluation/SelfEvaluation_15.vue';
 
 // 定义页面组件列表
 const moduleComponents: any = {
@@ -448,6 +455,12 @@ const moduleComponents: any = {
   SelfEvaluation_14,
   WorksDisplay_14,
   Image_2,
-
+  BaseInfo_18,
+  JobIntention_15,
+  WorkExperience_16,
+  ProjectExperience_16,
+  EduBackground_17,
+  SkillSpecialties_21,
+  SelfEvaluation_15,
 };
 export default moduleComponents;

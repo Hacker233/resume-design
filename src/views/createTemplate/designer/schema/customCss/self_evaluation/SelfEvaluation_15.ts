@@ -1,0 +1,105 @@
+export default [
+  {
+    "title": "模块标题整体样式",
+    "prop": "moduleTitle",
+    "css": {
+      "height": "32px",
+      "width": "100%",
+      "display": "flex",
+      "alignItems": "center",
+      "justifyContent": "flex-start",
+      "borderWidth": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 10,
+        "left": 0
+      },
+      "borderStyle": "solid",
+      "background": "none",
+      "borderColor": "rgba(46, 64, 83, 0.24)",
+      "color": "#1a232f",
+      "backgroundColor": "transparent",
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    }
+  },
+  {
+    "title": "模块标题字体样式",
+    "prop": "moduleTitleFont",
+    "css": {
+      "height": "28px",
+      "width": "auto",
+      "display": "flex",
+      "alignItems": "center",
+      "justifyContent": "flex-start",
+      "fontSize": 15,
+      "fontWeight": 700,
+      "letterSpacing": 0.8,
+      "background": "#2e4053",
+      "borderWidth": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "#2e4053",
+      "borderStyle": "solid",
+      "color": "#ffffff",
+      "backgroundColor": "#2e4053",
+      "lineHeight": 1.35,
+      "padding": {
+        "top": 0,
+        "right": 13,
+        "bottom": 0,
+        "left": 13
+      },
+      "margin": {
+        "top": 0,
+        "right": 9,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderRadius": {
+        "topLeft": 6,
+        "topRight": 10,
+        "bottomLeft": 0,
+        "bottomRight": 0
+      }
+    }
+  },
+  {
+    "title": "自我评价样式",
+    "prop": "abstract",
+    "css": {
+      "width": "100%",
+      "fontSize": 14,
+      "color": "#7c7b7b",
+      "textAlign": "justify",
+      "lineHeight": 1.5,
+      "fontWeight": 500,
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 20,
+        "left": 0
+      },
+      "background": ""
+    }
+  }
+];

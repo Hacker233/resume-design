@@ -251,6 +251,14 @@ import Hobbies_16 from './hobbies/Hobbies_16';
 import SelfEvaluation_14 from './self_evaluation/SelfEvaluation_14';
 import WorksDisplay_14 from './works_display/WorksDisplay_14';
 import Image_2 from './image/Image_2';
+import ModuleTitle_23 from './module_title/Module_Title_23';
+import BaseInfo_18 from './base_info/BaseInfo_18';
+import JobIntention_15 from './job_intention/JobIntention_15';
+import WorkExperience_16 from './work_experience/WorkExperience_16';
+import ProjectExperience_16 from './project_experience/ProjectExperience_16';
+import EduBackground_17 from './edu_background/EduBackground_17';
+import SkillSpecialties_21 from './skill_specialties/SkillSpecialties_21';
+import SelfEvaluation_15 from './self_evaluation/SelfEvaluation_15';
 
 const customCss: any = {
   BaseInfo_1,
@@ -491,6 +499,13 @@ const customCss: any = {
   SelfEvaluation_14,
   WorksDisplay_14,
   Image_2,
-
+  ModuleTitle_23,
+  BaseInfo_18,
+  JobIntention_15,
+  WorkExperience_16,
+  ProjectExperience_16,
+  EduBackground_17,
+  SkillSpecialties_21,
+  SelfEvaluation_15,
 };
 export default customCss;
