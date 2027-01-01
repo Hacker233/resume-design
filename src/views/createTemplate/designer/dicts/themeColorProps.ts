@@ -905,7 +905,38 @@ const themeColorProps: any = {
     css: [],
     customCss: {}
   },
-
+  ModuleTitle_23: {
+    moduleTitle: ['color', 'borderColor'],
+    moduleTitleFont: ['color', 'borderColor']
+  },
+  BaseInfo_18: {
+    css: [],
+    customCss: {}
+  },
+  JobIntention_15: {
+    css: [],
+    customCss: {}
+  },
+  WorkExperience_16: {
+    css: [],
+    customCss: {}
+  },
+  ProjectExperience_16: {
+    css: [],
+    customCss: {}
+  },
+  EduBackground_17: {
+    css: [],
+    customCss: {}
+  },
+  SkillSpecialties_21: {
+    css: [],
+    customCss: {}
+  },
+  SelfEvaluation_15: {
+    css: [],
+    customCss: {}
+  }
 };
 
 // 模块标题主题色配置

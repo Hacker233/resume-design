@@ -17,6 +17,7 @@ import ProjectExperience_11 from './ProjectExperience_11';
 import ProjectExperience_13 from './ProjectExperience_13';
 import ProjectExperience_14 from './ProjectExperience_14';
 import ProjectExperience_15 from './ProjectExperience_15';
+import ProjectExperience_16 from './ProjectExperience_16';
 
 const project_experience = {
   id: 'projectExperience', // 模块id
@@ -41,7 +42,8 @@ const project_experience = {
     ProjectExperience_12,
     ProjectExperience_13,
     ProjectExperience_14,
-    ProjectExperience_15
+    ProjectExperience_15,
+    ProjectExperience_16
   ]
 };
 
