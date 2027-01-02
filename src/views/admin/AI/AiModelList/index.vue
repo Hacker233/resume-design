@@ -29,7 +29,7 @@
     <el-table-column label="模型KEY">
       <template #default="scope">
         <el-tag :type="scope.row.has_model_key ? 'success' : 'info'" size="small">
-          {{ scope.row.has_model_key ? '已配置（不回显）' : '未配置' }}
+          {{ scope.row.has_model_key ? (scope.row.model_key_mask || '已配置（不回显）') : '未配置' }}
         </el-tag>
       </template>
     </el-table-column>
@@ -75,7 +75,7 @@
         <div class="admin-card-row">
           <span class="admin-card-label">模型 KEY</span>
           <span class="admin-card-value admin-card-secret">{{
-            item.has_model_key ? '已配置（不回显）' : '未配置'
+            item.has_model_key ? (item.model_key_mask || '已配置（不回显）') : '未配置'
           }}</span>
         </div>
         <div class="admin-card-row">

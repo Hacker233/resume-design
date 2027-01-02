@@ -33,7 +33,13 @@
           v-model="ruleForm.model_key"
           type="textarea"
           autocomplete="off"
-          :placeholder="btnText === '添加' ? '请输入模型key' : '已配置的 Key 不会回显，留空表示保持不变'"
+          :placeholder="
+            btnText === '添加'
+              ? '请输入模型key'
+              : row && row.model_key_mask
+                ? `当前：${row.model_key_mask}，留空表示保持不变`
+                : '已配置的 Key 不会回显，留空表示保持不变'
+          "
         />
       </el-form-item>
       <el-form-item label="是否免费:" prop="model_is_free">
