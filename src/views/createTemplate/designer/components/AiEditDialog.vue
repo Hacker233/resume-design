@@ -326,7 +326,7 @@
             aiEditContent.value += content;
           }
         } catch (e) {
-          ElNotification({ title: '提示', message: trimmedLine, type: 'error' });
+          ElNotification({ title: '提示', message: dataPart || trimmedLine, type: 'error' });
         }
       }
     });
