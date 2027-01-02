@@ -1075,9 +1075,9 @@ export async function renderNewMaterialThumbnails({ template, materialSet, baseU
       const token = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
       await page.goto(`${baseUrl}/resumePreview?type=page&id=material-thumb-${token}`, {
         waitUntil: 'networkidle2',
-        timeout: 45000
+        timeout: 120000
       });
-      await page.waitForSelector(selector, { timeout: 30000 });
+      await page.waitForSelector(selector, { timeout: 60000 });
       await page.evaluate(() => {
         if (!document.getElementById('material-thumb-clean-style')) {
           const style = document.createElement('style');
@@ -1096,6 +1096,21 @@ export async function renderNewMaterialThumbnails({ template, materialSet, baseU
       await element.screenshot({ path: outFile });
     };
 
+    const shootWithRetry = async (module, selector, item) => {
+      let lastError = null;
+      for (let attempt = 1; attempt <= 2; attempt += 1) {
+        try {
+          await shootModule(module, selector, item.thumbnail);
+          return true;
+        } catch (error) {
+          lastError = error;
+          if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1500));
+        }
+      }
+      failures.push(`${item.name}: ${lastError?.message || lastError}`);
+      return false;
+    };
+
     for (const item of materialSet.modules || []) {
       if (!item || !item.name || !item.thumbnail) continue;
       const module = (template.componentsTree || []).find((m) => m.componentName === item.name);
@@ -1103,12 +1118,7 @@ export async function renderNewMaterialThumbnails({ template, materialSet, baseU
         failures.push(`${item.name}: 模板中未找到该物料`);
         continue;
       }
-      try {
-        await shootModule(module, '.module-box', item.thumbnail);
-        rendered += 1;
-      } catch (error) {
-        failures.push(`${item.name}: ${error.message}`);
-      }
+      if (await shootWithRetry(module, '.module-box', item)) rendered += 1;
     }
 
     for (const item of materialSet.titles || []) {
@@ -1125,12 +1135,7 @@ export async function renderNewMaterialThumbnails({ template, materialSet, baseU
         failures.push(`${item.name}: 未找到引用该标题的模块`);
         continue;
       }
-      try {
-        await shootModule(preferred, '.module-box', item.thumbnail);
-        rendered += 1;
-      } catch (error) {
-        failures.push(`${item.name}: ${error.message}`);
-      }
+      if (await shootWithRetry(preferred, '.module-box', item)) rendered += 1;
     }
 
     if (rendered) console.log(`已渲染 ${rendered} 张新物料缩略图（使用当前模板样式与内容）`);
