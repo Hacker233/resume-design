@@ -177,10 +177,11 @@
           }
         } catch (e: any) {
           isLoading.value = false;
-          ElNotification({ title: '提示', message: trimmedLine, type: 'error' });
+          const friendlyMessage = dataPart || trimmedLine;
+          ElNotification({ title: '提示', message: friendlyMessage, type: 'error' });
           aiFailAsync({
             serialNumber: serialNumber.value,
-            errorMsg: `${e.message}` || 'AI诊断失败'
+            errorMsg: friendlyMessage
           });
         }
       }
