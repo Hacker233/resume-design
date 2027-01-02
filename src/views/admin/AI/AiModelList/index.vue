@@ -26,7 +26,13 @@
       </template>
     </el-table-column>
     <el-table-column prop="model_api" label="模型API" />
-    <el-table-column prop="model_key" label="模型KEY" />
+    <el-table-column label="模型KEY">
+      <template #default="scope">
+        <el-tag :type="scope.row.has_model_key ? 'success' : 'info'" size="small">
+          {{ scope.row.has_model_key ? '已配置（不回显）' : '未配置' }}
+        </el-tag>
+      </template>
+    </el-table-column>
     <el-table-column prop="createDate" label="创建日期">
       <template #default="scope">
         <div>
@@ -68,7 +74,9 @@
         </div>
         <div class="admin-card-row">
           <span class="admin-card-label">模型 KEY</span>
-          <span class="admin-card-value admin-card-secret">{{ item.model_key || '-' }}</span>
+          <span class="admin-card-value admin-card-secret">{{
+            item.has_model_key ? '已配置（不回显）' : '未配置'
+          }}</span>
         </div>
         <div class="admin-card-row">
           <span class="admin-card-label">创建日期</span>
