@@ -792,7 +792,7 @@ export default defineConfig(async ({ command, mode }: ConfigEnv): Promise<UserCo
     server: {
       port: 8888,
       host: '0.0.0.0',
-      open: true,
+      open: !process.env.CI && !process.env.TEMPLATE_STUDIO_HEADLESS,
       hmr: true,
       proxy: {
         '/api': {

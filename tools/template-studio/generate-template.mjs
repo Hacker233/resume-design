@@ -999,7 +999,7 @@ function writeLocalPreviewHtml({ template, outDir }) {
   fs.writeFileSync(path.join(outDir, 'preview.html'), html, 'utf8');
 }
 
-async function renderNewMaterialThumbnails({ template, materialSet, baseUrl }) {
+export async function renderNewMaterialThumbnails({ template, materialSet, baseUrl }) {
   if (!materialSet || (!materialSet.modules?.length && !materialSet.titles?.length)) return true;
   let puppeteer;
   try {
@@ -3294,7 +3294,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(`生成失败: ${error.message}`);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main().catch((error) => {
+    console.error(`生成失败: ${error.message}`);
+    process.exit(1);
+  });
+}

@@ -5,7 +5,7 @@ on:
     types: [closed]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: template-studio-frontend-deploy
@@ -75,6 +75,26 @@ jobs:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
           PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: 'true'
         run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Refresh material thumbnails
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node tools/template-studio/render-pr-thumbnails.mjs
+
+      - name: Commit refreshed thumbnails
+        run: |
+          set -euo pipefail
+          git status --porcelain -- src/views/createTemplate/designer/screenShot src/assets/images/moduleTitle
+          if [ -n "$(git status --porcelain -- src/views/createTemplate/designer/screenShot src/assets/images/moduleTitle)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/views/createTemplate/designer/screenShot src/assets/images/moduleTitle
+            git commit -m "chore(template): refresh material thumbnails for ${PR_BRANCH}"
+            git push origin HEAD:main || echo "::warning::更新缩略图提交到 main 失败，本次部署仍使用工作区中已重渲染的缩略图"
+          else
+            echo "无缩略图变更"
+          fi
 
       - name: Prepare deploy config and SSH
         env:
