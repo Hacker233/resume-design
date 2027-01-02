@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="card-wraper" @mouseover="mouseover" @mouseleave="mouseleave" @click="toDesign">
     <div class="template-card-box">
       <img
@@ -117,9 +117,9 @@
     display: flex;
     flex-direction: column;
     margin-bottom: 40px;
-    border-radius: 8px;
+    border-radius: 16px;
     overflow: hidden;
-    width: 300px;
+    width: 100%; max-width: 310px;
     height: 440px;
     flex-basis: fit-content;
     transition: all 0.3s ease;
@@ -134,9 +134,9 @@
       left: 0;
       right: 0;
       bottom: 0;
-      border-radius: 8px;
+      border-radius: 16px;
       padding: 1px;
-      background: linear-gradient(135deg, rgba(86, 204, 242, 0.4) 0%, rgba(47, 128, 237, 0.4) 100%);
+      background: linear-gradient(135deg, rgba(14, 164, 114, 0.35) 0%, rgba(11, 143, 101, 0.35) 100%);
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
@@ -146,7 +146,7 @@
     }
 
     &:hover {
-      box-shadow: 0 8px 24px rgba(64, 150, 255, 0.2);
+      box-shadow: 0 8px 24px rgba(14, 164, 114, 0.2);
       transform: translateY(-4px);
 
       &::before {
@@ -158,7 +158,7 @@
       }
 
       .template-card-box {
-        border-radius: 8px 8px 0 0;
+        border-radius: 16px 16px 0 0;
       }
     }
 
@@ -169,7 +169,7 @@
       z-index: 0;
       user-select: none;
       transition: all 0.3s ease;
-      border-radius: 8px;
+      border-radius: 16px;
       overflow: hidden;
 
       img {
@@ -180,14 +180,14 @@
       .mask-layer {
         height: 100%;
         width: 100%;
-        border-radius: 8px 8px 0 0;
+        border-radius: 16px 16px 0 0;
         position: absolute;
         left: 0;
         top: 0;
         background: linear-gradient(
           180deg,
-          rgba(86, 204, 242, 0.08) 0%,
-          rgba(47, 128, 237, 0.12) 100%
+          rgba(14, 164, 114, 0.06) 0%,
+          rgba(14, 164, 114, 0.1) 100%
         );
         backdrop-filter: blur(2px);
         transition: all 0.3s ease;
@@ -202,18 +202,18 @@
           height: 36px;
           font-size: 13px;
           font-weight: 500;
-          background: linear-gradient(145deg, #56ccf2, #2f80ed);
-          border-radius: 8px;
+          background: linear-gradient(135deg, #0ea472, #0b8f65);
+          border-radius: 16px;
           cursor: pointer;
           display: flex;
           align-items: center;
           justify-content: center;
           color: #ffffff;
           transition: all 0.3s ease;
-          box-shadow: 0 4px 12px rgba(47, 128, 237, 0.3);
+          box-shadow: 0 4px 12px rgba(11, 143, 101, 0.28);
 
           &:hover {
-            box-shadow: 0 6px 16px rgba(47, 128, 237, 0.4);
+            box-shadow: 0 6px 16px rgba(11, 143, 101, 0.35);
             transform: translateY(-2px);
           }
         }
@@ -229,21 +229,21 @@
           display: flex;
           align-items: center;
           justify-content: center;
-          border-radius: 8px;
+          border-radius: 16px;
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
           transition: all 0.3s ease;
-          border: 1px solid rgba(47, 128, 237, 0.2);
+          border: 1px solid rgba(14, 164, 114, 0.2);
 
           &:hover {
-            box-shadow: 0 6px 16px rgba(47, 128, 237, 0.4);
+            box-shadow: 0 6px 16px rgba(11, 143, 101, 0.35);
             transform: scale(1.08);
-            border-color: rgba(47, 128, 237, 0.5);
+            border-color: rgba(14, 164, 114, 0.45);
           }
 
           .yulan {
             cursor: pointer;
             font-size: 20px;
-            color: #2f80ed;
+            color: #0b8f65;
           }
         }
       }
@@ -289,7 +289,7 @@
           color: #9ca3af;
 
           &:hover {
-            color: #2f80ed;
+            color: #0b8f65;
           }
         }
 
@@ -297,7 +297,7 @@
           margin-left: 4px;
           font-size: 12px;
           font-weight: 500;
-          color: #2f80ed;
+          color: #0b8f65;
         }
       }
     }

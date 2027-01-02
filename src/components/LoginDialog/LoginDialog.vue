@@ -640,8 +640,8 @@
 
     .ghost-button {
       border-radius: 20px;
-      border: 1px solid #00c091;
-      background-color: #00c091;
+      border: 1px solid #0ea472;
+      background-color: #0ea472;
       color: #ffffff;
       font-size: 12px;
       font-weight: bold;
@@ -781,8 +781,8 @@
     }
 
     .overlay {
-      background: #b0db7d;
-      background: linear-gradient(to bottom right, #73b722 40%, #9dc6ae 100%);
+      background: #0b7f59;
+      background: linear-gradient(140deg, #073b2f 0%, #0b7f59 52%, #0e7490 100%);
       background-repeat: no-repeat;
       background-size: cover;
       background-position: 0 0;
@@ -950,7 +950,7 @@
 
         a {
           margin: 0 0 0 4px;
-          color: #00c091;
+          color: #0ea472;
           font-size: 14px;
           font-weight: 600;
         }

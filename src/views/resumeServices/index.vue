@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="resume-service-container">
     <!-- 头部背景 -->
     <div class="resume-service-top-bgc"></div>
@@ -230,7 +230,7 @@
               font-size: 35px;
               letter-spacing: 2px;
               line-height: 1.5;
-              background: linear-gradient(45deg, rgb(176, 165, 203), rgb(33, 4, 86));
+              background: linear-gradient(100deg, #0b7f59, #0e7490);
               background-clip: text;
               color: transparent;
               margin-bottom: 25px;
@@ -242,7 +242,7 @@
               letter-spacing: 2px;
               line-height: 1.6;
               width: 90%;
-              background: linear-gradient(45deg, #827999, #7f6dbb);
+              background: linear-gradient(100deg, #475569, #0b7f59);
               background-clip: text;
               color: transparent;
               opacity: 0.9;
@@ -270,7 +270,7 @@
             }
 
             .btn-9:after {
-              background-image: linear-gradient(300deg, #1fd1f9 0%, #7f6dbb 50%);
+              background-image: linear-gradient(120deg, #12b57f 0%, #0ea472 55%, #0e7490 100%);
             }
           }
         }
@@ -451,7 +451,7 @@
                 padding: 0;
                 letter-spacing: 1px;
                 font-weight: bold;
-                background: linear-gradient(45deg, #7f6dbb, #1fd1f9);
+                background: linear-gradient(120deg, #0ea472, #38bdf8);
                 border-radius: 5px;
                 padding: 10px;
                 text-align: center;
