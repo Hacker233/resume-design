@@ -1,23 +1,19 @@
-<!-- 网站数据展示 -->
 <template>
-  <!-- 网站数据展示 -->
-  <div class="data-show-box">
-    <introduce-title-vue
-      title="网站统计"
-      subtitle="从网站开放以来服务用户的相关数据"
-      title-color="#000"
-      subtitle-color="#7f8b96"
-    ></introduce-title-vue>
-    <div class="list-box">
-      <ul ref="ulNumberRef">
-        <li>
-          <svg-icon
-            icon-name="icon-fangwenliang"
-            class-name="juejin"
-            size="70px"
-            color="#00c090"
-          ></svg-icon>
-          <p class="number-row" :class="getNumberSizeClass(webData.trafficnumber)">
+  <section ref="statsSectionRef" class="home-stats">
+    <div class="home-stats__inner">
+      <introduce-title-vue
+        title="网站统计"
+        subtitle="从网站开放以来服务用户的相关数据"
+        title-color="#0f172a"
+        subtitle-color="#64748b"
+      />
+
+      <ul ref="ulNumberRef" class="stats-grid">
+        <li class="stat-card">
+          <span class="stat-card__icon">
+            <svg-icon icon-name="icon-fangwenliang" size="34px" color="#0ea472" />
+          </span>
+          <p class="stat-number" :class="getNumberSizeClass(webData.trafficnumber)">
             <count-to
               ref="numberRef3"
               class="number"
@@ -25,39 +21,35 @@
               :end-val="webData.trafficnumber"
               separator=","
               :duration="4000"
-            ></count-to>
+            />
             <span>次</span>
           </p>
           <h3>累计访问量</h3>
         </li>
-        <li v-config:open_sign>
-          <svg-icon
-            icon-name="icon-renwu-ren"
-            class-name="juejin"
-            size="70px"
-            color="#00c090"
-          ></svg-icon>
-          <p class="number-row" :class="getNumberSizeClass(webData.usernumber)">
+
+        <li v-config:open_sign class="stat-card">
+          <span class="stat-card__icon">
+            <svg-icon icon-name="icon-renwu-ren" size="34px" color="#0ea472" />
+          </span>
+          <p class="stat-number" :class="getNumberSizeClass(webData.usernumber)">
             <count-to
               ref="numberRef1"
               class="number"
               :start-val="0"
               :end-val="webData.usernumber"
-              :duration="4000"
               separator=","
-            ></count-to>
+              :duration="4000"
+            />
             <span>人</span>
           </p>
           <h3>累计注册</h3>
         </li>
-        <li>
-          <svg-icon
-            icon-name="icon-caogaoxiang"
-            class-name="juejin"
-            size="70px"
-            color="#00c090"
-          ></svg-icon>
-          <p class="number-row" :class="getNumberSizeClass(webData.resumenumber)">
+
+        <li class="stat-card">
+          <span class="stat-card__icon">
+            <svg-icon icon-name="icon-caogaoxiang" size="34px" color="#0ea472" />
+          </span>
+          <p class="stat-number" :class="getNumberSizeClass(webData.resumenumber)">
             <count-to
               ref="numberRef2"
               class="number"
@@ -65,48 +57,52 @@
               :end-val="webData.resumenumber"
               :duration="4000"
               separator=","
-            ></count-to>
+            />
             <span>份</span>
           </p>
           <h3>累计制作简历</h3>
         </li>
-        <li class="online-count-item">
-          <svg-icon
-            icon-name="icon-qunzuduoren"
-            class-name="juejin"
-            size="70px"
-            color="#00c090"
-          ></svg-icon>
-          <p>
-            <span class="number online-number" :class="{ 'number-changed': isNumberChanged }">{{ onlineCount }}</span>
+
+        <li class="stat-card stat-card--online">
+          <span class="stat-card__icon">
+            <svg-icon icon-name="icon-qunzuduoren" size="34px" color="#0ea472" />
+          </span>
+          <p class="stat-number">
+            <span class="number online-number" :class="{ 'number-changed': isNumberChanged }">
+              {{ onlineCount }}
+            </span>
             <span>人</span>
           </p>
-          <h3>实时在线人数</h3>
-          <p class="last-updated">最后更新: {{ lastUpdatedTime }}</p>
+          <h3>
+            <span class="live-dot" aria-hidden="true"></span>
+            实时在线人数
+          </h3>
+          <p class="last-updated">最后更新：{{ lastUpdatedTime }}</p>
         </li>
       </ul>
     </div>
-  </div>
+  </section>
 </template>
+
 <script lang="ts" setup>
   import { ref, reactive, onMounted, onUnmounted } from 'vue';
-  import { useIntersectionObserver } from '@vueuse/core';
   import { getWebAnalycDataAsync } from '@/http/api/user';
   import { getOnlineUsersCountAsync, sendHeartbeatAsync } from '@/http/api/website';
   import IntroduceTitleVue from './IntroduceTitle.vue';
   import { CountTo } from 'vue3-count-to';
+
   interface IWebData {
     usernumber: undefined | number;
     resumenumber: undefined | number;
     trafficnumber: undefined | number;
   }
-  // 获取网站分析数据
-  let webData = reactive<IWebData>({
+
+  const webData = reactive<IWebData>({
     usernumber: 0,
     resumenumber: 0,
     trafficnumber: 0
   });
-  // 根据格式化后的数字长度调整字号，避免大数字在卡片内换行或溢出
+
   const getNumberSizeClass = (value: any) => {
     const num = Number(value);
     const length = Number.isFinite(num)
@@ -118,26 +114,26 @@
       'number-size-xs': length >= 12
     };
   };
+
   const getWebAnalycData = async () => {
-    const data = await getWebAnalycDataAsync();
-    if (data.status === 200) {
-      webData.usernumber = data.data.usernumber;
-      webData.resumenumber = data.data.resumenumber;
-      webData.trafficnumber = data.data.trafficnumber;
-    } else {
-      ElMessage.error(data.message);
+    try {
+      const data = await getWebAnalycDataAsync();
+      if (data.status === 200) {
+        webData.usernumber = data.data.usernumber;
+        webData.resumenumber = data.data.resumenumber;
+        webData.trafficnumber = data.data.trafficnumber;
+      }
+    } catch (_) {
+      // 统计数据加载失败不影响页面展示
     }
   };
   getWebAnalycData();
 
-  // 在线人数
   const onlineCount = ref(0);
   const isNumberChanged = ref(false);
   const lastUpdatedTime = ref('');
-  const heartbeatInterval: any = ref(null);
-  const userId = ref(Math.random().toString(36).substring(2, 15)); // 生成随机用户ID
+  const userId = ref(Math.random().toString(36).substring(2, 15));
 
-  // 更新最后更新时间
   const updateLastUpdatedTime = () => {
     const now = new Date();
     const hours = now.getHours().toString().padStart(2, '0');
@@ -146,16 +142,13 @@
     lastUpdatedTime.value = `${hours}:${minutes}:${seconds}`;
   };
 
-  // 获取在线人数
   const getOnlineCount = async () => {
     try {
       const data = await getOnlineUsersCountAsync();
       if (data.status === 200) {
         const newCount = data.data.count;
-        // 检查数字是否变化
         if (newCount !== onlineCount.value) {
           isNumberChanged.value = true;
-          // 1秒后移除变化效果
           setTimeout(() => {
             isNumberChanged.value = false;
           }, 1000);
@@ -163,232 +156,358 @@
         onlineCount.value = newCount;
         updateLastUpdatedTime();
       }
-    } catch (error) {
-      console.error('获取在线人数失败:', error);
+    } catch (_) {
+      // 在线人数刷新失败保持上一次数据
     }
   };
 
-  // 发送心跳
   const sendHeartbeat = async () => {
     try {
       await sendHeartbeatAsync(userId.value);
-    } catch (error) {
-      console.error('发送心跳失败:', error);
+    } catch (_) {
+      // ignore heartbeat errors
     }
   };
 
+  const statsSectionRef = ref<HTMLElement | null>(null);
   const numberRef1 = ref<any>(null);
   const numberRef2 = ref<any>(null);
   const numberRef3 = ref<any>(null);
-  const ulNumberRef = ref<any>(null);
-  onMounted(() => {
-    const { stop } = useIntersectionObserver(
-      ulNumberRef.value,
-      // isIntersecting 是否进入可视区域，true是进入 false是移出
-      // observerElement 被观察的dom
-      ([{ isIntersecting }]) => {
-        if (isIntersecting) {
-          numberRef1.value.start();
-          numberRef2.value.start();
-          numberRef3.value.start();
-          stop();
-        }
-      }
-    );
 
-    // 初始获取在线人数
-    getOnlineCount();
-    // 每30秒获取一次在线人数
-    setInterval(getOnlineCount, 30000);
-    // 每45秒发送一次心跳
-    heartbeatInterval.value = setInterval(sendHeartbeat, 45000);
+  let onlineTimerId: ReturnType<typeof setInterval> | null = null;
+  let heartbeatTimerId: ReturnType<typeof setInterval> | null = null;
+  let sectionObserver: IntersectionObserver | null = null;
+  let sectionVisible = false;
+  let statsLoaded = false;
+  let countersStarted = false;
+
+  const startCounters = () => {
+    if (countersStarted) return;
+    countersStarted = true;
+    numberRef1.value?.start?.();
+    numberRef2.value?.start?.();
+    numberRef3.value?.start?.();
+  };
+
+  const startTimers = () => {
+    if (!onlineTimerId) onlineTimerId = setInterval(getOnlineCount, 30000);
+    if (!heartbeatTimerId) heartbeatTimerId = setInterval(sendHeartbeat, 45000);
+  };
+
+  const stopTimers = () => {
+    if (onlineTimerId) {
+      clearInterval(onlineTimerId);
+      onlineTimerId = null;
+    }
+    if (heartbeatTimerId) {
+      clearInterval(heartbeatTimerId);
+      heartbeatTimerId = null;
+    }
+  };
+
+  const syncRuntime = () => {
+    const pageVisible = document.visibilityState !== 'hidden';
+    if (sectionVisible && pageVisible) {
+      if (!statsLoaded) {
+        statsLoaded = true;
+        getWebAnalycData();
+      }
+      getOnlineCount();
+      sendHeartbeat();
+      startTimers();
+    } else {
+      stopTimers();
+    }
+  };
+
+  const handleVisibilityChange = () => {
+    syncRuntime();
+  };
+
+  onMounted(() => {
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    if (typeof IntersectionObserver === 'undefined' || !statsSectionRef.value) {
+      sectionVisible = true;
+      startCounters();
+      syncRuntime();
+      return;
+    }
+
+    sectionObserver = new IntersectionObserver(
+      (entries) => {
+        const isIntersecting = entries.some((entry) => entry.isIntersecting);
+        if (isIntersecting === sectionVisible) return;
+        sectionVisible = isIntersecting;
+        if (sectionVisible) {
+          startCounters();
+          syncRuntime();
+        } else {
+          stopTimers();
+        }
+      },
+      { threshold: 0.08 }
+    );
+    sectionObserver.observe(statsSectionRef.value);
   });
 
-  // 组件卸载时
   onUnmounted(() => {
-    if (heartbeatInterval.value) {
-      clearInterval(heartbeatInterval.value);
-    }
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    sectionObserver?.disconnect();
+    sectionObserver = null;
+    stopTimers();
   });
 </script>
+
 <style lang="scss" scoped>
-  .data-show-box {
+  .home-stats {
     width: 100%;
-    min-height: 600px;
+    padding: 78px 0 82px;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(220, 252, 231, 0.34), transparent 42%),
+      #f8fafc;
+  }
+
+  .home-stats__inner {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px;
+    box-sizing: border-box;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .stat-card {
     display: flex;
     flex-direction: column;
-    .list-box {
-      flex: 1;
-      ul {
-        display: flex;
-        width: 100%;
-        height: 100%;
-        justify-content: center;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 40px;
-        li {
-          list-style: none;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: space-evenly;
-          width: 224px;
-          height: 270px;
-          background: #ffffff;
-          box-shadow: 0 4px 6px 5px rgb(0 0 0 / 5%);
-          border-radius: 4px;
-          h3 {
-            font-size: 18px;
-            letter-spacing: 1px;
-            font-weight: 500;
-          }
-          p {
-            background-clip: text;
-            background-image: url('@/assets/images/font-bgc.png');
-            -webkit-background-clip: text;
-            color: transparent;
-            letter-spacing: 2px;
-            font-weight: 600;
-            white-space: nowrap;
-            line-height: 1.1;
-            max-width: 100%;
-            text-align: center;
-            span {
-              font-size: 20px;
-              margin-left: 3px;
-            }
-            .number {
-              font-size: 40px;
-              white-space: nowrap;
-            }
-            &.number-size-md .number {
-              font-size: 30px;
-              letter-spacing: 1px;
-            }
-            &.number-size-sm .number {
-              font-size: 24px;
-              letter-spacing: 0.5px;
-            }
-            &.number-size-xs .number {
-              font-size: 20px;
-              letter-spacing: 0;
-            }
-          }
+    align-items: center;
+    justify-content: center;
+    min-height: 210px;
+    padding: 24px 16px;
+    box-sizing: border-box;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    text-align: center;
+    transition:
+      transform 0.22s ease,
+      box-shadow 0.22s ease,
+      border-color 0.22s ease;
 
-          // 实时在线人数特有样式
-          &.online-count-item {
-            // 添加边框效果
-            border: 2px solid transparent;
-            background-clip: padding-box, border-box;
-            background-origin: padding-box, border-box;
-            background-image: linear-gradient(#ffffff, #ffffff), linear-gradient(to right, #00c090, #00a884);
-            animation: borderPulse 2s infinite;
-
-            .online-number {
-              // 数字变化动画
-              transition: all 0.5s ease;
-
-              &.number-changed {
-                animation: numberChange 1s ease;
-                text-shadow: 0 0 10px #00c090, 0 0 20px #00c090;
-              }
-            }
-
-            .last-updated {
-              font-size: 12px;
-              color: #7f8b96;
-              background-clip: none;
-              background-image: none;
-              -webkit-background-clip: none;
-              color: #7f8b96;
-              margin-top: 5px;
-            }
-          }
-        }
-      }
+    &:hover {
+      border-color: rgba(14, 164, 114, 0.22);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
+      transform: translateY(-4px);
     }
 
-    @media screen and (max-width: 1024px) {
-      min-height: auto;
-      padding-bottom: 24px;
-      .list-box ul {
-        gap: 20px;
-        padding: 0 20px;
-        box-sizing: border-box;
-        li {
-          width: 224px;
-        }
-      }
+    h3 {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 12px 0 0;
+      color: #64748b;
+      font-size: 13.5px;
+      font-weight: 550;
+      letter-spacing: 0.01em;
+    }
+  }
+
+  .stat-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #ecfbf5, #eef5ff);
+  }
+
+  .stat-number {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    max-width: 100%;
+    margin: 0;
+    background: linear-gradient(135deg, #0f172a 0%, #0b8f65 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+
+    .number {
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.1;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
-    @media screen and (max-width: 768px) {
-      .list-box ul {
-        gap: 12px;
-        padding: 0 12px;
-        li {
-          width: calc(50% - 6px);
-          height: 172px;
-          padding: 8px 4px;
-          box-sizing: border-box;
-          h3 {
-            font-size: 13px;
-            letter-spacing: 0;
-          }
-          p {
-            letter-spacing: 0.5px;
-            .number {
-              font-size: 26px;
-            }
-            &.number-size-md .number {
-              font-size: 22px;
-            }
-            &.number-size-sm .number {
-              font-size: 18px;
-            }
-            &.number-size-xs .number {
-              font-size: 15px;
-            }
-            span {
-              font-size: 13px;
-            }
-          }
-          .juejin {
-            width: 48px;
-            height: 48px;
-          }
-          &.online-count-item .last-updated {
-            font-size: 10px;
-            margin-top: 0;
-          }
-        }
+    > span {
+      margin-left: 3px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    &.number-size-md .number {
+      font-size: 30px;
+    }
+
+    &.number-size-sm .number {
+      font-size: 24px;
+    }
+
+    &.number-size-xs .number {
+      font-size: 20px;
+    }
+  }
+
+  .stat-card--online {
+    border-color: rgba(14, 164, 114, 0.24);
+    background:
+      radial-gradient(circle at 50% 0%, rgba(167, 243, 208, 0.28), transparent 60%),
+      #fff;
+
+    .last-updated {
+      margin: 6px 0 0;
+      background: none;
+      color: #94a3b8;
+      font-size: 11px;
+      letter-spacing: 0;
+      -webkit-text-fill-color: #94a3b8;
+    }
+
+    .online-number {
+      transition: all 0.4s ease;
+
+      &.number-changed {
+        animation: numberPop 0.9s ease;
       }
     }
   }
 
-  // 边框脉冲动画
-  @keyframes borderPulse {
-    0% {
-      box-shadow: 0 0 0 0 rgba(0, 192, 144, 0.4);
+  .live-dot {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 50%;
+      animation: livePulse 1.8s ease-out infinite;
     }
-    70% {
-      box-shadow: 0 0 0 10px rgba(0, 192, 144, 0);
+  }
+
+  @keyframes livePulse {
+    0% {
+      opacity: 0.8;
+      transform: scale(0.7);
     }
     100% {
-      box-shadow: 0 0 0 0 rgba(0, 192, 144, 0);
+      opacity: 0;
+      transform: scale(1.7);
     }
   }
 
-  // 数字变化动画
-  @keyframes numberChange {
+  @keyframes numberPop {
     0% {
       transform: scale(1);
     }
     50% {
-      transform: scale(1.2);
+      transform: scale(1.12);
     }
     100% {
       transform: scale(1);
+    }
+  }
+
+  @media screen and (max-width: 900px) {
+    .home-stats {
+      padding: 58px 0 54px;
+    }
+
+    .home-stats__inner {
+      padding: 0 16px;
+    }
+
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      min-height: 176px;
+      padding: 18px 10px;
+      border-radius: 15px;
+
+      h3 {
+        margin-top: 10px;
+        font-size: 12.5px;
+      }
+    }
+
+    .stat-card__icon {
+      width: 44px;
+      height: 44px;
+      margin-bottom: 10px;
+      border-radius: 13px;
+    }
+
+    .stat-number .number {
+      font-size: 30px;
+    }
+
+    .stat-number.number-size-md .number {
+      font-size: 25px;
+    }
+
+    .stat-number.number-size-sm .number {
+      font-size: 20px;
+    }
+
+    .stat-number.number-size-xs .number {
+      font-size: 16px;
+    }
+
+    .stat-number > span {
+      font-size: 12px;
+    }
+  }
+
+  @media screen and (max-width: 560px) {
+    .home-stats {
+      padding: 44px 0 42px;
+    }
+
+    .home-stats__inner {
+      padding: 0 14px;
+    }
+
+    .stat-card {
+      min-height: 156px;
+      padding: 14px 8px;
+    }
+
+    .stat-card--online .last-updated {
+      font-size: 10px;
     }
   }
 </style>

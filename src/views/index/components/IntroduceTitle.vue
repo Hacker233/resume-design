@@ -1,16 +1,24 @@
 <template>
-  <div class="title">
+  <div class="section-heading">
+    <span class="section-heading__line" aria-hidden="true"></span>
     <h2 ref="h2Ref" @click="scrollToTop">{{ title }}</h2>
     <p>{{ subtitle }}</p>
   </div>
 </template>
+
 <script lang="ts" setup>
-  defineProps<{
-    title: string;
-    subtitle: string;
-    titleColor: string;
-    subtitleColor: string;
-  }>();
+  withDefaults(
+    defineProps<{
+      title: string;
+      subtitle: string;
+      titleColor?: string;
+      subtitleColor?: string;
+    }>(),
+    {
+      titleColor: '#0f172a',
+      subtitleColor: '#64748b'
+    }
+  );
 
   const h2Ref = ref<HTMLElement>();
 
@@ -22,87 +30,66 @@
     });
   };
 </script>
+
 <style lang="scss" scoped>
-  .title {
-    height: 200px;
-    background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 10%);
-    transition: background 0.6s ease;
+  .section-heading {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    margin-bottom: 30px;
-    h2 {
-      position: relative;
-      cursor: pointer;
-      transform: translateZ(0);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      margin-bottom: 25px;
-      &:hover {
-        transform: scale(1.05) translateZ(0);
-        text-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
-      }
-      background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      font-weight: 600;
-      letter-spacing: 4px;
-      transition: all 0.3s ease;
-      &::before,
-      &::after {
-        content: '';
-        width: 180px;
-        height: 2px;
-        background: linear-gradient(90deg, transparent 0%, #6366f1 50%, transparent 100%);
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        opacity: 0.8;
-        transition: all 0.3s ease;
-      }
-      &::before {
-        left: -220px;
-        animation: lineFlow 2.5s infinite linear;
-      }
-      &::after {
-        right: -220px;
-        animation: lineFlow 2.5s infinite linear reverse;
-      }
+    padding: 0 20px;
+    margin-bottom: 46px;
+    text-align: center;
+  }
 
-      @keyframes lineFlow {
-        0% {
-          background-position-x: 0%;
-        }
-        100% {
-          background-position-x: 200%;
-        }
-      }
-    }
-    p {
-      font-size: 14px;
-      color: v-bind('subtitleColor');
-    }
+  .section-heading__line {
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin-bottom: 16px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0ea472, #38bdf8);
+  }
 
-    @media screen and (max-width: 768px) {
-      height: 132px;
-      margin-bottom: 12px;
+  h2 {
+    position: relative;
+    margin: 0 0 12px;
+    color: #0f172a;
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    cursor: default;
+    user-select: none;
+  }
+
+  p {
+    max-width: 720px;
+    margin: 0;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  @media screen and (max-width: 768px) {
+    .section-heading {
+      margin-bottom: 28px;
       padding: 0 16px;
-      box-sizing: border-box;
-      text-align: center;
-      h2 {
-        font-size: 22px;
-        letter-spacing: 2px;
-        margin-bottom: 12px;
-        &::before,
-        &::after {
-          display: none;
-        }
-      }
-      p {
-        font-size: 13px;
-        line-height: 1.6;
-      }
+    }
+
+    .section-heading__line {
+      width: 30px;
+      height: 3px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin-bottom: 8px;
+      font-size: 24px;
+    }
+
+    p {
+      font-size: 13.5px;
+      line-height: 1.6;
     }
   }
 </style>

@@ -5,6 +5,8 @@
         :src="cardData.template_cover"
         :alt="cardData.template_title || '模版预览'"
         :title="cardData.template_title"
+        loading="lazy"
+        decoding="async"
       />
       <!-- 遮罩层 -->
       <div ref="maskLayerRef" class="mask-layer">

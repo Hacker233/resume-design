@@ -1,361 +1,308 @@
 <template>
-  <div class="more-function-outer">
-    <canvas ref="bubbleCanvas" class="bubble-canvas"></canvas>
-    <div class="more-function-inner">
-      <div
-        class="function-card"
-        role="button"
-        tabindex="0"
-        @click="navigateTo('/generateAiResume')"
-        @keyup.enter="navigateTo('/generateAiResume')"
-      >
-        <div class="icon-container">
-          <DocumentAdd class="function-icon" />
-          <div class="icon-glow"></div>
-        </div>
-        <h3 class="function-title">AI智能简历生成</h3>
-        <p class="function-desc">一键生成专业简历</p>
+  <section class="home-toolkit">
+    <div class="home-toolkit__inner">
+      <div class="home-toolkit__head">
+        <span class="home-toolkit__eyebrow">ALL IN ONE</span>
+        <h2>一站式求职效率工具</h2>
+        <p>从简历生成、AI 诊断到私有化部署，覆盖求职与团队协作全流程</p>
       </div>
 
-      <div
-        class="function-card"
-        role="button"
-        tabindex="0"
-        @click="navigateTo('/aiDiagnosticCV')"
-        @keyup.enter="navigateTo('/aiDiagnosticCV')"
-      >
-        <div class="icon-container">
-          <DataAnalysis class="function-icon" />
-          <div class="icon-glow"></div>
-        </div>
-        <h3 class="function-title">AI简历诊断</h3>
-        <p class="function-desc">智能分析优化简历</p>
-      </div>
-
-      <div
-        class="function-card"
-        role="button"
-        tabindex="0"
-        @click="navigateTo('/webcode')"
-        @keyup.enter="navigateTo('/webcode')"
-      >
-        <div class="icon-container">
-          <Box class="function-icon" />
-          <div class="icon-glow"></div>
-        </div>
-        <h3 class="function-title">私有化部署网站</h3>
-        <p class="function-desc">企业级定制部署方案</p>
-      </div>
-
-      <!-- 新增卡片 -->
-      <div
-        class="function-card"
-        role="button"
-        tabindex="0"
-        @click="navigateTo('/orgSettled')"
-        @keyup.enter="navigateTo('/orgSettled')"
-      >
-        <div class="icon-container">
-          <OfficeBuilding class="function-icon" />
-          <div class="icon-glow"></div>
-        </div>
-        <h3 class="function-title">组织/学校/企业入驻</h3>
-        <p class="function-desc">专属定制合作方案</p>
+      <div class="toolkit-grid">
+        <button
+          v-for="item in features"
+          :key="item.title"
+          type="button"
+          class="toolkit-card"
+          :class="`toolkit-card--${item.tone}`"
+          @click="navigateTo(item.path)"
+        >
+          <span class="toolkit-card__icon">
+            <component :is="item.icon" />
+          </span>
+          <span class="toolkit-card__body">
+            <strong>{{ item.title }}</strong>
+            <span>{{ item.desc }}</span>
+          </span>
+          <span class="toolkit-card__arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12h14M13 6l6 6-6 6"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+        </button>
       </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
-  import { ref, onMounted, onBeforeUnmount } from 'vue';
   import { useRouter } from 'vue-router';
   import { DocumentAdd, DataAnalysis, OfficeBuilding, Box } from '@element-plus/icons-vue';
 
   const router = useRouter();
+
+  const features = [
+    {
+      title: 'AI 智能简历生成',
+      desc: '根据岗位与经历，一键生成专业简历内容',
+      path: '/generateAiResume',
+      icon: DocumentAdd,
+      tone: 'green'
+    },
+    {
+      title: 'AI 简历诊断',
+      desc: '逐项分析简历问题，并给出可执行的优化建议',
+      path: '/aiDiagnosticCV',
+      icon: DataAnalysis,
+      tone: 'blue'
+    },
+    {
+      title: '私有化部署网站',
+      desc: '企业级独立部署方案，数据完全自主可控',
+      path: '/webcode',
+      icon: Box,
+      tone: 'violet'
+    },
+    {
+      title: '组织 / 学校 / 企业入驻',
+      desc: '为团队提供专属定制与长期合作方案',
+      path: '/orgSettled',
+      icon: OfficeBuilding,
+      tone: 'amber'
+    }
+  ];
+
   const navigateTo = (path: string) => {
     router.push(path);
   };
-
-  const bubbleCanvas = ref<HTMLCanvasElement | null>(null);
-
-  let animationId: number;
-  let ctx: CanvasRenderingContext2D | null = null;
-  let bubbles: Bubble[] = [];
-
-  class Bubble {
-    x: number;
-    y: number;
-    radius: number;
-    speedY: number;
-    opacity: number;
-
-    constructor(width: number, height: number) {
-      this.x = Math.random() * width;
-      this.y = height + Math.random() * 100;
-      this.radius = 10 + Math.random() * 20;
-      this.speedY = 0.3 + Math.random() * 0.7;
-      this.opacity = 0.1 + Math.random() * 0.15;
-    }
-
-    update(height: number) {
-      this.y -= this.speedY;
-      if (this.y + this.radius < 0) {
-        this.y = height + this.radius;
-        this.x = Math.random() * window.innerWidth;
-        this.radius = 10 + Math.random() * 20;
-        this.speedY = 0.3 + Math.random() * 0.7;
-        this.opacity = 0.1 + Math.random() * 0.15;
-      }
-    }
-
-    draw(ctx: CanvasRenderingContext2D) {
-      const gradient = ctx.createRadialGradient(
-        this.x,
-        this.y,
-        this.radius * 0.3,
-        this.x,
-        this.y,
-        this.radius
-      );
-      gradient.addColorStop(0, `rgba(200, 230, 255, ${this.opacity})`);
-      gradient.addColorStop(1, 'rgba(200, 230, 255, 0)');
-      ctx.fillStyle = gradient;
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  const initBubbles = (width: number, height: number) => {
-    bubbles = [];
-    const count = Math.floor(width / 30);
-    for (let i = 0; i < count; i++) {
-      bubbles.push(new Bubble(width, height));
-    }
-  };
-
-  const animate = () => {
-    if (!ctx || !bubbleCanvas.value) return;
-    const width = bubbleCanvas.value.width;
-    const height = bubbleCanvas.value.height;
-    ctx.clearRect(0, 0, width, height);
-
-    bubbles.forEach((bubble) => {
-      bubble.update(height);
-      bubble.draw(ctx);
-    });
-
-    animationId = requestAnimationFrame(animate);
-  };
-
-  onMounted(() => {
-    if (!bubbleCanvas.value) return;
-    bubbleCanvas.value.width = window.innerWidth;
-    bubbleCanvas.value.height = 320;
-    ctx = bubbleCanvas.value.getContext('2d');
-
-    if (ctx) {
-      initBubbles(bubbleCanvas.value.width, bubbleCanvas.value.height);
-      animate();
-    }
-
-    window.addEventListener('resize', () => {
-      if (!bubbleCanvas.value) return;
-      bubbleCanvas.value.width = window.innerWidth;
-      bubbleCanvas.value.height = 320;
-      if (ctx && bubbleCanvas.value) {
-        initBubbles(bubbleCanvas.value.width, bubbleCanvas.value.height);
-      }
-    });
-  });
-
-  onBeforeUnmount(() => {
-    cancelAnimationFrame(animationId);
-  });
 </script>
 
 <style lang="scss" scoped>
-  .more-function-outer {
-    position: relative;
+  .home-toolkit {
     width: 100%;
-    height: 320px;
-    background: #f0f8ff;
-    overflow: hidden;
-    user-select: none;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 20px;
+    padding: 78px 0 72px;
+    background: #fff;
   }
 
-  .bubble-canvas {
-    position: absolute;
-    top: 0;
-    left: 0;
+  .home-toolkit__inner {
     width: 100%;
-    height: 320px;
-    z-index: 0;
-    pointer-events: none;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px;
+    box-sizing: border-box;
   }
 
-  .more-function-inner {
-    position: relative;
-    width: 100%;
-    max-width: 1300px;
-    display: flex;
-    justify-content: center;
-    gap: 32px;
-    flex-wrap: nowrap;
-    z-index: 1;
-  }
-
-  .function-card {
-    position: relative;
-    flex: 1 1 300px;
-    max-width: 320px;
-    padding: 36px 24px;
-    background: #ffffff;
-    border-radius: 24px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-    color: #222;
+  .home-toolkit__head {
+    margin-bottom: 34px;
     text-align: center;
-    cursor: pointer;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
 
-    &:hover {
-      transform: translateY(-10px) scale(1.05);
-      box-shadow: 0 16px 40px rgba(64, 150, 255, 0.25);
+    h2 {
+      margin: 8px 0 10px;
+      color: #0f172a;
+      font-size: clamp(24px, 2.6vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
     }
 
-    &:active {
-      transform: translateY(-4px) scale(0.98);
-      box-shadow: 0 8px 20px rgba(64, 150, 255, 0.15);
+    p {
+      margin: 0;
+      color: #64748b;
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+  }
+
+  .home-toolkit__eyebrow {
+    color: #0b8f65;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+  }
+
+  .toolkit-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .toolkit-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+    padding: 20px 18px;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 18px;
+    background: #fff;
+    color: inherit;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+    transition:
+      transform 0.22s ease,
+      border-color 0.22s ease,
+      box-shadow 0.22s ease;
+
+    &:hover {
+      border-color: rgba(14, 164, 114, 0.24);
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.08);
+      transform: translateY(-4px);
+
+      .toolkit-card__arrow {
+        opacity: 1;
+        transform: translateX(0);
+      }
     }
 
     &:focus-visible {
-      outline: 3px solid #4096ff;
-      outline-offset: 4px;
+      outline: 2px solid rgba(14, 164, 114, 0.4);
+      outline-offset: 2px;
     }
   }
 
-  .icon-container {
-    position: relative;
-    width: 72px;
-    height: 72px;
-    margin: 0 auto 22px auto;
-    border-radius: 50%;
-    background: linear-gradient(145deg, #56ccf2, #2f80ed);
-    box-shadow: 0 8px 16px #56ccf2aa, inset 0 0 8px #2f80edcc;
-    display: flex;
+  .toolkit-card__icon {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.3s ease;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    flex-shrink: 0;
 
-    .icon-glow {
-      position: absolute;
-      width: 90px;
-      height: 90px;
-      border-radius: 50%;
-      filter: blur(24px);
-      background: #56ccf2cc;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      opacity: 0.4;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-    }
-
-    .function-card:hover & {
-      transform: scale(1.15);
-    }
-    .function-card:hover & .icon-glow {
-      opacity: 0.7;
+    svg {
+      width: 22px;
+      height: 22px;
     }
   }
 
-  .function-icon {
-    width: 38px;
-    height: 38px;
-    color: white;
-    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.2));
+  .toolkit-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+
+    strong {
+      color: #172033;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    span {
+      color: #7a8797;
+      font-size: 12px;
+      line-height: 1.55;
+    }
   }
 
-  .function-title {
-    font-size: 22px;
-    font-weight: 700;
-    margin-bottom: 10px;
-    letter-spacing: 0.04em;
+  .toolkit-card__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-left: auto;
+    color: #0b8f65;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease;
+    flex-shrink: 0;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
   }
 
-  .function-desc {
-    font-size: 15px;
-    line-height: 1.6;
-    color: #555;
-    margin: 0;
+  .toolkit-card--green .toolkit-card__icon {
+    background: #e9fbf4;
+    color: #0b8f65;
+  }
+
+  .toolkit-card--blue .toolkit-card__icon {
+    background: #ebf4ff;
+    color: #2563eb;
+  }
+
+  .toolkit-card--violet .toolkit-card__icon {
+    background: #f3eeff;
+    color: #7c3aed;
+  }
+
+  .toolkit-card--amber .toolkit-card__icon {
+    background: #fff6e5;
+    color: #d97706;
   }
 
   @media screen and (max-width: 1024px) {
-    .more-function-outer {
-      height: auto;
-      padding: 28px 20px;
-      box-sizing: border-box;
+    .home-toolkit {
+      padding: 58px 0 52px;
     }
-    .bubble-canvas {
-      height: 100%;
-    }
-    .more-function-inner {
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .function-card {
-      flex: 0 0 calc(50% - 8px);
-      max-width: none;
-      padding: 24px 16px;
-      box-sizing: border-box;
-    }
-    .function-title {
-      font-size: 18px;
-    }
-    .function-desc {
-      font-size: 13px;
+
+    .toolkit-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
   }
 
-  @media screen and (max-width: 768px) {
-    .more-function-outer {
-      padding: 20px 12px 24px;
+  @media screen and (max-width: 560px) {
+    .home-toolkit {
+      padding: 44px 0 40px;
     }
-    .more-function-inner {
-      gap: 10px;
+
+    .home-toolkit__inner {
+      padding: 0 14px;
     }
-    .function-card {
-      flex: 0 0 calc(50% - 5px);
-      padding: 18px 10px;
-      border-radius: 16px;
-    }
-    .icon-container {
-      width: 48px;
-      height: 48px;
-      margin-bottom: 12px;
-      .icon-glow {
-        width: 60px;
-        height: 60px;
+
+    .home-toolkit__head {
+      margin-bottom: 22px;
+
+      h2 {
+        font-size: 22px;
+      }
+
+      p {
+        font-size: 13px;
       }
     }
-    .function-icon {
-      width: 26px;
-      height: 26px;
+
+    .toolkit-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
     }
-    .function-title {
-      font-size: 15px;
-      margin-bottom: 6px;
-      letter-spacing: 0;
+
+    .toolkit-card {
+      padding: 15px 14px;
+      border-radius: 15px;
     }
-    .function-desc {
+
+    .toolkit-card__icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+
+      svg {
+        width: 19px;
+        height: 19px;
+      }
+    }
+
+    .toolkit-card__body strong {
+      font-size: 14px;
+    }
+
+    .toolkit-card__body span {
       font-size: 12px;
-      line-height: 1.5;
     }
   }
 </style>

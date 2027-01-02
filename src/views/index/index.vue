@@ -1,160 +1,187 @@
 <template>
-  <div ref="indexRef" class="index-box" @scroll="handleScroll">
-    <!-- 导航栏 -->
-    <nav-bar :bg-color="navColor" :font-color="fontColor" :icon-color="iconColor"></nav-bar>
-    <!-- 项目介绍栏 -->
-    <div ref="introduceRef">
-      <project-introduce
-        @free-make="freeMake"
-        @see-more="seeMore"
-        @webcode="webcode"
-      ></project-introduce>
-    </div>
-    <!-- 更多功能 -->
-    <more-function v-if="!websiteConfig.all_free"></more-function>
-    <!-- 模板选择 -->
-    <template-select ref="templeTef"></template-select>
-    <!-- 根据用途挑选简历 -->
-    <select-template-by-use></select-template-by-use>
-    <!-- 简历优化服务 -->
-    <resume-service v-if="!websiteConfig.all_free"></resume-service>
-    <!-- 简历功能介绍 -->
-    <resume-function-introduce></resume-function-introduce>
-    <!-- 网站开源信息 -->
-    <website-open-source></website-open-source>
+  <div ref="indexRef" class="home-page">
+    <nav-bar :bg-color="navColor" font-color="green" icon-color="green" />
 
-    <!-- 成为赞助者 -->
-    <!-- <sponsor-com-vue ref="sponsorRefs"></sponsor-com-vue> -->
-    <!-- 网站相关数据 -->
-    <web-data></web-data>
+    <main class="home-main">
+      <div ref="introduceRef">
+        <project-introduce
+          @free-make="freeMake"
+          @see-more="seeMore"
+          @webcode="webcode"
+        />
+      </div>
 
-    <!-- 回到顶部 -->
+      <home-process />
+
+      <more-function v-if="!websiteConfig.all_free" />
+      <template-select ref="templeTef" />
+      <select-template-by-use />
+      <resume-service v-if="!websiteConfig.all_free" />
+      <resume-function-introduce />
+      <website-open-source />
+      <web-data />
+      <home-faq />
+      <home-cta />
+    </main>
+
     <el-backtop :right="50" :bottom="80" />
-
-    <!-- 联系我 -->
-    <!-- <call-me></call-me> -->
-
-    <!-- GitHub卡片 -->
-    <!-- <github-card></github-card> -->
   </div>
-  <!-- footer -->
-  <footer-com></footer-com>
-  <!-- 公告弹窗 -->
+
+  <footer-com />
+
   <notice-dialog
     :dialog-notice-visible="dialogNoticeVisible"
     @cancle="noticeCancle"
-  ></notice-dialog>
-  <!-- 签到弹窗 -->
+  />
+
   <attendance-dialog
     :dialog-attendance-visible="dialogAttendanceVisible"
     @close="closeAttendanceDialog"
-  ></attendance-dialog>
+  />
 
-  <!-- 客服组件 -->
-  <customer-service></customer-service>
+  <customer-service />
 </template>
+
 <script setup lang="ts">
   import NavBar from '@/components/NavBar/NavBar.vue';
-  import ProjectIntroduce from './components/IndexProduct.vue';
-  import TemplateSelect from './components/TemplateSelect.vue';
-  // import SponsorComVue from './components/SponsorCom.vue';
   import FooterCom from '@/components/FooterCom/FooterCom.vue';
-  // import CallMe from './components/CallMe.vue';
-  import { onBeforeUnmount, onMounted, ref } from 'vue';
-  import { throttle } from 'lodash';
-  // import GithubCard from '@/components/GihubCard/GithubCard.vue';
-  import WebData from './components/WebData.vue';
   import NoticeDialog from '@/components/NoticeDialog/NoticeDialog.vue';
   import SelectTemplateByUse from './components/SelectTemplateByUse.vue';
   import ResumeFunctionIntroduce from './components/ResumeFunctionIntroduce.vue';
   import WebsiteOpenSource from './components/WebsiteOpenSource.vue';
   import ResumeService from './components/ResumeService.vue';
-  import { useHead } from '@vueuse/head';
+  import MoreFunction from './components/MoreFunction.vue';
+  import HomeProcess from './components/HomeProcess.vue';
+  import HomeFaq from './components/HomeFaq.vue';
+  import HomeCta from './components/HomeCta.vue';
+  import { homeFaqs } from './components/homeFaqData';
+  import ProjectIntroduce from './components/IndexProduct.vue';
+  import TemplateSelect from './components/TemplateSelect.vue';
+  import WebData from './components/WebData.vue';
+  import { onBeforeUnmount, onMounted, ref } from 'vue';
   import { storeToRefs } from 'pinia';
   import appStore from '@/store';
   import { title } from '@/config/seo';
-  import MoreFunction from './components/MoreFunction.vue';
+  import { DEFAULT_OG_IMAGE, SITE_URL, buildGraphJsonLd, useSeoHead } from '@/utils/seo';
 
   const { websiteConfig } = storeToRefs(appStore.useWebsiteConfigStore);
 
-  useHead({
-    title: websiteConfig.value.website_title || title
-  });
+  useSeoHead(() => ({
+    title: websiteConfig.value.website_title || title,
+    description:
+      '猫步简历是一款开源、免费、专业的 AI 简历制作工具，提供 AI 简历生成、AI 简历诊断、智能润色、精选简历模板与 PDF / Markdown / 图片多格式导出。',
+    keywords: 'AI简历,简历制作,免费简历模板,简历诊断,简历优化,在线简历,猫步简历',
+    path: '/',
+    image: DEFAULT_OG_IMAGE,
+    jsonLd: buildGraphJsonLd([
+      {
+        '@type': 'WebSite',
+        name: '猫步简历',
+        url: `${SITE_URL}/`,
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${SITE_URL}/resume?keyword={search_term_string}`,
+          'query-input': 'required name=search_term_string'
+        }
+      },
+      {
+        '@type': 'SoftwareApplication',
+        name: '猫步简历',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        url: `${SITE_URL}/`,
+        description: '开源、免费、专业的 AI 简历生成与制作工具',
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'CNY'
+        }
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: homeFaqs.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer
+          }
+        }))
+      }
+    ])
+  }));
+
+  const router = useRouter();
 
   const dialogNoticeVisible = ref<boolean>(false);
-  const readNotice = localStorage.getItem('readNotice');
-  if (readNotice == '1') {
-    dialogNoticeVisible.value = false;
-  } else {
-    dialogNoticeVisible.value = false;
-  }
-
   const noticeCancle = () => {
     dialogNoticeVisible.value = false;
   };
 
-  // 监听元素滚动
-  onMounted(() => {
-    window.addEventListener('scroll', throttleHandle);
-  });
-  onBeforeUnmount(() => {
-    window.removeEventListener('scroll', throttleHandle);
-  });
-
-  // 页面滚动改变导航栏样式
-  const throttleHandle = throttle(() => {
-    handleScroll();
-  }, 300);
   const navColor = ref<string>('');
-  const fontColor = ref<string>('green');
-  const iconColor = ref<string>('green');
-  const handleScroll = () => {
-    if (document.documentElement.scrollTop > 0) {
-      navColor.value = 'rgba(255, 255, 255, 1)';
-      fontColor.value = 'green';
-      iconColor.value = 'green';
-    } else {
-      navColor.value = '';
-      iconColor.value = 'green';
-      fontColor.value = 'green';
-    }
+  let scrollTicking = false;
+
+  const updateNavStyle = () => {
+    navColor.value = window.scrollY > 8 ? 'rgba(255, 255, 255, 0.92)' : '';
   };
 
-  // 点击免费制作
+  const handleScroll = () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    window.requestAnimationFrame(() => {
+      updateNavStyle();
+      scrollTicking = false;
+    });
+  };
+
+  onMounted(() => {
+    updateNavStyle();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+  });
+
+  onBeforeUnmount(() => {
+    window.removeEventListener('scroll', handleScroll);
+  });
+
   const freeMake = () => {
     router.push('/resume');
   };
 
-  // 下滑
   const templeTef = ref<any>(null);
   const seeMore = () => {
-    templeTef.value.scrollIntoView();
+    templeTef.value?.scrollIntoView();
   };
 
-  // 点击成为赞助者
-  const router = useRouter();
   const webcode = () => {
     router.push('/webcode');
   };
 
-  // 签到弹窗
   const dialogAttendanceVisible = ref<boolean>(false);
   const { token } = appStore.useTokenStore;
 
-  // 每日弹窗控制
   const lastPopupDate = localStorage.getItem('lastPopupDate');
   const currentDate = new Date().toLocaleDateString();
   if (lastPopupDate !== currentDate && token) {
     dialogAttendanceVisible.value = true;
     localStorage.setItem('lastPopupDate', currentDate);
   }
+
   const closeAttendanceDialog = () => {
     dialogAttendanceVisible.value = false;
   };
 </script>
+
 <style lang="scss" scoped>
-  .index-box {
+  .home-page {
     position: relative;
     z-index: 0;
+    width: 100%;
+    background: #fff;
+    overflow-x: hidden;
+  }
+
+  .home-main {
+    display: block;
+    width: 100%;
   }
 </style>
