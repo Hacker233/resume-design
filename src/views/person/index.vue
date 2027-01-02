@@ -127,7 +127,7 @@
   .person-page {
     min-height: 100vh;
     padding-bottom: 60px;
-    background: #f4f7fb;
+    background: #f6f9fb;
   }
 
   .person-hero {
@@ -136,7 +136,7 @@
     padding: 34px 0 86px;
     overflow: hidden;
     color: #ffffff;
-    background: linear-gradient(135deg, #263b8f 0%, #4457d6 44%, #6f4de0 100%);
+    background: linear-gradient(135deg, #071a17 0%, #0b3a31 48%, #0c2f4f 100%);
 
     .hero-grid {
       position: absolute;
@@ -161,7 +161,7 @@
       height: 360px;
       right: 4%;
       top: -140px;
-      background: rgba(56, 189, 248, 0.32);
+      background: rgba(52, 211, 153, 0.28);
     }
 
     .hero-glow-b {
@@ -169,7 +169,7 @@
       height: 320px;
       left: 8%;
       bottom: -180px;
-      background: rgba(167, 139, 250, 0.35);
+      background: rgba(56, 189, 248, 0.22);
     }
   }
 
